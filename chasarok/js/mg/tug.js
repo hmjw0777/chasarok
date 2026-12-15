@@ -41,16 +41,21 @@ export const tug = {
     const blessed = ctx.has({ flag: 'jowang_blessed' });   // 조왕할망의 복: 금빛 칸이 넓다
     const iwon = ctx.has({ flag: 'iwon_ally' });            // 이원사자: 끊어지려는 줄을 한 번 잡아 준다
     const ambushed = ctx.has({ flag: 'ambush_great' });     // 매복 대성공: 이미 단단히 묶여 가깝게 시작
-    const GOLD = blessed || ctx.easy ? [30, 76] : [36, 70];
-    const RED = 88;
+    // 금빛 칸은 단계마다 좁아진다 (가운데 53). 조왕할망의 복 · 쉽게 하기면 넓다
+    const widthBonus = (blessed ? 8 : 0) + (ctx.easy ? 8 : 0);
+    let GOLD = [36, 70];
+    const setGold = st => { const w = [34, 27, 21][st] + widthBonus; GOLD = [53 - w / 2, 53 + w / 2]; };
+    setGold(0);
+    const RED = 90;
     const pullK = (1 + 0.05 * ctx.stat('str')) * (ctx.easy ? 1.25 : 1);
     const helps = [];
     if (ambushed) helps.push('매복의 기습: 가깝게 시작한다');
     if (blessed) helps.push('조왕할망의 복: 금빛 칸이 넓다');
     if (iwon) helps.push('이원사자: 끊어질 때 한 번 잡아 준다');
 
-    let T = 40, dist = ambushed ? 74 : 100, slip = 0, fray = 0, greedy = false, iwonLeft = iwon, iwonT = 0;
-    let move = 'none', phase = 'rest', phT = 1.6, stage = 0, shownStage = -1, t = 0, start = 2.2;
+    let T = 53, dist = ambushed ? 74 : 100, slip = 0, fray = 0, greedy = false, iwonLeft = iwon, iwonT = 0;
+    let actDur = 2, tellDur = 1;
+    let move = 'none', phase = 'rest', phT = 1.6, stage = 0, shownStage = -1, t = 0, start = 2.2, redTime = 0, queue = [], finale = false;
     let msg = '', msgT = 0, line = '', lineT = 0, ending = null, holdPtr = false;
     const sparks = [], puffs = [];
     const say = (s, d = 2) => { msg = s; msgT = d; };
@@ -75,42 +80,52 @@ export const tug = {
       if (ending) { ending.t -= dt; draw(); if (ending.t <= 0) { cleanup(); return ending.res; } return; }
       if (start > 0) { start -= dt; if (start <= 0) { say('줄을 지켜라!', 1.2); ctx.sfx('drum'); } draw(); return; }
 
-      // 단계와 대사
+      // 단계와 대사: 단계가 오를수록 금빛 칸이 좁아지고 몸짓이 빨라진다
       stage = dist < 34 ? 2 : dist < 67 ? 1 : 0;
-      if (stage !== shownStage) { shownStage = stage; line = LINES[stage]; lineT = 2.6; }
+      if (stage !== shownStage) { shownStage = stage; setGold(stage); line = LINES[stage]; lineT = 2.6; if (stage) say('금빛 칸이 좁아졌다!', 1.4); }
 
       // 염라의 몸짓: 쉼 → 예고(몸이 먼저 움직인다) → 몸짓
+      //  1단계: 젖히기 · 숨 고르기만, 예고가 길다 / 2단계: 비틀기가 더해진다 / 3단계: 젖힌 뒤 곧바로 숨 고르기(속임수)
+      //  끝 무렵: 마지막 몸부림 (긴 예고 → 크게 젖히기 → 숨 고르기)
+      if (!finale && dist < 13) { finale = true; queue = [['heave', 2.4, 1.3], ['breathe', 1.8, 0.4]]; phase = 'rest'; phT = 0; line = '이놈…!'; lineT = 2; say('마지막 몸부림이다!', 1.6); }
       phT -= dt;
       if (phT <= 0) {
-        if (phase === 'rest') { phase = 'tell'; move = MOVES[Math.floor(Math.random() * 3)]; phT = 0.75 * ctx.ease; }
-        else if (phase === 'tell') { phase = 'act'; phT = [2, 1.7, 1.45][stage]; ctx.sfx(move === 'heave' ? 'drum' : move === 'twist' ? 'whoosh' : 'tick'); }
-        else { phase = 'rest'; move = 'none'; phT = [2.2, 1.7, 1.3][stage] * (0.8 + Math.random() * 0.4); }
+        if (phase === 'rest') {
+          let next = queue.shift();
+          if (!next) {
+            const pool = stage === 0 ? ['heave', 'breathe'] : ['heave', 'breathe', 'twist'];
+            const m = pool[Math.floor(Math.random() * pool.length)];
+            next = [m, [2, 1.7, 1.45][stage], [1.0, 0.8, 0.6][stage]];
+            if (stage === 2 && m === 'heave' && Math.random() < 0.5) queue.push(['breathe', 1.3, 0.25]);   // 속임수
+          }
+          [move, actDur, tellDur] = next;
+          phase = 'tell'; phT = tellDur * ctx.ease;
+        } else if (phase === 'tell') { phase = 'act'; phT = actDur; ctx.sfx(move === 'heave' ? 'drum' : move === 'twist' ? 'whoosh' : 'tick'); }
+        else { phase = 'rest'; move = 'none'; phT = queue.length ? 0.05 : [2.2, 1.6, 1.1][stage] * (0.8 + Math.random() * 0.4); }
       }
 
-      // 팽팽함: 누르면 높은 쪽으로, 떼면 낮은 쪽으로 다가간다. 염라의 몸짓이 그 목표를 밀고 당긴다.
-      let off = 0;
+      // 팽팽함 (낚시 릴처럼): 누르면 오르고 떼면 내려간다. 가만히 두면 어느 쪽으로든 흘러가니 늘 조절해야 한다.
+      //  쉬는 동안에도 염라는 줄을 살살 당기고 늦춘다(흔들림) — 단계가 오를수록 크다.
+      let F = (Math.sin(t * 1.3) + Math.sin(t * 2.9 + 1) * 0.6) * [7, 12, 17][stage];
       if (phase === 'act') {
-        if (move === 'heave') off = 36;
-        if (move === 'breathe') off = -28;
-        if (move === 'twist') off = Math.sin(t * 2 * Math.PI / 1.2) * 30;
+        if (move === 'heave') F = 34 + (finale ? 10 : 0);     // 감으면 빨리 터지고, 놓아 주면 천천히 내려간다
+        if (move === 'breathe') F = -32;                     // 놓아 두면 금방 처진다: 감아야 한다
+        if (move === 'twist') F = Math.sin(t * 2 * Math.PI / 1.3) * 48;
       }
-      const target = (holding() ? 70 : 16) + off;
-      T += (target - T) * Math.min(1, 2.4 * dt);
+      T += ((holding() ? 46 : -40) + F) * dt;
       T = Math.max(0, Math.min(100, T));
 
       // 판정
       const inGold = T >= GOLD[0] && T <= GOLD[1];
-      if (inGold) {
-        const k = phase === 'act' && move === 'breathe' ? 2.2 : 1;
-        dist -= 3.6 * pullK * k * dt;   // 잘 지키면 20~25초
-      }
-      if (T < GOLD[0] - 6) { slip += 34 * dt; dist = Math.min(100, dist + 2.5 * dt); }
-      else slip = Math.max(0, slip - 18 * dt);
+      if (inGold) dist -= 4.2 * pullK * (phase === 'act' && move === 'breathe' ? 2 : 1) * dt;
+      if (T < GOLD[0]) { slip += (T < GOLD[0] - 10 ? 34 : 14) * dt; dist = Math.min(100, dist + 3 * dt); }   // 처지면 뒷걸음질
+      else slip = Math.max(0, slip - 15 * dt);
       if (T >= RED) {
-        if (!greedy) { greedy = true; say('너무 세게 당겼다! 올이 터진다', 1.4); }
-        fray += 42 * dt;
+        redTime += dt;
+        if (!greedy && redTime > 0.3) { greedy = true; say('욕심을 냈다! 올이 터진다', 1.4); }   // 스치는 건 봐준다
+        fray += 40 * dt;
         if (Math.random() < dt * 30) sparks.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 30, vy: -Math.random() * 30 - 10, life: 0.5 });
-      } else fray = Math.max(0, fray - 8 * dt);
+      } else fray = Math.max(0, fray - 10 * dt);
       if (T > GOLD[1] && T < RED && Math.random() < dt * 4) ctx.sfx('tick');
 
       // 이원사자가 한 번 잡아 준다
