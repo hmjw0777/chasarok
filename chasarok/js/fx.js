@@ -72,6 +72,9 @@ const sounds = {
   alert: c => { tone(c, { freq: 660, dur: 0.12, vol: 0.12, type: 'square' }); tone(c, { freq: 990, start: 0.12, dur: 0.2, vol: 0.12, type: 'square' }); },
   whoosh: c => noise(c, { dur: 0.3, vol: 0.18, filter: 700, q: 0.5 }),
   tick: c => tone(c, { freq: 1500, dur: 0.04, vol: 0.06, type: 'square' }),
+  step: c => noise(c, { dur: 0.05, vol: 0.07, filter: 420, q: 1.2 }),
+  heart: c => { tone(c, { freq: 62, slideTo: 44, dur: 0.12, vol: 0.5 }); tone(c, { freq: 58, slideTo: 40, start: 0.2, dur: 0.14, vol: 0.38 }); },
+  drip: c => tone(c, { freq: 1300, slideTo: 1800, dur: 0.05, vol: 0.04, type: 'triangle' }),
   sob: c => { tone(c, { freq: 520, slideTo: 380, dur: 0.5, vol: 0.06, type: 'triangle' }); tone(c, { freq: 500, slideTo: 360, start: 0.45, dur: 0.6, vol: 0.05, type: 'triangle' }); }
 };
 

@@ -126,7 +126,22 @@ async function boot() {
   $('#btn-title').onclick = () => showTitle();
   const skipBtn = $('#btn-skip');
   skipBtn.onclick = () => { fast.on = !fast.on; skipBtn.textContent = fast.on ? '빨리 넘기기 켬' : '빨리 넘기기 끔'; skipBtn.classList.toggle('on', fast.on); };
+  const trial = new URLSearchParams(location.search).get('mg');
+  if (trial) return trialMinigame(trial);
   showTitle();
+}
+
+// 미니게임 바로 해 보기: index.html?mg=mg_maid
+// 이 창에서는 이어하기 저장과 기록을 남기지 않는다 (지금 하던 이야기를 덮어쓰지 않게)
+async function trialMinigame(id) {
+  const scene = data.scenes[id];
+  if (scene?.type !== 'minigame') { showTitle(); return; }
+  const setItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('chasarok')) return; return setItem.call(this, k, v); };
+  newGame();
+  data.scenes.__trial = { ...scene, lines: [], noRetry: false, results: Object.fromEntries(['great', 'good', 'fail'].map(g => [g, { next: '__trial_end' }])) };
+  data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 플레이가 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };
+  runScene('__trial');
 }
 
 boot();
