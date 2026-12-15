@@ -53,11 +53,11 @@ const PHASES = [
 ];
 
 // ---- 사람 그림 (12 × 20, 오른쪽을 본다) ----
-function person(look, frame) {
+export function person(look, frame) {
   const c = document.createElement('canvas'); c.width = 12; c.height = 20;
   const g = c.getContext('2d');
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  const robe = { galot: [C.galot, C.galotD], indigo: [C.indigo, C.ink], paper: [C.paper, C.stoneL], stone: [C.stone, C.mortar], apron: [C.paper, C.stoneL] }[look.robe];
+  const robe = { galot: [C.galot, C.galotD], indigo: [C.indigo, C.ink], paper: [C.paper, C.stoneL], stone: [C.stone, C.mortar], apron: [C.paper, C.stoneL], ink: [C.hair, C.ink], guard: [C.redD, C.ink] }[look.robe];
   // 등짐 (등은 왼쪽)
   if (look.carry === 'jar') { R(0, 10, 5, 5, C.straw); R(0, 14, 5, 1, C.strawD); R(1, 6, 3, 1, C.jarL); R(0, 7, 5, 3, C.jar); R(1, 7, 1, 2, C.jarL); R(1, 5, 2, 1, C.jar); }
   if (look.carry === 'basket') { R(0, 8, 5, 6, C.straw); R(0, 8, 5, 1, C.strawD); R(1, 10, 3, 1, C.strawD); R(0, 13, 5, 1, C.strawD); }
@@ -79,8 +79,8 @@ function person(look, frame) {
   if (look.ribbon === 'blue') { R(2, 4, 2, 1, C.indigoL); R(1, 5, 2, 2, C.indigoL); }
   return c;
 }
-function flip(c) { const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const g = f.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return f; }
-function frames(look) { const a = person(look, 0), b = person(look, 1); return { r: [a, b], l: [flip(a), flip(b)] }; }
+export function flip(c) { const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const g = f.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return f; }
+export function frames(look) { const a = person(look, 0), b = person(look, 1); return { r: [a, b], l: [flip(a), flip(b)] }; }
 
 // 길 그물 (사람이 오가는 점과 이웃)
 function buildGraph() {
