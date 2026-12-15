@@ -71,7 +71,7 @@ export async function runTrial(id, scene) {
     ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${esc(data.clues[c].name)}</button>`).join('')
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
-  const INFO0 = '증거 카드에 마우스를 올리면 내용이 보인다. 카드를 거짓 구절(또는 실의 빈칸)에 끌어다 댄다.';
+  const INFO0 = '증거 카드에 마우스를 올리면 내용이 보인다. 카드를 거짓 진술(또는 실의 빈칸)에 끌어다 댄다.';
   const info = c => { $info.innerHTML = c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}` : INFO0; };
   info(selected);
   $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
@@ -138,7 +138,9 @@ export async function runTrial(id, scene) {
 
   // ---- 진술 한 단계: 거짓 구절에 맞는 증거를 댈 때까지 ----
   const runStep = (round, step, lineEl) => new Promise(resolve => {
-    $do.textContent = '거짓인 구절에, 그 말을 무너뜨릴 증거를 끌어다 댄다.';
+    $do.textContent = '거짓 진술에, 그 말을 무너뜨릴 증거를 끌어다 댄다.';
+    // 문장 전체가 과녁이다. 어느 구절의 거짓이든, 그 구절을 무너뜨리는 증거면 맞는다.
+    const fits = c => step.phrases.find(p => p.correct && p.correct.includes(c));
     let left = step.timer || 0, busy = false;
     burn = 1; drawIncense();
     const timer = left ? setInterval(async () => {
@@ -152,13 +154,13 @@ export async function runTrial(id, scene) {
     }, 250) : null;
     if (left) $do.textContent += ' 향이 빨리 탄다. 서둘러라!';
     onDrop = async (c, t) => {
-      if (busy || t.dataset.kind !== 'ph') return;
-      const ph = step.phrases[Number(t.dataset.i)];
+      if (busy || t.dataset.kind !== 'say') return;
+      const ph = fits(c);
       busy = true;
-      if (ph.correct && ph.correct.includes(c)) {
+      if (ph) {
         clearInterval(timer); onDrop = null;
         sfx('clang');
-        t.classList.add('struck'); t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(data.clues[c].name)}</em>`); react('과양생이 처', 'hit');
+        t.querySelectorAll('.ks-ph').forEach((el, i) => el.classList.toggle('struck', step.phrases[i] === ph)); t.classList.add('broken'); t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(data.clues[c].name)}</em>`); react('과양생이 처', 'hit');
         lineEl.classList.add('done');
         await talk([{ speaker: '강림', text: `이의 있소! “${ph.text}” — 이 ‘${data.clues[c].name}’${eul(data.clues[c].name).slice(-1)} 보시오.` }]);
         return resolve(c);
@@ -221,7 +223,7 @@ export async function runTrial(id, scene) {
       const lineEl = document.createElement('div');
       lineEl.className = 'ks-line';
       lineEl.innerHTML = `<span class="ks-who">${esc(round.speaker)}</span>` +
-        step.phrases.map((p, i) => `<span class="ks-ph ks-target" data-kind="ph" data-i="${i}">${esc(p.text)}</span>`).join(' ');
+        `<span class="ks-say ks-target" data-kind="say">${step.phrases.map(p => `<span class="ks-ph">${esc(p.text)}</span>`).join(' ')}</span>`;
       $lines.querySelectorAll('.ks-line').forEach(l => l.classList.add('old'));
       $lines.appendChild(lineEl);
       sfx('brush');
