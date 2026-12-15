@@ -1,148 +1,199 @@
-// ⑧ 행차 매복: 횃불을 피해 바위 사이를 옮겨 가다, 가마꾼이 교대하는 틈에 뛰쳐나간다
-import { makeCanvas, banner } from '../minigame.js';
-import { loadImage, ready, drawFit } from '../ui.js';
+// ⑧ 행차 매복 (도트 · 옆모습 · 밤): 고갯길 위 갈대숲에 엎드려 염라의 행렬을 지켜본다
+// 가마가 셋, 대왕은 하나에만 타고 있다. 행렬을 읽고 고른다: 귀졸이 고개를 숙이는 가마, 가마꾼이 여섯인 가마,
+// 휘장이 펄럭일 때 일월 문양이 비치는 가마. (이원사자를 도왔으면: 검은 술이 달린 가마)
+// 오랏줄은 한 번만 던진다. 고른 가마가 바로 앞에 오고, 횃불이 갈대숲을 비추지 않는 때를 골라 Space · 클릭.
+import { makeCanvas } from '../minigame.js';
+import { paletteLUT, lightPass } from './pixel.js';
+import { frames } from './market.js';
 
-const GROUND = 540;
-const ROCKS = [140, 400, 660, 900];
-const GUARDS = [ // 횃불 빛이 땅을 쓰는 구간
-  { x: 330, amp: 210, w: 2.1, ph: 0, base: 400 },
-  { x: 820, amp: 190, w: 1.6, ph: 1.7, base: 700 }
-];
+const BW = 320, BH = 168, S = 4;
+const ROAD = 118, ME = 160, SPEED = 18;
+const C = {
+  sky: '#1c1a28', skyR: '#6b1f24', hill: '#100f19', hillL: '#2a2838', road: '#625352', roadD: '#3f3d52',
+  reed: '#4a3a22', reedL: '#824b33', ink: '#07060a', red: '#b23a26', redD: '#6b1f24', gold: '#f0b358', paper: '#c8c1c4',
+  wood: '#5c3533', flame: '#fcd47c', flameW: '#fbe7a5', black: '#07060a', white: '#c8c1c4'
+};
 
 export const ambush = {
   info: s => ({
     title: '행차 매복',
-    desc: '고갯마루 바위 뒤에 숨어 염라의 가마에 다가간다.',
+    desc: '고갯길 위 갈대숲. 염라대왕의 행렬이 발아래로 지나간다.',
     how: [
-      '← → 로 다음 바위로 옮겨 간다. 옮겨 가는 동안에는 몸이 드러난다.',
-      '횃불 빛(노란 띠)이 쓸고 지나가는 순간을 피해 움직여라. 두 번 걸리면 들킨다.',
-      '마지막 바위에서, 가마가 내려앉고 가마꾼이 교대하는 틈에 Space 로 뛰쳐나간다.',
-      '틈이 오기 전에 뛰쳐나가면 들킨다.'
+      '가마가 셋 지나간다. 대왕은 하나에만 타고 있다. 행렬을 지켜보며 가려내라.',
+      '귀졸이 고개를 숙이는 가마 · 가마꾼이 여섯인 가마 · 휘장이 펄럭일 때 일월 문양이 비치는 가마.',
+      '오랏줄은 한 번뿐이다. 고른 가마가 바로 앞(표시한 자리)에 왔을 때 Space 나 클릭으로 던진다.',
+      '횃불이 갈대숲 쪽을 비추는 동안 던지면 들킨다. 등을 돌린 때를 노려라.'
     ],
-    keys: [['← →', '바위 옮기기'], ['Space', '뛰쳐나가기']],
-    grade: '한 번도 걸리지 않고 틈이 열린 직후에 뛰면 대성공 · 틈 안에 뛰면 성공'
+    keys: [['Space · 클릭', '오랏줄 던지기 (한 번)']],
+    grade: '대왕의 가마가 한가운데 왔을 때 들키지 않고 던지면 대성공 · 대왕의 가마에 던지면 성공'
   }),
 
   play(ctx) {
     const g = makeCanvas(ctx.root);
-    // 정식 그림: 각각 있으면 쓰고, 없으면 지금 도형. 강림은 전투 그림(char_gangrim_battle)을 줄여 쓴다
-    const art = { bg: loadImage('bg_pass'), kago: loadImage('mg_palanquin'), bearer: loadImage('mg_bearer'), guard: loadImage('mg_guard_torch'),
-      rock: loadImage('mg_rock'), me: loadImage('char_gangrim_battle') };
+    g.imageSmoothingEnabled = false;
+    const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
+    const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
+    const lut = paletteLUT();
+    const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
     const hint = ctx.has(ctx.p.hintIf || { flag: 'iwon_ally' });
-    const moveT = 0.75 / (1 + 0.05 * ctx.stat('str'));
-    const gapLen = 2 * ctx.ease;
-    const greatWin = 1 * ctx.ease;
-    let at = 0, from = 0, prog = 1, caught = 0, inv = 0, t = 0, msg = '', msgT = 0, result = null, dash = 0, flashT = 0;
-    // 가마: carry(지고 감) → gap(교대 틈)
-    let cycle = 'carry', cyT = 6;
-    const say = (m, s = 1.6) => { msg = m; msgT = s; };
-    ctx.expose({ get at() { return at; }, get prog() { return prog; }, get cycle() { return cycle; }, get cyT() { return cyT; }, get t() { return t; }, get caught() { return caught; }, ROCKS, GUARDS });
-    if (hint) say('이원사자: “고개를 넘을 때 가마꾼이 바뀐다.” 아래 막대를 보아라.', 3);
+    const zone = 9 * (ctx.easy ? 1.4 : 1) + ctx.stat('str') * 0.3;   // 바로 앞으로 치는 폭
 
-    ctx.onKey(k => {
-      if (result || dash) return;
-      if (prog < 1) return;
-      if (k === 'right' && at < ROCKS.length - 1) { from = at; at++; prog = 0; ctx.sfx('brush'); }
-      else if (k === 'left' && at > 0) { from = at; at--; prog = 0; ctx.sfx('brush'); }
-      else if (k === 'space') {
-        if (at !== ROCKS.length - 1) { say('아직 가마가 멀다.'); return; }
-        if (cycle === 'gap') { dash = 0.01; result = caught === 0 && cyT > gapLen - greatWin ? 'great' : 'good'; ctx.sfx('whoosh'); }
-        else { result = 'fail'; dash = 0.01; say('귀졸: 바위 뒤에 누가 있다!'); ctx.sfx('alert'); }
-      }
-    });
+    // 가마 셋: 진짜 하나 + 가짜 둘. 가짜는 표 셋 중 하나만 맞는다
+    const looks = [
+      { real: true, bearers: 6, tassel: 'black', emblem: true },
+      { real: false, bearers: 6, tassel: hint ? 'red' : 'black', emblem: false },
+      { real: false, bearers: 4, tassel: hint ? 'white' : 'red', emblem: false }
+    ].sort(() => Math.random() - 0.5);
+    if (!hint) looks.forEach(l => { if (!l.real) l.tassel = Math.random() < 0.5 ? 'black' : 'red'; });
+
+    const guardFr = frames({ robe: 'guard', head: 'gat', ribbon: 'none', carry: 'none' });
+    const bearerFr = frames({ robe: 'stone', head: 'towel', ribbon: 'none', carry: 'none' });
+    // 행렬 (x 는 행렬 안에서의 자리, 왼쪽으로 걷는다)
+    const units = [];
+    const add = (type, off, extra = {}) => units.push({ type, off, ...extra });
+    add('flag', 0); add('torch', 18); add('guard', 34);
+    let off = 58;
+    looks.forEach((l, i) => { add('kago', off, { look: l, flut: 2 + Math.random() * 3, bow: 0 }); off += l.bearers === 6 ? 62 : 52; add('torch', off, { ph: i * 2.1 }); add('guard', off + 16); off += 40; });
+    add('torch', off, { ph: 5 }); add('guard', off + 16);
+    const len = off + 30;
+    let shift = -BW + 60, t = 0, rope = null, ending = null, msg = '', msgT = 0, aim = null;
+    const say = (s, d = 2.2) => { msg = s; msgT = d; };
+    const ux = u => u.off - shift;       // 판 위의 x
+    units.filter(u => u.type === 'torch').forEach((u, i) => { u.look = 0; u.next = 3 + i * 2.3 + Math.random() * 2; });
+    say(hint ? '이원사자의 귀띔: 대왕의 가마엔 검은 술이 달렸다.' : '가마가 셋… 어느 가마일까. 잘 지켜보라.', 3);
+
+    function throwRope() {
+      if (rope || ending) return;
+      const k = units.filter(u => u.type === 'kago').map(u => ({ u, d: ux(u) + 20 - ME })).sort((a, c) => Math.abs(a.d) - Math.abs(c.d))[0];
+      const spotted = units.some(u => u.type === 'torch' && u.look > 0.3 && Math.abs(ux(u) - ME) < 90);
+      rope = { t: 0, x: k ? ux(k.u) + 20 : ME - 30, k, spotted };
+      ctx.sfx('rope');
+    }
+    function resolve() {
+      const { k, spotted } = rope;
+      if (spotted) return end('fail', '횃불이 갈대숲을 비추고 있었다! — “산 놈이 숨어 있다!”');
+      if (!k || Math.abs(k.d) > zone) return end('fail', '오랏줄이 허공을 갈랐다. 귀졸들이 돌아본다!');
+      if (!k.u.look.real) return end('fail', '빈 가마다! 휘장 안에는 아무도 없었다.');
+      ctx.sfx('success');
+      return end(Math.abs(k.d) <= zone * 0.45 ? 'great' : 'good', '오랏줄이 대왕의 가마 기둥을 휘감았다!');
+    }
+    function end(res, text) { ending = { t: 2.4, res }; say(text, 2.6); if (res === 'fail') ctx.sfx('alert'); }
+
+    ctx.onKey(k => { if (k === 'space') throwRope(); });
+    g.canvas.addEventListener('pointerdown', () => throwRope());
+    g.canvas.addEventListener('pointermove', e => { const r = g.canvas.getBoundingClientRect(); aim = (e.clientX - r.left) / r.width * BW; });
+
+    ctx.expose({ get shift() { return shift; }, units, looks, zone, throwRope, get rope() { return rope; }, ux, setShift(v) { shift = v; } });
 
     return ctx.loop(dt => {
-      t += dt;
-      cyT -= dt;
-      if (cyT <= 0) {
-        if (cycle === 'carry') { cycle = 'gap'; cyT = gapLen; ctx.sfx('gong'); }
-        else { cycle = 'carry'; cyT = 5 + Math.random() * 2; }
+      t += dt; msgT -= dt;
+      if (ending) { ending.t -= dt; draw(); return ending.t <= 0 ? ending.res : undefined; }
+      shift += SPEED * (ctx.easy ? 0.85 : 1) * dt;
+      for (const u of units) {
+        if (u.type === 'torch') {   // 가끔 돌아서서 횃불을 갈대숲 쪽으로 쳐든다
+          u.next -= dt;
+          if (u.next <= 0 && u.look === 0) { u.look = 0.01; u.dur = 1.8; }
+          if (u.look > 0) { u.dur -= dt; u.look = Math.min(1, u.look + dt * 3); if (u.dur <= 0) { u.look = 0; u.next = 4 + Math.random() * 3; } }
+        }
+        if (u.type === 'kago') {
+          u.flut -= dt; if (u.flut <= 0) { u.flut = 2.5 + Math.random() * 2.5; u.flutT = 0.9; }
+          if (u.flutT > 0) u.flutT -= dt;
+        }
       }
-      if (prog < 1) prog = Math.min(1, prog + dt / moveT);
-      inv -= dt;
-      const px = prog < 1 ? ROCKS[from] + (ROCKS[at] - ROCKS[from]) * prog : ROCKS[at];
-      const exposed = prog < 1;
-      const beams = GUARDS.map(b => b.base + Math.sin(t * b.w + b.ph) * b.amp);
-      if (exposed && inv <= 0 && t > 3 && !dash && beams.some(c => Math.abs(c - px) < 60 / (ctx.easy ? 1.4 : 1))) {
-        caught++; inv = 1.4; at = from; prog = 1; ctx.sfx('alert'); flashT = 0.4;
-        if (caught >= 2) { result = 'fail'; say('귀졸: 거기 누구냐! 매복이다!'); dash = 0.01; }
-        else say('귀졸: …방금 무언가 움직였나? (한 번 더 걸리면 들킨다)', 2);
-      }
-      if (dash) { dash += dt; if (dash > 1.3) return result; }
-      msgT -= dt;
-      flashT -= dt;
-      draw(px, exposed, beams);
+      if (rope) { rope.t += dt; if (rope.t >= 0.45) return void resolve(); }
+      if (shift > len + 10 && !rope) end('fail', '머뭇거리는 사이 행렬이 고개를 넘어가 버렸다.');
+      draw();
     });
 
-    function draw(px, exposed, beams) {
-      // 하늘과 고개
-      if (ready(art.bg)) { g.drawImage(art.bg, 0, 0, 1280, 720); g.fillStyle = 'rgba(14,12,10,.35)'; g.fillRect(0, 0, 1280, 674); }
-      else {
-        g.fillStyle = '#5a5146'; g.fillRect(0, 0, 1280, 674);
-        g.fillStyle = '#7a6d5c'; g.beginPath(); g.moveTo(0, 400); g.quadraticCurveTo(640, 250, 1280, 380); g.lineTo(1280, 674); g.lineTo(0, 674); g.fill();
-        g.fillStyle = '#9b8b72'; g.fillRect(0, GROUND, 1280, 134);
-      }
-      // 행렬과 가마
-      const lowered = cycle === 'gap';
-      const kx = 1110, ky = lowered ? 470 : 430 + Math.sin(performance.now() / 180) * 4;
-      const bearers = lowered ? [kx - 150, kx + 150] : [kx - 95, kx + 95];
-      if (!drawFit(g, art.kago, kx, ky + 30, 130)) {
-        g.fillStyle = '#6e1f18'; g.fillRect(kx - 70, ky - 80, 140, 100);
-        g.fillStyle = '#b08a3e'; g.fillRect(kx - 80, ky - 92, 160, 16); g.fillRect(kx - 110, ky + 10, 220, 8);
-      }
-      g.fillStyle = '#1d1a16';
-      for (const bx of bearers) {
-        // 교대 중에는 가마꾼이 가마 바깥을 보고 쉰다 (그림을 좌우로 뒤집음)
-        if (drawFit(g, art.bearer, bx, GROUND, 104, lowered && bx < kx)) continue;
-        g.beginPath(); g.arc(bx, GROUND - 60, 14, 0, 7); g.fill(); g.fillRect(bx - 10, GROUND - 48, 20, 48);
-      }
-      g.font = '18px "Nanum Myeongjo", serif'; g.fillStyle = '#efe6d2';
-      g.fillText(lowered ? '가마꾼 교대 중!' : '염라대왕의 가마', kx - 64, ky - 104);
-      // 귀졸과 횃불 빛
-      GUARDS.forEach((b, i) => {
-        if (!drawFit(g, art.guard, b.x, 360, 110)) {
-          g.fillStyle = '#2c2620'; g.beginPath(); g.arc(b.x, 300, 14, 0, 7); g.fill(); g.fillRect(b.x - 11, 312, 22, 46);
-          g.fillStyle = '#e8a33a'; g.beginPath(); g.arc(b.x + 16, 296, 7, 0, 7); g.fill();
+    // ---------- 그리기 ----------
+    function draw() {
+      // 하늘 · 산
+      for (let y = 0; y < 60; y++) { b.fillStyle = y < 14 ? C.skyR : C.sky; b.fillRect(0, y, BW, 1); }
+      b.fillStyle = C.hillL; for (let x = 0; x < BW; x++) { const h = 36 + Math.sin(x * 0.03) * 8 + Math.sin(x * 0.11) * 3; b.fillRect(x, h, 1, 70); }
+      b.fillStyle = C.hill; for (let x = 0; x < BW; x++) { const h = 58 + Math.sin(x * 0.05 + 2) * 6; b.fillRect(x, h, 1, 70); }
+      b.fillStyle = C.road; b.fillRect(0, ROAD - 8, BW, 14); b.fillStyle = C.roadD; b.fillRect(0, ROAD + 6, BW, 3);
+      for (let x = (-shift * 0) % 9; x < BW; x += 9) { b.fillStyle = C.roadD; b.fillRect(x, ROAD - 4 + (x % 3), 2, 1); }
+      // 바로 앞 자리 표시 (길가 돌 두 개)
+      b.fillStyle = C.paper; b.fillRect(ME - zone - 2, ROAD + 3, 2, 2); b.fillRect(ME + zone, ROAD + 3, 2, 2);
+
+      const lights = [];
+      // 행렬
+      for (const u of units) {
+        const x = Math.round(ux(u)); if (x < -60 || x > BW + 40) continue;
+        if (u.type === 'flag') { b.fillStyle = C.wood; b.fillRect(x + 6, ROAD - 40, 1, 40); b.fillStyle = C.red; b.fillRect(x + 7, ROAD - 40, 9, 12); b.drawImage(guardFr.l[Math.floor(t * 3) % 2], x, ROAD - 19); }
+        if (u.type === 'guard') { const bow = nearReal(u) ? 2 : 0; b.fillStyle = C.wood; b.fillRect(x + 1, ROAD - 30, 1, 28); b.fillStyle = C.paper; b.fillRect(x, ROAD - 32, 3, 2); b.drawImage(guardFr.l[Math.floor(t * 3) % 2], x, ROAD - 19 + bow); }
+        if (u.type === 'torch') {
+          const up = u.look > 0.3, fr = up ? guardFr.r[0] : guardFr.l[Math.floor(t * 3) % 2];
+          const tx = x + (up ? 9 : 2), ty = ROAD - (up ? 30 : 24);
+          b.drawImage(fr, x, ROAD - 19 + (nearReal(u) ? 2 : 0));
+          b.fillStyle = C.wood; b.fillRect(tx, ty, 1, 8);
+          u.fx = tx; u.fy = ty - 2;
+          lights.push(up ? { x: tx + 10, y: ty + 30, r: 80, i: 1.1, warm: 1, sq: 0.8 } : { x: tx, y: ty, r: 38, i: 1, warm: 1 });
         }
-        g.fillStyle = 'rgba(243,200,90,.28)';
-        g.beginPath(); g.moveTo(b.x + 16, 296); g.lineTo(beams[i] - 60, GROUND + 20); g.lineTo(beams[i] + 60, GROUND + 20); g.fill();
-        g.fillStyle = 'rgba(243,200,90,.55)'; g.fillRect(beams[i] - 60, GROUND, 120, 14);
-      });
-      // 바위
-      ROCKS.forEach((x, i) => {
-        if (!drawFit(g, art.rock, x, GROUND + 4, 104)) { g.fillStyle = '#3e3a35'; g.beginPath(); g.ellipse(x, GROUND - 40, 70, 58, 0, Math.PI, 0); g.fill(); g.fillRect(x - 70, GROUND - 40, 140, 40); }
-        if (i === ROCKS.length - 1) { g.fillStyle = '#efe6d2'; g.font = '15px "Nanum Myeongjo", serif'; g.fillText('마지막 바위', x - 38, GROUND + 30); }
-      });
-      // 강림
-      const y = dash ? GROUND - 40 - Math.sin(Math.min(1, dash) * Math.PI) * 60 : exposed ? GROUND - 46 : GROUND - 30;
-      const x = dash ? px + (1110 - px) * Math.min(1, dash / 0.8) : px;
-      g.globalAlpha = inv > 0 ? 0.5 + Math.sin(performance.now() / 50) * 0.3 : 1;
-      if (ready(art.me)) {
-        // 숨어 있을 때는 바위 뒤로 몸을 낮추고 흐리게, 움직이거나 뛰쳐나갈 때는 다 드러난다
-        if (!(exposed || dash)) g.globalAlpha *= 0.6;
-        const mh = exposed || dash ? 96 : 70;
-        drawFit(g, art.me, x, y + 26, mh);
-      } else {
-        g.fillStyle = exposed || dash ? '#2c3e5c' : 'rgba(44,62,92,.55)';
-        g.beginPath(); g.arc(x, y - 22, 12, 0, 7); g.fill(); g.fillRect(x - 10, y - 10, 20, 36);
+        if (u.type === 'kago') drawKago(u, x, lights);
       }
-      g.globalAlpha = 1;
-      if (flashT > 0) { g.fillStyle = 'rgba(168,56,42,.25)'; g.fillRect(0, 0, 1280, 674); }
-      // HUD
-      g.fillStyle = 'rgba(239,230,210,.92)'; g.fillRect(20, 20, 300, 50);
-      g.fillStyle = '#1d1a16'; g.font = '19px "Nanum Myeongjo", serif';
-      g.fillText(`걸린 횟수 ${'●'.repeat(caught)}${'○'.repeat(2 - caught)}  (두 번이면 들킨다)`, 32, 52);
-      if (hint) {
-        const total = cycle === 'carry' ? null : gapLen;
-        g.fillStyle = 'rgba(239,230,210,.92)'; g.fillRect(380, 610, 520, 44);
-        g.fillStyle = '#1d1a16'; g.fillText(cycle === 'carry' ? '교대까지' : '틈!', 392, 640);
-        g.fillStyle = '#b9ad94'; g.fillRect(480, 622, 400, 20);
-        g.fillStyle = cycle === 'carry' ? '#b08a3e' : '#4f7a3a';
-        g.fillRect(480, 622, 400 * (cycle === 'carry' ? 1 - Math.min(1, cyT / 7) : cyT / total), 20);
+      // 오랏줄
+      if (rope) {
+        const k = Math.min(1, rope.t / 0.45), sx = ME, sy = 150, ex = rope.x, ey = ROAD - 22;
+        b.fillStyle = C.gold;
+        for (let i = 0; i <= 20 * k; i++) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p), Math.round(sy + (ey - sy) * p - Math.sin(p * Math.PI) * 26), 1, 1); }
       }
-      if (msgT > 0) {
-        g.fillStyle = 'rgba(20,16,12,.85)'; g.fillRect(240, 90, 800, 50);
-        g.fillStyle = '#efe6d2'; g.font = '20px "Nanum Myeongjo", serif'; g.textAlign = 'center'; g.fillText(msg, 640, 122); g.textAlign = 'left';
+      // 앞쪽 갈대숲 + 강림
+      b.fillStyle = C.ink; b.fillRect(0, 134, BW, 34);
+      for (let x = 0; x < BW; x += 2) {
+        const sway = Math.round(Math.sin(t * 2 + x * 0.3) * 1.5), h = 14 + ((x * 37) % 11);
+        b.fillStyle = (x % 6) ? C.reed : C.reedL; b.fillRect(x + sway, 136 - h + 10, 1, h);
+        if (x % 8 === 0) { b.fillStyle = C.reedL; b.fillRect(x + sway - 1, 136 - h + 9, 3, 2); }
+      }
+      b.fillStyle = C.ink; b.fillRect(ME - 6, 138, 13, 2); b.fillRect(ME - 3, 135, 7, 3);   // 갓
+      b.fillStyle = '#1c1a28'; b.fillRect(ME - 4, 140, 9, 8);
+      lights.push({ x: 300, y: 10, r: 140, i: 0.12, warm: 0 });   // 달빛
+      lightPass(b, BW, BH, lights, lut, 0.3);
+      // 불꽃 · 문양 (빛 위에)
+      for (const u of units) if (u.type === 'torch' && u.fx != null && ux(u) > -40 && ux(u) < BW + 20) { b.fillStyle = C.flame; b.fillRect(u.fx - 1, u.fy - 1, 3, 3); b.fillStyle = C.flameW; b.fillRect(u.fx, u.fy - 2, 1, 2); }
+      for (const u of units) if (u.type === 'kago' && u.flutT > 0 && u.look.emblem) { const x = Math.round(ux(u)); b.fillStyle = C.gold; b.fillRect(x + 15, ROAD - 33, 3, 3); b.fillStyle = C.paper; b.fillRect(x + 21, ROAD - 33, 3, 3); }
+
+      g.drawImage(buf, 0, 0, BW * S, BH * S);
+      hud();
+    }
+    function nearReal(u) { return units.some(k => k.type === 'kago' && k.look.real && Math.abs(ux(k) + 20 - ux(u)) < 46) && Math.sin(t * 2.2 + u.off) > 0.2; }
+    function drawKago(u, x, lights) {
+      const l = u.look, n = l.bearers / 2, bob = Math.round(Math.sin(t * 6) * 0.6);
+      // 가마꾼 (앞 n · 뒤 n)
+      for (let i = 0; i < n; i++) { b.drawImage(bearerFr.l[Math.floor(t * 3 + i) % 2], x - 6 - i * 6, ROAD - 19); b.drawImage(bearerFr.l[Math.floor(t * 3 + i + 1) % 2], x + 30 + i * 6, ROAD - 19); }
+      b.fillStyle = C.wood; b.fillRect(x - 8 - (n - 1) * 6, ROAD - 14 + bob, 52 + (n - 1) * 12, 1);   // 가마채
+      // 가마 몸
+      const y0 = ROAD - 38 + bob;
+      b.fillStyle = C.redD; b.fillRect(x + 6, y0 + 6, 28, 20);
+      b.fillStyle = C.red; b.fillRect(x + 4, y0 + 2, 32, 4); b.fillRect(x + 2, y0 + 4, 36, 2);   // 지붕
+      b.fillStyle = C.gold; b.fillRect(x + 18, y0, 4, 2);
+      // 휘장: 펄럭이면 안이 보인다
+      if (u.flutT > 0) { b.fillStyle = C.ink; b.fillRect(x + 12, y0 + 8, 16, 12); }
+      else { b.fillStyle = C.paper; b.fillRect(x + 12, y0 + 8, 16, 14); b.fillStyle = '#7f6f68'; for (let i = 0; i < 16; i += 3) b.fillRect(x + 12 + i, y0 + 8, 1, 14); }
+      // 술
+      b.fillStyle = C.gold; b.fillRect(x + 3, y0 + 5, 2, 1); b.fillRect(x + 35, y0 + 5, 2, 1);   // 매듭
+      b.fillStyle = l.tassel === 'black' ? '#1c1a28' : C[l.tassel]; b.fillRect(x + 3, y0 + 6, 2, 8); b.fillRect(x + 35, y0 + 6, 2, 8);
+      lights.push({ x: x + 20, y: y0 + 12, r: 30, i: 0.6, warm: 1 });   // 가마 등롱
+    }
+
+    function hud() {
+      // 횃불이 갈대숲을 비추는 중
+      const watched = units.some(u => u.type === 'torch' && u.look > 0.3 && Math.abs(ux(u) - ME) < 90);
+      if (!ending) {
+        g.font = font(19); g.textAlign = 'center';
+        g.fillStyle = watched ? '#b23a26' : '#7f6f68';
+        g.fillText(watched ? '횃불이 갈대숲을 비춘다 — 기다려라' : rope ? '' : '[Space · 클릭] 오랏줄 (한 번)', 640, 652);
+        g.textAlign = 'left';
+      }
+      // 살필 것
+      g.fillStyle = 'rgba(7,6,10,.78)'; g.fillRect(20, 20, 400, hint ? 122 : 100);
+      g.fillStyle = '#f0b358'; g.font = font(16); g.fillText('대왕의 가마는', 36, 46);
+      g.fillStyle = '#ece4d0'; g.font = font(15);
+      ['귀졸이 고개를 숙인다', '가마꾼이 여섯', '휘장 사이로 일월 문양', ...(hint ? ['검은 술 (이원사자의 귀띔)'] : [])].forEach((s, i) => g.fillText('· ' + s, 36, 72 + i * 22));
+      if (msgT > 0 && msg) {
+        g.font = font(20); const w = g.measureText(msg).width + 50;
+        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 160, w, 44);
+        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 189); g.textAlign = 'left';
       }
     }
   }

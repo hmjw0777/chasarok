@@ -128,7 +128,7 @@ export const market = {
     const nodes = buildGraph();
     const nodeAt = (x, y) => nodes.findIndex(n => n.x === x && n.y === y);
 
-    const wis = ctx.stat('wisdom');
+    const wis = ctx.stat('wis');
     const R = (12 + wis * 0.4) * (ctx.easy ? 1.3 : 1);     // 눈이 닿는 폭 (판 도트)
     const heard = ctx.persist.heard ||= [false, false, false];
     let pi = ctx.persist.phase || 0, P;

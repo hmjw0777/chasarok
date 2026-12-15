@@ -68,7 +68,7 @@ export const registry = {
 
     const knowYear = ctx.has({ clue: 'C13' }), vagueYear = !knowYear && ctx.has({ clue: 'C07' });
     const knowMark = ctx.has({ clue: 'C04' });
-    const T = (80 + ctx.stat('wisdom') * 1.5) * (ctx.easy ? 1.3 : 1);   // 초 한 자루
+    const T = (80 + ctx.stat('wis') * 1.5) * (ctx.easy ? 1.3 : 1);   // 초 한 자루
     const checked = ctx.persist.checked ||= [];
     const order = ctx.persist.order ||= shuffle([...PLACES.keys()]);
     const shelves = order.map((pi, k) => ({ x: COLS[k % 4], y: ROWS[Math.floor(k / 4)], pi, place: PLACES[pi][0], years: PLACES[pi][1], target: pi === TARGET }));
