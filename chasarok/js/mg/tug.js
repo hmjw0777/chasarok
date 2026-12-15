@@ -100,16 +100,23 @@ export const tug = {
           }
           [move, actDur, tellDur] = next;
           phase = 'tell'; phT = tellDur * ctx.ease;
-        } else if (phase === 'tell') { phase = 'act'; phT = actDur; ctx.sfx(move === 'heave' ? 'drum' : move === 'twist' ? 'whoosh' : 'tick'); }
+        } else if (phase === 'tell') {
+          phase = 'act'; phT = actDur; ctx.sfx(move === 'heave' ? 'drum' : move === 'twist' ? 'whoosh' : 'tick');
+          // 몸짓이 시작되는 순간 줄이 확 당겨지거나(젖히기) 확 늦춰진다(숨 고르기): 예고를 보고 미리 손을 써야 한다
+          if (move === 'heave') T += finale ? 28 : 22;
+          if (move === 'breathe') T -= 18;
+        }
         else { phase = 'rest'; move = 'none'; phT = queue.length ? 0.05 : [2.2, 1.6, 1.1][stage] * (0.8 + Math.random() * 0.4); }
       }
 
       // 팽팽함 (낚시 릴처럼): 누르면 오르고 떼면 내려간다. 가만히 두면 어느 쪽으로든 흘러가니 늘 조절해야 한다.
       //  쉬는 동안에도 염라는 줄을 살살 당기고 늦춘다(흔들림) — 단계가 오를수록 크다.
-      let F = (Math.sin(t * 1.3) + Math.sin(t * 2.9 + 1) * 0.6) * [7, 12, 17][stage];
+      //  어떤 몸짓에도 '가만히 두면 멈추는' 자리가 없게 한다 (누르든 떼든 바늘은 늘 움직인다)
+      const drift = (Math.sin(t * 1.3) + Math.sin(t * 2.9 + 1) * 0.6) * [7, 12, 17][stage];
+      let F = drift;
       if (phase === 'act') {
-        if (move === 'heave') F = 34 + (finale ? 10 : 0);     // 감으면 빨리 터지고, 놓아 주면 천천히 내려간다
-        if (move === 'breathe') F = -32;                     // 놓아 두면 금방 처진다: 감아야 한다
+        if (move === 'heave') F = 20 + (finale ? 6 : 0) + drift * 0.5;   // 감으면 금방 빨간 칸, 놓으면 천천히 처진다 → 살짝살짝 감는다
+        if (move === 'breathe') F = -20 + drift * 0.5;                   // 놓으면 금방 처진다 → 거의 감고 있되 가끔 놓는다
         if (move === 'twist') F = Math.sin(t * 2 * Math.PI / 1.3) * 48;
       }
       T += ((holding() ? 46 : -40) + F) * dt;
