@@ -24,18 +24,19 @@ const LINES = [
 // 구역: 길이 · 옥단 걸음 · 고개 돌리기 예고 시간 · 물자국 마르는 시간 · 갈림길 방향
 // 일(사건)은 옥단이 그 거리에 닿으면 일어난다: look 돌아보기 · fake 돌아보는 척 · pause 물허벅 고쳐 메기 · mutter 혼잣말
 const ZONES = [
-  { name: '돌담 골목', len: 62, speed: 1.05, tell: 1.25, dry: 16, fork: 1, hint: true, lamps: [[16, -1], [33, 1], [50, -1]],
-    covers: [[7, 1, 'straw'], [14, -1, 'stone'], [21, 1, 'jar'], [28, -1, 'straw'], [35, 1, 'stone'], [42, -1, 'straw'], [49, 1, 'jar'], [56, -1, 'straw']],
+  // 혼잣말(단서)은 구역의 마지막 고비다: 들은 뒤엔 곧 갈림길·연못이 나온다. 2·3구역은 듣는 도중에도 돌아본다.
+  { name: '돌담 골목', len: 36, speed: 1.05, tell: 1.25, dry: 16, fork: 1, hint: true, lamps: [[14, -1], [27, 1]],
+    covers: [[6, 1, 'straw'], [12, -1, 'stone'], [18, 1, 'jar'], [24, -1, 'straw'], [29, 1, 'stone'], [33, -1, 'straw']],
     dogs: [],
-    events: [[10, 'look'], [19, 'mutter', 0], [27, 'look'], [36, 'pause'], [44, 'look'], [53, 'look']] },
-  { name: '개 있는 마을', len: 70, speed: 1.1, tell: 0.95, dry: 11, fork: -1, lamps: [[9, 1], [26, -1], [44, 1], [61, -1]],
-    covers: [[6, -1, 'straw'], [13, 1, 'jar'], [20, -1, 'stone'], [27, 1, 'straw'], [34, -1, 'jar'], [41, 1, 'straw'], [48, -1, 'stone'], [55, 1, 'straw'], [62, -1, 'jar']],
-    dogs: [[11, 1], [31, -1], [52, 1]],
-    events: [[9, 'look'], [18, 'pause'], [24, 'mutter', 1], [29, 'fake'], [38, 'look'], [46, 'look'], [58, 'fake'], [63, 'look']] },
-  { name: '장터 길', len: 76, speed: 1.2, tell: 0.75, dry: 8, end: true, crowd: true, lamps: [[17, -1], [45, -1]],
-    covers: [[6, 1, 'stall'], [13, -1, 'straw'], [20, 1, 'stall'], [27, -1, 'jar'], [34, 1, 'stall'], [41, -1, 'straw'], [48, 1, 'stall'], [55, -1, 'jar'], [62, 1, 'stall'], [69, -1, 'straw']],
-    dogs: [[24, -1]],
-    events: [[8, 'look'], [15, 'fake'], [22, 'look'], [30, 'pause'], [36, 'mutter', 2], [44, 'fake'], [50, 'look'], [57, 'fake'], [61, 'look'], [70, 'look']] }
+    events: [[9, 'look'], [17, 'look'], [22, 'pause'], [27, 'mutter', 0]] },
+  { name: '개 있는 마을', len: 37, speed: 1.1, tell: 0.95, dry: 11, fork: -1, lamps: [[8, 1], [20, -1], [33, 1]],
+    covers: [[5, -1, 'straw'], [10, 1, 'jar'], [15, -1, 'stone'], [20, 1, 'straw'], [25, -1, 'jar'], [30, 1, 'straw'], [35, -1, 'stone']],
+    dogs: [[9, 1], [22, -1]],
+    events: [[8, 'look'], [13, 'pause'], [17, 'fake'], [21, 'look'], [29, 'mutter', 1], [32, 'look']] },
+  { name: '장터 길', len: 48, speed: 1.2, tell: 0.75, dry: 8, end: true, crowd: true, lamps: [[12, -1], [33, -1]],
+    covers: [[5, 1, 'stall'], [10, -1, 'straw'], [15, 1, 'stall'], [20, -1, 'jar'], [25, 1, 'stall'], [30, -1, 'straw'], [35, 1, 'stall'], [40, -1, 'jar'], [44, 1, 'stall']],
+    dogs: [[18, -1]],
+    events: [[7, 'look'], [12, 'fake'], [17, 'look'], [22, 'pause'], [27, 'fake'], [31, 'look'], [37, 'mutter', 2], [39, 'fake'], [41.5, 'look']] }
 ];
 
 // ---- 도트 그림 ----
