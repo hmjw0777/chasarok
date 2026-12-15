@@ -74,17 +74,37 @@ function showGallery() {
   const seen = gallery();
   const o = $('#ending');
   const rw = data.config.rewards || {};
-  const rewardLine = id => rw[id] ? `<p class="g-reward">${seen.includes(id) ? '보상' : '해금 보상'}: <b>${esc(rw[id].name)}</b> — ${esc(rw[id].desc)}</p>` : '';
-  const items = Object.entries(data.endings).map(([id, e]) => seen.includes(id)
-    ? `<div class="g"><h4>${esc(e.title)}</h4><p>${esc(e.summary)}</p>${rewardLine(id)}</div>`
-    : `<div class="g locked"><h4>??? </h4><p>조건: ${esc(e.condition)}</p>${rewardLine(id)}</div>`).join('');
+  const ids = Object.keys(data.endings);
+  // 본 엔딩은 그림과 제목, 못 본 엔딩은 회색 바탕에 물음표만 (제목·조건·보상 모두 가려 스포일러를 막는다)
+  const items = ids.map(id => {
+    const e = data.endings[id];
+    return seen.includes(id)
+      ? `<button class="g open" type="button" data-id="${id}"><div class="g-pic"></div><h4>${esc(e.title)}</h4></button>`
+      : `<div class="g locked"><div class="g-pic">?</div><h4>???</h4></div>`;
+  }).join('');
   o.innerHTML = `
-    <div class="sheet">
-      <h2>엔딩 도감 (${seen.filter(id => data.endings[id]).length} / ${Object.keys(data.endings).length})</h2>
+    <div class="sheet gal-sheet">
+      <h2>엔딩 도감 (${seen.filter(id => data.endings[id]).length} / ${ids.length})</h2>
       <div class="gallery">${items}</div>
-      <div class="nb-foot"><button class="btn" type="button">닫기</button></div>
-    </div>`;
-  o.querySelector('button').onclick = () => show(o, false);
+      <div class="nb-foot"><button class="btn g-close" type="button">닫기</button></div>
+    </div>
+    <div class="g-view" hidden></div>`;
+  o.querySelectorAll('.g.open').forEach(card => setImage(card.querySelector('.g-pic'), data.endings[card.dataset.id].image));
+  const view = o.querySelector('.g-view');
+  // 크게 보기: 그림, 제목, 요약, 2회차 보상
+  const openView = id => {
+    const e = data.endings[id];
+    view.innerHTML = `<div class="gv-pic"></div>
+      <div class="gv-text"><h3>${esc(e.title)}</h3><p>${esc(e.summary)}</p>${rw[id] ? `<p class="g-reward">보상: <b>${esc(rw[id].name)}</b> — ${esc(rw[id].desc)}</p>` : ''}
+      <button class="btn" type="button">돌아가기</button></div>`;
+    setImage(view.querySelector('.gv-pic'), e.image);
+    view.querySelector('button').onclick = ev => { ev.stopPropagation(); show(view, false); };
+    view.onclick = () => show(view, false);
+    show(view);
+    sfx('brush');
+  };
+  o.querySelectorAll('.g.open').forEach(card => { card.onclick = () => openView(card.dataset.id); });
+  o.querySelector('.g-close').onclick = () => show(o, false);
   show(o);
 }
 
