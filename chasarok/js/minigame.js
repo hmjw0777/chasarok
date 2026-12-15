@@ -143,7 +143,7 @@ function playOnce(game, scene, panel, persist, retried) {
         let last = performance.now();
         const tick = now => {
           if (ctx.dead || sid !== session.id) return res(undefined);
-          const dt = Math.min(0.05, (now - last) / 1000);
+          const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // 첫 프레임 시각이 시작 시각보다 이를 수 있어 음수를 막는다
           last = now;
           if (!ctx.paused) {
             ctx.elapsed += dt;

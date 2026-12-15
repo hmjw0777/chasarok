@@ -215,7 +215,7 @@ export const ambush = {
       g.fillStyle = '#2a2838'; g.fillRect(80, 618, 340, 20);
       g.fillStyle = '#f0b358'; g.fillRect(80, 618, 340 * pow, 20);
       if (ghosts.length) { g.fillStyle = '#7f6f68'; g.font = font(13); g.fillText('점선 = 지난 줄', 330, 594); }
-      if (!shot && !ending) { g.font = font(14); g.fillStyle = '#c8c1c4'; g.fillText(charging ? '떼면 던진다' : 'Space 를 누르고 있기', 210, 594); }
+      if (!shot && !ending) { g.font = font(14); g.fillStyle = '#c8c1c4'; g.fillText(charging ? '떼면 던진다' : 'Space 를 누르고 있다가 떼기', 80, 652); }
       if (msgT > 0 && msg) {
         g.font = font(20); const w = g.measureText(msg).width + 50;
         g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 120, w, 44);
