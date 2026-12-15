@@ -19,10 +19,9 @@ export const ambush = {
     title: '행차 매복',
     desc: '고갯길 위 갈대숲. 염라대왕의 행렬이 발아래로 지나간다.',
     how: [
-      '가마가 셋 지나간다. 대왕은 하나에만 타고 있다. 행렬을 지켜보며 가려내라.',
-      '귀졸이 고개를 숙이는 가마 · 가마꾼이 여섯인 가마 · 휘장이 펄럭일 때 일월 문양이 비치는 가마.',
-      '오랏줄은 한 번뿐이다. 고른 가마가 바로 앞(표시한 자리)에 왔을 때 Space 나 클릭으로 던진다.',
-      '횃불이 갈대숲 쪽을 비추는 동안 던지면 들킨다. 등을 돌린 때를 노려라.'
+      '가마 셋(가 · 나 · 다) 중 하나에 대왕이 탔다. 위쪽 ‘가마 장부’에 본 것이 저절로 적힌다.',
+      '칸이 모두 ●로 찬 가마가 대왕의 가마다. 그 가마가 강림 바로 앞에 오면 Space(또는 클릭)로 오랏줄을 던진다. 기회는 한 번.',
+      '화면 아래가 붉게 “횃불이 비춘다”일 때 던지면 들킨다. 꺼지면 던진다.'
     ],
     keys: [['Space · 클릭', '오랏줄 던지기 (한 번)']],
     grade: '대왕의 가마가 한가운데 왔을 때 들키지 않고 던지면 대성공 · 대왕의 가마에 던지면 성공'
@@ -53,7 +52,7 @@ export const ambush = {
     const add = (type, off, extra = {}) => units.push({ type, off, ...extra });
     add('flag', 0); add('torch', 18); add('guard', 34);
     let off = 58;
-    looks.forEach((l, i) => { add('kago', off, { look: l, flut: 2 + Math.random() * 3, bow: 0 }); off += l.bearers === 6 ? 62 : 52; add('torch', off, { ph: i * 2.1 }); add('guard', off + 16); off += 40; });
+    looks.forEach((l, i) => { add('kago', off, { look: l, flut: 2 + Math.random() * 3, name: '가나다'[i], seen: { bow: null, six: null, emblem: null, black: null }, onT: 0 }); off += l.bearers === 6 ? 62 : 52; add('torch', off, { ph: i * 2.1 }); add('guard', off + 16); off += 40; });
     add('torch', off, { ph: 5 }); add('guard', off + 16);
     const len = off + 30;
     let shift = -BW + 60, t = 0, rope = null, ending = null, msg = '', msgT = 0, aim = null;
@@ -98,6 +97,17 @@ export const ambush = {
         if (u.type === 'kago') {
           u.flut -= dt; if (u.flut <= 0) { u.flut = 2.5 + Math.random() * 2.5; u.flutT = 0.9; }
           if (u.flutT > 0) u.flutT -= dt;
+          // 가마 장부: 화면에 보이는 동안 본 것을 적는다 (● 맞다 · ✕ 아니다)
+          const x = ux(u), on = x > 0 && x < BW - 40;
+          if (on) {
+            u.onT += dt;
+            const sn = u.seen, l = u.look;
+            if (sn.six === null) sn.six = l.bearers === 6;
+            if (hint && sn.black === null) sn.black = l.tassel === 'black';
+            if (u.flutT > 0.3 && !sn.emblem) sn.emblem = l.emblem;
+            if (l.real && !sn.bow && units.some(gd => (gd.type === 'guard' || gd.type === 'torch') && nearReal(gd) && ux(gd) > 0 && ux(gd) < BW)) sn.bow = true;
+            if (!l.real && u.onT > 6) sn.bow = false;
+          }
         }
       }
       if (rope) { rope.t += dt; if (rope.t >= 0.45) return void resolve(); }
@@ -138,6 +148,9 @@ export const ambush = {
         b.fillStyle = C.gold;
         for (let i = 0; i <= 20 * k; i++) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p), Math.round(sy + (ey - sy) * p - Math.sin(p * Math.PI) * 26), 1, 1); }
       }
+      // 바로 앞에 온 가마 밑에 금빛 표시
+      const inZone = units.find(u => u.type === 'kago' && Math.abs(ux(u) + 20 - ME) <= zone);
+      if (inZone && !rope) { const x = Math.round(ux(inZone)); b.fillStyle = C.gold; b.fillRect(x + 2, ROAD + 2, 36, 1); b.fillRect(x + 2, ROAD - 1, 1, 3); b.fillRect(x + 37, ROAD - 1, 1, 3); }
       // 앞쪽 갈대숲 + 강림
       b.fillStyle = C.ink; b.fillRect(0, 134, BW, 34);
       for (let x = 0; x < BW; x += 2) {
@@ -177,23 +190,39 @@ export const ambush = {
     }
 
     function hud() {
-      // 횃불이 갈대숲을 비추는 중
       const watched = units.some(u => u.type === 'torch' && u.look > 0.3 && Math.abs(ux(u) - ME) < 90);
-      if (!ending) {
-        g.font = font(19); g.textAlign = 'center';
-        g.fillStyle = watched ? '#b23a26' : '#7f6f68';
-        g.fillText(watched ? '횃불이 갈대숲을 비춘다 — 기다려라' : rope ? '' : '[Space · 클릭] 오랏줄 (한 번)', 640, 652);
-        g.textAlign = 'left';
+      const kagos = units.filter(u => u.type === 'kago');
+      // 가마 이름표 (가마 위)
+      g.font = font(20); g.textAlign = 'center';
+      for (const u of kagos) { const x = (ux(u) + 20) * S; if (x < -40 || x > 1320) continue; g.fillStyle = 'rgba(236,228,208,.92)'; g.fillRect(x - 16, (ROAD - 50) * S - 22, 32, 30); g.fillStyle = '#1c1a28'; g.fillText(u.name, x, (ROAD - 50) * S); }
+      g.textAlign = 'left';
+      // 가마 장부: 가마마다 본 것
+      const rows = [['bow', '귀졸이 고개 숙임'], ['six', '가마꾼 여섯'], ['emblem', '휘장 속 일월 문양'], ...(hint ? [['black', '검은 술']] : [])];
+      kagos.forEach((u, i) => {
+        const x0 = 20 + i * 300, h = 44 + rows.length * 24, full = rows.every(([k]) => u.seen[k] === true);
+        g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(x0, 16, 288, h);
+        if (full) { g.strokeStyle = '#f0b358'; g.lineWidth = 3; g.strokeRect(x0 + 1.5, 17.5, 285, h - 3); }
+        g.fillStyle = full ? '#f0b358' : '#ece4d0'; g.font = font(18); g.fillText(`가마 「${u.name}」` + (full ? ' — 대왕이다!' : ''), x0 + 14, 42);
+        g.font = font(15);
+        rows.forEach(([k, label], j) => {
+          const v = u.seen[k], y = 68 + j * 24;
+          g.fillStyle = v === true ? '#f0b358' : v === false ? '#7f6f68' : '#4f5f8a'; g.fillText(v === true ? '●' : v === false ? '✕' : '?', x0 + 16, y);
+          g.fillStyle = v === false ? '#7f6f68' : '#ece4d0'; g.fillText(label, x0 + 40, y);
+        });
+      });
+      // 아래: 지금 던질 수 있나
+      if (!ending && !rope) {
+        const inZone = kagos.find(u => Math.abs(ux(u) + 20 - ME) <= zone);
+        const text = watched ? '횃불이 갈대숲을 비춘다 — 지금 던지면 들킨다!' : inZone ? `지금 던지면 가마 「${inZone.name}」 — [Space · 클릭]` : '가마가 바로 앞(금빛 표시)에 오기를 기다려라';
+        g.font = font(20); const w = g.measureText(text).width + 50;
+        g.fillStyle = watched ? 'rgba(178,58,38,.92)' : inZone ? 'rgba(127,54,27,.92)' : 'rgba(7,6,10,.7)';
+        g.fillRect(640 - w / 2, 616, w, 42);
+        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(text, 640, 644); g.textAlign = 'left';
       }
-      // 살필 것
-      g.fillStyle = 'rgba(7,6,10,.78)'; g.fillRect(20, 20, 400, hint ? 122 : 100);
-      g.fillStyle = '#f0b358'; g.font = font(16); g.fillText('대왕의 가마는', 36, 46);
-      g.fillStyle = '#ece4d0'; g.font = font(15);
-      ['귀졸이 고개를 숙인다', '가마꾼이 여섯', '휘장 사이로 일월 문양', ...(hint ? ['검은 술 (이원사자의 귀띔)'] : [])].forEach((s, i) => g.fillText('· ' + s, 36, 72 + i * 22));
       if (msgT > 0 && msg) {
         g.font = font(20); const w = g.measureText(msg).width + 50;
-        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 160, w, 44);
-        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 189); g.textAlign = 'left';
+        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 190, w, 44);
+        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 219); g.textAlign = 'left';
       }
     }
   }
