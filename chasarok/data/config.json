@@ -265,7 +265,9 @@
     "enemy": "assets/enemy/",
     "end": "assets/ending/",
     "mg": "assets/mg/",
-    "fx": "assets/fx/"
+    "fx": "assets/fx/",
+    "ui": "assets/ui/",
+    "map": "assets/ui/"
   },
   "fxTextures": [],
   "side": {
