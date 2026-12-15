@@ -1,5 +1,7 @@
 // ③ 옥단 미행 (밤 · 도트 · 1인칭): 강림의 눈으로, 등불을 든 옥단의 뒤를 밟는다
 // 빛이 판을 만든다: 옥단의 등불과 집집의 창불만 밝고 나머지는 어둠. 옥단이 돌아보기 직전 등불이 먼저 흔들린다.
+// 규칙은 '무궁화 꽃이 피었습니다': Space 를 누르면 걷고 떼면 멈춘다. 돌아볼 때 움직이거나 등불 빛 안에 서 있으면 들킨다.
+// 짚단·돌하르방 곁에서 멈추면 빛 안이어도 숨는다.
 // 거리 띠 하나가 판의 중심이다: 너무 붙으면 들키고, 너무 떨어지면 놓치고, 알맞게 붙으면 혼잣말이 들린다.
 import { makeCanvas, banner } from '../minigame.js';
 import { PAL, sprite, flipped, checker, paletteLUT, lightPass, snapScale } from './pixel.js';
@@ -11,7 +13,7 @@ const f = z => 2 / (z + 2);                    // 원근: 거리 z(걸음 m) →
 const yB = z => HZ + 110 * f(z);               // 땅에 닿는 높이
 
 // ---- 거리 띠 (m) ----
-const NEAR = 2.6, LISTEN = 6, SAFE = 13, LOST = 20;
+const NEAR = 2.6, LIGHT = 4.5, LISTEN = 6.5, SAFE = 13, LOST = 20;   // LIGHT: 돌아볼 때 들어 올린 등불이 닿는 거리
 
 const LINES = [
   '마님은 요새 밤마다 연못 쪽 창을 꼭 닫으라 하셔…',
@@ -107,6 +109,16 @@ const DOG = [
   '..kyyyyyyyyk..',
   '..kyk.kyk.kyk.',
   '..kk..kk..kk..'];
+const DOG_DOWN = [   // 엎드려 자는 개
+  '..............',
+  '..............',
+  '..............',
+  '..............',
+  '.kk..kkkkkkk..',
+  'kyykkyyyyyyyk.',
+  'kkkyyyyyyyyykk',
+  'kyyyyyyyyyyyyk',
+  '.kkkkkkkkkkkk.'];
 const COVER = {
   straw: { s: 2.2, rows: [
     '......tttttt......',
@@ -173,11 +185,11 @@ export const stealth = {
     title: '옥단 미행',
     desc: '물허벅을 진 옥단의 뒤를, 강림의 눈으로 밟는다.',
     how: [
-      'Space 를 누르고 있으면 걷는다. 너무 붙으면 들키고, 너무 떨어지면 놓친다.',
-      '옥단이 걸음을 늦추며 고개를 돌리려 하면, 곁의 짚단·돌하르방 뒤로 S 를 눌러 숨는다.',
-      '가까이 붙을수록 옥단의 혼잣말이 들린다. 갈림길에서는 물허벅에서 떨어진 물자국을 보라.'
+      '무궁화 꽃이 피었습니다: Space 를 누르고 있으면 걷고, 떼면 멈춘다.',
+      '옥단의 등불이 흔들리면 곧 돌아본다. 그때 움직이고 있거나 등불 빛 안에 서 있으면 들킨다. 짚단·돌하르방 곁에서 멈추면 빛 안이어도 숨는다.',
+      '가까이 붙을수록 혼잣말이 들린다. 개는 고개를 들었을 때 지나가면 짖는다. 갈림길에서는 물자국을 보라.'
     ],
-    keys: [['Space', '걷기'], ['Shift', '살금 걷기'], ['S', '숨기 · 나오기'], ['← →', '갈림길']],
+    keys: [['Space (누르고 있기)', '걷기 · 떼면 멈춤'], ['← →', '갈림길']],
     grade: '혼잣말을 두 번 이상 엿듣고 크게 의심받지 않으면 대성공 · 들키지 않고 연못에 닿으면 성공'
   }),
 
@@ -195,14 +207,14 @@ export const stealth = {
 
     const OK = { walk: [okSprite('back', 'a'), okSprite('back', 'b'), okSprite('back', 'a'), okSprite('back', 'c')],
       tell: okSprite('tell', 'a'), look: okSprite('look', 'a'), pause: okSprite('back', 'a') };
-    const dogL = sprite(DOG), dogR = flipped(dogL);
+    const dogL = sprite(DOG), dogR = flipped(dogL), dogDL = sprite(DOG_DOWN), dogDR = flipped(dogDL);
     const covers = Object.fromEntries(Object.entries(COVER).map(([k, v]) => [k, { img: sprite(v.rows), s: v.s }]));
     const person = sprite(PERSON);
     const bg = paintBackdrop();
 
     const heard = ctx.persist.heard ||= [false, false, false];
     let zi = ctx.persist.zone || 0, Z;
-    let p, q, ok, drops, dogs, crowd, evI, mutter, fork, hidden, crouch, lostT, sus = 0, peak = ctx.persist.peak || 0;
+    let p, q, ok, drops, dogs, crowd, evI, mutter, fork, hidden = false, moving = false, lostT, sus = 0, peak = ctx.persist.peak || 0, lightHint = false;
     let zoneT, stepT = 0, heartT = 0, shake = 0, msg = '', msgT = 0, wipe = 0, ending = null, hintShown = !ZONES[zi].hint;
     const tellTime = () => (Z.tell + 0.04 * ctx.stat('wis')) * ctx.ease;
 
@@ -212,26 +224,21 @@ export const stealth = {
       p = 0; q = d;
       ok = { st: 'walk', t: 0, lat: 0, walked: 0, gone: false };
       drops = (drops || []).filter(dr => dr.next).map(dr => ({ ...dr, s: dr.s - dr.next, next: 0 }));
-      dogs = Z.dogs.map(([s, side]) => ({ s, side, barked: false }));
+      dogs = Z.dogs.map(([s, side], i) => ({ s, side, barked: false, up: false, t: 2 + i * 1.3 }));
       crowd = [];
       evI = Z.events.findIndex(e => e[0] > q + 3); if (evI < 0) evI = Z.events.length;   // 구역에 들어서자마자 돌아보지는 않는다
-      mutter = null; hidden = false; crouch = false; lostT = 0; zoneT = 0; msgT = 0;
+      mutter = null; hidden = false; lostT = 0; zoneT = 0; msgT = 0;
       fork = Z.fork ? { s: Z.len, side: Z.fork, pending: false, lock: 0 } : null;
       banner(ctx.root, `${i + 1} / 3 · ${Z.name}`, 1400);
     }
     setupZone(zi);
 
     const say = (t, s = 2) => { msg = t; msgT = s; };
-    const nearCover = () => Z.covers.find(([s]) => s - p > -1.2 && s - p < 2.2);
+    const nearCover = () => Z.covers.find(([s]) => s - p > -0.9 && s - p < 1.3);   // 곁에서 멈추면 숨는 자리
 
     ctx.onKey(k => {
       if (ending) return;
       if (fork?.pending && !fork.lock && (k === 'left' || k === 'right')) return chooseFork(k === 'left' ? -1 : 1);
-      if (k === 'down') {
-        if (hidden || crouch) { hidden = crouch = false; return; }
-        if (nearCover()) { hidden = true; ctx.sfx('brush'); }
-        else { crouch = true; say('숨을 곳이 없다. 담에 바짝 붙는다.', 1.4); }
-      } else if ((k === 'space' || k === 'up') && (hidden || crouch)) { hidden = crouch = false; }
     });
 
     function chooseFork(side) {
@@ -249,24 +256,27 @@ export const stealth = {
     }
 
     ctx.expose({ get p() { return p; }, get q() { return q; }, get ok() { return ok; }, get sus() { return sus; }, get zone() { return zi; },
-      get fork() { return fork; }, get hidden() { return hidden; }, heard, setD(v) { q = p + v; }, jump(v) { p = v; q = v + 5; evI = Z.events.findIndex(e => e[0] > q); if (evI < 0) evI = Z.events.length; }, setSus(v) { sus = v; } });
+      get fork() { return fork; }, get hidden() { return hidden; }, heard, setD(v) { q = p + v; }, follow(v) { p = q - v; }, jump(v) { p = v; q = v + 5; evI = Z.events.findIndex(e => e[0] > q); if (evI < 0) evI = Z.events.length; }, setSus(v) { sus = v; } });
 
     return ctx.loop(dt => {
       if (ending) { ending.t -= dt; draw(); return ending.t <= 0 ? ending.res : undefined; }
       zoneT += dt; msgT -= dt; wipe = Math.max(0, wipe - dt * 2.2); shake = Math.max(0, shake - dt * 8);
 
       // ---- 강림 ----
-      const k = ctx.keys, quiet = k.has('shift');
-      let moving = false;
+      const k = ctx.keys;
+      moving = false;
       if (fork?.pending) {
         if (fork.lock) { fork.lock = Math.max(0, fork.lock - dt); if (!fork.lock) nextZone(); }
-      } else if (!hidden && !crouch && (k.has('space') || k.has('up'))) {
+      } else if (k.has('space') || k.has('up')) {
         moving = true;
-        p += Z.speed * (quiet ? 0.8 : 1.55) * dt;
+        p += Z.speed * 1.55 * dt;
         if (q - p < 0.9) p = q - 0.9;
         stepT -= dt;
-        if (stepT <= 0) { stepT = quiet ? 0.7 : 0.42; if (!quiet) ctx.sfx('step'); }
+        if (stepT <= 0) { stepT = 0.42; ctx.sfx('step'); }
       }
+      const wasHidden = hidden;
+      hidden = !moving && !fork?.pending && !!nearCover();   // 짚단 곁에서 멈추면 숨는다
+      if (hidden && !wasHidden) ctx.sfx('brush');
       if (fork && !fork.pending && p >= fork.s - 1.3) { fork.pending = true; say('어느 쪽으로 갔을까?  ← 왼쪽 · 오른쪽 →', 30); }
 
       // ---- 옥단 ----
@@ -288,7 +298,7 @@ export const stealth = {
         const [, type, li] = Z.events[evI++];
         if (type === 'look' || type === 'fake') {
           ok.st = 'tell'; ok.t = tellTime(); ok.fake = type === 'fake';
-          if (!hintShown) { hintShown = true; say('옥단이 걸음을 늦추며 고개를 돌린다! S 로 숨어라!', 2.2); }
+          if (!hintShown) { hintShown = true; say('등불이 흔들린다! Space 를 떼고 멈춰라!', 2.2); }
         } else if (type === 'pause') { ok.st = 'pause'; ok.t = 1.6; }
         else if (type === 'mutter') mutter = { i: li, t: 4.6, acc: 0 };
       }
@@ -305,13 +315,16 @@ export const stealth = {
       drops = drops.filter(dr => ctx.elapsed - dr.born < Z.dry && dr.s - p > -1);
 
       // 개: 살금 걷지 않고 지나가면 짖는다
+      // 개: 엎드려 자다가 가끔 고개를 든다. 고개를 든 동안 곁을 지나가면 짖는다
       for (const dg of dogs) {
         const z = dg.s - p;
-        if (!dg.barked && z < 2.4 && z > -0.6 && moving && !quiet) {
+        dg.t -= dt;
+        if (dg.t <= 0) { dg.up = !dg.up; dg.t = dg.up ? 1.6 * ctx.ease : 2.4 + Math.random() * 1.6; }
+        if (!dg.barked && dg.up && z < 2.4 && z > -0.6 && moving) {
           dg.barked = true; ctx.sfx('bark'); shake = 1; say('멍! 멍! 개가 짖는다!', 1.4);
           if (ok.st === 'walk') { ok.st = 'tell'; ok.t = 0.45 * ctx.ease; ok.fake = false; }
         }
-        if (!dg.barked && Z.hint !== true && z < 6 && z > 2.4 && msgT <= 0 && zi === 1 && dg === dogs[0]) say('개가 있다. Shift 를 누르고 살금살금.', 1.6);
+        if (!dg.barked && z < 6 && z > 2.4 && msgT <= 0 && zi === 1 && dg === dogs[0]) say('개가 고개를 들면 멈춰라. 엎드렸을 때 지나간다.', 1.6);
       }
       // 장터 사람들
       if (Z.crowd) {
@@ -322,13 +335,14 @@ export const stealth = {
 
       // ---- 의심 ----
       const d = q - p;
-      const seen = ok.st === 'look' && !hidden;
+      // 돌아볼 때: 움직이면 들킨다 · 멈춰도 등불 빛 안이면 들킨다 · 짚단 곁에서 멈추면 안전
+      const inLight = d < LIGHT && !hidden;
+      const seen = ok.st === 'look' && (moving || inLight);
       let gain = 0;
-      if (seen) gain += (d < LISTEN ? 95 : d < SAFE ? 60 : 35) * (crouch ? 0.45 : 1) * (moving ? 1 : 0.75);
-      if (!Z.crowd) {
-        if (d < NEAR) gain += moving && !quiet ? 40 : 14;
-        else if (d < 5 && moving && !quiet) { gain += 10; if (msgT <= 0) say('발소리가 크다! (Shift 살금)', 1.2); }
-      } else if (d < 1.6) gain += 35;
+      if (seen) gain += moving ? (d < LISTEN ? 110 : d < SAFE ? 75 : 45) : 90;
+      if (zi === 0 && !lightHint && ok.st === 'look' && inLight && !moving) { lightHint = true; say('등불 빛 안에서는 멈춰도 보인다! 그늘에 남거나 짚단 곁에서 멈춰라.', 2.6); }
+      if (!Z.crowd) { if (d < NEAR) gain += moving ? 40 : 14; }   // 너무 붙으면 숨소리까지 들린다
+      else if (d < 1.6) gain += 35;
       if (zoneT < 3 && !seen) gain = 0;
       gain /= ctx.easy ? 1.6 : 1;
       sus = gain ? Math.min(100, sus + gain * dt) : Math.max(0, sus - 10 * dt);
@@ -477,7 +491,7 @@ export const stealth = {
       // 물건 · 개 · 사람 · 옥단: 먼 것부터
       const things = [];
       for (const [s, side, type] of Z.covers) things.push({ z: s - p, draw: z => spr(covers[type].img, z, side * 0.86, covers[type].s, 0, 1, true) });
-      for (const dg of dogs) things.push({ z: dg.s - p, draw: z => spr(dg.side > 0 ? dogL : dogR, z, dg.side * 0.62, 1.2, dg.barked && Math.sin(ctx.elapsed * 30) > 0 ? -1 : 0, 1, true) });
+      for (const dg of dogs) things.push({ z: dg.s - p, draw: z => spr(dg.up || dg.barked ? (dg.side > 0 ? dogL : dogR) : (dg.side > 0 ? dogDL : dogDR), z, dg.side * 0.62, 1.2, dg.barked && Math.sin(ctx.elapsed * 30) > 0 ? -1 : 0, 1, true) });
       for (const c of crowd) things.push({ z: c.s - p, draw: z => spr(person, z, c.lat, 1, 0, 0.55 + c.tone * 0.3, true) });
       if (ok.st !== 'gone' && !(fork && d > far + 0.1)) {
         const fr = ok.st === 'tell' ? OK.tell : ok.st === 'look' ? OK.look : ok.st === 'pause' || ok.st === 'arrive' ? OK.pause
@@ -492,7 +506,8 @@ export const stealth = {
           const raise = ok.st === 'look' ? 9 : 0;
           const lx = CX + lat * RH * f(d) + (8 + swing) * k, ly = yB(d) - (13 + raise) * k;
           const flick = 0.94 + Math.sin(ctx.elapsed * 23) * 0.04 + Math.sin(ctx.elapsed * 7.3) * 0.03;
-          lights.push({ x: lx, y: ly + 6 * k, r: (ok.st === 'look' ? 190 : 124) * f(d) + 26, i: 1.25 * flick, warm: 1, sq: 1.35 });
+          const reach = Math.min(300, (BH + 8 - (ly + 6 * k)) * 1.35 * (LIGHT / Math.max(0.5, d)));   // LIGHT 거리에서 딱 화면 아래에 닿는다
+          lights.push({ x: lx, y: ly + 6 * k, r: ok.st === 'look' ? Math.max(reach, 124 * f(d) + 26) : 124 * f(d) + 26, i: 1.25 * flick, warm: 1, sq: 1.35 });
           glow.push(() => { const w = Math.max(2, Math.round(4 * k)), h = Math.max(2, Math.round(5 * k)); b.drawImage(LANTERN, Math.round(lx - w / 2), Math.round(ly - h / 2), w, h); });
         }
       }
@@ -500,12 +515,11 @@ export const stealth = {
 
       // 숨은 동안: 짚단이 눈앞을 가린다
       if (hidden) {
-        const cv = covers[nearCover()?.[2] || 'straw'];
-        const s = 11;
-        b.drawImage(cv.img, CX - cv.img.width * s / 2 - 8, BH - cv.img.height * s + 40, cv.img.width * s, cv.img.height * s);
+        const nc = nearCover(), cv = covers[nc[2]], s = 7, w = cv.img.width * s, h = cv.img.height * s;
+        b.drawImage(cv.img, nc[1] < 0 ? -w * 0.5 : BW - w * 0.5, BH - h + 30, w, h);
       }
       // ---- 빛 입히기: 어둠을 깔고 불빛만 밝힌 뒤 24색으로 맞춘다 ----
-      lightPass(b, BW, BH, lights, lut, (crouch ? 0.22 : 0.3) + (ctx.easy ? 0.05 : 0));
+      lightPass(b, BW, BH, lights, lut, 0.3 + (ctx.easy ? 0.05 : 0));
       glow.forEach(fn => fn());
       // 첫 구역: 고개 돌리기 직전 머리 위 말줄임표
       if (Z.hint && ok.st === 'tell' && d > 0.25) {
@@ -565,17 +579,16 @@ export const stealth = {
 
       // 거리 띠
       const L = 160, Wd = 960, Y = 616, at = x => L + (x / LOST) * Wd;
-      const bands = [[0, NEAR, '#6b1f24', '너무 가깝다'], [NEAR, LISTEN, '#b9511f', '엿듣기'], [LISTEN, SAFE, '#2f3a5c', '안전'], [SAFE, LOST, '#3f1d22', '놓친다']];
+      const bands = [[0, NEAR, '#6b1f24', '너무 가깝다'], [NEAR, LIGHT, '#b9511f', '등불 빛'], [LIGHT, LISTEN, '#7f361b', '엿듣기'], [LISTEN, SAFE, '#2f3a5c', '안전'], [SAFE, LOST, '#3f1d22', '놓친다']];
       g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(L - 14, Y - 14, Wd + 28, 50);
       for (const [a, c, col, name] of bands) {
         g.fillStyle = col; g.fillRect(at(a) + 1, Y, at(c) - at(a) - 2, 22);
         g.fillStyle = '#ece4d0'; g.font = font(15); g.textAlign = 'center'; g.fillText(name, (at(a) + at(c)) / 2, Y + 17);
       }
       g.textAlign = 'left';
-      const unknown = hidden || ok.st === 'gone';
-      if (unknown) {
+      if (ok.st === 'gone') {
         g.fillStyle = '#ece4d0'; g.font = font(18); g.textAlign = 'center';
-        g.fillText(hidden ? '숨어 있다 — 옥단이 보이지 않는다' : '옥단이 모퉁이를 돌았다', L + Wd / 2, Y - 22); g.textAlign = 'left';
+        g.fillText('옥단이 모퉁이를 돌았다', L + Wd / 2, Y - 22); g.textAlign = 'left';
       } else {
         const mx = at(Math.min(LOST, Math.max(0, d)));
         g.fillStyle = '#ece4d0'; g.beginPath(); g.moveTo(mx - 9, Y - 12); g.lineTo(mx + 9, Y - 12); g.lineTo(mx, Y - 1); g.fill();
@@ -595,7 +608,7 @@ export const stealth = {
         g.fillStyle = 'rgba(178,58,38,.92)'; g.fillRect(640 - w / 2, 120, w, 50);
         g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 153); g.textAlign = 'left';
       }
-      const tip = hidden ? '[S · Space] 나오기' : crouch ? '[S · Space] 일어서기' : nearCover() ? '[S] 숨기 — 곁에 숨을 곳이 있다' : '';
+      const tip = hidden ? '숨어 있다 — 빛 안이어도 들키지 않는다' : nearCover() && !fork?.pending ? '짚단 곁 — 여기서 멈추면 숨는다' : '';
       if (tip && !ending) { g.font = font(17); g.fillStyle = 'rgba(7,6,10,.82)'; const w = g.measureText(tip).width + 30; g.fillRect(24, 548, w, 40); g.fillStyle = '#ece4d0'; g.fillText(tip, 39, 574); }
     }
 
