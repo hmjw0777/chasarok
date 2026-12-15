@@ -1,7 +1,8 @@
-// ③ 옥단 미행 (도트 · 1인칭): 강림의 눈으로 물허벅을 진 옥단의 뒤를 밟는다
+// ③ 옥단 미행 (밤 · 도트 · 1인칭): 강림의 눈으로, 등불을 든 옥단의 뒤를 밟는다
+// 빛이 판을 만든다: 옥단의 등불과 집집의 창불만 밝고 나머지는 어둠. 옥단이 돌아보기 직전 등불이 먼저 흔들린다.
 // 거리 띠 하나가 판의 중심이다: 너무 붙으면 들키고, 너무 떨어지면 놓치고, 알맞게 붙으면 혼잣말이 들린다.
 import { makeCanvas, banner } from '../minigame.js';
-import { PAL, sprite, flipped, checker } from './pixel.js';
+import { PAL, sprite, flipped, checker, paletteLUT, lightPass, snapScale } from './pixel.js';
 
 // ---- 화면 (도트 판 320 × 168 을 4배로 키워 그린다) ----
 const BW = 320, BH = 168, CX = 160, HZ = 58;   // 판 크기 · 가운데 · 지평선
@@ -21,15 +22,15 @@ const LINES = [
 // 구역: 길이 · 옥단 걸음 · 고개 돌리기 예고 시간 · 물자국 마르는 시간 · 갈림길 방향
 // 일(사건)은 옥단이 그 거리에 닿으면 일어난다: look 돌아보기 · fake 돌아보는 척 · pause 물허벅 고쳐 메기 · mutter 혼잣말
 const ZONES = [
-  { name: '돌담 골목', len: 62, speed: 1.05, tell: 1.25, dry: 16, fork: 1, hint: true,
+  { name: '돌담 골목', len: 62, speed: 1.05, tell: 1.25, dry: 16, fork: 1, hint: true, lamps: [[16, -1], [33, 1], [50, -1]],
     covers: [[7, 1, 'straw'], [14, -1, 'stone'], [21, 1, 'jar'], [28, -1, 'straw'], [35, 1, 'stone'], [42, -1, 'straw'], [49, 1, 'jar'], [56, -1, 'straw']],
     dogs: [],
     events: [[10, 'look'], [19, 'mutter', 0], [27, 'look'], [36, 'pause'], [44, 'look'], [53, 'look']] },
-  { name: '개 있는 마을', len: 70, speed: 1.1, tell: 0.95, dry: 11, fork: -1,
+  { name: '개 있는 마을', len: 70, speed: 1.1, tell: 0.95, dry: 11, fork: -1, lamps: [[9, 1], [26, -1], [44, 1], [61, -1]],
     covers: [[6, -1, 'straw'], [13, 1, 'jar'], [20, -1, 'stone'], [27, 1, 'straw'], [34, -1, 'jar'], [41, 1, 'straw'], [48, -1, 'stone'], [55, 1, 'straw'], [62, -1, 'jar']],
     dogs: [[11, 1], [31, -1], [52, 1]],
     events: [[9, 'look'], [18, 'pause'], [24, 'mutter', 1], [29, 'fake'], [38, 'look'], [46, 'look'], [58, 'fake'], [63, 'look']] },
-  { name: '장터 길', len: 76, speed: 1.2, tell: 0.75, dry: 8, end: true, crowd: true,
+  { name: '장터 길', len: 76, speed: 1.2, tell: 0.75, dry: 8, end: true, crowd: true, lamps: [[17, -1], [45, -1]],
     covers: [[6, 1, 'stall'], [13, -1, 'straw'], [20, 1, 'stall'], [27, -1, 'jar'], [34, 1, 'stall'], [41, -1, 'straw'], [48, 1, 'stall'], [55, -1, 'jar'], [62, 1, 'stall'], [69, -1, 'straw']],
     dogs: [[24, -1]],
     events: [[8, 'look'], [15, 'fake'], [22, 'look'], [30, 'pause'], [36, 'mutter', 2], [44, 'fake'], [50, 'look'], [57, 'fake'], [61, 'look'], [70, 'look']] }
@@ -161,6 +162,8 @@ const COVER = {
     '.K' + '.'.repeat(16) + 'K.',
     '.K' + '.'.repeat(16) + 'K.'] }
 };
+const FAR_WINDOWS = [[56, 58], [118, 60], [256, 58]];   // 먼 집 창불 (배경에 박힌 빛)
+const LANTERN = sprite(['.kk.', 'kffk', 'kFFk', 'kffk', '.kk.'], { k: '#2a2838', f: '#f0b358', F: '#fbe7a5' });
 const PERSON = [
   '...kkkk...', '..kxxxxk..', '..kxxxxk..', '...kxxk...', '.kkxxxxkk.',
   ...Array(10).fill('kxxxxxxxxk'), '.kxxxxxxk.', ...Array(6).fill('.kxk..kxk.'), '.kk....kk.'];
@@ -186,6 +189,9 @@ export const stealth = {
     const b = buf.getContext('2d');
     b.imageSmoothingEnabled = false;
     const dither = checker(b, PAL.k);
+    const lut = paletteLUT();
+    const lights = [];   // 이번 장면의 불빛 (그릴 때마다 다시 모은다)
+    const glow = [];     // 빛을 입힌 뒤 위에 덧그리는 것 (불꽃 · 창불 · 물방울 반짝임)
 
     const OK = { walk: [okSprite('back', 'a'), okSprite('back', 'b'), okSprite('back', 'a'), okSprite('back', 'c')],
       tell: okSprite('tell', 'a'), look: okSprite('look', 'a'), pause: okSprite('back', 'a') };
@@ -362,19 +368,20 @@ export const stealth = {
       const c = document.createElement('canvas');
       c.width = BW; c.height = BH;
       const x = c.getContext('2d');
-      const sky = ['#ece1c6', '#e6cf9f', '#dcae72', '#c97f4c', '#a95a37'];
+      const sky = ['#100f19', '#151420', '#1c1a28', '#24223a', '#2a2838'];
       sky.forEach((col, i) => { x.fillStyle = col; x.fillRect(0, i * 12, BW, 12); });
-      // 띠 경계를 바둑 무늬로 섞는다
       for (let i = 1; i < sky.length; i++) { x.fillStyle = checker(x, sky[i]); x.fillRect(0, i * 12 - 2, BW, 2); }
-      x.fillStyle = '#7d4a30'; x.fillRect(0, 60, BW, BH - 60);
+      // 별
+      for (let i = 0; i < 46; i++) { x.fillStyle = i % 5 ? '#3f3d52' : '#c8c1c4'; x.fillRect((i * 97) % BW, (i * 53) % 44, 1, 1); }
+      x.fillStyle = '#1e151b'; x.fillRect(0, 60, BW, BH - 60);
       // 먼 오름
-      x.fillStyle = '#8a5a3f';
+      x.fillStyle = '#1c1a28';
       for (let i = 0; i < BW; i++) { const h = 10 + Math.sin(i / 37) * 5 + Math.sin(i / 13) * 2; x.fillRect(i, 58 - h, 1, h + 2); }
-      // 초가지붕 (밧줄로 얽은 둥근 지붕)
+      // 초가지붕
       const roofs = [[18, 64], [62, 60], [110, 62], [214, 62], [262, 60], [302, 64]];
       for (const [rx, ry] of roofs) {
-        x.fillStyle = '#5d4a33'; x.beginPath(); x.ellipse(rx, ry, 22, 11, 0, Math.PI, 0); x.fill();
-        x.fillStyle = '#3e3022';
+        x.fillStyle = '#5c4a3a'; x.beginPath(); x.ellipse(rx, ry, 22, 11, 0, Math.PI, 0); x.fill();
+        x.fillStyle = '#3a2e26';
         for (let j = -18; j <= 18; j += 6) x.fillRect(rx + j, ry - 9 + Math.abs(j) / 3, 1, 9 - Math.abs(j) / 3);
         x.fillRect(rx - 22, ry - 4, 44, 1);
       }
@@ -398,31 +405,29 @@ export const stealth = {
         const z = 220 / (y - HZ) - 2;
         const hw = RH * f(z);
         if (z > far) {
-          if (Z.end) { b.fillStyle = ((y + Math.floor(ctx.elapsed * 3)) % 4) ? '#4f73a0' : '#7fa7c9'; b.fillRect(0, y, BW, 1); }
+          if (Z.end) { b.fillStyle = ((y + Math.floor(ctx.elapsed * 3)) % 4) ? '#2f3a5c' : '#4f5f8a'; b.fillRect(0, y, BW, 1); }
           continue;
         }
-        b.fillStyle = Math.floor((p + z) / 0.8) % 2 ? '#c9b48d' : '#bea67c';
+        b.fillStyle = Math.floor((p + z) / 0.8) % 2 ? '#a89070' : '#9c8466';
         if (fork && z > far - 1.5) { b.fillRect(0, y, BW, 1); continue; }   // 갈림길: 길이 양옆으로 꺾인다
         b.fillRect(CX - hw, y, hw * 2, 1);
-        b.fillStyle = '#d6c4a0'; b.fillRect(CX - hw * 0.18, y, hw * 0.36, 1);
+        b.fillStyle = '#b49c7a'; b.fillRect(CX - hw * 0.18, y, hw * 0.36, 1);
       }
-      // 물자국 (마를수록 옅어진다)
+      lights.length = 0; glow.length = 0;
+      // 물자국: 빛을 입힌 뒤 반짝임으로 덧그린다 (마를수록 옅어진다)
       for (const dr of drops) {
         const z = dr.s - p;
         if (z < 0.2 || z > far) continue;
         const a = 1 - (ctx.elapsed - dr.born) / Z.dry;
-        b.globalAlpha = Math.max(0, a);
-        b.fillStyle = '#5f87b0';
         const sz = Math.max(1, Math.round(3 * f(z)));
-        b.fillRect(Math.round(CX + dr.lat * RH * f(z)), Math.round(yB(z)) - sz, sz * 2, sz);
-        b.globalAlpha = 1;
+        glow.push(() => { b.globalAlpha = Math.max(0, a) * 0.85; b.fillStyle = '#c8c1c4'; b.fillRect(Math.round(CX + dr.lat * RH * f(z)), Math.round(yB(z)) - sz, sz * 2, sz); b.globalAlpha = 1; });
       }
       // 갈림길: 앞을 가로막은 담이 양옆으로 길게 뻗는다 (T자 골목)
       if (fork && far > -1.4) {
         const zf = Math.max(far, -0.5), top = yB(zf) - WH * f(zf), bot = yB(zf);
-        b.fillStyle = '#423c35'; b.fillRect(0, top, BW, bot - top);
-        b.fillStyle = '#6b645b'; b.fillRect(0, top, BW, 1);
-        b.fillStyle = '#272320'; b.fillRect(0, top + (bot - top) * 0.36, BW, 1); b.fillRect(0, top + (bot - top) * 0.7, BW, 1);
+        b.fillStyle = '#6a625a'; b.fillRect(0, top, BW, bot - top);
+        b.fillStyle = '#948a80'; b.fillRect(0, top, BW, 1);
+        b.fillStyle = '#3e3832'; b.fillRect(0, top + (bot - top) * 0.36, BW, 1); b.fillRect(0, top + (bot - top) * 0.7, BW, 1);
         for (let x = (Math.floor(p * 9) % 23); x < BW; x += 23) b.fillRect(x, top + 2, 1, (bot - top) * 0.34);
       }
       // 돌담 (먼 데서 가까운 데로)
@@ -435,50 +440,82 @@ export const stealth = {
         if (z2 <= z1) continue;
         const n = Math.floor(s / step);
         for (const side of [-1, 1]) {
-          const col = ['#3e3832', '#4a443d', '#36312c'][(n * 7 + (side > 0 ? 3 : 0)) % 3];
+          const col = ['#948a80', '#766d64', '#857b71'][(n * 7 + (side > 0 ? 3 : 0)) % 3];
           const w = wallSlice(z1, z2, side, col);
-          b.fillStyle = '#272320';
+          b.fillStyle = '#2a2622';
           for (const fr of [0.36, 0.7]) {
             const ya = w.t1 + (yB(z1) - w.t1) * fr, yb2 = w.t2 + (yB(z2) - w.t2) * fr;
             b.beginPath(); b.moveTo(w.x1, ya); b.lineTo(w.x2, yb2); b.lineTo(w.x2, yb2 + 1); b.lineTo(w.x1, ya + 1); b.fill();
           }
-          b.fillStyle = '#6b645b'; b.beginPath(); b.moveTo(w.x1, w.t1); b.lineTo(w.x2, w.t2); b.lineTo(w.x2, w.t2 + 1.5); b.lineTo(w.x1, w.t1 + 1.5); b.fill();
+          b.fillStyle = '#948a80'; b.beginPath(); b.moveTo(w.x1, w.t1); b.lineTo(w.x2, w.t2); b.lineTo(w.x2, w.t2 + 1.5); b.lineTo(w.x1, w.t1 + 1.5); b.fill();
           if ((n * 13 + side) % 5 === 0) { b.fillStyle = '#5b6b3a'; b.fillRect(Math.round((w.x1 + w.x2) / 2), Math.round(yB(z1) - 2), 2, 1); }
         }
       }
+      // 담 너머 집 창불: 담 윗부분에 작은 창, 둘레를 비춘다
+      const lampAt = (s, side, up = 0.66) => {
+        const z = s - p;
+        if (z < 0.3 || z > far - (fork ? 1.5 : 0)) return;
+        const x = CX + side * RH * f(z), y = yB(z) - WH * f(z) * up, k = snapScale(PX * f(z));
+        const w = Math.max(1, Math.round(3 * k)), h = Math.max(1, Math.round(4 * k));
+        lights.push({ x, y, r: 60 * f(z) + 8, i: 0.9, warm: 0.9, sq: 1.1 });
+        glow.push(() => { b.fillStyle = '#7f361b'; b.fillRect(Math.round(x - w / 2) - 1, Math.round(y - h / 2) - 1, w + 2, h + 2); b.fillStyle = '#fcd47c'; b.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), w, h); });
+      };
+      for (const [s, side] of Z.lamps || []) lampAt(s, side);
+      for (const [s, side, type] of Z.covers) if (type === 'stall') lampAt(s, side * 0.62, 0.9);   // 장터 천막 등롱
+      for (const [wx, wy] of FAR_WINDOWS) glow.push(() => { b.fillStyle = '#d7722c'; b.fillRect(wx, wy, 2, 2); });
       if (fork && wallFar > -1.4) for (const side of [-1, 1]) {   // 모퉁이 모서리
           const xc = CX + side * RH * f(wallFar);
           b.fillStyle = '#1c1916'; b.fillRect(Math.round(xc) - (side > 0 ? 0 : 1), yB(wallFar) - WH * f(wallFar), 1, WH * f(wallFar));
         }
 
+      // 먼 데일수록 어둠에 잠긴다 (소실점 둘레를 먹빛으로)
+      const fog = b.createRadialGradient(CX, HZ + 8, 3, CX, HZ + 8, 200);
+      fog.addColorStop(0, 'rgba(7,6,10,.94)'); fog.addColorStop(0.3, 'rgba(7,6,10,.72)');
+      fog.addColorStop(0.65, 'rgba(7,6,10,.3)'); fog.addColorStop(1, 'rgba(7,6,10,0)');
+      b.fillStyle = fog; b.fillRect(0, 0, BW, BH);
+
       // 물건 · 개 · 사람 · 옥단: 먼 것부터
       const things = [];
-      for (const [s, side, type] of Z.covers) things.push({ z: s - p, draw: z => spr(covers[type].img, z, side * 0.86, covers[type].s) });
-      for (const dg of dogs) things.push({ z: dg.s - p, draw: z => spr(dg.side > 0 ? dogL : dogR, z, dg.side * 0.62, 1.2, dg.barked && Math.sin(ctx.elapsed * 30) > 0 ? -1 : 0) });
-      for (const c of crowd) things.push({ z: c.s - p, draw: z => spr(person, z, c.lat, 1, 0, 0.55 + c.tone * 0.3) });
+      for (const [s, side, type] of Z.covers) things.push({ z: s - p, draw: z => spr(covers[type].img, z, side * 0.86, covers[type].s, 0, 1, true) });
+      for (const dg of dogs) things.push({ z: dg.s - p, draw: z => spr(dg.side > 0 ? dogL : dogR, z, dg.side * 0.62, 1.2, dg.barked && Math.sin(ctx.elapsed * 30) > 0 ? -1 : 0, 1, true) });
+      for (const c of crowd) things.push({ z: c.s - p, draw: z => spr(person, z, c.lat, 1, 0, 0.55 + c.tone * 0.3, true) });
       if (ok.st !== 'gone' && !(fork && d > far + 0.1)) {
         const fr = ok.st === 'tell' ? OK.tell : ok.st === 'look' ? OK.look : ok.st === 'pause' || ok.st === 'arrive' ? OK.pause
           : OK.walk[Math.floor(q / 0.35) % 4];
         const bob = ok.st === 'pause' ? Math.round(Math.sin(ctx.elapsed * 9)) : 0;
-        things.push({ z: d, ok: true, draw: z => spr(fr, z, ok.lat + Math.sin(q * 2.2) * 0.04, 1, bob) });
+        const lat = ok.lat + Math.sin(q * 2.2) * 0.04;
+        things.push({ z: d, ok: true, draw: z => spr(fr, z, lat, 1, bob, 1, true) });
+        // 옥단의 등불: 오른손에 든다. 돌아보기 직전(tell)에는 흔들리고, 돌아볼 때(look)는 높이 들어 빛이 멀리 닿는다
+        if (d > 0.25) {
+          const k = snapScale(PX * f(d));
+          const swing = ok.st === 'tell' ? Math.sin(ctx.elapsed * 17) * 3.5 : Math.sin(q * 4.4) * 0.6;
+          const raise = ok.st === 'look' ? 9 : 0;
+          const lx = CX + lat * RH * f(d) + (8 + swing) * k, ly = yB(d) - (13 + raise) * k;
+          const flick = 0.94 + Math.sin(ctx.elapsed * 23) * 0.04 + Math.sin(ctx.elapsed * 7.3) * 0.03;
+          lights.push({ x: lx, y: ly + 6 * k, r: (ok.st === 'look' ? 190 : 124) * f(d) + 26, i: 1.25 * flick, warm: 1, sq: 1.35 });
+          glow.push(() => { const w = Math.max(2, Math.round(4 * k)), h = Math.max(2, Math.round(5 * k)); b.drawImage(LANTERN, Math.round(lx - w / 2), Math.round(ly - h / 2), w, h); });
+        }
       }
       things.filter(t => t.z > 0.25 && t.z < far + 0.5).sort((a, c) => c.z - a.z).forEach(t => t.draw(t.z));
-      // 첫 구역: 고개 돌리기 직전 머리 위 말줄임표
-      if (Z.hint && ok.st === 'tell' && d > 0.25) {
-        const y = yB(d) - 34 * PX * f(d) - 6;
-        b.fillStyle = PAL.r; for (let i = 0; i < 3; i++) b.fillRect(CX + ok.lat * RH * f(d) - 5 + i * 4, y, 2, 2);
-      }
 
       // 숨은 동안: 짚단이 눈앞을 가린다
       if (hidden) {
         const cv = covers[nearCover()?.[2] || 'straw'];
-        b.fillStyle = 'rgba(20,17,14,.55)'; b.fillRect(0, 0, BW, BH);
         const s = 11;
         b.drawImage(cv.img, CX - cv.img.width * s / 2 - 8, BH - cv.img.height * s + 40, cv.img.width * s, cv.img.height * s);
-      } else if (crouch) { b.fillStyle = 'rgba(20,17,14,.3)'; b.fillRect(0, 0, BW, BH); }
+      }
+      // ---- 빛 입히기: 어둠을 깔고 불빛만 밝힌 뒤 24색으로 맞춘다 ----
+      lightPass(b, BW, BH, lights, lut, (crouch ? 0.22 : 0.3) + (ctx.easy ? 0.05 : 0));
+      glow.forEach(fn => fn());
+      // 첫 구역: 고개 돌리기 직전 머리 위 말줄임표
+      if (Z.hint && ok.st === 'tell' && d > 0.25) {
+        const y = yB(d) - 34 * PX * f(d) - 6;
+        b.fillStyle = '#b23a26'; for (let i = 0; i < 3; i++) b.fillRect(CX + ok.lat * RH * f(d) - 5 + i * 4, y, 2, 2);
+      }
+
 
       // 갓 차양 (강림의 눈)
-      b.fillStyle = PAL.k; b.beginPath(); b.ellipse(CX, -34, 230, 40, 0, 0, Math.PI * 2); b.fill();
+      b.fillStyle = '#07060a'; b.beginPath(); b.ellipse(CX, -34, 230, 40, 0, 0, Math.PI * 2); b.fill();
       // 의심이 오를수록 가장자리가 먹빛으로 조여 든다
       const v = Math.round(sus * 0.34);
       if (v > 0) {
@@ -499,10 +536,14 @@ export const stealth = {
     }
 
     // 도트 그림 하나를 원근에 맞춰 놓는다
-    function spr(img, z, lat, scale = 1, yOff = 0, alpha = 1) {
-      const k = PX * f(z) * scale;
+    function spr(img, z, lat, scale = 1, yOff = 0, alpha = 1, shadow = false) {
+      const k = snapScale(PX * f(z) * scale);
       const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
       const x = Math.round(CX + lat * RH * f(z) - w / 2), y = Math.round(yB(z) - h + yOff * k);
+      if (shadow) {   // 발밑 그림자: 바닥에 붙여 떠 보이지 않게
+        b.fillStyle = 'rgba(7,6,10,.6)';
+        b.beginPath(); b.ellipse(Math.round(CX + lat * RH * f(z)), Math.round(yB(z)), Math.max(2, w * 0.4), Math.max(1, Math.round(k * 1.3)), 0, 0, Math.PI * 2); b.fill();
+      }
       b.globalAlpha = alpha;
       b.drawImage(img, x, y, w, h);
       b.globalAlpha = 1;
@@ -511,21 +552,21 @@ export const stealth = {
     function hud(d) {
       const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
       // 구역 · 엿들은 말
-      g.fillStyle = 'rgba(20,17,14,.78)'; g.fillRect(24, 22, 330, 74);
+      g.fillStyle = 'rgba(7,6,10,.82)'; g.fillRect(24, 22, 330, 74);
       g.fillStyle = '#ece4d0'; g.font = font(20); g.fillText(`${zi + 1} / 3 · ${Z.name}`, 40, 52);
       g.font = font(16); g.fillText('엿들은 말', 40, 82);
-      heard.forEach((h, i) => { g.fillStyle = h ? '#d9a441' : '#4a443d'; g.fillRect(132 + i * 26, 69, 18, 18); });
+      heard.forEach((h, i) => { g.fillStyle = h ? '#f0b358' : '#2a2838'; g.fillRect(132 + i * 26, 69, 18, 18); });
       // 의심
-      g.fillStyle = 'rgba(20,17,14,.78)'; g.fillRect(926, 22, 330, 54);
+      g.fillStyle = 'rgba(7,6,10,.82)'; g.fillRect(926, 22, 330, 54);
       g.fillStyle = '#ece4d0'; g.font = font(18); g.fillText('의심', 942, 56);
-      g.fillStyle = '#4a443d'; g.fillRect(996, 38, 244, 20);
-      g.fillStyle = sus > 60 ? '#b23a26' : '#d9a441'; g.fillRect(996, 38, 2.44 * sus, 20);
+      g.fillStyle = '#2a2838'; g.fillRect(996, 38, 244, 20);
+      g.fillStyle = sus > 60 ? '#b23a26' : '#f0b358'; g.fillRect(996, 38, 2.44 * sus, 20);
       for (let i = 1; i < 10; i++) { g.fillStyle = 'rgba(20,17,14,.6)'; g.fillRect(996 + i * 24.4, 38, 2, 20); }
 
       // 거리 띠
       const L = 160, Wd = 960, Y = 616, at = x => L + (x / LOST) * Wd;
-      const bands = [[0, NEAR, '#8e2a1c', '너무 가깝다'], [NEAR, LISTEN, '#a87b2a', '엿듣기'], [LISTEN, SAFE, '#2f4a6e', '안전'], [SAFE, LOST, '#5a2a22', '놓친다']];
-      g.fillStyle = 'rgba(20,17,14,.82)'; g.fillRect(L - 14, Y - 14, Wd + 28, 50);
+      const bands = [[0, NEAR, '#6b1f24', '너무 가깝다'], [NEAR, LISTEN, '#b9511f', '엿듣기'], [LISTEN, SAFE, '#2f3a5c', '안전'], [SAFE, LOST, '#3f1d22', '놓친다']];
+      g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(L - 14, Y - 14, Wd + 28, 50);
       for (const [a, c, col, name] of bands) {
         g.fillStyle = col; g.fillRect(at(a) + 1, Y, at(c) - at(a) - 2, 22);
         g.fillStyle = '#ece4d0'; g.font = font(15); g.textAlign = 'center'; g.fillText(name, (at(a) + at(c)) / 2, Y + 17);
@@ -545,7 +586,7 @@ export const stealth = {
         const line = LINES[mutter.i];
         const text = d <= LISTEN ? `옥단: “${line}”` : d <= 10 ? `옥단: “${garble(line)}”` : '(옥단이 뭐라고 중얼거린다… 더 가까이 가야 들린다)';
         g.font = font(21); const w = g.measureText(text).width + 48;
-        g.fillStyle = 'rgba(20,17,14,.85)'; g.fillRect(640 - w / 2, 520, w, 46);
+        g.fillStyle = 'rgba(7,6,10,.88)'; g.fillRect(640 - w / 2, 520, w, 46);
         g.fillStyle = d <= LISTEN ? '#f3d99a' : '#b9ad94'; g.textAlign = 'center'; g.fillText(text, 640, 551); g.textAlign = 'left';
       }
       // 알림 · 단추 안내
@@ -555,7 +596,7 @@ export const stealth = {
         g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 153); g.textAlign = 'left';
       }
       const tip = hidden ? '[S · Space] 나오기' : crouch ? '[S · Space] 일어서기' : nearCover() ? '[S] 숨기 — 곁에 숨을 곳이 있다' : '';
-      if (tip && !ending) { g.font = font(17); g.fillStyle = 'rgba(20,17,14,.8)'; const w = g.measureText(tip).width + 30; g.fillRect(24, 548, w, 40); g.fillStyle = '#ece4d0'; g.fillText(tip, 39, 574); }
+      if (tip && !ending) { g.font = font(17); g.fillStyle = 'rgba(7,6,10,.82)'; const w = g.measureText(tip).width + 30; g.fillRect(24, 548, w, 40); g.fillStyle = '#ece4d0'; g.fillText(tip, 39, 574); }
     }
 
     function garble(s) {
