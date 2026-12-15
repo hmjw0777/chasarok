@@ -20,7 +20,7 @@ export const ambush = {
     desc: '고갯길 위 갈대숲. 염라대왕의 행렬이 발아래로 지나간다.',
     how: [
       '가마 셋(가 · 나 · 다) 중 하나에 대왕이 탔다. 위쪽 ‘가마 장부’에 본 것이 저절로 적힌다.',
-      '칸이 모두 ●로 찬 가마가 대왕의 가마다. 그 가마가 강림 바로 앞에 오면 Space(또는 클릭)로 오랏줄을 던진다. 기회는 한 번.',
+      '칸이 모두 ●로 찬 가마가 대왕의 가마다. 오랏줄은 늘 강림 바로 앞의 과녁(네모)으로 날아간다. 그 가마가 과녁 안에 들어오면 Space(또는 클릭). 기회는 한 번.',
       '화면 아래가 붉게 “횃불이 비춘다”일 때 던지면 들킨다. 꺼지면 던진다.'
     ],
     keys: [['Space · 클릭', '오랏줄 던지기 (한 번)']],
@@ -65,7 +65,7 @@ export const ambush = {
       if (rope || ending) return;
       const k = units.filter(u => u.type === 'kago').map(u => ({ u, d: ux(u) + 20 - ME })).sort((a, c) => Math.abs(a.d) - Math.abs(c.d))[0];
       const spotted = units.some(u => u.type === 'torch' && u.look > 0.3 && Math.abs(ux(u) - ME) < 90);
-      rope = { t: 0, x: k ? ux(k.u) + 20 : ME - 30, k, spotted };
+      rope = { t: 0, x: ME, k, spotted };   // 줄은 늘 과녁으로 날아간다
       ctx.sfx('rope');
     }
     function resolve() {
@@ -123,8 +123,6 @@ export const ambush = {
       b.fillStyle = C.hill; for (let x = 0; x < BW; x++) { const h = 58 + Math.sin(x * 0.05 + 2) * 6; b.fillRect(x, h, 1, 70); }
       b.fillStyle = C.road; b.fillRect(0, ROAD - 8, BW, 14); b.fillStyle = C.roadD; b.fillRect(0, ROAD + 6, BW, 3);
       for (let x = (-shift * 0) % 9; x < BW; x += 9) { b.fillStyle = C.roadD; b.fillRect(x, ROAD - 4 + (x % 3), 2, 1); }
-      // 바로 앞 자리 표시 (길가 돌 두 개)
-      b.fillStyle = C.paper; b.fillRect(ME - zone - 2, ROAD + 3, 2, 2); b.fillRect(ME + zone, ROAD + 3, 2, 2);
 
       const lights = [];
       // 행렬
@@ -144,13 +142,10 @@ export const ambush = {
       }
       // 오랏줄
       if (rope) {
-        const k = Math.min(1, rope.t / 0.45), sx = ME, sy = 150, ex = rope.x, ey = ROAD - 22;
+        const k = Math.min(1, rope.t / 0.45), sx = ME, sy = 136, ex = rope.x, ey = ROAD - 22;
         b.fillStyle = C.gold;
-        for (let i = 0; i <= 20 * k; i++) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p), Math.round(sy + (ey - sy) * p - Math.sin(p * Math.PI) * 26), 1, 1); }
+        for (let i = 0; i <= 20 * k; i++) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p - Math.sin(p * Math.PI) * 10), Math.round(sy + (ey - sy) * p), 1, 1); }
       }
-      // 바로 앞에 온 가마 밑에 금빛 표시
-      const inZone = units.find(u => u.type === 'kago' && Math.abs(ux(u) + 20 - ME) <= zone);
-      if (inZone && !rope) { const x = Math.round(ux(inZone)); b.fillStyle = C.gold; b.fillRect(x + 2, ROAD + 2, 36, 1); b.fillRect(x + 2, ROAD - 1, 1, 3); b.fillRect(x + 37, ROAD - 1, 1, 3); }
       // 앞쪽 갈대숲 + 강림
       b.fillStyle = C.ink; b.fillRect(0, 134, BW, 34);
       for (let x = 0; x < BW; x += 2) {
@@ -162,6 +157,17 @@ export const ambush = {
       b.fillStyle = '#1c1a28'; b.fillRect(ME - 4, 140, 9, 8);
       lights.push({ x: 300, y: 10, r: 140, i: 0.12, warm: 0 });   // 달빛
       lightPass(b, BW, BH, lights, lut, 0.3);
+      // 과녁 + 오랏줄이 날아갈 길 (빛과 상관없이 늘 보이게 맨 위에)
+      if (!rope && !ending) {
+        const inZone = units.find(u => u.type === 'kago' && Math.abs(ux(u) + 20 - ME) <= zone);
+        const sx = ME, sy = 136, ex = ME, ey = ROAD - 22;
+        b.fillStyle = inZone ? C.gold : '#7f6f68';
+        for (let i = 2; i < 20; i += 2) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p - Math.sin(p * Math.PI) * 10), Math.round(sy + (ey - sy) * p), 1, 1); }
+        const w = Math.round(zone), h = 14, cy = ey;
+        b.fillStyle = inZone ? C.gold : C.paper;
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { const x = ME + dx * w, y = cy + dy * h; b.fillRect(dx < 0 ? x : x - 3, y, 4, 1); b.fillRect(x, dy < 0 ? y : y - 3, 1, 4); });
+        b.fillRect(ME, cy, 1, 1);
+      }
       // 불꽃 · 문양 (빛 위에)
       for (const u of units) if (u.type === 'torch' && u.fx != null && ux(u) > -40 && ux(u) < BW + 20) { b.fillStyle = C.flame; b.fillRect(u.fx - 1, u.fy - 1, 3, 3); b.fillStyle = C.flameW; b.fillRect(u.fx, u.fy - 2, 1, 2); }
       for (const u of units) if (u.type === 'kago' && u.flutT > 0 && u.look.emblem) { const x = Math.round(ux(u)); b.fillStyle = C.gold; b.fillRect(x + 15, ROAD - 33, 3, 3); b.fillStyle = C.paper; b.fillRect(x + 21, ROAD - 33, 3, 3); }
@@ -213,7 +219,7 @@ export const ambush = {
       // 아래: 지금 던질 수 있나
       if (!ending && !rope) {
         const inZone = kagos.find(u => Math.abs(ux(u) + 20 - ME) <= zone);
-        const text = watched ? '횃불이 갈대숲을 비춘다 — 지금 던지면 들킨다!' : inZone ? `지금 던지면 가마 「${inZone.name}」 — [Space · 클릭]` : '가마가 바로 앞(금빛 표시)에 오기를 기다려라';
+        const text = watched ? '횃불이 갈대숲을 비춘다 — 지금 던지면 들킨다!' : inZone ? `지금 던지면 가마 「${inZone.name}」 — [Space · 클릭]` : '가마가 과녁(네모 표시) 안에 들어오면 던져라';
         g.font = font(20); const w = g.measureText(text).width + 50;
         g.fillStyle = watched ? 'rgba(178,58,38,.92)' : inZone ? 'rgba(127,54,27,.92)' : 'rgba(7,6,10,.7)';
         g.fillRect(640 - w / 2, 616, w, 42);
