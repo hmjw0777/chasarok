@@ -1,30 +1,33 @@
-// ⑧ 행차 매복 (도트 · 옆모습 · 밤): 고갯길 위 갈대숲에 엎드려 염라의 행렬을 지켜본다
-// 가마가 셋, 대왕은 하나에만 타고 있다. 행렬을 읽고 고른다: 귀졸이 고개를 숙이는 가마, 가마꾼이 여섯인 가마,
-// 휘장이 펄럭일 때 일월 문양이 비치는 가마. (이원사자를 도왔으면: 검은 술이 달린 가마)
-// 오랏줄은 한 번만 던진다. 고른 가마가 바로 앞에 오고, 횃불이 갈대숲을 비추지 않는 때를 골라 Space · 클릭.
+// ⑧ 행차 매복 (도트 · 옆모습 · 밤 · 포트리스식): 고갯마루에서 오랏줄을 던져 염라의 가마를 묶는다
+// 가마꾼이 교대하는 동안 가마가 길에 내려앉아 있다. 그 사이에 각도(↑↓)와 힘(Space 를 눌렀다 뗀다)으로 던진다.
+// 판마다 가마 자리 · 바람 · 장애물(소나무 · 깃발 · 바위 · 늘어진 가지 · 창끝)이 달라진다. 오랏줄은 세 번.
+// 빗나간 줄의 길은 점선으로 남는다. 그걸 보고 고쳐 던진다.
 import { makeCanvas } from '../minigame.js';
 import { paletteLUT, lightPass } from './pixel.js';
 import { frames } from './market.js';
 
 const BW = 320, BH = 168, S = 4;
-const ROAD = 118, ME = 160, SPEED = 18;
+const ROAD = 132, HAND = [30, 66];
+const G = 60, VMAX = 128, WIND_A = 16;
 const C = {
-  sky: '#1c1a28', skyR: '#6b1f24', hill: '#100f19', hillL: '#2a2838', road: '#625352', roadD: '#3f3d52',
+  sky: '#1c1a28', skyR: '#6b1f24', hill: '#100f19', hillL: '#2a2838', road: '#625352', roadD: '#3f3d52', ridge: '#1e151b',
   reed: '#4a3a22', reedL: '#824b33', ink: '#07060a', red: '#b23a26', redD: '#6b1f24', gold: '#f0b358', paper: '#c8c1c4',
-  wood: '#5c3533', flame: '#fcd47c', flameW: '#fbe7a5', black: '#07060a', white: '#c8c1c4'
+  wood: '#5c3533', woodL: '#824b33', pine: '#2f3a5c', pineL: '#4f5f8a', rock: '#625352', rockL: '#7f6f68', flame: '#fcd47c', flameW: '#fbe7a5'
 };
+const groundY = x => x < 52 ? 70 : x < 124 ? 70 + (x - 52) / 72 * (ROAD - 70) : ROAD;   // 고갯마루 → 비탈 → 길
+const rnd = (a, b) => a + Math.random() * (b - a);
 
 export const ambush = {
-  info: s => ({
+  info: () => ({
     title: '행차 매복',
-    desc: '고갯길 위 갈대숲. 염라대왕의 행렬이 발아래로 지나간다.',
+    desc: '고갯마루 갈대숲. 가마꾼이 교대하는 동안, 염라의 가마가 길에 내려앉았다.',
     how: [
-      '가마 셋(가 · 나 · 다) 중 하나에 대왕이 탔다. 위쪽 ‘가마 장부’에 본 것이 저절로 적힌다.',
-      '칸이 모두 ●로 찬 가마가 대왕의 가마다. 오랏줄은 늘 강림 바로 앞의 과녁(네모)으로 날아간다. 그 가마가 과녁 안에 들어오면 Space(또는 클릭). 기회는 한 번.',
-      '화면 아래가 붉게 “횃불이 비춘다”일 때 던지면 들킨다. 꺼지면 던진다.'
+      '↑ ↓ 로 던질 각도를 정하고, Space 를 누르고 있다가 떼면 그 힘으로 오랏줄을 던진다.',
+      '바람(위쪽 화살표)이 줄을 민다. 소나무 · 깃발 · 바위 · 늘어진 가지에 걸리면 빗나간다.',
+      '오랏줄은 세 번. 빗나간 줄의 길은 점선으로 남는다. 보고 고쳐 던져라. 교대가 끝나기 전에 가마를 묶어야 한다.'
     ],
-    keys: [['Space · 클릭', '오랏줄 던지기 (한 번)']],
-    grade: '대왕의 가마가 한가운데 왔을 때 들키지 않고 던지면 대성공 · 대왕의 가마에 던지면 성공'
+    keys: [['↑ ↓', '각도'], ['Space (누르고 있다가 떼기)', '힘 · 던지기']],
+    grade: '첫 줄에 묶으면 대성공 · 세 줄 안에 묶으면 성공'
   }),
 
   play(ctx) {
@@ -35,200 +38,188 @@ export const ambush = {
     const lut = paletteLUT();
     const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
     const hint = ctx.has(ctx.p.hintIf || { flag: 'iwon_ally' });
-    const zone = 9 * (ctx.easy ? 1.4 : 1) + ctx.stat('str') * 0.3;   // 바로 앞으로 치는 폭
-
-    // 가마 셋: 진짜 하나 + 가짜 둘. 가짜는 표 셋 중 하나만 맞는다
-    const looks = [
-      { real: true, bearers: 6, tassel: 'black', emblem: true },
-      { real: false, bearers: 6, tassel: hint ? 'red' : 'black', emblem: false },
-      { real: false, bearers: 4, tassel: hint ? 'white' : 'red', emblem: false }
-    ].sort(() => Math.random() - 0.5);
-    if (!hint) looks.forEach(l => { if (!l.real) l.tassel = Math.random() < 0.5 ? 'black' : 'red'; });
+    const windK = 1 - Math.min(0.3, ctx.stat('str') * 0.03);        // 힘이 셀수록 바람을 덜 탄다
+    const WINDOW = (hint ? 70 : 55) * (ctx.easy ? 1.3 : 1);          // 교대가 끝날 때까지
+    const guideLen = ctx.easy ? 46 : 26;
 
     const guardFr = frames({ robe: 'guard', head: 'gat', ribbon: 'none', carry: 'none' });
     const bearerFr = frames({ robe: 'stone', head: 'towel', ribbon: 'none', carry: 'none' });
-    // 행렬 (x 는 행렬 안에서의 자리, 왼쪽으로 걷는다)
-    const units = [];
-    const add = (type, off, extra = {}) => units.push({ type, off, ...extra });
-    add('flag', 0); add('torch', 18); add('guard', 34);
-    let off = 58;
-    looks.forEach((l, i) => { add('kago', off, { look: l, flut: 2 + Math.random() * 3, name: '가나다'[i], seen: { bow: null, six: null, emblem: null, black: null }, onT: 0 }); off += l.bearers === 6 ? 62 : 52; add('torch', off, { ph: i * 2.1 }); add('guard', off + 16); off += 40; });
-    add('torch', off, { ph: 5 }); add('guard', off + 16);
-    const len = off + 30;
-    let shift = -BW + 60, t = 0, rope = null, ending = null, msg = '', msgT = 0, aim = null;
+    const meFr = frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' });
+
+    // ---- 판 만들기: 가마 자리 · 바람 · 장애물. 풀 수 있는 판만 쓴다 ----
+    let kx, wind, obs;
+    const kagoBox = () => [kx - 15, ROAD - 26, kx + 15, ROAD];
+    function hitObs(x, y) { for (const o of obs) for (const [a, c, z, d] of o.boxes) if (x > a && x < z && y > c && y < d) return o; return null; }
+    function simulate(ang, pow, w, keep) {
+      const r = ang * Math.PI / 180, v = VMAX * pow;
+      let x = HAND[0], y = HAND[1], vx = Math.cos(r) * v, vy = -Math.sin(r) * v;
+      const path = [];
+      for (let i = 0; i < 1200; i++) {
+        const dt = 1 / 120;
+        vx += w * WIND_A * windK * dt; vy += G * dt; x += vx * dt; y += vy * dt;
+        if (keep && i % 3 === 0) path.push([x, y]);
+        const [a, c, z, d] = kagoBox();
+        if (x > a && x < z && y > c && y < d) return { hit: true, path, x, y };
+        const o = hitObs(x, y); if (o) return { hit: false, what: o.name, path, x, y };
+        if (y >= groundY(x)) return { hit: false, what: x < 124 ? '비탈' : '길바닥', path, x, y };
+        if (x > BW + 6 || x < -6 || y > BH + 4) return { hit: false, what: '허공', path, x, y };
+      }
+      return { hit: false, what: '허공', path, x, y };
+    }
+    function solvable() { let n = 0; for (let a = 12; a <= 78; a += 4) for (let p = 0.3; p <= 1; p += 0.04) if (simulate(a, p, wind).hit) n++; return n; }   // 맞는 (각도, 힘) 조합 수
+    function makeRound() {
+      for (let tries = 0; tries < 60; tries++) {
+        kx = Math.round(rnd(196, 292));
+        wind = Math.round(rnd(-1, 1) * 10) / 10;
+        obs = [];
+        const pool = ['pine', 'banner', 'rock', 'branch', 'spears'].sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.5 ? 1 : 0));
+        for (const type of pool) {
+          if (type === 'pine') { const x = Math.round(rnd(110, kx - 40)), gy = groundY(x), top = gy - rnd(44, 62); obs.push({ type, name: '소나무', x, gy, top, boxes: [[x - 2, top + 10, x + 2, gy], [x - 13, top, x + 13, top + 14]] }); }
+          if (type === 'banner') { const x = Math.round(rnd(130, kx - 24)), top = ROAD - rnd(60, 82); obs.push({ type, name: '깃발', x, top, boxes: [[x - 1, top, x + 1, ROAD], [x + 1, top, x + 12, top + 15]] }); }
+          if (type === 'rock') { const x = Math.round(rnd(66, 112)), gy = groundY(x), h = rnd(14, 24); obs.push({ type, name: '바위', x, gy, h, boxes: [[x - 10, gy - h, x + 10, gy + 2]] }); }
+          if (type === 'branch') { const x = Math.round(rnd(120, kx - 10)), low = rnd(26, 44); obs.push({ type, name: '늘어진 가지', x, low, boxes: [[x - 22, 0, x + 22, low]] }); }
+          if (type === 'spears') { const x = kx - 24; obs.push({ type, name: '귀졸의 창끝', x, boxes: [[x - 2, ROAD - 44, x + 2, ROAD], [x + 46, ROAD - 44, x + 50, ROAD]] }); }
+        }
+        const n = solvable();
+        if (n >= (ctx.easy ? 5 : 3) && n <= 40) return;   // 너무 쉬운 판 · 못 푸는 판은 버린다
+      }
+      obs = obs.filter(o => o.type !== 'branch');   // 그래도 안 되면 가지를 치운다
+    }
+    makeRound();
+
+    let ang = 45, pow = 0, charging = false, shots = 3, shot = null, ghosts = [], t = 0, timeLeft = WINDOW, msg = '', msgT = 0, ending = null, first = true;
     const say = (s, d = 2.2) => { msg = s; msgT = d; };
-    const ux = u => u.off - shift;       // 판 위의 x
-    units.filter(u => u.type === 'torch').forEach((u, i) => { u.look = 0; u.next = 3 + i * 2.3 + Math.random() * 2; });
-    say(hint ? '이원사자의 귀띔: 대왕의 가마엔 검은 술이 달렸다.' : '가마가 셋… 어느 가마일까. 잘 지켜보라.', 3);
+    say(hint ? '이원사자 말대로다. 가마꾼이 바뀌는 동안 가마가 내려앉았다!' : '가마가 길에 내려앉았다. 가마꾼이 바뀌는 지금이 틈이다!', 3);
 
+    ctx.onKey(k => {
+      if (ending || shot) return;
+      if (k === 'space') { charging = true; pow = 0; }
+    });
+    const keyUp = e => { if (e.code === 'Space' && charging && !shot && !ending) throwRope(); };
+    window.addEventListener('keyup', keyUp);
     function throwRope() {
-      if (rope || ending) return;
-      const k = units.filter(u => u.type === 'kago').map(u => ({ u, d: ux(u) + 20 - ME })).sort((a, c) => Math.abs(a.d) - Math.abs(c.d))[0];
-      const spotted = units.some(u => u.type === 'torch' && u.look > 0.3 && Math.abs(ux(u) - ME) < 90);
-      rope = { t: 0, x: ME, k, spotted };   // 줄은 늘 과녁으로 날아간다
-      ctx.sfx('rope');
+      charging = false;
+      const p = Math.max(0.15, pow);
+      shot = { res: simulate(ang, p, wind, true), t: 0, p };
+      shots--; ctx.sfx('rope');
     }
-    function resolve() {
-      const { k, spotted } = rope;
-      if (spotted) return end('fail', '횃불이 갈대숲을 비추고 있었다! — “산 놈이 숨어 있다!”');
-      if (!k || Math.abs(k.d) > zone) return end('fail', '오랏줄이 허공을 갈랐다. 귀졸들이 돌아본다!');
-      if (!k.u.look.real) return end('fail', '빈 가마다! 휘장 안에는 아무도 없었다.');
-      ctx.sfx('success');
-      return end(Math.abs(k.d) <= zone * 0.45 ? 'great' : 'good', '오랏줄이 대왕의 가마 기둥을 휘감았다!');
+    function land() {
+      const { res } = shot;
+      if (res.hit) {
+        ctx.sfx('success');
+        ending = { t: 2.4, res: first ? 'great' : 'good' };
+        say(first ? '단번에! 오랏줄이 가마 기둥을 휘감았다!' : '오랏줄이 가마 기둥을 휘감았다!', 2.6);
+        return;
+      }
+      first = false; ctx.sfx('bad');
+      ghosts.push(res.path);
+      if (shots <= 0) { ending = { t: 2.4, res: 'fail' }; ctx.sfx('alert'); say(`줄이 ${res.what}에 걸렸다. 귀졸들이 고갯마루를 올려다본다!`, 2.6); return; }
+      wind = Math.max(-1, Math.min(1, Math.round((wind + rnd(-0.3, 0.3)) * 10) / 10));
+      say(`${res.what}에 걸렸다! 줄을 거둬들인다. (남은 줄 ${shots}) · 바람이 바뀌었다`, 2.4);
+      shot = { back: 0.9 };
     }
-    function end(res, text) { ending = { t: 2.4, res }; say(text, 2.6); if (res === 'fail') ctx.sfx('alert'); }
 
-    ctx.onKey(k => { if (k === 'space') throwRope(); });
-    g.canvas.addEventListener('pointerdown', () => throwRope());
-    g.canvas.addEventListener('pointermove', e => { const r = g.canvas.getBoundingClientRect(); aim = (e.clientX - r.left) / r.width * BW; });
-
-    ctx.expose({ get shift() { return shift; }, units, looks, zone, throwRope, get rope() { return rope; }, ux, setShift(v) { shift = v; } });
+    ctx.expose({
+      get ang() { return ang; }, get pow() { return pow; }, get shots() { return shots; }, get kx() { return kx; }, get wind() { return wind; }, get obs() { return obs; },
+      get shot() { return shot; }, simulate, fire(a, p) { ang = a; pow = p; throwRope(); }, solvable, remake() { makeRound(); }
+    });
 
     return ctx.loop(dt => {
       t += dt; msgT -= dt;
-      if (ending) { ending.t -= dt; draw(); return ending.t <= 0 ? ending.res : undefined; }
-      shift += SPEED * (ctx.easy ? 0.85 : 1) * dt;
-      for (const u of units) {
-        if (u.type === 'torch') {   // 가끔 돌아서서 횃불을 갈대숲 쪽으로 쳐든다
-          u.next -= dt;
-          if (u.next <= 0 && u.look === 0) { u.look = 0.01; u.dur = 1.8; }
-          if (u.look > 0) { u.dur -= dt; u.look = Math.min(1, u.look + dt * 3); if (u.dur <= 0) { u.look = 0; u.next = 4 + Math.random() * 3; } }
-        }
-        if (u.type === 'kago') {
-          u.flut -= dt; if (u.flut <= 0) { u.flut = 2.5 + Math.random() * 2.5; u.flutT = 0.9; }
-          if (u.flutT > 0) u.flutT -= dt;
-          // 가마 장부: 화면에 보이는 동안 본 것을 적는다 (● 맞다 · ✕ 아니다)
-          const x = ux(u), on = x > 0 && x < BW - 40;
-          if (on) {
-            u.onT += dt;
-            const sn = u.seen, l = u.look;
-            if (sn.six === null) sn.six = l.bearers === 6;
-            if (hint && sn.black === null) sn.black = l.tassel === 'black';
-            if (u.flutT > 0.3 && !sn.emblem) sn.emblem = l.emblem;
-            if (l.real && !sn.bow && units.some(gd => (gd.type === 'guard' || gd.type === 'torch') && nearReal(gd) && ux(gd) > 0 && ux(gd) < BW)) sn.bow = true;
-            if (!l.real && u.onT > 6) sn.bow = false;
-          }
-        }
+      if (ending) { ending.t -= dt; draw(); if (ending.t <= 0) { window.removeEventListener('keyup', keyUp); return ending.res; } return; }
+      timeLeft -= dt;
+      if (timeLeft <= 0) { ending = { t: 2.4, res: 'fail' }; ctx.sfx('alert'); say('가마꾼 교대가 끝났다. 행렬이 다시 움직인다…', 2.6); draw(); return; }
+      if (!shot) {
+        const k = ctx.keys;
+        if (k.has('up')) ang = Math.min(80, ang + 30 * dt);
+        if (k.has('down')) ang = Math.max(10, ang - 30 * dt);
+        if (charging) pow = Math.min(1, pow + dt * 0.55);
+      } else if (shot.back != null) {
+        shot.back -= dt; if (shot.back <= 0) shot = null;
+      } else {
+        shot.t += dt * 120 / 3;   // 경로 점(3틱마다 하나)을 실제 속도로 따라간다
+        if (shot.t >= shot.res.path.length) land();
       }
-      if (rope) { rope.t += dt; if (rope.t >= 0.45) return void resolve(); }
-      if (shift > len + 10 && !rope) end('fail', '머뭇거리는 사이 행렬이 고개를 넘어가 버렸다.');
       draw();
     });
 
     // ---------- 그리기 ----------
     function draw() {
-      // 하늘 · 산
-      for (let y = 0; y < 60; y++) { b.fillStyle = y < 14 ? C.skyR : C.sky; b.fillRect(0, y, BW, 1); }
-      b.fillStyle = C.hillL; for (let x = 0; x < BW; x++) { const h = 36 + Math.sin(x * 0.03) * 8 + Math.sin(x * 0.11) * 3; b.fillRect(x, h, 1, 70); }
-      b.fillStyle = C.hill; for (let x = 0; x < BW; x++) { const h = 58 + Math.sin(x * 0.05 + 2) * 6; b.fillRect(x, h, 1, 70); }
-      b.fillStyle = C.road; b.fillRect(0, ROAD - 8, BW, 14); b.fillStyle = C.roadD; b.fillRect(0, ROAD + 6, BW, 3);
-      for (let x = (-shift * 0) % 9; x < BW; x += 9) { b.fillStyle = C.roadD; b.fillRect(x, ROAD - 4 + (x % 3), 2, 1); }
-
-      const lights = [];
-      // 행렬
-      for (const u of units) {
-        const x = Math.round(ux(u)); if (x < -60 || x > BW + 40) continue;
-        if (u.type === 'flag') { b.fillStyle = C.wood; b.fillRect(x + 6, ROAD - 40, 1, 40); b.fillStyle = C.red; b.fillRect(x + 7, ROAD - 40, 9, 12); b.drawImage(guardFr.l[Math.floor(t * 3) % 2], x, ROAD - 19); }
-        if (u.type === 'guard') { const bow = nearReal(u) ? 2 : 0; b.fillStyle = C.wood; b.fillRect(x + 1, ROAD - 30, 1, 28); b.fillStyle = C.paper; b.fillRect(x, ROAD - 32, 3, 2); b.drawImage(guardFr.l[Math.floor(t * 3) % 2], x, ROAD - 19 + bow); }
-        if (u.type === 'torch') {
-          const up = u.look > 0.3, fr = up ? guardFr.r[0] : guardFr.l[Math.floor(t * 3) % 2];
-          const tx = x + (up ? 9 : 2), ty = ROAD - (up ? 30 : 24);
-          b.drawImage(fr, x, ROAD - 19 + (nearReal(u) ? 2 : 0));
-          b.fillStyle = C.wood; b.fillRect(tx, ty, 1, 8);
-          u.fx = tx; u.fy = ty - 2;
-          lights.push(up ? { x: tx + 10, y: ty + 30, r: 80, i: 1.1, warm: 1, sq: 0.8 } : { x: tx, y: ty, r: 38, i: 1, warm: 1 });
-        }
-        if (u.type === 'kago') drawKago(u, x, lights);
+      for (let y = 0; y < 70; y++) { b.fillStyle = y < 16 ? C.skyR : C.sky; b.fillRect(0, y, BW, 1); }
+      b.fillStyle = C.hillL; for (let x = 0; x < BW; x++) b.fillRect(x, 44 + Math.sin(x * 0.03) * 8 + Math.sin(x * 0.11) * 3, 1, 90);
+      b.fillStyle = C.hill; for (let x = 0; x < BW; x++) b.fillRect(x, 74 + Math.sin(x * 0.05 + 2) * 6, 1, 90);
+      for (let x = 0; x < BW; x++) { const gy = Math.round(groundY(x)); b.fillStyle = x < 124 ? C.ridge : C.road; b.fillRect(x, gy, 1, BH - gy); if (x >= 124) { b.fillStyle = C.roadD; b.fillRect(x, gy + 6, 1, 2); } }
+      const lights = [{ x: 300, y: 8, r: 150, i: 0.14, warm: 0 }];
+      for (const o of obs) {
+        if (o.type === 'pine') { b.fillStyle = C.wood; b.fillRect(o.x - 2, o.top + 10, 4, o.gy - o.top - 10); b.fillStyle = C.pine; b.fillRect(o.x - 13, o.top + 3, 26, 9); b.fillRect(o.x - 9, o.top, 18, 14); b.fillStyle = C.pineL; b.fillRect(o.x - 7, o.top + 1, 6, 2); b.fillRect(o.x + 3, o.top + 4, 7, 2); }
+        if (o.type === 'banner') { b.fillStyle = C.wood; b.fillRect(o.x - 1, o.top, 2, ROAD - o.top); b.fillStyle = C.red; b.fillRect(o.x + 1, o.top + Math.round(Math.sin(t * 3)), 11, 15); b.fillStyle = C.gold; b.fillRect(o.x + 5, o.top + 5, 3, 3); }
+        if (o.type === 'rock') { b.fillStyle = C.rock; b.fillRect(o.x - 10, o.gy - o.h, 20, o.h + 2); b.fillStyle = C.rockL; b.fillRect(o.x - 8, o.gy - o.h, 9, 2); }
+        if (o.type === 'branch') { b.fillStyle = C.wood; b.fillRect(o.x - 24, 0, 48, 3); for (let i = -20; i <= 20; i += 5) { b.fillStyle = C.pine; b.fillRect(o.x + i, 3, 4, o.low - 3 - Math.abs(i) * 0.4); } }
+        if (o.type === 'spears') for (const sx of [o.x, o.x + 48]) { b.drawImage(guardFr.l[0], sx - 6, ROAD - 19); b.fillStyle = C.wood; b.fillRect(sx, ROAD - 44, 1, 30); b.fillStyle = C.paper; b.fillRect(sx - 1, ROAD - 46, 3, 3); }
       }
-      // 오랏줄
-      if (rope) {
-        const k = Math.min(1, rope.t / 0.45), sx = ME, sy = 136, ex = rope.x, ey = ROAD - 22;
-        b.fillStyle = C.gold;
-        for (let i = 0; i <= 20 * k; i++) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p - Math.sin(p * Math.PI) * 10), Math.round(sy + (ey - sy) * p), 1, 1); }
-      }
-      // 앞쪽 갈대숲 + 강림
-      b.fillStyle = C.ink; b.fillRect(0, 134, BW, 34);
-      for (let x = 0; x < BW; x += 2) {
-        const sway = Math.round(Math.sin(t * 2 + x * 0.3) * 1.5), h = 14 + ((x * 37) % 11);
-        b.fillStyle = (x % 6) ? C.reed : C.reedL; b.fillRect(x + sway, 136 - h + 10, 1, h);
-        if (x % 8 === 0) { b.fillStyle = C.reedL; b.fillRect(x + sway - 1, 136 - h + 9, 3, 2); }
-      }
-      b.fillStyle = C.ink; b.fillRect(ME - 6, 138, 13, 2); b.fillRect(ME - 3, 135, 7, 3);   // 갓
-      b.fillStyle = '#1c1a28'; b.fillRect(ME - 4, 140, 9, 8);
-      lights.push({ x: 300, y: 10, r: 140, i: 0.12, warm: 0 });   // 달빛
+      // 가마 (내려앉음) + 쉬는 가마꾼 + 횃불
+      const x = kx - 20, y0 = ROAD - 26;
+      b.fillStyle = C.wood; b.fillRect(x - 10, ROAD - 3, 60, 1);
+      b.fillStyle = C.redD; b.fillRect(x + 6, y0 + 6, 28, 20);
+      b.fillStyle = C.red; b.fillRect(x + 4, y0 + 2, 32, 4); b.fillRect(x + 2, y0 + 4, 36, 2);
+      b.fillStyle = C.gold; b.fillRect(x + 18, y0, 4, 2);
+      b.fillStyle = C.paper; b.fillRect(x + 12, y0 + 8, 16, 14); b.fillStyle = C.rockL; for (let i = 0; i < 16; i += 3) b.fillRect(x + 12 + i, y0 + 8, 1, 14);
+      b.drawImage(bearerFr.r[0], x - 22, ROAD - 19); b.drawImage(bearerFr.l[Math.floor(t * 2) % 2], x + 48 + Math.round(Math.sin(t) * 3), ROAD - 19);
+      const torches = [x - 30, x + 64].filter(tx => tx >= 124 && tx < BW);
+      for (const tx of torches) { b.fillStyle = C.wood; b.fillRect(tx, ROAD - 26, 1, 26); lights.push({ x: tx, y: ROAD - 28, r: 40, i: 1, warm: 1 }); }
+      lights.push({ x: kx, y: ROAD - 14, r: 26, i: 0.5, warm: 1 });
+      // 강림 (고갯마루 갈대숲)
+      b.drawImage(meFr.r[0], HAND[0] - 10, 70 - 19);
+      for (let rx = 0; rx < 56; rx += 2) { const h = 8 + ((rx * 37) % 7), sw = Math.round(Math.sin(t * 2 + rx * 0.4)); b.fillStyle = rx % 6 ? C.reed : C.reedL; b.fillRect(rx + sw, 70 - h, 1, h); }
       lightPass(b, BW, BH, lights, lut, 0.3);
-      // 과녁 + 오랏줄이 날아갈 길 (빛과 상관없이 늘 보이게 맨 위에)
-      if (!rope && !ending) {
-        const inZone = units.find(u => u.type === 'kago' && Math.abs(ux(u) + 20 - ME) <= zone);
-        const sx = ME, sy = 136, ex = ME, ey = ROAD - 22;
-        b.fillStyle = inZone ? C.gold : '#7f6f68';
-        for (let i = 2; i < 20; i += 2) { const p = i / 20; b.fillRect(Math.round(sx + (ex - sx) * p - Math.sin(p * Math.PI) * 10), Math.round(sy + (ey - sy) * p), 1, 1); }
-        const w = Math.round(zone), h = 14, cy = ey;
-        b.fillStyle = inZone ? C.gold : C.paper;
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { const x = ME + dx * w, y = cy + dy * h; b.fillRect(dx < 0 ? x : x - 3, y, 4, 1); b.fillRect(x, dy < 0 ? y : y - 3, 1, 4); });
-        b.fillRect(ME, cy, 1, 1);
+      // ---- 빛 위에 덧그리기: 불꽃 · 지난 줄 · 날아가는 줄 · 조준 ----
+      for (const tx of torches) { b.fillStyle = C.flame; b.fillRect(tx - 1, ROAD - 29, 3, 3); b.fillStyle = C.flameW; b.fillRect(tx, ROAD - 30, 1, 2); }
+      for (const gp of ghosts) { b.fillStyle = '#7f6f68'; gp.forEach(([px, py], i) => { if (i % 2 === 0) b.fillRect(Math.round(px), Math.round(py), 1, 1); }); }
+      if (shot && shot.res) {
+        const n = Math.min(shot.res.path.length, Math.floor(shot.t));
+        b.fillStyle = C.gold; for (let i = 0; i < n; i++) { const [px, py] = shot.res.path[i]; b.fillRect(Math.round(px), Math.round(py), 1, 1); }
+        if (n > 0) { const [px, py] = shot.res.path[n - 1]; b.fillRect(Math.round(px) - 1, Math.round(py) - 1, 3, 3); }
       }
-      // 불꽃 · 문양 (빛 위에)
-      for (const u of units) if (u.type === 'torch' && u.fx != null && ux(u) > -40 && ux(u) < BW + 20) { b.fillStyle = C.flame; b.fillRect(u.fx - 1, u.fy - 1, 3, 3); b.fillStyle = C.flameW; b.fillRect(u.fx, u.fy - 2, 1, 2); }
-      for (const u of units) if (u.type === 'kago' && u.flutT > 0 && u.look.emblem) { const x = Math.round(ux(u)); b.fillStyle = C.gold; b.fillRect(x + 15, ROAD - 33, 3, 3); b.fillStyle = C.paper; b.fillRect(x + 21, ROAD - 33, 3, 3); }
-
+      if (!shot && !ending) {
+        const r = ang * Math.PI / 180;
+        b.fillStyle = C.gold;
+        for (let d = 6; d < guideLen; d += 3) b.fillRect(Math.round(HAND[0] + Math.cos(r) * d), Math.round(HAND[1] - Math.sin(r) * d), 1, 1);
+      }
       g.drawImage(buf, 0, 0, BW * S, BH * S);
       hud();
     }
-    function nearReal(u) { return units.some(k => k.type === 'kago' && k.look.real && Math.abs(ux(k) + 20 - ux(u)) < 46) && Math.sin(t * 2.2 + u.off) > 0.2; }
-    function drawKago(u, x, lights) {
-      const l = u.look, n = l.bearers / 2, bob = Math.round(Math.sin(t * 6) * 0.6);
-      // 가마꾼 (앞 n · 뒤 n)
-      for (let i = 0; i < n; i++) { b.drawImage(bearerFr.l[Math.floor(t * 3 + i) % 2], x - 6 - i * 6, ROAD - 19); b.drawImage(bearerFr.l[Math.floor(t * 3 + i + 1) % 2], x + 30 + i * 6, ROAD - 19); }
-      b.fillStyle = C.wood; b.fillRect(x - 8 - (n - 1) * 6, ROAD - 14 + bob, 52 + (n - 1) * 12, 1);   // 가마채
-      // 가마 몸
-      const y0 = ROAD - 38 + bob;
-      b.fillStyle = C.redD; b.fillRect(x + 6, y0 + 6, 28, 20);
-      b.fillStyle = C.red; b.fillRect(x + 4, y0 + 2, 32, 4); b.fillRect(x + 2, y0 + 4, 36, 2);   // 지붕
-      b.fillStyle = C.gold; b.fillRect(x + 18, y0, 4, 2);
-      // 휘장: 펄럭이면 안이 보인다
-      if (u.flutT > 0) { b.fillStyle = C.ink; b.fillRect(x + 12, y0 + 8, 16, 12); }
-      else { b.fillStyle = C.paper; b.fillRect(x + 12, y0 + 8, 16, 14); b.fillStyle = '#7f6f68'; for (let i = 0; i < 16; i += 3) b.fillRect(x + 12 + i, y0 + 8, 1, 14); }
-      // 술
-      b.fillStyle = C.gold; b.fillRect(x + 3, y0 + 5, 2, 1); b.fillRect(x + 35, y0 + 5, 2, 1);   // 매듭
-      b.fillStyle = l.tassel === 'black' ? '#1c1a28' : C[l.tassel]; b.fillRect(x + 3, y0 + 6, 2, 8); b.fillRect(x + 35, y0 + 6, 2, 8);
-      lights.push({ x: x + 20, y: y0 + 12, r: 30, i: 0.6, warm: 1 });   // 가마 등롱
-    }
 
     function hud() {
-      const watched = units.some(u => u.type === 'torch' && u.look > 0.3 && Math.abs(ux(u) - ME) < 90);
-      const kagos = units.filter(u => u.type === 'kago');
-      // 가마 이름표 (가마 위)
-      g.font = font(20); g.textAlign = 'center';
-      for (const u of kagos) { const x = (ux(u) + 20) * S; if (x < -40 || x > 1320) continue; g.fillStyle = 'rgba(236,228,208,.92)'; g.fillRect(x - 16, (ROAD - 50) * S - 22, 32, 30); g.fillStyle = '#1c1a28'; g.fillText(u.name, x, (ROAD - 50) * S); }
-      g.textAlign = 'left';
-      // 가마 장부: 가마마다 본 것
-      const rows = [['bow', '귀졸이 고개 숙임'], ['six', '가마꾼 여섯'], ['emblem', '휘장 속 일월 문양'], ...(hint ? [['black', '검은 술']] : [])];
-      kagos.forEach((u, i) => {
-        const x0 = 20 + i * 300, h = 44 + rows.length * 24, full = rows.every(([k]) => u.seen[k] === true);
-        g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(x0, 16, 288, h);
-        if (full) { g.strokeStyle = '#f0b358'; g.lineWidth = 3; g.strokeRect(x0 + 1.5, 17.5, 285, h - 3); }
-        g.fillStyle = full ? '#f0b358' : '#ece4d0'; g.font = font(18); g.fillText(`가마 「${u.name}」` + (full ? ' — 대왕이다!' : ''), x0 + 14, 42);
-        g.font = font(15);
-        rows.forEach(([k, label], j) => {
-          const v = u.seen[k], y = 68 + j * 24;
-          g.fillStyle = v === true ? '#f0b358' : v === false ? '#7f6f68' : '#4f5f8a'; g.fillText(v === true ? '●' : v === false ? '✕' : '?', x0 + 16, y);
-          g.fillStyle = v === false ? '#7f6f68' : '#ece4d0'; g.fillText(label, x0 + 40, y);
-        });
-      });
-      // 아래: 지금 던질 수 있나
-      if (!ending && !rope) {
-        const inZone = kagos.find(u => Math.abs(ux(u) + 20 - ME) <= zone);
-        const text = watched ? '횃불이 갈대숲을 비춘다 — 지금 던지면 들킨다!' : inZone ? `지금 던지면 가마 「${inZone.name}」 — [Space · 클릭]` : '가마가 과녁(네모 표시) 안에 들어오면 던져라';
-        g.font = font(20); const w = g.measureText(text).width + 50;
-        g.fillStyle = watched ? 'rgba(178,58,38,.92)' : inZone ? 'rgba(127,54,27,.92)' : 'rgba(7,6,10,.7)';
-        g.fillRect(640 - w / 2, 616, w, 42);
-        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(text, 640, 644); g.textAlign = 'left';
-      }
+      // 바람
+      g.fillStyle = 'rgba(7,6,10,.75)'; g.fillRect(500, 16, 280, 52);
+      g.fillStyle = '#ece4d0'; g.font = font(17); g.fillText('바람', 516, 48);
+      const cx = 660, len = Math.abs(wind) * 90;
+      g.fillStyle = '#2a2838'; g.fillRect(570, 38, 180, 4);
+      if (wind) {
+        const dir = Math.sign(wind);
+        g.fillStyle = '#f0b358'; g.fillRect(dir > 0 ? cx : cx - len, 34, len, 12);
+        g.beginPath(); g.moveTo(cx + dir * (len + 14), 40); g.lineTo(cx + dir * len, 28); g.lineTo(cx + dir * len, 52); g.fill();
+      } else { g.fillStyle = '#7f6f68'; g.fillText('잔잔함', 630, 48); }
+      // 교대 시간 · 남은 줄
+      g.fillStyle = 'rgba(7,6,10,.75)'; g.fillRect(900, 16, 360, 84);
+      g.fillStyle = '#ece4d0'; g.font = font(16); g.fillText('가마꾼 교대', 916, 44);
+      g.fillStyle = '#2a2838'; g.fillRect(1030, 30, 214, 16);
+      g.fillStyle = timeLeft / WINDOW < 0.25 ? '#b23a26' : '#7f6f68'; g.fillRect(1030, 30, 214 * Math.max(0, timeLeft) / WINDOW, 16);
+      g.fillText('오랏줄', 916, 82);
+      for (let i = 0; i < 3; i++) { g.strokeStyle = i < shots ? '#f0b358' : '#3f3d52'; g.lineWidth = 4; g.beginPath(); g.arc(1046 + i * 34, 76, 11, 0, Math.PI * 2); g.stroke(); }
+      // 각도 · 힘
+      g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(20, 560, 420, 96);
+      g.fillStyle = '#ece4d0'; g.font = font(18); g.fillText(`각도 ${Math.round(ang)}°`, 40, 594);
+      g.font = font(14); g.fillStyle = '#7f6f68'; g.fillText('↑ ↓', 160, 594);
+      g.fillStyle = '#ece4d0'; g.font = font(18); g.fillText('힘', 40, 634);
+      g.fillStyle = '#2a2838'; g.fillRect(80, 618, 340, 20);
+      g.fillStyle = '#f0b358'; g.fillRect(80, 618, 340 * pow, 20);
+      if (ghosts.length) { g.fillStyle = '#7f6f68'; g.font = font(13); g.fillText('점선 = 지난 줄', 330, 594); }
+      if (!shot && !ending) { g.font = font(14); g.fillStyle = '#c8c1c4'; g.fillText(charging ? '떼면 던진다' : 'Space 를 누르고 있기', 210, 594); }
       if (msgT > 0 && msg) {
         g.font = font(20); const w = g.measureText(msg).width + 50;
-        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 190, w, 44);
-        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 219); g.textAlign = 'left';
+        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 120, w, 44);
+        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 149); g.textAlign = 'left';
       }
     }
   }
