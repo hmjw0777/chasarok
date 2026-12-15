@@ -43,9 +43,13 @@ export const tug = {
     const ambushed = ctx.has({ flag: 'ambush_great' });     // 매복 대성공: 이미 단단히 묶여 가깝게 시작
     // 금빛 칸은 단계마다 좁아진다 (가운데 53). 조왕할망의 복 · 쉽게 하기면 넓다
     const widthBonus = (blessed ? 8 : 0) + (ctx.easy ? 8 : 0);
-    let GOLD = [36, 70];
-    const setGold = st => { const w = [34, 27, 21][st] + widthBonus; GOLD = [53 - w / 2, 53 + w / 2]; };
-    setGold(0);
+    // 금빛 칸은 목표 폭으로 0.8초쯤에 걸쳐 스르르 좁아진다 (순간이동하지 않게)
+    const goldOf = st => { const w = [34, 27, 21][st] + widthBonus; return [53 - w / 2, 53 + w / 2]; };
+    let goldTo = goldOf(0), GOLD = goldTo.slice();
+    const setGold = st => { goldTo = goldOf(st); };
+    // 갑자기 당겨지거나 늦춰지는 힘: 바늘을 한 번에 옮기지 않고 짧은 시간에 걸쳐 쓸어 옮긴다
+    let kick = 0, kickV = 0;
+    const jolt = (amount, secs) => { kick += amount; kickV = Math.abs(kick) / secs; };
     const RED = 90;
     const pullK = (1 + 0.05 * ctx.stat('str')) * (ctx.easy ? 1.25 : 1);
     const helps = [];
@@ -103,8 +107,8 @@ export const tug = {
         } else if (phase === 'tell') {
           phase = 'act'; phT = actDur; ctx.sfx(move === 'heave' ? 'drum' : move === 'twist' ? 'whoosh' : 'tick');
           // 몸짓이 시작되는 순간 줄이 확 당겨지거나(젖히기) 확 늦춰진다(숨 고르기): 예고를 보고 미리 손을 써야 한다
-          if (move === 'heave') T += finale ? 28 : 22;
-          if (move === 'breathe') T -= 18;
+          if (move === 'heave') jolt(finale ? 28 : 22, 0.3);
+          if (move === 'breathe') jolt(-18, 0.3);
         }
         else { phase = 'rest'; move = 'none'; phT = queue.length ? 0.05 : [2.2, 1.6, 1.1][stage] * (0.8 + Math.random() * 0.4); }
       }
@@ -120,6 +124,8 @@ export const tug = {
         if (move === 'twist') F = Math.sin(t * 2 * Math.PI / 1.3) * 48;
       }
       T += ((holding() ? 46 : -40) + F) * dt;
+      if (kick) { const d = Math.sign(kick) * Math.min(Math.abs(kick), kickV * dt); T += d; kick -= d; }
+      for (let i = 0; i < 2; i++) GOLD[i] += (goldTo[i] - GOLD[i]) * Math.min(1, 4 * dt);
       T = Math.max(0, Math.min(100, T));
 
       // 판정
@@ -136,7 +142,7 @@ export const tug = {
       if (T > GOLD[1] && T < RED && Math.random() < dt * 4) ctx.sfx('tick');
 
       // 이원사자가 한 번 잡아 준다
-      if (fray >= 100 && iwonLeft) { iwonLeft = false; fray = 40; T = 55; iwonT = 2; say('이원사자가 뒤에서 줄 끝을 잡아 주었다!', 2.2); ctx.sfx('chime'); }
+      if (fray >= 100 && iwonLeft) { iwonLeft = false; fray = 40; kick = 0; jolt(55 - T, 0.4); iwonT = 2; say('이원사자가 뒤에서 줄 끝을 잡아 주었다!', 2.2); ctx.sfx('chime'); }
 
       if (dist <= 0) { ending = { t: 2.4, res: greedy ? 'good' : 'great' }; ctx.sfx('victory'); say(greedy ? '염라대왕을 끌어왔다!' : '욕심 없는 손으로, 염라대왕을 끌어왔다!', 2.6); }
       else if (fray >= 100) { ending = { t: 2.4, res: 'fail' }; ctx.sfx('fail'); say('오랏줄이 끊어졌다!', 2.6); }
