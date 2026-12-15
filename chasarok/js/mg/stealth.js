@@ -199,7 +199,7 @@ export const stealth = {
     g.imageSmoothingEnabled = false;
     const buf = document.createElement('canvas');
     buf.width = BW; buf.height = BH;
-    const b = buf.getContext('2d');
+    const b = buf.getContext('2d', { willReadFrequently: true });
     b.imageSmoothingEnabled = false;
     const dither = checker(b, PAL.k);
     const lut = paletteLUT();

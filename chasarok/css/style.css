@@ -540,4 +540,4 @@ button.nb-item:hover { background: var(--ink); color: var(--paper); }
 .my-stick.has-art { display: block; width: 34px; height: 110px; }
 
 /* 도트 미니게임: 키울 때 흐려지지 않게 */
-.mg-stealth .mg-canvas { image-rendering: pixelated; }
+.mg-stealth .mg-canvas, .mg-market .mg-canvas { image-rendering: pixelated; }

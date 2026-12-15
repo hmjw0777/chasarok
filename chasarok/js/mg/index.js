@@ -9,5 +9,6 @@ import { flowers } from './flowers.js';
 import { ambush } from './ambush.js';
 import { tug } from './tug.js';
 import { chase } from './chase.js';
+import { market } from './market.js';
 
-export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase };
+export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase, market };
