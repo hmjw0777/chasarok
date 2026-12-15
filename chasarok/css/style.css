@@ -202,6 +202,7 @@ button.nb-item:hover { background: var(--ink); color: var(--paper); }
 .t-buttons { display: flex; gap: 10px; }
 
 /* 엔딩 */
+#ending { z-index: 45; } /* 타이틀(.screen, 40) 위에서도 보이게: 엔딩 도감은 타이틀에서 연다 */
 #ending .sheet { width: 760px; text-align: center; }
 #ending .end-title { font-family: var(--font-brush); font-size: 56px; margin: 0; }
 #ending .end-sum { font-size: 19px; line-height: 1.6; margin: 8px 0 16px; }
