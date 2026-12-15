@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>차사록 — 강림, 저승을 수사하다</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- 장면 -->
+    <div id="bg" class="layer"></div>
+    <div id="portrait"></div>
+
+    <!-- 상단 상태 표시줄 -->
+    <header id="topbar" hidden>
+      <div id="chapter"></div>
+      <div id="stats"></div>
+      <div class="top-buttons">
+        <button id="btn-skip" type="button" title="이미 본 장면의 대사를 빠르게 넘긴다">빨리 넘기기 끔</button>
+        <button id="btn-sound" type="button">소리 켬</button>
+        <button id="btn-notebook" type="button">단서 수첩</button>
+        <button id="btn-title" type="button">타이틀</button>
+      </div>
+    </header>
+
+    <!-- 선택지 -->
+    <div id="choices" hidden></div>
+
+    <!-- 대화창 -->
+    <div id="dialog" hidden>
+      <div id="speaker"></div>
+      <div id="text"></div>
+      <div id="dialog-next">▼</div>
+    </div>
+
+    <!-- 수사 허브 -->
+    <section id="hub" class="panel" hidden></section>
+
+    <!-- 전투 -->
+    <section id="battle" class="panel" hidden></section>
+
+    <!-- 심문 -->
+    <section id="trial" class="panel" hidden></section>
+
+    <!-- 출전 준비 -->
+    <section id="prep" class="panel" hidden></section>
+
+    <!-- 미니게임 -->
+    <section id="minigame" class="panel" hidden></section>
+
+    <!-- 오버레이: 단서 수첩 -->
+    <section id="notebook" class="overlay" hidden></section>
+
+    <!-- 오버레이: 판정 결과 -->
+    <section id="dice" class="overlay" hidden></section>
+
+    <!-- 오버레이: 엔딩 -->
+    <section id="ending" class="overlay" hidden></section>
+
+    <!-- 타이틀 -->
+    <section id="title" class="screen" hidden></section>
+
+    <!-- 알림 -->
+    <div id="toasts"></div>
+
+    <!-- 화면 전환 -->
+    <div id="fade"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

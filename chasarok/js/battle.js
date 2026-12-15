@@ -1,0 +1,426 @@
+// 턴제 커맨드 전투 (일반 전투 + 포박 보스)
+import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum } from './state.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
+import { runScene } from './story.js';
+import { sfx, popAt, shake, flash, titleCard } from './fx.js';
+import * as bfx from './battlefx.js';
+
+const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적', persuade: '설득' };
+
+// 연출용 위치: 적 카드(그림 칸)와 강림 패널
+const cardEl = (b, e) => $('#battle .b-enemies')?.children[b.enemies.indexOf(e)];
+const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, 0.5); };
+const meBox = () => $('#battle .b-player');
+const meAt = () => bfx.spot(meBox(), 0.3);
+
+export async function runBattle(id, scene) {
+  hideDialog();
+  setPortrait(null);
+  const b = setup(scene);
+  const cfg = data.config;
+  const sid = session.id;
+  const boss = b.enemies.find(e => e.boss);
+  bfx.preloadFx();
+  bfx.clearFx();
+  await titleCard(boss ? '포박' : '전투',
+    boss ? `${boss.d.name}을(를) 사로잡아라` : b.enemies.map(e => e.d.name).join(' · '),
+    { ms: 1300, sound: 'drum' });
+  if (sid !== session.id) return;
+  log(b, '전투 시작!');
+  if (b.freeTurn) log(b, '허를 찔렀다! 적은 첫 턴에 움직이지 못한다.');
+
+  while (true) {
+    render(b);
+    const result = await playerTurn(b);          // 'done' | 'persuaded'
+    if (result === 'persuaded') return finish(b, id, scene, 'persuaded');
+    if (won(b)) return finish(b, id, scene, 'win');
+
+    render(b);
+    await wait(450);
+    if (sid !== session.id) return;
+    await enemyPhase(b);
+    if (sid !== session.id) return;
+    if (state.hp <= 0) return lose(b, id, scene);
+
+    // 라운드 끝: 상태 시간 감소, 기력 회복
+    for (const e of alive(b)) { if (e.weak > 0) e.weak--; if (e.buff > 0) e.buff--; }
+    if (b.weak > 0) b.weak--;
+    b.defending = false;
+    b.ki = Math.min(cfg.player.kiMax, b.ki + cfg.player.kiPerTurn);
+    b.round++;
+  }
+}
+
+// ---------- 준비 ----------
+function setup(scene) {
+  const enemies = scene.enemies.map(eid => {
+    const d = data.enemies[eid];
+    if (!d) throw new Error(`적 데이터 없음: ${eid}`);
+    return { id: eid, d, hp: d.hp || 0, maxHp: d.hp || 0, pat: 0, sealed: 0, guard: false, buff: 0, weak: 0,
+             boss: d.boss === 'capture', dignity: d.dignity || 0, capture: 0 };
+  });
+  const b = { enemies, ki: data.config.player.kiStart, defending: false, weak: 0, shout: false, log: [], target: 0, freeTurn: false,
+              playerPops: [], playerHit: null, shakeAll: false, round: 0, tutorial: scene.tutorial || null };
+  for (const m of (scene.mods || []).filter(m => test(m.if))) {
+    if (m.playerFirst) b.freeTurn = true;
+    for (const e of enemies) {
+      if (m.enemyHp) { e.hp = e.maxHp = Math.round(e.maxHp * (1 + m.enemyHp)); }
+      if (e.boss && m.dignity) e.dignity = clamp(e.dignity + m.dignity, 0, e.d.dignity);
+      if (e.boss && m.capture) e.capture = clamp(e.capture + m.capture, 0, e.d.captureMax);
+    }
+  }
+  return b;
+}
+
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const alive = b => b.enemies.filter(e => (e.boss ? true : e.hp > 0));
+const won = b => b.enemies.every(e => (e.boss ? e.capture >= e.d.captureMax : e.hp <= 0));
+const intentOf = e => e.d.pattern[e.pat % e.d.pattern.length];
+function log(b, text) { b.log.push(text); if (b.log.length > 4) b.log.shift(); }
+function target(b) {
+  const list = alive(b);
+  if (!list.includes(b.enemies[b.target])) b.target = b.enemies.indexOf(list[0]);
+  return b.enemies[b.target];
+}
+function captureBonus(e) {
+  const bc = data.config.boss;
+  return e.dignity <= bc.lowDignityThreshold ? bc.lowDignityBonus : 1;
+}
+function addCapture(b, e, amount) {
+  const v = Math.round(amount * captureBonus(e));
+  e.capture = clamp(e.capture + v, 0, e.d.captureMax);
+  log(b, `포박 게이지 +${v}${captureBonus(e) > 1 ? ' (위엄이 꺾여 효과 증가!)' : ''}`);
+  pop(e, `포박 +${v}`, 'capture');
+  sfx('rope');
+}
+// 다음에 그릴 때 카드 위로 띄울 글자
+function pop(e, text, cls = '') { (e.pops ||= []).push({ text, cls }); }
+
+// 적에게 피해
+function hurt(b, e, raw, label) {
+  if (e.d.kind === 'ghost') raw *= 1 + gearSum('ghost'); // 붉은 팥 주머니
+  let dmg = Math.max(1, Math.round(raw * (e.guard ? data.config.enemy.guardDamageRate : 1)));
+  if (e.boss) {
+    e.dignity = clamp(e.dignity - dmg, 0, e.d.dignity);
+    log(b, `${label}! ${e.d.name}의 위엄 −${dmg}${e.guard ? ' (방어 중)' : ''}`);
+    pop(e, `위엄 −${dmg}`);
+    addCapture(b, e, data.config.boss.attackCapture);
+  } else {
+    e.hp = Math.max(0, e.hp - dmg);
+    log(b, `${label}! ${e.d.name}에게 ${dmg} 피해${e.guard ? ' (방어 중)' : ''}${e.hp <= 0 ? ' — 쓰러졌다!' : ''}`);
+    pop(e, `−${dmg}`);
+  }
+  sfx('drum');
+  e.hitAnim = true;
+}
+
+// ---------- 플레이어 차례 ----------
+function playerTurn(b) {
+  return new Promise(resolve => {
+    const cfg = data.config;
+    const box = $('#battle .b-cmds');
+    const menu = (mode = 'main') => {
+      box.innerHTML = '';
+      const add = (label, fn, disabled = false, cls = 'btn') => {
+        const btn = el('button', cls, label);
+        btn.type = 'button'; btn.disabled = disabled; btn.onclick = fn;
+        box.appendChild(btn);
+      };
+      const tgt = target(b);
+      // 튜토리얼: 라운드마다 안내문을 띄우고, 정해진 명령만 누를 수 있게 한다
+      const step = b.tutorial && b.tutorial[Math.min(b.round, b.tutorial.length - 1)];
+      const lock = k => !!(step && step.only && !step.only.includes(k));
+      if (step) box.appendChild(el('div', 'tutor', esc(step.text)));
+      if (mode === 'main') {
+        add(CMD.attack, () => act('attack'), lock('attack'), 'btn btn-red');
+        add(CMD.skill, () => menu('skill'), lock('skill'));
+        add(CMD.defend, () => act('defend'), lock('defend'));
+        add(CMD.item, () => menu('item'), lock('item') || Object.values(state.items).every(n => !n));
+        const canPersuade = alive(b).some(e => e.d.persuadeDC != null);
+        add(CMD.persuade, () => act('persuade'), lock('persuade') || !canPersuade);
+        box.appendChild(el('div', 'hint', alive(b).length > 1 ? `대상: <b>${esc(tgt.d.name)}</b> (적을 눌러 대상을 바꾼다)` : ''));
+      } else if (mode === 'skill') {
+        for (const sid of state.skills) {
+          const s = cfg.skills[sid];
+          const lvMark = '★'.repeat(state.skillLv?.[sid] || 1);
+          add(`${s.name} ${lvMark} (기력 ${skillKi(sid)})`, () => act('skill', sid), b.ki < skillKi(sid));
+        }
+        add('← 뒤로', () => menu('main'));
+        box.appendChild(el('div', 'hint', state.skills.map(s => `${cfg.skills[s].name}: ${cfg.skills[s].desc}`).join('<br>')));
+      } else if (mode === 'item') {
+        for (const [iid, n] of Object.entries(state.items)) {
+          if (!n) continue;
+          add(`${cfg.items[iid].name} ×${n}`, () => act('item', iid));
+        }
+        add('← 뒤로', () => menu('main'));
+        box.appendChild(el('div', 'hint', Object.keys(state.items).filter(i => state.items[i]).map(i => `${cfg.items[i].name}: ${cfg.items[i].desc}`).join('<br>')));
+      }
+    };
+    const act = async (cmd, arg) => {
+      box.innerHTML = '';
+      const r = await doAction(b, cmd, arg);
+      resolve(r);
+    };
+    // 대상 고르기 (다시 그릴 때마다 연결)
+    const bindTargets = () => {
+      $('#battle').querySelectorAll('.b-enemy').forEach((card, i) => {
+        card.onclick = () => {
+          if (!alive(b).includes(b.enemies[i])) return;
+          b.target = i;
+          render(b);
+          bindTargets();
+          menu('main');
+        };
+      });
+    };
+    bindTargets();
+    menu('main');
+  });
+}
+
+async function doAction(b, cmd, arg) {
+  const cfg = data.config;
+  const tgt = target(b);
+  const powerRate = b.weak > 0 ? cfg.enemy.weakenRate : 1;
+  if (cmd === 'attack') {
+    sfx('brush');
+    await bfx.slash(picAt(b, tgt));
+    hurt(b, tgt, (formula(cfg.player.attack) + gearSum('atk')) * powerRate, '공격');
+  } else if (cmd === 'defend') {
+    b.defending = true;
+    b.ki = Math.min(cfg.player.kiMax, b.ki + cfg.player.defendKi);
+    log(b, `몸을 낮추어 방어한다. 기력 +${cfg.player.defendKi}`);
+  } else if (cmd === 'skill') {
+    const s = cfg.skills[arg];
+    b.ki -= skillKi(arg);
+    const ef = s.effect;
+    const pw = skillPower(arg); // 기술 등급 배율
+    // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
+    if (arg === 'rope') { sfx('whoosh'); await bfx.rope(meAt(), picAt(b, tgt)); }
+    else if (arg === 'shout') await bfx.shout(meAt());
+    else if (arg === 'fire') { sfx('whoosh'); await bfx.fire(meAt(), picAt(b, tgt)); }
+    else if (arg === 'redseal') { sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
+    if (arg === 'rope') {
+      if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
+      else { if (gearSum('ropeDamage')) hurt(b, tgt, gearSum('ropeDamage'), '쇠고리 오랏줄'); tgt.sealed = Math.max(tgt.sealed, ef.seal); log(b, `오랏줄이 ${tgt.d.name}을(를) 묶었다! 다음 행동을 막는다.`); pop(tgt, '묶였다!', 'capture small'); sfx('rope'); }
+    } else if (arg === 'shout') {
+      for (const e of alive(b)) { e.weak = cfg.enemy.statusTurns + (state.skillLv?.shout || 1) - 1; pop(e, '위축!', 'small'); }
+      b.shout = true;
+      log(b, '사령의 일갈! 적들이 움츠러든다. (적 공격력 감소)');
+      sfx('clang'); b.shakeAll = true;
+    } else if (arg === 'fire') {
+      const mult = tgt.d.kind === 'ghost' ? ef.ghostMultiplier : 1;
+      hurt(b, tgt, formula(ef.damage) * mult * pw * powerRate, `조왕의 불씨${mult > 1 ? ' (귀신에게 2배)' : ''}`);
+    } else if (arg === 'redseal') {
+      if (tgt.boss) { log(b, '적패지를 펼쳤다! 붉은 글씨가 염라를 휘감는다.'); addCapture(b, tgt, ef.bossCapture * pw); }
+      else { for (const e of alive(b)) { e.sealed = Math.max(e.sealed, ef.sealAll); pop(e, '봉인!', 'capture small'); } log(b, '적패지! 적 전체가 다음 행동을 하지 못한다.'); sfx('rope'); }
+    }
+  } else if (cmd === 'item') {
+    const it = cfg.items[arg];
+    state.items[arg]--;
+    if (arg === 'heal') await bfx.heal(bfx.spot(meBox(), 0.5));
+    else if (arg === 'ward') await bfx.ward(meAt(), picAt(b, tgt));
+    if (arg === 'heal') {
+      const v = formula(it.effect.heal);
+      state.hp = Math.min(maxHp(), state.hp + v);
+      log(b, `회복 부적을 태웠다. 체력 +${v}`);
+      b.playerPops.push({ text: `+${v}`, cls: 'heal' });
+      sfx('chime');
+    } else if (arg === 'ward') {
+      if (tgt.boss) { tgt.dignity = clamp(tgt.dignity + it.effect.bossDignity, 0, tgt.d.dignity); log(b, `퇴마 부적! ${tgt.d.name}의 위엄 ${it.effect.bossDignity}`); pop(tgt, `위엄 ${it.effect.bossDignity}`); sfx('clang'); }
+      else hurt(b, tgt, tgt.d.kind === 'ghost' ? it.effect.ghostDamage : it.effect.otherDamage, '퇴마 부적');
+    }
+    renderTop();
+  } else if (cmd === 'persuade') {
+    const who = tgt.d.persuadeDC != null ? tgt : alive(b).find(e => e.d.persuadeDC != null);
+    let dc = who.d.persuadeDC;
+    if (b.shout && who.d.kind === 'human') dc -= cfg.skills.shout.effect.humanPersuadeBonus;
+    const roll = rollDie(cfg.check.die);
+    const ok = roll + state.stats.wis >= dc;
+    await showRoll({ title: `${who.d.name} 설득`, statName: cfg.statNames.wis, statValue: state.stats.wis, roll, dc, success: ok });
+    if (ok && who.boss) { log(b, '말이 염라의 마음을 움직였다.'); addCapture(b, who, cfg.boss.persuadeCapture); }
+    else if (ok) { log(b, '설득에 성공했다! 적이 물러선다.'); return 'persuaded'; }
+    else log(b, '설득이 통하지 않았다.');
+  }
+  return 'done';
+}
+
+// ---------- 적 차례 ----------
+async function enemyPhase(b) {
+  const cfg = data.config;
+  if (b.freeTurn) {
+    b.freeTurn = false;
+    for (const e of alive(b)) e.pat++;
+    render(b);
+    return;
+  }
+  for (const e of alive(b)) {
+    const a = intentOf(e);
+    e.pat++;
+    e.guard = false;
+    // 예비 동작·공격 연출을 먼저 보여 주고 피해를 적용한다
+    const card = cardEl(b, e);
+    if (e.sealed > 0) await bfx.struggle(card);
+    else if (a.type === 'attack' || a.type === 'heavy') await bfx.enemyStrike(card, meBox(), e.d.kind, a.type === 'heavy' && !b.defending);
+    else if (a.type === 'weaken') await bfx.enemyHex(card, meBox());
+    if (e.sealed > 0) {
+      e.sealed--;
+      log(b, `${e.d.name}은(는) 묶여서 ‘${a.name}’을(를) 하지 못했다.`);
+    } else if (a.type === 'attack' || a.type === 'heavy') {
+      let dmg = formula(cfg.enemy.damage, { power: a.power });
+      if (e.buff > 0) dmg *= cfg.enemy.buffRate;
+      if (e.weak > 0) dmg *= cfg.enemy.weakenRate;
+      if (b.defending) dmg *= cfg.player.defendDamageRate;
+      dmg = Math.max(1, Math.round(dmg - gearSum('def'))); // 누비 전복
+      state.hp = Math.max(0, state.hp - dmg);
+      log(b, `${e.d.name}의 ${a.name}! 체력 −${dmg}${b.defending ? ' (방어)' : ''}`);
+      b.playerPops.push({ text: `−${dmg}`, cls: 'player' });
+      b.playerHit = a.type === 'heavy' && !b.defending ? 'heavy' : 'light';
+    } else if (a.type === 'guard') {
+      e.guard = true;
+      log(b, `${e.d.name}이(가) 방어 자세를 취했다.`);
+      pop(e, '방어', 'small');
+    } else if (a.type === 'buff') {
+      e.buff = cfg.enemy.statusTurns + 1;
+      log(b, `${e.d.name}의 ${a.name}! 공격력이 오른다.`);
+      pop(e, '공격력 ↑', 'small');
+    } else if (a.type === 'weaken') {
+      b.weak = cfg.enemy.statusTurns + 1;
+      log(b, `${e.d.name}의 ${a.name}! 강림의 공격력이 떨어진다.`);
+      b.playerPops.push({ text: '공격력 ↓', cls: 'player small' });
+      sfx('bad');
+    } else if (a.type === 'restore') {
+      e.dignity = clamp(e.dignity + a.power, 0, e.d.dignity);
+      log(b, `${e.d.name}의 ${a.name}! 위엄 +${a.power}`);
+      pop(e, `위엄 +${a.power}`, 'small');
+      sfx('gong');
+    }
+    renderTop();
+    render(b);
+    await wait(380);
+    if (state.hp <= 0) return;
+  }
+}
+
+// ---------- 끝 ----------
+function finish(b, id, scene, how) {
+  if (how === 'persuaded') {
+    addFlag(`persuaded_${id}`);
+    toastAll(apply({ karma: data.config.player.persuadeKarma }));
+  }
+  state.hp = Math.max(1, state.hp);
+  if (scene.practice) addFlag('drill_won');
+  // 보상: 수련치·엽전 (설득으로 끝내면 엽전은 없다)
+  const xp = b.enemies.reduce((s, e) => s + (e.d.xp || 0), 0);
+  const coin = how === 'persuaded' ? 0 : b.enemies.reduce((s, e) => s + (e.d.coin || 0), 0);
+  const rewardNotes = apply({ xp, coin });
+  save();
+  renderTop();
+  toast(how === 'persuaded' ? '싸우지 않고 이겼다' : '승리!');
+  setTimeout(() => toastAll(rewardNotes), 300);
+  sfx('victory');
+  flash('white');
+  show($('#battle'), false);
+  return runScene(scene.win);
+}
+
+function lose(b, id, scene) {
+  render(b);
+  sfx('fail');
+  flash('red');
+  const box = $('#battle .b-cmds');
+  box.innerHTML = '<div class="hint" style="font-size:17px;color:#a8382a;font-weight:700">강림이 쓰러졌다……</div>';
+  if (scene.practice) box.innerHTML += '<div class="hint">대련이다. 다시 겨뤄도 되고, 그대로 마쳐도 이야기는 이어진다.</div>';
+  const retry = el('button', 'btn btn-red', '다시 싸운다 (체력 회복)');
+  retry.type = 'button';
+  retry.onclick = () => { state.hp = maxHp(); save(); renderTop(); runBattle(id, scene); };
+  box.appendChild(retry);
+  if (scene.lose && scene.lose !== 'retry') {
+    const give = el('button', 'btn', scene.practice ? '대련을 마친다' : '받아들인다');
+    give.type = 'button';
+    give.onclick = () => { state.hp = maxHp(); show($('#battle'), false); runScene(scene.lose); };
+    box.appendChild(give);
+  }
+}
+
+// ---------- 그리기 ----------
+function render(b) {
+  const panel = $('#battle');
+  const cfg = data.config;
+  panel.innerHTML = '';
+  const row = el('div', 'b-enemies');
+  b.enemies.forEach((e, i) => {
+    const dead = !e.boss && e.hp <= 0;
+    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : ''));
+    e.hitAnim = false;
+    const pic = el('div', 'pic');
+    setImage(pic, e.d.image);
+    card.appendChild(pic);
+    card.appendChild(el('h4', '', esc(e.d.name)));
+    if (e.boss) {
+      card.appendChild(bar('gold', e.dignity, e.d.dignity, `위엄 ${e.dignity}`));
+      card.appendChild(bar('blue', e.capture, e.d.captureMax, `포박 ${e.capture} / ${e.d.captureMax}`));
+    } else {
+      card.appendChild(bar('', e.hp, e.maxHp, `${e.hp} / ${e.maxHp}`));
+    }
+    if (!dead) {
+      const a = intentOf(e);
+      const heavy = a.type === 'heavy';
+      const sealedNow = e.sealed > 0 || b.freeTurn;
+      card.appendChild(el('div', 'intent' + (heavy && !sealedNow ? ' heavy' : ''),
+        sealedNow ? '묶여 있다 (다음 행동 불가)' : `${heavy ? '⚠ ' : ''}${esc(a.telegraph)}<br><small>다음: ${esc(a.name)}</small>`));
+      const st = [];
+      if (e.guard) st.push('방어 중');
+      if (e.weak > 0) st.push('위축');
+      if (e.buff > 0) st.push('공격력 상승');
+      if (e.d.kind === 'ghost') st.push('귀신');
+      card.appendChild(el('div', 'status', st.join(' · ')));
+    }
+    row.appendChild(card);
+  });
+
+  const bottom = el('div', 'b-bottom');
+  const p = el('div', 'b-player');
+  p.innerHTML = `<h4>강림</h4>`;
+  p.appendChild(bar('', state.hp, maxHp(), `체력 ${state.hp} / ${maxHp()}`));
+  const ki = el('div', 'ki');
+  for (let i = 0; i < cfg.player.kiMax; i++) ki.appendChild(el('i', i < b.ki ? 'on' : ''));
+  p.appendChild(el('div', '', '<small>기력</small>'));
+  p.appendChild(ki);
+  const st = [];
+  if (b.defending) st.push('방어 중');
+  if (b.weak > 0) st.push('공격력 감소');
+  p.appendChild(el('div', 'status', st.join(' · ')));
+
+  const right = el('div', 'b-right');
+  const lg = el('div', 'b-log', b.log.map(t => `<p>${esc(t)}</p>`).join(''));
+  const cmds = el('div', 'b-cmds');
+  right.append(lg, cmds);
+  bottom.append(p, right);
+  panel.append(row, bottom);
+  show(panel);
+
+  // 연출: 쌓여 있던 피해 숫자, 흔들림, 번쩍임
+  b.enemies.forEach((e, i) => {
+    if (!e.pops?.length) return;
+    const card = row.children[i];
+    e.pops.forEach((pp, j) => setTimeout(() => popAt(card, pp.text, pp.cls), j * 200));
+    e.pops = [];
+  });
+  b.playerPops.forEach((pp, j) => setTimeout(() => popAt(p, pp.text, pp.cls), j * 200));
+  b.playerPops = [];
+  if (b.playerHit) {
+    sfx('hit');
+    shake('#battle');
+    if (b.playerHit === 'heavy') flash('red');
+    b.playerHit = null;
+  }
+  if (b.shakeAll) { shake('#battle'); b.shakeAll = false; }
+}
+
+function bar(color, v, max, label) {
+  const w = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
+  const d = el('div', 'bar' + (color ? ' ' + color : ''));
+  d.innerHTML = `<i style="width:${w}%"></i><span>${esc(label)}</span>`;
+  return d;
+}

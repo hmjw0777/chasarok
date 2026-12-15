@@ -1,0 +1,383 @@
+{
+  "_설명": "pattern은 차례대로 반복된다. type: attack(피해) / heavy(강한 피해, 방어 추천) / guard(다음 턴 받는 피해 절반) / buff(공격력 +30%, 2턴) / weaken(강림 공격력 -30%, 2턴) / restore(보스 위엄 회복). persuadeDC가 null이면 설득 불가. kind: human / ghost / god. xp·coin은 이겼을 때 받는 수련치와 엽전.",
+  "senior": {
+    "name": "선임 사령",
+    "xp": 3,
+    "coin": 0,
+    "image": ["enemy_senior", "char_senior"],
+    "kind": "human",
+    "hp": 26,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "목검 찌르기",
+        "telegraph": "목검 끝을 겨눈다"
+      },
+      {
+        "type": "heavy",
+        "power": 7,
+        "name": "목검 내려치기",
+        "telegraph": "목검을 머리 위로 크게 치켜든다"
+      },
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "목검 찌르기",
+        "telegraph": "목검 끝을 겨눈다"
+      },
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "목검 찌르기",
+        "telegraph": "목검 끝을 겨눈다"
+      }
+    ]
+  },
+  "thug_big": {
+    "name": "덩치 왈패",
+    "xp": 2,
+    "coin": 5,
+    "image": "enemy_thug_big",
+    "kind": "human",
+    "hp": 22,
+    "persuadeDC": 12,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 4,
+        "name": "몽둥이질",
+        "telegraph": "몽둥이를 휘두르려 한다"
+      },
+      {
+        "type": "heavy",
+        "power": 8,
+        "name": "내려찍기",
+        "telegraph": "몽둥이를 머리 위로 높이 치켜든다"
+      },
+      {
+        "type": "attack",
+        "power": 4,
+        "name": "몽둥이질",
+        "telegraph": "몽둥이를 휘두르려 한다"
+      }
+    ]
+  },
+  "thug_small": {
+    "name": "날쌘 왈패",
+    "xp": 2,
+    "coin": 3,
+    "image": "enemy_thug_small",
+    "kind": "human",
+    "hp": 14,
+    "persuadeDC": 10,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "주먹질",
+        "telegraph": "주먹을 쥔다"
+      },
+      {
+        "type": "weaken",
+        "power": 0,
+        "name": "모래 뿌리기",
+        "telegraph": "땅의 모래를 한 움큼 쥔다"
+      },
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "주먹질",
+        "telegraph": "주먹을 쥔다"
+      }
+    ]
+  },
+  "ghost_a": {
+    "name": "울보 잡귀",
+    "xp": 2,
+    "coin": 0,
+    "image": "enemy_ghost_a",
+    "kind": "ghost",
+    "hp": 14,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 2,
+        "name": "찬 손길",
+        "telegraph": "차가운 손을 뻗는다"
+      },
+      {
+        "type": "weaken",
+        "power": 0,
+        "name": "곡소리",
+        "telegraph": "구슬프게 울기 시작한다"
+      }
+    ]
+  },
+  "ghost_b": {
+    "name": "굶주린 잡귀",
+    "xp": 2,
+    "coin": 0,
+    "image": "enemy_ghost_b",
+    "kind": "ghost",
+    "hp": 14,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 2,
+        "name": "물어뜯기",
+        "telegraph": "입을 크게 벌린다"
+      },
+      {
+        "type": "attack",
+        "power": 2,
+        "name": "물어뜯기",
+        "telegraph": "입을 크게 벌린다"
+      },
+      {
+        "type": "heavy",
+        "power": 6,
+        "name": "달려들기",
+        "telegraph": "몸을 웅크린다"
+      }
+    ]
+  },
+  "ghost_c": {
+    "name": "떠도는 잡귀",
+    "xp": 2,
+    "coin": 0,
+    "image": "enemy_ghost_c",
+    "kind": "ghost",
+    "hp": 14,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "guard",
+        "power": 0,
+        "name": "안개 숨기",
+        "telegraph": "안개 속으로 몸을 숨기려 한다"
+      },
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "먹물 휘감기",
+        "telegraph": "먹물 같은 몸을 길게 늘인다"
+      }
+    ]
+  },
+  "oxhead_guard": {
+    "name": "소머리 귀졸",
+    "xp": 5,
+    "coin": 0,
+    "image": "enemy_guard",
+    "kind": "ghost",
+    "hp": 45,
+    "persuadeDC": 14,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 5,
+        "name": "창 찌르기",
+        "telegraph": "창끝을 겨눈다"
+      },
+      {
+        "type": "guard",
+        "power": 0,
+        "name": "방패 세우기",
+        "telegraph": "자세를 낮춘다"
+      },
+      {
+        "type": "heavy",
+        "power": 10,
+        "name": "돌진",
+        "telegraph": "콧김을 내뿜으며 발굽을 구른다"
+      },
+      {
+        "type": "attack",
+        "power": 5,
+        "name": "창 찌르기",
+        "telegraph": "창끝을 겨눈다"
+      }
+    ]
+  },
+  "yeomra": {
+    "name": "염라대왕",
+    "xp": 0,
+    "coin": 0,
+    "image": ["enemy_yeomra", "char_yeomra"],
+    "kind": "god",
+    "boss": "capture",
+    "dignity": 80,
+    "captureMax": 100,
+    "persuadeDC": 13,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 6,
+        "name": "호령",
+        "telegraph": "숨을 크게 들이쉰다"
+      },
+      {
+        "type": "weaken",
+        "power": 0,
+        "name": "명부 펼치기",
+        "telegraph": "명부를 펼쳐 네 이름을 찾는다"
+      },
+      {
+        "type": "heavy",
+        "power": 12,
+        "name": "심판의 붓",
+        "telegraph": "거대한 붓에 먹을 듬뿍 찍는다"
+      },
+      {
+        "type": "restore",
+        "power": 10,
+        "name": "위엄 회복",
+        "telegraph": "용포를 떨치며 자세를 바로 한다"
+      }
+    ]
+  },
+  "wraith_a": {
+    "name": "행기못 넋",
+    "xp": 2,
+    "coin": 0,
+    "image": ["enemy_wraith_a", "enemy_wraith"],
+    "kind": "ghost",
+    "hp": 16,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "옷자락 붙잡기",
+        "telegraph": "차가운 손을 뻗는다"
+      },
+      {
+        "type": "weaken",
+        "name": "서러운 곡소리",
+        "telegraph": "서럽게 울기 시작한다"
+      },
+      {
+        "type": "heavy",
+        "power": 7,
+        "name": "물속으로 끌기",
+        "telegraph": "못물 속으로 끌어당기려 한다"
+      }
+    ]
+  },
+  "wraith_b": {
+    "name": "물에 젖은 넋",
+    "xp": 2,
+    "coin": 0,
+    "image": ["enemy_wraith_drowned", "enemy_wraith"],
+    "kind": "ghost",
+    "hp": 14,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 2,
+        "name": "옷자락 붙잡기",
+        "telegraph": "차가운 손을 뻗는다"
+      },
+      {
+        "type": "weaken",
+        "name": "서러운 곡소리",
+        "telegraph": "서럽게 울기 시작한다"
+      },
+      {
+        "type": "heavy",
+        "power": 6,
+        "name": "물속으로 끌기",
+        "telegraph": "못물 속으로 끌어당기려 한다"
+      }
+    ]
+  },
+  "crow_a": {
+    "name": "늙은 까마귀",
+    "xp": 2,
+    "coin": 2,
+    "image": "enemy_crow",
+    "kind": "beast",
+    "hp": 18,
+    "persuadeDC": 11,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "부리 쪼기",
+        "telegraph": "부리를 겨눈다"
+      },
+      {
+        "type": "buff",
+        "name": "떼 울음",
+        "telegraph": "목청을 돋운다"
+      },
+      {
+        "type": "heavy",
+        "power": 6,
+        "name": "떼 지어 덮치기",
+        "telegraph": "날개를 크게 펼친다"
+      }
+    ]
+  },
+  "crow_b": {
+    "name": "굶주린 까마귀",
+    "xp": 2,
+    "coin": 2,
+    "image": "enemy_crow",
+    "kind": "beast",
+    "hp": 14,
+    "persuadeDC": 11,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "부리 쪼기",
+        "telegraph": "부리를 겨눈다"
+      },
+      {
+        "type": "buff",
+        "name": "떼 울음",
+        "telegraph": "목청을 돋운다"
+      },
+      {
+        "type": "heavy",
+        "power": 6,
+        "name": "떼 지어 덮치기",
+        "telegraph": "날개를 크게 펼친다"
+      }
+    ]
+  },
+  "crow_c": {
+    "name": "어린 까마귀",
+    "xp": 2,
+    "coin": 2,
+    "image": "enemy_crow",
+    "kind": "beast",
+    "hp": 12,
+    "persuadeDC": 11,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "부리 쪼기",
+        "telegraph": "부리를 겨눈다"
+      },
+      {
+        "type": "buff",
+        "name": "떼 울음",
+        "telegraph": "목청을 돋운다"
+      },
+      {
+        "type": "heavy",
+        "power": 6,
+        "name": "떼 지어 덮치기",
+        "telegraph": "날개를 크게 펼친다"
+      }
+    ]
+  }
+}

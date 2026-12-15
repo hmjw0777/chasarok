@@ -1,0 +1,4494 @@
+{
+  "start": "old_01",
+  "scenes": {
+    "prologue_01": {
+      "chapter": "서(序) · 아흔아홉 장의 소지",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "text": "열여덟 해 뒤, 제주 땅 과양 고을에 기이한 일이 있었다."
+        },
+        {
+          "text": "과양생이네 아들 삼형제가 한날한시에 과거에 급제하더니, 잔치를 치른 지 사흘 만에 한날한시에 숨을 거둔 것이다."
+        },
+        {
+          "text": "칼자국도 없고 독 기운도 없었다. 세 아들은 잠들듯 누워 다시는 눈을 뜨지 않았다."
+        },
+        {
+          "text": "그날부터 과양생이 처는 날마다 관아 문을 두드리며 소지를 올렸다."
+        }
+      ],
+      "next": "prologue_02"
+    },
+    "prologue_02": {
+      "chapter": "서(序) · 아흔아홉 장의 소지",
+      "bg": "bg_gwanah",
+      "onEnter": {
+        "clue": [
+          "C01",
+          "C02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "원님",
+          "text": "강림아, 이 종이 더미가 보이느냐. 아흔아홉 장이다. 한 장만 더 오면 꼭 백 장이야."
+        },
+        {
+          "speaker": "원님",
+          "text": "세 젊은이가 한날 죽었는데 사인이 없다니, 내가 무슨 수로 판결을 내린단 말이냐."
+        },
+        {
+          "speaker": "원님",
+          "text": "고을 사람들은 벌써 관아가 무능하다고 수군거린다. 소문이 제주목까지 올라가면 내 자리도 위태롭다."
+        },
+        {
+          "speaker": "원님",
+          "text": "사흘을 주마. 과양 고을을 샅샅이 뒤져 무엇이든 캐내 오너라."
+        },
+        {
+          "text": "소지 한 장과 세 아들의 사망 기록이 강림의 손에 쥐어졌다. (단서 수첩에 기록되었다)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "“분부 받들겠습니다.”",
+          "next": "prologue_03"
+        },
+        {
+          "text": "“사흘은 너무 짧습니다, 사또.”",
+          "next": "prologue_02b"
+        }
+      ]
+    },
+    "prologue_02b": {
+      "chapter": "서(序) · 아흔아홉 장의 소지",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "speaker": "원님",
+          "text": "짧은 줄 나도 안다. 그래서 너를 부른 것이다."
+        },
+        {
+          "speaker": "원님",
+          "text": "고을에서 발 빠르고 눈 밝기로 너만 한 사령이 또 있더냐. 가 보아라."
+        }
+      ],
+      "next": "prologue_03"
+    },
+    "prologue_03": {
+      "chapter": "서(序) · 사령 강림",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "text": "강림은 고을에서 이름난 사령이었다. 그런데 그는 본디 어떤 사람이었던가."
+        }
+      ],
+      "choices": [
+        {
+          "text": "무관 집안에서 자랐다. 오랏줄 하나로 장정 셋을 묶는다. (힘 7 · 지혜 4 · 정성 4)",
+          "effects": {
+            "setStats": {
+              "str": 7,
+              "wis": 4,
+              "sin": 4
+            },
+            "flag": "origin_warrior",
+            "heal": "full"
+          },
+          "next": "prologue_drill"
+        },
+        {
+          "text": "서당에서 글을 배웠다. 문서 한 장에서 거짓을 읽어 낸다. (힘 4 · 지혜 7 · 정성 4)",
+          "effects": {
+            "setStats": {
+              "str": 4,
+              "wis": 7,
+              "sin": 4
+            },
+            "flag": "origin_scholar",
+            "heal": "full"
+          },
+          "next": "prologue_drill"
+        },
+        {
+          "text": "심방(무당) 집안에서 났다. 굿판 소리를 들으며 신들의 이름을 익혔다. (힘 4 · 지혜 4 · 정성 7)",
+          "effects": {
+            "setStats": {
+              "str": 4,
+              "wis": 4,
+              "sin": 7
+            },
+            "flag": "origin_shaman",
+            "heal": "full",
+            "items": {
+              "ward": 1
+            }
+          },
+          "next": "prologue_drill"
+        },
+        {
+          "text": "(저승을 엿본 자) 꿈에서 저승 문을 본 적이 있다. 그 뒤로 귀신의 기척을 느낀다. (힘 5 · 지혜 6 · 정성 6)",
+          "if": {
+            "ending": "dark"
+          },
+          "effects": {
+            "setStats": {
+              "str": 5,
+              "wis": 6,
+              "sin": 6
+            },
+            "flag": "origin_seer",
+            "heal": "full",
+            "items": {
+              "ward": 1
+            }
+          },
+          "next": "prologue_drill"
+        }
+      ]
+    },
+    "ch1_intro": {
+      "chapter": "1장 · 과양 고을",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "과양 고을은 작은 마을이었다. 돌담 사이로 바닷바람이 불고, 억새가 소리 없이 흔들렸다."
+        },
+        {
+          "speaker": "강림",
+          "text": "사흘 안에 고을을 다 뒤질 수는 없다. 어디부터 살필지 잘 골라야겠다."
+        },
+        {
+          "text": "(수사할 곳을 고르면 행동력이 1 줄어든다. 행동력이 다 떨어지면 관아로 돌아간다. 단서 수첩은 언제든 열어 볼 수 있다.)"
+        },
+        {
+          "text": "(어디선가 본 듯한 풍경이다. 2회차부터는 ‘전생의 기억’ 선택지가 열린다.)",
+          "if": {
+            "cycle": 1
+          }
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_hub": {
+      "type": "hub",
+      "chapter": "1장 · 과양 고을",
+      "bg": "bg_gwayang_house",
+      "ap": 4,
+      "lines": [
+        {
+          "text": "어디를 살필까."
+        }
+      ],
+      "locations": [
+        {
+          "id": "house",
+          "name": "과양생이의 집",
+          "desc": "상복을 입은 과양생이 처가 곡을 하고 있다.",
+          "next": "ch1_house"
+        },
+        {
+          "id": "grave",
+          "name": "세 아들의 무덤",
+          "desc": "마을 밖 들판에 새로 쌓은 봉분 셋.",
+          "next": "ch1_grave"
+        },
+        {
+          "id": "pond",
+          "name": "주천강 연못",
+          "desc": "아이들이 가까이 가지 않는다는 연못.",
+          "next": "ch1_pond"
+        },
+        {
+          "id": "tavern",
+          "name": "길목 주막",
+          "desc": "오가는 나그네의 이야기가 모이는 곳.",
+          "next": "ch1_tavern"
+        },
+        {
+          "id": "yut",
+          "name": "주막 윷판",
+          "desc": "주막 마당에서 노인 둘이 윷판을 벌였다. 끼어들면 고을 소문도 들을 수 있다.",
+          "next": "mg_yut",
+          "free": true,
+          "limit": 2
+        },
+        {
+          "id": "maid",
+          "name": "우물가의 하녀",
+          "desc": "과양생이 집 하녀가 물을 긷고 있다.",
+          "next": "ch1_maid_intro"
+        },
+        {
+          "id": "husband",
+          "name": "과양생이 (전생의 기억)",
+          "desc": "돌담 밖에서 곰방대만 빠는 과양생이. 왈패를 보낸 것이 그였다.",
+          "next": "ch1_husband",
+          "if": {
+            "cycle": 1
+          }
+        }
+      ],
+      "exitText": "이만하면 되었다. 관아로 돌아간다.",
+      "exit": "ch1_ambush"
+    },
+    "ch1_house": {
+      "chapter": "1장 · 과양생이의 집",
+      "bg": "bg_gwayang_house",
+      "onEnter": {
+        "clue": "C03"
+      },
+      "lines": [
+        {
+          "speaker": "과양생이 처",
+          "text": "아이고, 내 새끼들아! 사령 나리, 우리 아이들 원수를 꼭 갚아 주시오!"
+        },
+        {
+          "text": "곡소리는 컸지만, 강림은 그녀의 눈가가 말라 있다는 것을 알아챘다."
+        },
+        {
+          "text": "벽에는 세 아들의 급제 증서가 나란히 걸려 있다. (단서 수첩에 기록되었다)"
+        },
+        "강림은 조문하는 척 대청을 둘러보았다. 곡을 하는 동안에는 저 여인도 고개를 숙인다."
+      ],
+      "next": "mg_house"
+    },
+    "ch1_house_press": {
+      "chapter": "1장 · 과양생이의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "과양생이 처",
+          "text": "뭐라고? 자식 셋을 한꺼번에 묻은 어미한테 할 소리요, 그게!"
+        },
+        {
+          "text": "그녀의 비명에 이웃들이 몰려들었다. 강림은 등 뒤로 쏟아지는 눈총을 받으며 집을 나섰다."
+        },
+        {
+          "speaker": "과양생이 처",
+          "text": "그 청년들 일이라면 나는 아무것도 모르오!"
+        },
+        {
+          "speaker": "강림",
+          "text": "……그 청년들? 나는 청년들 이야기를 꺼낸 적이 없는데."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_house_leave": {
+      "chapter": "1장 · 과양생이의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "강림",
+          "text": "얼마나 원통하시겠소. 반드시 까닭을 밝혀 드리리다."
+        },
+        {
+          "text": "과양생이 처는 대답 대신 은그릇이 놓인 상을 슬며시 안쪽으로 밀었다."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_grave": {
+      "chapter": "1장 · 세 아들의 무덤",
+      "bg": "bg_grave",
+      "lines": [
+        {
+          "text": "검은 현무암 산담에 둘러싸인 봉분 셋이 나란히 솟아 있다. 흙이 아직 마르지 않았다."
+        },
+        {
+          "text": "산지기 노인이 무덤가에 앉아 곰방대를 물고 있다."
+        },
+        {
+          "speaker": "산지기",
+          "text": "사령 나리가 여긴 웬일이우. 죽은 사람은 말이 없는디."
+        }
+      ],
+      "choices": [
+        {
+          "text": "무덤 앞에 술 한 잔을 올리고 예를 갖춘 뒤 노인에게 묻는다",
+          "check": {
+            "stat": "sin",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "clue": "C05",
+              "karma": 1
+            },
+            "next": "ch1_grave_rite"
+          },
+          "fail": {
+            "next": "ch1_grave_fail"
+          }
+        },
+        {
+          "text": "봉분 흙을 직접 헤쳐 관을 들어 본다",
+          "check": {
+            "stat": "str",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "clue": "C05",
+              "karma": -1
+            },
+            "next": "ch1_grave_dig"
+          },
+          "fail": {
+            "effects": {
+              "karma": -1
+            },
+            "next": "ch1_grave_fail"
+          }
+        },
+        {
+          "text": "괜히 망자를 건드리지 말자. 돌아선다",
+          "next": "ch1_hub"
+        }
+      ]
+    },
+    "ch1_grave_rite": {
+      "chapter": "1장 · 세 아들의 무덤",
+      "bg": "bg_grave",
+      "lines": [
+        {
+          "text": "강림이 무릎을 꿇고 잔을 올리자, 노인의 눈빛이 조금 누그러졌다."
+        },
+        {
+          "speaker": "산지기",
+          "text": "예를 아는 양반이구먼. 내 하나 말해 주리다."
+        },
+        {
+          "speaker": "산지기",
+          "text": "상여를 멘 장정들이 그럽디다. 관이 셋인디, 셋 다 깃털처럼 가볍더라고. 사람 든 관이 그리 가벼울 수가 없는디……."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_grave_dig": {
+      "chapter": "1장 · 세 아들의 무덤",
+      "bg": "bg_grave",
+      "lines": [
+        {
+          "speaker": "산지기",
+          "text": "이, 이보시오! 망자 무덤에 무슨 짓이우!"
+        },
+        {
+          "text": "강림은 노인을 뿌리치고 흙을 헤쳐 관 귀퉁이를 들어 올렸다. 관은 맥없이 들렸다. 텅 빈 것처럼 가벼웠다."
+        },
+        {
+          "text": "흙을 다시 덮었지만, 노인의 원망 어린 눈길은 등 뒤에 오래 남았다. (단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_grave_fail": {
+      "chapter": "1장 · 세 아들의 무덤",
+      "bg": "bg_grave",
+      "lines": [
+        {
+          "speaker": "산지기",
+          "text": "볼일 없으면 가 보시우. 망자들 쉬게."
+        },
+        {
+          "text": "노인은 등을 돌린 채 다시는 입을 열지 않았다."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_pond": {
+      "chapter": "1장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "주천강 물줄기가 고여 만든 연못이다. 물빛이 이상하리만치 검고 고요하다."
+        },
+        {
+          "text": "멀찍이서 아이들 몇이 강림을 구경하다가, 눈이 마주치자 돌담 뒤로 숨었다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "연못가에 쌀 한 줌과 물 한 그릇을 놓고 넋을 달랜다",
+          "check": {
+            "stat": "sin",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "clue": "C06",
+              "flag": "heard_voices",
+              "karma": 1
+            },
+            "next": "ch1_pond_rite"
+          },
+          "fail": {
+            "next": "ch1_pond_fail"
+          }
+        },
+        {
+          "text": "아이들에게 엿을 나눠 주며 넌지시 묻는다",
+          "check": {
+            "stat": "wis",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "clue": "C06"
+            },
+            "next": "ch1_pond_kids"
+          },
+          "fail": {
+            "next": "ch1_pond_fail"
+          }
+        }
+      ]
+    },
+    "ch1_pond_rite": {
+      "chapter": "1장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "강림이 눈을 감자 바람이 멎었다. 물 위로 희미한 목소리가 번졌다."
+        },
+        {
+          "text": "……아버님…… 어머님…… 우리는 집에 가지 못했습니다……"
+        },
+        {
+          "text": "눈을 뜨니 연못은 다시 고요했다. 하지만 물가에는 시든 꽃잎 세 장이 떠 있었다."
+        },
+        {
+          "speaker": "강림",
+          "text": "이 연못에서 세 사람이 울고 있다. 과양생이 아들들은 아니다. 집으로 돌아가지 못한 누군가다."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_pond_kids": {
+      "chapter": "1장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "speaker": "마을 아이",
+          "text": "몇 해 전에 저 연못에 꽃 세 송이가 피었수다. 근디 그 꽃이 밤마다 울었대요."
+        },
+        {
+          "speaker": "마을 아이",
+          "text": "과양 댁 아지망이 그 꽃을 꺾어 갔는디, 그 뒤로 우는 소리가 그쳤대요."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_pond_fail": {
+      "chapter": "1장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "연못은 아무 대답도 하지 않았다. 아이들은 어느새 흩어지고 없었다."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_tavern": {
+      "chapter": "1장 · 길목 주막",
+      "bg": "bg_tavern",
+      "lines": [
+        {
+          "speaker": "주모",
+          "text": "혼저 옵서예. 사령 나리가 대낮부터 무슨 일이우꽈?"
+        },
+        {
+          "text": "주막 안에는 장사꾼 몇이 막걸리를 들이켜고 있다. 주모는 고을 사정을 모르는 게 없어 보인다."
+        },
+        {
+          "speaker": "주모",
+          "text": "그러고 보니 그 셋 중 막내가 은그릇에 국밥을 받아 먹었지요. 그렇게 고운 그릇은 처음 봤수다.",
+          "if": {
+            "flag": "old_tavern"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "text": "막걸리 한 사발을 시키고 넌지시 말을 붙인다",
+          "check": {
+            "stat": "wis",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "clue": "C07"
+            },
+            "next": "ch1_tavern_ok"
+          },
+          "fail": {
+            "next": "ch1_tavern_fail"
+          }
+        },
+        {
+          "text": "관아의 이름으로 아는 것을 모두 대라고 다그친다",
+          "effects": {
+            "clue": "C07",
+            "karma": -1
+          },
+          "next": "ch1_tavern_force"
+        }
+      ]
+    },
+    "ch1_tavern_ok": {
+      "chapter": "1장 · 길목 주막",
+      "bg": "bg_tavern",
+      "lines": [
+        {
+          "speaker": "주모",
+          "text": "과양 댁 이야기라마씸? 경 허난 생각나는 게 이수다."
+        },
+        {
+          "speaker": "주모",
+          "text": "한 몇 해 전인가, 귀티 나는 청년 셋이 이 앞을 지나갔수다. 절에서 공부 마치고 집에 간다고. 비단옷에 은그릇까지 챙겨 갔지."
+        },
+        {
+          "speaker": "주모",
+          "text": "날이 저물어 과양 댁에서 하룻밤 묵는다더니, 그다음엔 아무도 그 청년들을 못 봤수다."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_tavern_force": {
+      "chapter": "1장 · 길목 주막",
+      "bg": "bg_tavern",
+      "lines": [
+        {
+          "text": "강림이 탁자를 내려치자 주막 안이 조용해졌다. 주모의 얼굴이 하얗게 질렸다."
+        },
+        {
+          "speaker": "주모",
+          "text": "마, 말하쿠다. 몇 해 전에 청년 셋이 과양 댁에서 묵는다고 갔는디, 그 뒤로 본 사람이 없수다. 그게 다우다!"
+        },
+        {
+          "text": "장사꾼들이 슬금슬금 자리를 떴다. 주모는 다시는 강림과 눈을 맞추지 않았다. (단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_tavern_fail": {
+      "chapter": "1장 · 길목 주막",
+      "bg": "bg_tavern",
+      "lines": [
+        {
+          "speaker": "주모",
+          "text": "남의 집 일은 몰라마씸. 술이나 더 드십서."
+        },
+        {
+          "text": "주모는 웃으며 말을 돌렸다. 강림은 빈 사발만 남기고 일어섰다."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_maid": {
+      "chapter": "1장 · 우물가",
+      "bg": "bg_alley",
+      "lines": [
+        {
+          "text": "과양생이 집 하녀 옥단이가 물동이를 이고 가다 강림을 보고 멈칫했다."
+        },
+        {
+          "speaker": "하녀",
+          "text": "사, 사령 나리…… 소인은 아무것도 모릅니다."
+        },
+        {
+          "text": "묻기도 전에 모른다고 한다. 무언가 알고 있는 얼굴이다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "물동이를 대신 들어 주며 천천히 달랜다",
+          "check": {
+            "stat": "sin",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "clue": "C08",
+              "karma": 1
+            },
+            "next": "ch1_maid_kind"
+          },
+          "fail": {
+            "next": "ch1_maid_fail"
+          }
+        },
+        {
+          "text": "“사실대로 말하지 않으면 너도 한패로 엮겠다.”",
+          "effects": {
+            "clue": "C08",
+            "karma": -2
+          },
+          "next": "ch1_maid_threat"
+        },
+        {
+          "text": "겁먹은 아이다. 그냥 보내 준다",
+          "effects": {
+            "karma": 1
+          },
+          "next": "ch1_hub"
+        }
+      ]
+    },
+    "ch1_maid_kind": {
+      "chapter": "1장 · 우물가",
+      "bg": "bg_alley",
+      "lines": [
+        {
+          "speaker": "하녀",
+          "text": "……마님이 연못에서 꽃 세 송이를 꺾어 오셨어요. 그런데 그 꽃이 문간에 꽂아 두면 지나가는 마님 머리채를 잡아당기는 거예요."
+        },
+        {
+          "speaker": "하녀",
+          "text": "마님이 화가 나서 꽃을 아궁이에 넣고 태우셨는데, 재 속에서 구슬 세 알이 나왔어요."
+        },
+        {
+          "speaker": "하녀",
+          "text": "마님이 그 구슬을 입에 넣고 굴리다가 그만 삼키셨지요. 그러고 얼마 안 되어 태기가 있으셨어요. 도련님 셋이 한꺼번에……."
+        },
+        {
+          "speaker": "하녀",
+          "text": "제가 말했다는 건 비밀로 해 주세요, 나리."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_maid_threat": {
+      "chapter": "1장 · 우물가",
+      "bg": "bg_alley",
+      "lines": [
+        {
+          "text": "옥단이는 물동이를 떨어뜨렸다. 물이 발치에 쏟아졌다."
+        },
+        {
+          "speaker": "하녀",
+          "text": "꼬, 꽃이요! 마님이 연못 꽃을 태웠더니 구슬 세 알이 나왔고, 그걸 삼키고 도련님 셋을 낳으셨어요! 제발 살려 주세요!"
+        },
+        {
+          "text": "옥단이는 울면서 달아났다. 원하는 말은 들었지만 마음이 개운하지 않다. (단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_maid_fail": {
+      "chapter": "1장 · 우물가",
+      "bg": "bg_alley",
+      "lines": [
+        {
+          "speaker": "하녀",
+          "text": "괜찮습니다, 나리. 소인이 들겠습니다."
+        },
+        {
+          "text": "옥단이는 고개를 숙이고 종종걸음으로 사라졌다."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_ambush": {
+      "chapter": "1장 · 뒷골목",
+      "bg": "bg_alley",
+      "lines": [
+        {
+          "text": "해가 지고 관아로 돌아가는 길. 좁은 돌담 골목에서 그림자 둘이 길을 막았다."
+        },
+        {
+          "speaker": "왈패",
+          "text": "사령 나리, 과양 댁 일에 너무 코를 박으시는 것 같수다."
+        },
+        {
+          "speaker": "왈패",
+          "text": "오늘은 몸으로 좀 배우고 가시지."
+        },
+        {
+          "text": "(왈패는 사람이다. 지혜가 높다면 [설득]으로 싸움을 피할 수도 있다. ‘사령의 일갈’ 같은 기술을 쓰면 설득이 쉬워진다.)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "오랏줄을 풀어 쥔다",
+          "next": "battle_01"
+        }
+      ]
+    },
+    "battle_01": {
+      "type": "battle",
+      "chapter": "1장 · 뒷골목",
+      "bg": "bg_alley",
+      "enemies": [
+        "thug_big",
+        "thug_small"
+      ],
+      "win": "ch1_ambush_win",
+      "lose": "retry"
+    },
+    "ch1_ambush_win": {
+      "chapter": "1장 · 뒷골목",
+      "bg": "bg_alley",
+      "onEnter": {
+        "skill": "shout",
+        "flag": "husband_hired_thugs"
+      },
+      "lines": [
+        {
+          "text": "왈패들이 흙바닥에 주저앉았다.",
+          "if": {
+            "notFlag": "persuaded_battle_01"
+          }
+        },
+        {
+          "text": "왈패들은 서로 눈치를 보더니 몽둥이를 내려놓았다.",
+          "if": {
+            "flag": "persuaded_battle_01"
+          }
+        },
+        {
+          "speaker": "왈패",
+          "text": "과, 과양생이 영감이 시킨 일이우다! 사령이 들쑤시고 다니면 혼을 내 주라고!"
+        },
+        {
+          "speaker": "강림",
+          "text": "자식을 잃은 아비가, 자식 죽음을 캐는 사람을 막는다라……."
+        },
+        {
+          "text": "강림은 호통 한 번에 상대의 기를 꺾는 요령을 익혔다. (기술 ‘사령의 일갈’ 습득)"
+        }
+      ],
+      "next": "ch1_report"
+    },
+    "ch1_report": {
+      "chapter": "1장 · 관아",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "speaker": "원님",
+          "text": "그래, 무엇을 알아 왔느냐."
+        },
+        {
+          "speaker": "강림",
+          "text": "관이 깃털처럼 가벼웠다 합니다. 세 아들의 몸이 관 속에 없을지도 모릅니다.",
+          "if": {
+            "clue": "C05"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "몇 해 전, 귀한 집 청년 셋이 과양생이 집에 묵은 뒤로 사라졌습니다.",
+          "if": {
+            "clue": "C07"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "과양생이 처의 집에 그 살림에 어울리지 않는 은그릇이 있었습니다.",
+          "if": {
+            "clue": "C04"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "연못에서 꽃 세 송이가 울었고, 그 꽃이 구슬이 되어 과양생이 처의 배로 들어갔다 합니다.",
+          "if": {
+            "any": [
+              {
+                "clue": "C06"
+              },
+              {
+                "clue": "C08"
+              }
+            ]
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "과양생이가 왈패를 시켜 저를 막으려 했습니다.",
+          "if": {
+            "flag": "husband_hired_thugs"
+          }
+        },
+        {
+          "speaker": "원님",
+          "text": "……꽃이 울고, 관이 비고, 사라진 청년들이라."
+        },
+        {
+          "speaker": "원님",
+          "text": "이건 산 사람의 일이 아니다. 산 사람의 법으로는 죽은 자를 불러 심문할 수가 없어."
+        }
+      ],
+      "next": "ch1_order"
+    },
+    "ch1_order": {
+      "chapter": "1장 · 관아",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "speaker": "원님",
+          "text": "강림아. 저승에 가서 염라대왕을 잡아 오너라."
+        },
+        {
+          "text": "관아 마당이 쥐 죽은 듯 조용해졌다."
+        },
+        {
+          "speaker": "원님",
+          "text": "죽은 자의 일은 염라가 안다. 그를 이 자리에 앉혀야 이 사건을 판결할 수 있다."
+        },
+        {
+          "speaker": "원님",
+          "text": "내일 아침까지 떠나지 않으면, 명을 어긴 죄로 네 목을 치겠다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "“……분부 받들겠습니다.”",
+          "next": "ch2_wives"
+        },
+        {
+          "text": "“산 사람더러 저승에 가라니, 죽으라는 말씀이십니까!”",
+          "next": "ch1_order_protest"
+        }
+      ]
+    },
+    "ch1_order_protest": {
+      "chapter": "1장 · 관아",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "speaker": "원님",
+          "text": "그래, 어쩌면 그럴지도 모르지."
+        },
+        {
+          "speaker": "원님",
+          "text": "허나 억울하게 죽은 이들이 있다면, 누군가는 그 길을 가야 한다. 네가 아니면 누가 가겠느냐."
+        },
+        {
+          "text": "강림은 대답 없이 관아를 나섰다."
+        }
+      ],
+      "next": "ch2_wives"
+    },
+    "ch2_home": {
+      "chapter": "2장 · 저승 가는 길",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "큰부인의 초가는 낡았지만 마당은 정갈했다. 그녀는 강림을 보고도 놀라지 않았다."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "이제야 오셨소. 사연은 들었습니다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "“면목이 없소. 그동안 당신을 너무 외롭게 했소.”",
+          "effects": {
+            "karma": 1,
+            "flag": "wife_bond"
+          },
+          "next": "ch2_home_bond"
+        },
+        {
+          "text": "말없이 마당에 무릎을 꿇는다",
+          "effects": {
+            "flag": "wife_bond"
+          },
+          "next": "ch2_home_bond"
+        },
+        {
+          "text": "“사정이 급하오. 도와줄 수 있겠소?”",
+          "next": "ch2_home_plain"
+        }
+      ]
+    },
+    "ch2_jowang": {
+      "chapter": "2장 · 조왕할망",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "새벽, 부엌 아궁이 앞. 강림은 첫 번째 떡을 올렸다."
+        },
+        {
+          "text": "불씨가 타닥 튀더니, 연기 속에서 허리 굽은 노파의 모습이 어른거렸다. 부엌을 지키는 조왕할망이다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "무릎을 꿇고 정성껏 빈다",
+          "check": {
+            "stat": "sin",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "skill": "fire",
+              "flag": "jowang_blessed"
+            },
+            "next": "ch2_jowang_ok"
+          },
+          "fail": {
+            "next": "ch2_jowang_fail"
+          }
+        },
+        {
+          "text": "갈 길이 급하다. 떡만 올리고 서둘러 일어선다",
+          "effects": {
+            "karma": -1
+          },
+          "next": "ch2_munjeon"
+        }
+      ]
+    },
+    "ch2_jowang_ok": {
+      "chapter": "2장 · 조왕할망",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "speaker": "조왕할망",
+          "text": "정성이 갸륵하구나. 이 불씨를 가져가거라. 저승의 어둠 속 잡것들은 부엌 불을 두려워하느니라."
+        },
+        {
+          "text": "강림의 손바닥에 꺼지지 않는 불씨 하나가 내려앉았다. (기술 ‘조왕의 불씨’ 습득)"
+        }
+      ],
+      "next": "ch2_munjeon"
+    },
+    "ch2_jowang_fail": {
+      "chapter": "2장 · 조왕할망",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "연기가 매워 눈물이 났다. 노파의 모습은 어느새 사라지고 없었다."
+        },
+        {
+          "speaker": "강림",
+          "text": "마음이 급해 정성이 모자랐던가……."
+        }
+      ],
+      "next": "ch2_munjeon"
+    },
+    "ch2_munjeon": {
+      "chapter": "2장 · 문전신",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "집을 나서기 전, 강림은 대문 앞에 두 번째 떡을 올렸다. 집의 문을 지키는 문전신께 드리는 인사다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "문지방을 넘기 전에 세 번 절한다",
+          "check": {
+            "stat": "sin",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "items": {
+                "heal": 2,
+                "ward": 1
+              },
+              "flag": "munjeon_guide"
+            },
+            "next": "ch2_munjeon_ok"
+          },
+          "fail": {
+            "effects": {
+              "items": {
+                "heal": 1
+              }
+            },
+            "next": "ch2_munjeon_fail"
+          }
+        }
+      ]
+    },
+    "ch2_munjeon_ok": {
+      "chapter": "2장 · 문전신",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "대문이 저절로 활짝 열리더니, 문틈으로 낮고 굵은 목소리가 들렸다."
+        },
+        {
+          "speaker": "문전신",
+          "text": "저승길은 일흔여덟 갈래다. 붉은 실이 걸린 길로만 가거라."
+        },
+        {
+          "text": "문지방 아래에 부적 몇 장이 놓여 있었다. (회복 부적 2장, 퇴마 부적 1장 획득)"
+        }
+      ],
+      "next": "ch2_road"
+    },
+    "ch2_munjeon_fail": {
+      "chapter": "2장 · 문전신",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "대문은 조용했다. 큰부인이 말없이 부적 한 장을 강림의 품에 넣어 주었다. (회복 부적 1장 획득)"
+        }
+      ],
+      "next": "ch2_road"
+    },
+    "ch2_road": {
+      "chapter": "2장 · 저승길",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "text": "얼마나 걸었을까. 해도 달도 없는 잿빛 들판이 끝없이 이어졌다."
+        },
+        {
+          "text": "길은 갈래갈래 나뉘어, 세어 보니 일흔여덟 갈래였다."
+        },
+        {
+          "speaker": "강림",
+          "text": "신들께 들은 말을 하나하나 떠올려야 한다."
+        }
+      ],
+      "next": "mg_road"
+    },
+    "ch2_road_lost": {
+      "chapter": "2장 · 저승길",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "text": "길을 잘못 들었다. 가시덤불과 찬 안개 속을 한참 헤맨 끝에야 겨우 본래의 길로 돌아왔다. (체력 −10)"
+        }
+      ],
+      "next": "ch2_iwon"
+    },
+    "ch2_iwon": {
+      "chapter": "2장 · 이원사자",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "text": "길가 바위에 검은 갓을 쓴 사내가 앉아 있다. 얼굴이 종이처럼 하얗다."
+        },
+        {
+          "speaker": "이원사자",
+          "text": "산 사람 냄새가 나는군. 이 길은 산 자가 올 길이 아니다."
+        },
+        {
+          "speaker": "이원사자",
+          "text": "……그런데 그 보따리에서 떡 냄새가 나는구나. 저승에선 떡 구경하기가 쉽지 않지."
+        }
+      ],
+      "choices": [
+        {
+          "text": "(전생의 기억) “이 길에서 우리, 전에도 만난 적이 있지 않소?”",
+          "if": {
+            "cycle": 1
+          },
+          "effects": {
+            "karma": 2,
+            "skill": "redseal",
+            "flag": "iwon_ally",
+            "items": {
+              "heal": 1
+            }
+          },
+          "next": "ch2_iwon_memory"
+        },
+        {
+          "text": "마지막 떡을 둘로 나눠 건넨다",
+          "effects": {
+            "karma": 2,
+            "skill": "redseal",
+            "flag": "iwon_ally"
+          },
+          "next": "ch2_iwon_share"
+        },
+        {
+          "text": "떡은 내 것이다. 모른 척 지나간다",
+          "next": "ch2_iwon_ignore"
+        },
+        {
+          "text": "“염라대왕의 명으로 왔소.” 거짓말로 길을 묻는다",
+          "check": {
+            "stat": "wis",
+            "dc": 12
+          },
+          "success": {
+            "effects": {
+              "karma": -1
+            },
+            "next": "ch2_iwon_lie_ok"
+          },
+          "fail": {
+            "effects": {
+              "karma": -1,
+              "hp": -8
+            },
+            "next": "ch2_iwon_lie_fail"
+          }
+        }
+      ]
+    },
+    "ch2_iwon_share": {
+      "chapter": "2장 · 이원사자",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "text": "이원사자는 떡을 받아 천천히, 아주 천천히 먹었다."
+        },
+        {
+          "speaker": "이원사자",
+          "text": "산 사람이 저승 차사에게 떡을 나눠 주다니. 오래 살다 보니 별일이 다 있군. 아, 나는 이미 죽었지."
+        },
+        {
+          "speaker": "이원사자",
+          "text": "염라대왕을 잡으러 왔다고? 미쳤구먼. 좋다, 미친 사람한테는 이게 필요하겠지."
+        },
+        {
+          "text": "그가 붉은 글씨가 적힌 종이 한 장을 내밀었다. 저승 차사가 혼을 부를 때 쓰는 적패지다. (기술 ‘적패지’ 습득)"
+        },
+        {
+          "speaker": "이원사자",
+          "text": "염라 행차는 저 고개를 넘을 때 가마꾼이 바뀐다. 그때가 틈이다."
+        }
+      ],
+      "next": "ch2_haenggi"
+    },
+    "ch2_iwon_ignore": {
+      "chapter": "2장 · 이원사자",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "speaker": "이원사자",
+          "text": "흥, 인색한 산 사람이로군. 저승 문은 저쪽이다. 가서 잡귀들한테 뜯기든 말든."
+        },
+        {
+          "text": "이원사자는 손가락으로 길을 가리키고는 눈을 감아 버렸다."
+        }
+      ],
+      "next": "ch2_haenggi"
+    },
+    "ch2_iwon_lie_ok": {
+      "chapter": "2장 · 이원사자",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "speaker": "이원사자",
+          "text": "……대왕의 명이라. 그렇다면야. 저승 문은 저쪽이오."
+        },
+        {
+          "text": "이원사자는 길을 일러 주었지만, 강림의 등 뒤로 날카로운 눈길을 거두지 않았다."
+        }
+      ],
+      "next": "ch2_haenggi"
+    },
+    "ch2_iwon_lie_fail": {
+      "chapter": "2장 · 이원사자",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "speaker": "이원사자",
+          "text": "대왕의 명? 대왕의 명은 내가 전한다. 거짓말이 서툴구나, 산 사람아."
+        },
+        {
+          "text": "차가운 손이 강림의 가슴을 밀쳤다. 숨이 턱 막혔다. (체력 −8)"
+        },
+        {
+          "speaker": "이원사자",
+          "text": "꺼져라. 문은 저쪽이다. 어차피 거기서 끝날 테니."
+        }
+      ],
+      "next": "ch2_haenggi"
+    },
+    "ch2_gate": {
+      "chapter": "2장 · 저승 문",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "하늘을 찌를 듯한 검은 나무 문 앞. 붉은 등이 흔들린다."
+        },
+        {
+          "text": "문 그늘에서 먹물 같은 것들이 스멀스멀 기어 나왔다. 이승에 미련이 남아 떠도는 잡귀들이다."
+        },
+        {
+          "text": "잡귀들은 산 사람의 온기를 맡고 몰려들었다. 이들은 부엌 불과 부적을 두려워한다.",
+          "if": {
+            "any": [
+              {
+                "skill": "fire"
+              },
+              {
+                "flag": "munjeon_guide"
+              }
+            ]
+          }
+        }
+      ],
+      "choices": [
+        {
+          "text": "맞선다",
+          "next": "battle_02"
+        }
+      ]
+    },
+    "battle_02": {
+      "type": "battle",
+      "chapter": "2장 · 저승 문",
+      "bg": "bg_underworld_gate",
+      "enemies": [
+        "ghost_a",
+        "ghost_b",
+        "ghost_c"
+      ],
+      "win": "mg_registry",
+      "lose": "retry"
+    },
+    "ch2_registry": {
+      "chapter": "2장 · 명부전",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "강림은 떨리는 손으로 과양 고을의 장을 펼쳤다."
+        },
+        {
+          "text": "‘동경국 버무왕의 아들 삼형제. 수명 아직 다하지 않았음. 혼, 이승 주천강 물속에 묶여 있음.’"
+        },
+        {
+          "text": "이름 옆에 찍힌 집안 문양이 눈에 들어왔다."
+        },
+        {
+          "text": "은그릇 밑바닥에서 본 것과 똑같은 문양이다!",
+          "if": {
+            "clue": "C04"
+          }
+        },
+        {
+          "text": "그런데 과양생이의 아들 삼형제의 이름은 명부 어디에도 없었다. 태어난 기록도, 죽은 기록도."
+        },
+        {
+          "text": "장의 여백에 작은 글씨가 있다. ‘이 해, 과양 땅에 사람 대신 꽃 세 송이, 구슬 세 알이 났다.’",
+          "if": {
+            "flag": "reg_great"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "명부에 없는 사람이라……. 그렇다면 그 셋은 대체 누구였단 말인가."
+        }
+      ],
+      "next": "ch2_registry_mother"
+    },
+    "ch2_registry_mother": {
+      "chapter": "2장 · 명부전",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "장을 덮으려던 강림의 손이 멈추었다. 바로 옆 장에 낯익은 이름이 있었다."
+        },
+        {
+          "text": "강림의 늙은 어머니. 남은 수명은 석 달."
+        },
+        {
+          "text": "책상 위에는 먹과 붓이 놓여 있다. 지키는 사람은 아무도 없다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "붓을 들어 어머니의 수명에 한 획을 더한다",
+          "effects": {
+            "karma": -5,
+            "flag": "tampered"
+          },
+          "next": "ch2_registry_tamper"
+        },
+        {
+          "text": "명부는 사람이 손댈 것이 아니다. 장을 덮는다",
+          "effects": {
+            "karma": 1
+          },
+          "next": "prep_03"
+        }
+      ]
+    },
+    "ch2_registry_tamper": {
+      "chapter": "2장 · 명부전",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "붓끝이 종이에 닿는 순간, 서가 깊은 곳 어딘가에서 까마귀가 한 번 울었다."
+        },
+        {
+          "text": "‘석 달’이 ‘서른 해’가 되었다. 먹은 금세 말라 처음부터 그렇게 적혀 있었던 것처럼 보였다."
+        },
+        {
+          "speaker": "강림",
+          "text": "……아무도 보지 못했다. 아무도."
+        }
+      ],
+      "next": "prep_03"
+    },
+    "ch3_procession": {
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "lines": [
+        {
+          "text": "멀리서 징 소리가 울렸다. 붉은 깃발을 앞세운 긴 행렬이 안개를 가르며 다가온다."
+        },
+        {
+          "text": "소머리 탈을 쓴 귀졸들이 창을 들고 늘어섰고, 그 한가운데 검붉은 가마가 있다. 저승의 왕, 염라대왕의 행차다."
+        },
+        {
+          "speaker": "강림",
+          "text": "이원사자가 말한 고개다. 가마꾼이 바뀔 때가 틈이다.",
+          "if": {
+            "flag": "iwon_ally"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "어떻게 저 가마에 닿는다……?",
+          "if": {
+            "notFlag": "iwon_ally"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "text": "길 한가운데로 나서 정면으로 막아선다",
+          "effects": {
+            "karma": 1,
+            "flag": "approach_front"
+          },
+          "next": "ch3_front"
+        },
+        {
+          "text": "가마꾼이 바뀌는 틈을 노려 매복한다",
+          "if": {
+            "flag": "iwon_ally"
+          },
+          "next": "mg_ambush"
+        },
+        {
+          "text": "바위 뒤에 숨어 행렬의 빈틈을 찾는다",
+          "if": {
+            "notFlag": "iwon_ally"
+          },
+          "next": "mg_ambush"
+        },
+        {
+          "text": "엎드려 억울하게 죽은 이들의 사연을 아뢴다",
+          "check": {
+            "stat": "sin",
+            "dc": 12
+          },
+          "success": {
+            "effects": {
+              "flag": "plea_heard",
+              "karma": 1
+            },
+            "next": "ch3_plea"
+          },
+          "fail": {
+            "next": "ch3_front"
+          }
+        }
+      ]
+    },
+    "ch3_front": {
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "lines": [
+        {
+          "speaker": "강림",
+          "text": "이승 과양 고을의 사령 강림이오! 염라대왕께 볼일이 있어 왔소!"
+        },
+        {
+          "speaker": "귀졸",
+          "text": "산 놈이 감히 대왕의 행차를 막아? 저놈을 꿰어라!"
+        },
+        {
+          "text": "소머리 귀졸이 창을 겨누고 달려들었다."
+        }
+      ],
+      "next": "battle_03"
+    },
+    "battle_03": {
+      "type": "battle",
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "enemies": [
+        "oxhead_guard"
+      ],
+      "win": "ch3_boss_intro",
+      "lose": "retry"
+    },
+    "ch3_ambush": {
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "lines": [
+        {
+          "text": "징 소리가 멎고 가마가 내려앉는 순간, 강림은 바위 뒤에서 몸을 날렸다."
+        },
+        {
+          "text": "귀졸들이 돌아보기도 전에 오랏줄이 가마 기둥을 휘감았다. 가마 문이 부서지며 열렸다."
+        }
+      ],
+      "next": "ch3_boss_intro"
+    },
+    "ch3_plea": {
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "lines": [
+        {
+          "text": "강림은 길바닥에 엎드려 연못에 묶인 세 혼의 이야기를 아뢰었다."
+        },
+        {
+          "text": "행렬이 멈추었다. 가마 안에서 묵직한 목소리가 울렸다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "산 자가 죽은 자를 위해 저승까지 왔다? 그 사연이 참이라면 들어 볼 만하다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "허나 이승 사또의 부름에 응하라니, 그건 다른 이야기다. 정 나를 데려가고 싶거든 힘으로 증명하라."
+        }
+      ],
+      "next": "ch3_boss_intro"
+    },
+    "ch3_boss_intro": {
+      "chapter": "3장 · 염라대왕",
+      "bg": "bg_procession",
+      "onEnter": {
+        "hp": 20
+      },
+      "lines": [
+        {
+          "text": "가마에서 붉은 용포를 입은 거인이 걸어 나왔다. 그가 한 걸음 디딜 때마다 땅이 울렸다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "나를 잡겠다고? 천지가 생긴 이래 그런 말을 한 산 자는 네가 처음이로구나."
+        },
+        {
+          "text": "(염라대왕은 쓰러뜨릴 수 없다. 공격으로 위엄을 깎은 뒤 오랏줄과 적패지로 포박 게이지를 채워라.)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "오랏줄을 고쳐 쥔다",
+          "next": "battle_04"
+        }
+      ]
+    },
+    "battle_04": {
+      "type": "battle",
+      "chapter": "3장 · 염라대왕",
+      "bg": "bg_procession",
+      "enemies": [
+        "yeomra"
+      ],
+      "win": "mg_tug",
+      "lose": "retry",
+      "mods": [
+        {
+          "if": {
+            "flag": "ambush"
+          },
+          "playerFirst": true,
+          "dignity": -25
+        },
+        {
+          "if": {
+            "flag": "plea_heard"
+          },
+          "capture": 20
+        },
+        {
+          "if": {
+            "flag": "approach_front"
+          },
+          "dignity": -10
+        },
+        {
+          "if": {
+            "flag": "ambush_great"
+          },
+          "dignity": -5
+        }
+      ]
+    },
+    "ch3_after": {
+      "chapter": "3장 · 염라대왕",
+      "bg": "bg_procession",
+      "onEnter": {
+        "heal": "full"
+      },
+      "lines": [
+        {
+          "text": "오랏줄이 마지막으로 조여지자, 염라대왕이 무릎을 꿇었다. 귀졸들이 술렁였다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "줄을 당기는 손에 사심이 없구나. 정당하게 겨루었다.",
+          "if": {
+            "flag": "tug_great"
+          }
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "……하하하! 이승의 사령 하나가 나를 묶었구나. 좋다, 내가 졌다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "네 원님 앞에 가 주마. 먼저 돌아가 기다리거라. 약속은 지킨다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "다만, 저승의 하루는 이승의 한 해다. 돌아가면 놀랄 것이다."
+        }
+      ],
+      "next": "ch4_return"
+    },
+    "ch4_return": {
+      "chapter": "4장 · 돌아온 사령",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "강림이 이승에 돌아오니 삼 년이 흘러 있었다."
+        },
+        {
+          "text": "큰부인은 강림이 죽은 줄 알고 해마다 제사를 지내고 있었다. 제삿날 밤, 강림이 대문을 열고 들어서자 제상 앞의 사람들이 모두 얼어붙었다."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "……돌아오겠다 하셨지요. 삼 년 내내, 옷깃의 바늘이 대문 쪽만 가리켰소.",
+          "if": {
+            "flag": "wife_bond"
+          }
+        },
+        {
+          "speaker": "원님",
+          "text": "강림이…… 네가 정말 살아 돌아왔단 말이냐? 그래서, 염라는?"
+        },
+        {
+          "text": "그때였다. 맑던 하늘에 먹구름이 몰려들더니 천둥이 관아 지붕을 때렸다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "이승 사또가 나를 불렀다지."
+        },
+        {
+          "text": "원님은 그대로 기둥 뒤에 숨어 버렸다."
+        }
+      ],
+      "next": "ch4_pond"
+    },
+    "ch4_pond": {
+      "chapter": "4장 · 주천강 연못",
+      "bg": "bg_pond",
+      "onEnter": {
+        "clue": "C11"
+      },
+      "lines": [
+        {
+          "speaker": "염라대왕",
+          "text": "사연은 길에서 들었다. 먼저 물속부터 보자."
+        },
+        {
+          "text": "염라대왕이 부채를 한 번 부치자 연못의 물이 갈라지며 바닥이 드러났다."
+        },
+        {
+          "text": "진흙 속에서 세 사람의 뼈가 나란히 나왔다. 뼈 곁에는 썩은 비단 자락이 감겨 있었다."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "물이 갈라진 연못에 들어가 뼈를 직접 건져 올린다",
+          "effects": {
+            "flag": "bones_lifted"
+          },
+          "next": "ch4_pond_lift"
+        },
+        {
+          "text": "염라대왕께 맡기고 한 걸음 물러선다",
+          "next": "ch4_pond_wait"
+        }
+      ]
+    },
+    "ch4_trial_intro": {
+      "chapter": "4장 · 대질 심문",
+      "bg": "bg_trial",
+      "lines": [
+        {
+          "text": "관아 마당에 횃불이 밝혀졌다. 과양생이 처가 끌려와 무릎을 꿇었다."
+        },
+        {
+          "text": "대청 위에는 염라대왕이, 그 곁에는 겨우 체면을 차린 원님이 앉았다."
+        },
+        {
+          "speaker": "과양생이 처",
+          "text": "억울하오! 자식 잃은 어미를 이렇게 끌고 오다니, 하늘이 무섭지도 않소!"
+        },
+        {
+          "text": "(과양생이 처의 진술에서 거짓을 찾아, 단서 수첩의 증거를 제시하라. 틀리면 신뢰도가 줄어든다.)"
+        }
+      ],
+      "next": "trial_main"
+    },
+    "trial_main": {
+      "type": "trial",
+      "chapter": "4장 · 대질 심문",
+      "bg": "bg_trial",
+      "trust": 3,
+      "win": "ch4_verdict",
+      "lose": "ending_fail",
+      "rounds": [
+        {
+          "speaker": "과양생이 처",
+          "statement": "버무왕 아들이니 뭐니, 그런 청년들은 우리 집 문턱도 넘은 적이 없소!",
+          "correct": [
+            "C07",
+            "C11",
+            "C12",
+            "C13",
+            "C14"
+          ],
+          "hint": "그 청년들이 과양 고을에 왔고, 이 고을을 떠나지 못했다는 것을 보여 줄 증거는?",
+          "success": [
+            {
+              "speaker": "강림",
+              "text": "당신 집 머슴 돌쇠가 저승 옥사에서 다 털어놓았소. 그 밤 비단 자락이 삐져나온 자루 셋을 연못에 끌고 갔다고!",
+              "if": {
+                "clue": "C14"
+              }
+            },
+            {
+              "speaker": "강림",
+              "text": "당신 남편이 말했소. 그날 밤 손님 셋이 묵었고, 아침에 당신 치마에 진흙이 묻어 있었다고.",
+              "if": {
+                "clue": "C12"
+              }
+            },
+            {
+              "speaker": "강림",
+              "text": "세 청년이 당신 집에서 묵겠다며 들어간 뒤로 아무도 그들을 보지 못했소. 그리고 그 셋의 뼈가 당신 집 뒤 연못 바닥에서 나왔소."
+            },
+            {
+              "speaker": "과양생이 처",
+              "text": "그, 그건…… 길손이야 어디서든 죽을 수 있지 않소!"
+            },
+            {
+              "speaker": "강림",
+              "text": "그리고 곡을 그리 하면서도 소매 한 번 젖지 않더이다.",
+              "if": {
+                "flag": "saw_sleeve"
+              }
+            }
+          ],
+          "fail": [
+            {
+              "speaker": "과양생이 처",
+              "text": "그게 무슨 증거요? 생사람 잡지 마시오!"
+            }
+          ],
+          "phrases": [
+            {
+              "text": "버무왕 아들이니 뭐니,"
+            },
+            {
+              "text": "그런 청년들은"
+            },
+            {
+              "text": "우리 집 문턱도 넘은 적이 없소!",
+              "lie": true
+            },
+            {
+              "text": "나는 그날 밤"
+            },
+            {
+              "text": "일찍 잠들어 아무것도 모르오.",
+              "lie": {
+                "any": [
+                  {
+                    "clue": "C12"
+                  },
+                  {
+                    "clue": "C14"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "과양생이 처",
+          "statement": "우리 집 은그릇 말이오? 그건 내가 시집올 때 친정에서 가져온 것이오!",
+          "correct": [
+            "C09"
+          ],
+          "hint": "그 은그릇에 새겨진 문양이 어느 집안의 것인지 저승에서 확인하지 않았던가?",
+          "success": [
+            {
+              "text": "염라대왕이 손짓하자, 과양생이 집에서 가져온 은그릇이 대청 위에 놓였다.",
+              "if": {
+                "notClue": "C04"
+              }
+            },
+            {
+              "speaker": "강림",
+              "text": "이 그릇 밑바닥의 문양은 저승 명부에서 버무왕 집안 이름 옆에 찍힌 것과 똑같소. 당신 친정이 언제부터 동경국 왕실이었소?"
+            },
+            {
+              "speaker": "과양생이 처",
+              "text": "……."
+            }
+          ],
+          "fail": [
+            {
+              "speaker": "과양생이 처",
+              "text": "흥, 은그릇 하나 가지고 사람을 도둑으로 모는 거요?"
+            }
+          ],
+          "phrases": [
+            {
+              "text": "우리 집 은그릇 말이오?"
+            },
+            {
+              "text": "그건 내가"
+            },
+            {
+              "text": "시집올 때"
+            },
+            {
+              "text": "친정에서 가져온 것이오!",
+              "lie": true
+            }
+          ]
+        },
+        {
+          "speaker": "과양생이 처",
+          "statement": "내 아들들은 내가 열 달 품어 낳은 자식이오! 그 아이들이 버무왕 아들과 무슨 상관이란 말이오!",
+          "correct": [
+            "C10",
+            "C08",
+            "C05",
+            "C15"
+          ],
+          "hint": "과양생이 아들 삼형제는 정말 ‘사람’으로 태어났던 것일까? 저승의 기록이나 무덤을 떠올려 보라.",
+          "success": [
+            {
+              "speaker": "강림",
+              "text": "그 집 뒷문 문지방에는 연못 쪽 진흙이 켜켜이 말라붙어 있었소. 그 밤 이후로 누가 연못을 오갔소?",
+              "if": {
+                "flag": "saw_mud"
+              }
+            },
+            {
+              "speaker": "강림",
+              "text": "저승 명부에는 그해 이승에 난 것이 사람이 아니라 ‘꽃 세 송이, 구슬 세 알’이라 적혀 있었소.",
+              "if": {
+                "clue": "C15"
+              }
+            },
+            {
+              "speaker": "강림",
+              "text": "저승 명부에 당신 아들들의 이름은 없었소. 태어난 기록도, 죽은 기록도. 무덤 속 관도 비어 있었소."
+            },
+            {
+              "speaker": "강림",
+              "text": "당신이 연못의 꽃을 태워 나온 구슬을 삼켰고, 그 구슬이 아들 셋이 되었소. 그 아이들은 버무왕 삼형제의 넋이었소. 원수의 집에 태어나 한날 떠나는 것으로 억울함을 알린 것이오."
+            },
+            {
+              "text": "과양생이 처가 바닥에 털썩 주저앉았다. 긴 침묵 끝에, 그녀가 입을 열었다."
+            },
+            {
+              "speaker": "과양생이 처",
+              "text": "……비단옷이 너무 고왔소. 은그릇이 너무 반짝였소. 술을 먹여 재우고…… 그다음은…… 기억하고 싶지 않소."
+            }
+          ],
+          "fail": [
+            {
+              "speaker": "과양생이 처",
+              "text": "어미가 자식을 낳은 게 죄란 말이오? 사또, 이게 무슨 재판이오!"
+            }
+          ],
+          "phrases": [
+            {
+              "text": "내 아들들은"
+            },
+            {
+              "text": "내가 열 달 품어 낳은 자식이오!"
+            },
+            {
+              "text": "명부에도 버젓이 올라 있을 것이오!",
+              "lie": true
+            },
+            {
+              "text": "그 아이들이 버무왕 아들과"
+            },
+            {
+              "text": "무슨 상관이란 말이오!",
+              "lie": true
+            }
+          ],
+          "timer": 15,
+          "timeoutText": "거보시오, 아무 말도 못 하지 않소! 사또, 이게 무슨 재판이오!"
+        }
+      ],
+      "sharp": {
+        "effects": {
+          "karma": 1,
+          "flag": "trial_sharp"
+        },
+        "lines": [
+          {
+            "speaker": "염라대왕",
+            "text": "한 번도 헛짚지 않았구나. 네 눈은 저승 판관 못지않다."
+          }
+        ]
+      }
+    },
+    "ch4_verdict": {
+      "chapter": "4장 · 판결",
+      "bg": "bg_trial",
+      "lines": [
+        {
+          "text": "모든 것이 드러났다. 과양생이 처의 자백에 과양생이도 고개를 떨구었다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "진실은 밝혀졌다. 강림, 이 사건을 연 것은 너다. 마지막으로 네 뜻을 묻겠다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "“저승의 법대로 엄히 다스려 주십시오.”",
+          "effects": {
+            "karma": 1,
+            "flag": "verdict_law"
+          },
+          "next": "ch4_verdict_law"
+        },
+        {
+          "text": "“죄는 무거우나, 뉘우칠 기회를 주십시오.”",
+          "effects": {
+            "karma": 2,
+            "flag": "verdict_mercy"
+          },
+          "next": "ch4_verdict_mercy"
+        },
+        {
+          "text": "“이 모든 것은 사또의 공입니다. 판결도 사또께 맡기십시오.”",
+          "effects": {
+            "karma": -1,
+            "flag": "verdict_flatter"
+          },
+          "next": "ch4_verdict_flatter"
+        }
+      ]
+    },
+    "ch4_verdict_law": {
+      "chapter": "4장 · 판결",
+      "bg": "bg_trial",
+      "lines": [
+        {
+          "speaker": "염라대왕",
+          "text": "그리하마. 사람의 목숨을 재물과 바꾼 죄는 사람의 몸으로 갚게 하리라."
+        },
+        {
+          "text": "과양생이 부부는 저승의 벌을 받았다. 그들이 흩어진 가루는 바람에 날려 모기와 각다귀가 되었다고 전한다. 지금도 사람의 피를 탐하는 까닭이 그것이라 한다."
+        }
+      ],
+      "next": "ch4_router"
+    },
+    "ch4_verdict_mercy": {
+      "chapter": "4장 · 판결",
+      "bg": "bg_trial",
+      "lines": [
+        {
+          "speaker": "염라대왕",
+          "text": "원수에게 자비를 청하는가. 이승 사람치고는 그릇이 크구나."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "허나 죄의 값은 저승이 받는다. 자비는 너의 몫으로 기억해 두마."
+        },
+        {
+          "text": "과양생이 부부는 끝내 저승의 벌을 피하지 못했다. 그러나 끌려가던 과양생이 처는 처음으로, 진짜 눈물을 흘렸다."
+        }
+      ],
+      "next": "ch4_router"
+    },
+    "ch4_verdict_flatter": {
+      "chapter": "4장 · 판결",
+      "bg": "bg_trial",
+      "lines": [
+        {
+          "speaker": "원님",
+          "text": "어, 어험! 그래, 내 진작부터 짐작은 하고 있었느니라!"
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "……이승의 벼슬아치란 다 저 모양이로군."
+        },
+        {
+          "text": "염라대왕은 원님의 말을 듣는 둥 마는 둥 하며 과양생이 부부에게 저승의 벌을 내렸다."
+        }
+      ],
+      "next": "ch4_router"
+    },
+    "ch4_router": {
+      "type": "router",
+      "routes": [
+        {
+          "if": {
+            "any": [
+              {
+                "flag": "tampered"
+              },
+              {
+                "karmaMax": -5
+              }
+            ]
+          },
+          "next": "ending_dark"
+        },
+        {
+          "if": {
+            "karmaMin": 4,
+            "any": [
+              {
+                "clueCount": {
+                  "of": [
+                    "C03",
+                    "C04",
+                    "C05",
+                    "C06",
+                    "C07",
+                    "C08",
+                    "C12",
+                    "C13",
+                    "C14",
+                    "C15"
+                  ],
+                  "min": 6
+                }
+              },
+              {
+                "all": [
+                  {
+                    "flag": "flower_seed"
+                  },
+                  {
+                    "clueCount": {
+                      "of": [
+                        "C03",
+                        "C04",
+                        "C05",
+                        "C06",
+                        "C07",
+                        "C08",
+                        "C12",
+                        "C13",
+                        "C14",
+                        "C15"
+                      ],
+                      "min": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "next": "ch5_flowers"
+        },
+        {
+          "next": "ending_normal"
+        }
+      ]
+    },
+    "ending_true": {
+      "type": "ending",
+      "endingId": "true",
+      "chapter": "결(結) · 저승차사 강림",
+      "bg": "end_true",
+      "lines": [
+        {
+          "text": "그날 이후 강림은 수명이 다한 사람을 데리러 가는 저승차사가 되었다."
+        },
+        {
+          "text": "저승으로 향하던 강림은 문득 이 길을 전에도 걸은 것만 같았다. 이번에는 아무것도 놓치지 않았다.",
+          "if": {
+            "cycle": 1
+          }
+        },
+        {
+          "text": "제주 사람들은 지금도 사람이 숨을 거두면 차사상을 차리고, 강림차사에게 망자의 길을 잘 이끌어 달라고 빈다."
+        },
+        {
+          "text": "(타이틀 화면에 ‘외전 · 까마귀의 적패지’가 열렸다.)"
+        }
+      ],
+      "next": null
+    },
+    "ending_normal": {
+      "type": "ending",
+      "endingId": "normal",
+      "chapter": "결(結) · 이승의 사령",
+      "bg": "end_normal",
+      "lines": [
+        {
+          "text": "진실은 밝혀졌고, 죄인은 벌을 받았다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "삼형제의 뼈는 너무 오래 물속에 있었다. 이들의 이야기를 조금만 더 쫓았더라면 되살릴 길도 있었으련만."
+        },
+        {
+          "text": "염라대왕은 세 넋을 저승으로 데려가 쉬게 했다. 버무왕은 아들들의 뼈를 안고 오래 울었다."
+        },
+        {
+          "text": "큰부인은 돌아온 강림에게 아무것도 묻지 않았다. 다만 그날부터 옷깃의 바늘을 빼지 않았다.",
+          "if": {
+            "flag": "wife_bond"
+          }
+        },
+        {
+          "text": "강림의 품에는 서천꽃밭의 씨앗 세 알이 그대로 남았다. 그것을 쓸 이야기를 그는 끝내 다 모으지 못했다.",
+          "if": {
+            "flag": "flower_seed"
+          }
+        },
+        {
+          "text": "강림은 이승에 남아 다시 사령이 되었다. 해 질 녘이면 이따금 주천강 연못가에 홀로 서서, 아무도 못 듣는 목소리에 귀를 기울였다."
+        },
+        {
+          "text": "(단서를 더 모으고 선한 업을 쌓으면 다른 결말을 볼 수 있다.)"
+        },
+        {
+          "text": "(타이틀 화면에 ‘외전 · 까마귀의 적패지’가 열렸다.)"
+        }
+      ],
+      "next": null
+    },
+    "ending_dark": {
+      "type": "ending",
+      "endingId": "dark",
+      "chapter": "결(結) · 명부를 고친 자",
+      "bg": "end_dark",
+      "lines": [
+        {
+          "text": "판결이 끝난 뒤, 염라대왕이 강림을 조용히 불렀다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "명부에서 먹 냄새가 나더구나. 갓 쓴 먹 냄새가.",
+          "if": {
+            "flag": "tampered"
+          }
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "사건은 풀었다만, 네가 남긴 발자국이 너무 어둡구나.",
+          "if": {
+            "notFlag": "tampered"
+          }
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "너는 저승의 질서를 어지럽혔다. 그 값으로 영원히 저승의 심부름을 하거라."
+        },
+        {
+          "text": "강림은 차사가 되었으나, 벌을 받는 차사였다."
+        },
+        {
+          "text": "어느 날 강림은 죽을 사람의 이름을 적은 적패지를 까마귀에게 맡겨 이승에 보냈다. 까마귀는 길에서 그것을 잃고 아무 집 지붕에서나 울었다."
+        },
+        {
+          "text": "그 뒤로 이승에서는 늙은이보다 젊은이가, 어버이보다 자식이 먼저 가는 일이 생겼다고 한다."
+        },
+        {
+          "text": "(타이틀 화면에 ‘외전 · 까마귀의 적패지’가 열렸다. 그 까마귀의 이야기다.)"
+        }
+      ],
+      "next": null
+    },
+    "ending_fail": {
+      "type": "ending",
+      "retryTrial": true,
+      "endingId": "fail",
+      "chapter": "결(結) · 미제 사건",
+      "bg": "end_fail",
+      "lines": [
+        {
+          "speaker": "과양생이 처",
+          "text": "보시오, 사또! 증거 하나 제대로 못 대지 않소!"
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "사령 강림. 나를 불러 놓고 진실 하나 세우지 못하는구나."
+        },
+        {
+          "text": "염라대왕은 노하여 천둥과 함께 저승으로 돌아갔다. 원님은 체면을 잃은 죄를 물어 강림을 관아에서 내쫓았다."
+        },
+        {
+          "text": "연못 바닥의 세 넋은 다시 물속에 잠겼다. 사람들은 곧 그 일을 잊었다."
+        },
+        {
+          "text": "(단서를 다시 살피고, 진술의 거짓을 찾아보라.)"
+        }
+      ],
+      "next": null
+    },
+    "prologue_drill": {
+      "chapter": "서(序) · 관아 마당",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "text": "명을 받은 이튿날 새벽, 관아 마당. 선임 사령이 목검 두 자루를 들고 서 있었다."
+        },
+        {
+          "speaker": "선임 사령",
+          "text": "강림이, 이번 일은 예사롭지 않다. 사또께서 괜히 너를 고르신 게 아니야."
+        },
+        {
+          "speaker": "선임 사령",
+          "text": "과양 고을에 들어가면 험한 꼴을 볼 게다. 떠나기 전에 한판 겨뤄 보자. 몸이 굳었으면 거기서 끝이니까."
+        },
+        {
+          "text": "(대련은 연습이다. 져도 이야기는 이어진다. 안내에 따라 전투의 기본을 익혀 보자.)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "목검을 받아 든다",
+          "next": "battle_00"
+        }
+      ]
+    },
+    "battle_00": {
+      "type": "battle",
+      "chapter": "서(序) · 관아 마당",
+      "bg": "bg_gwanah",
+      "enemies": [
+        "senior"
+      ],
+      "practice": true,
+      "win": "prologue_drill_after",
+      "lose": "prologue_drill_after",
+      "tutorial": [
+        {
+          "only": [
+            "attack"
+          ],
+          "text": "적 카드 아래에 ‘다음 행동’이 보인다. 지금은 가벼운 찌르기다. 먼저 [공격]으로 쳐라."
+        },
+        {
+          "only": [
+            "defend"
+          ],
+          "text": "⚠ 붉은 글씨는 강한 공격 예고다. [방어]하면 받는 피해가 절반이 되고, 기력도 2 찬다."
+        },
+        {
+          "only": [
+            "skill"
+          ],
+          "text": "기력(노란 구슬)이 모였다. [기술] → [오랏줄 던지기]로 상대의 다음 행동을 막아라."
+        },
+        {
+          "only": null,
+          "text": "이제 마음대로 싸워 보라. 체력이 낮으면 [부적]으로 회복할 수 있다. 사람에게는 [설득]이 통하기도 한다."
+        }
+      ]
+    },
+    "prologue_drill_after": {
+      "chapter": "서(序) · 관아 마당",
+      "bg": "bg_gwanah",
+      "onEnter": {
+        "heal": "full",
+        "coin": 12
+      },
+      "lines": [
+        {
+          "speaker": "선임 사령",
+          "text": "허허, 녹슬지는 않았구나.",
+          "if": {
+            "flag": "drill_won"
+          }
+        },
+        {
+          "speaker": "선임 사령",
+          "text": "몸이 덜 풀렸구먼. 그래도 눈빛은 살아 있다.",
+          "if": {
+            "notFlag": "drill_won"
+          }
+        },
+        {
+          "speaker": "선임 사령",
+          "text": "싸움에서 얻은 깨달음은 ‘수련치’로 쌓인다. 쉴 참에 그걸로 몸과 기술을 다듬어라."
+        },
+        {
+          "speaker": "선임 사령",
+          "text": "그리고 이건 사또께서 내리신 수사비다. 장터에서 부적이나 쓸 만한 물건을 갖춰 가거라."
+        },
+        {
+          "text": "(엽전 12냥을 받았다)"
+        }
+      ],
+      "next": "prep_01"
+    },
+    "prep_01": {
+      "type": "prep",
+      "chapter": "서(序) · 출전 준비",
+      "bg": "bg_gwanah",
+      "market": true,
+      "lines": [
+        {
+          "text": "(출전 준비: 수련치로 능력치와 기술을 올리고, 엽전으로 장터에서 부적과 장비를 살 수 있다. 큰 싸움을 앞두면 이 화면이 다시 열린다.)"
+        }
+      ],
+      "next": "ch1_intro"
+    },
+    "prep_02": {
+      "type": "prep",
+      "chapter": "2장 · 떠나기 전",
+      "bg": "bg_gwayang_house",
+      "market": true,
+      "lines": [
+        {
+          "text": "저승으로 떠나기 전 마지막 장날이다. 저승에는 장터가 없다."
+        }
+      ],
+      "next": "ch2_jowang"
+    },
+    "prep_03": {
+      "type": "prep",
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "market": false,
+      "lines": [
+        {
+          "text": "멀리서 징 소리가 들린다. 염라대왕의 행차가 가까워지고 있다."
+        },
+        {
+          "text": "강림은 명부전 뒤뜰에서 숨을 고르며 마지막으로 몸과 마음을 가다듬었다. (저승에는 장터가 없다. 수련만 할 수 있다.)"
+        }
+      ],
+      "next": "ch3_procession"
+    },
+    "ch1_husband": {
+      "chapter": "1장 · 돌담 밖",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "과양생이는 집 밖 돌담에 기대어 곰방대만 빨고 있었다. 아들 셋을 한꺼번에 잃은 아비치고는 지나치게 조용했다."
+        },
+        {
+          "speaker": "과양생이",
+          "text": "……사령 나리. 나는 할 말이 없수다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "“뒷골목 왈패들, 당신이 보낸 것 아니오?” 넌지시 떠본다",
+          "check": {
+            "stat": "wis",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "clue": "C12"
+            },
+            "next": "ch1_husband_ok"
+          },
+          "fail": {
+            "next": "ch1_husband_fail"
+          }
+        },
+        {
+          "text": "곰방대에 불을 붙여 주며 곁에 말없이 앉는다",
+          "check": {
+            "stat": "sin",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "clue": "C12",
+              "karma": 1
+            },
+            "next": "ch1_husband_ok"
+          },
+          "fail": {
+            "next": "ch1_husband_fail"
+          }
+        }
+      ]
+    },
+    "ch1_husband_ok": {
+      "chapter": "1장 · 돌담 밖",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "과양생이",
+          "text": "……몇 해 전 그날 밤, 나는 술에 취해 자고 있었수다. 아침에 일어나 보니 손님들이 없고, 집사람 치마에 진흙이 묻어 있었지."
+        },
+        {
+          "speaker": "과양생이",
+          "text": "묻지 않았수다. 묻기가 무서웠어. 그래서 사령이 캐고 다닌다니까…… 겁이 나서 그만."
+        },
+        {
+          "text": "과양생이는 고개를 떨군 채 다시는 입을 열지 않았다. (단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch1_husband_fail": {
+      "chapter": "1장 · 돌담 밖",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "과양생이",
+          "text": "자식 잃은 사람 붙잡고 무슨 소리요. 가시우."
+        },
+        {
+          "text": "과양생이는 곰방대를 털고 집 안으로 들어가 버렸다."
+        }
+      ],
+      "next": "ch1_hub"
+    },
+    "ch2_iwon_memory": {
+      "chapter": "2장 · 이원사자",
+      "bg": "bg_underworld_road",
+      "lines": [
+        {
+          "text": "이원사자의 하얀 얼굴에 처음으로 표정이 스쳤다."
+        },
+        {
+          "speaker": "이원사자",
+          "text": "……그래. 너는 전에도 이 길을 왔다. 저승의 하루는 이승의 한 해, 그리고 어떤 이야기는 몇 번이고 되풀이되지."
+        },
+        {
+          "speaker": "이원사자",
+          "text": "지난번에 네가 무엇을 놓쳤는지, 나는 말해 줄 수 없다. 하지만 이번엔 빈손으로 보내지 않겠다."
+        },
+        {
+          "text": "그가 적패지와 부적 한 장을 내밀었다. 그리고 떡을 반으로 갈라, 절반을 도로 강림에게 쥐여 주었다. (기술 ‘적패지’ 습득, 회복 부적 +1)"
+        },
+        {
+          "speaker": "이원사자",
+          "text": "염라 행차는 저 고개를 넘을 때 가마꾼이 바뀐다. 이번에도 그때가 틈이다."
+        }
+      ],
+      "next": "ch2_haenggi"
+    },
+    "old_01": {
+      "chapter": "옛이야기 · 동경국",
+      "bg": "bg_donggyeong",
+      "lines": [
+        {
+          "text": "아주 먼 옛날, 바다 건너 동경국에 버무왕이라는 임금이 살았다."
+        },
+        {
+          "text": "버무왕에게는 아들이 일곱 있었다. 위로 넷은 장성했으나, 아래로 셋은 늘 약했다."
+        },
+        {
+          "text": "어느 날 시주를 받으러 온 동관음절의 늙은 대사가 세 아들의 얼굴을 오래 들여다보았다."
+        },
+        {
+          "speaker": "대사",
+          "text": "이 아이들은 명이 짧습니다. 열다섯 해를 넘기기 어렵겠소."
+        },
+        {
+          "speaker": "버무왕",
+          "text": "대사, 무슨 방도가 없겠소? 무엇이든 하겠소."
+        },
+        {
+          "speaker": "대사",
+          "text": "절에 보내 삼 년 동안 공을 들이게 하시오. 정성이 닿으면 명을 이을 수 있소."
+        },
+        {
+          "text": "(사건이 일어나기 전의 옛이야기다. 버무왕의 세 아들 중 맏이가 되어 그날들을 따라간다.)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "“아버님, 저희가 가겠습니다.” 동생들의 손을 잡는다",
+          "effects": {
+            "flag": "old_brave"
+          },
+          "next": "old_02"
+        },
+        {
+          "text": "“삼 년이나 부모님 곁을 떠나야 합니까?” 망설인다",
+          "next": "old_01b"
+        },
+        {
+          "text": "(2회차) 옛이야기를 건너뛰고 사건으로 간다",
+          "if": {
+            "cycle": 1
+          },
+          "next": "prologue_01"
+        }
+      ]
+    },
+    "old_01b": {
+      "chapter": "옛이야기 · 동경국",
+      "bg": "bg_donggyeong",
+      "lines": [
+        {
+          "speaker": "버무왕",
+          "text": "삼 년은 짧다. 너희가 살아 돌아오는 날만 손꼽아 기다리겠다."
+        },
+        {
+          "text": "왕비는 세 아들에게 은그릇을 하나씩 쥐여 주었다. 밥 먹을 때마다 집을 떠올리라는 뜻이었다."
+        }
+      ],
+      "next": "old_02"
+    },
+    "old_02": {
+      "chapter": "옛이야기 · 동관음절",
+      "bg": "bg_temple",
+      "lines": [
+        {
+          "text": "세 형제는 동관음절에 올라 삼 년 동안 새벽마다 종을 치고 불을 밝혔다."
+        },
+        "새벽 종은 맏이가, 목탁은 대사가 쳤다. 대사는 장단을 한 번만 보여 주었다."
+      ],
+      "next": "mg_bell"
+    },
+    "old_03": {
+      "chapter": "옛이야기 · 과양 땅",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "세 형제는 바다를 건너 제주에 닿았다. 동경국 가는 배를 얻으려면 며칠을 기다려야 했다."
+        },
+        {
+          "text": "해가 저물 무렵, 그들은 하필 과양 고을에 들어서 있었다."
+        },
+        {
+          "speaker": "셋째",
+          "text": "형님, 배가 고파 더는 못 걷겠소."
+        },
+        {
+          "speaker": "둘째",
+          "text": "대사께서 과양 땅에서는 묵지 말라 하셨소."
+        },
+        {
+          "speaker": "둘째",
+          "text": "형님 품에 그 종이가 있지 않소. 한 번 더 읽어 보시오.",
+          "if": {
+            "flag": "old_note"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "text": "고을 어귀 주막에서 요기만 하고 길을 재촉한다",
+          "effects": {
+            "flag": "old_tavern"
+          },
+          "next": "old_04_tavern"
+        },
+        {
+          "text": "고을을 그대로 지나쳐 바닷가에서 밤을 새운다",
+          "next": "old_04_road"
+        }
+      ]
+    },
+    "old_04_tavern": {
+      "chapter": "옛이야기 · 과양 땅",
+      "bg": "bg_tavern",
+      "lines": [
+        {
+          "speaker": "주모",
+          "text": "비단옷 입은 도련님들이 이런 데는 웬일이오? 국밥 세 그릇이오?"
+        },
+        {
+          "text": "셋째가 보따리에서 은그릇을 꺼내 국밥을 받았다. 주막 구석에서 누군가 그 그릇을 오래 바라보았다."
+        },
+        {
+          "text": "주막을 나서자 해는 이미 졌다. 어두운 돌담길 끝에 한 여인이 등불을 들고 서 있었다."
+        }
+      ],
+      "next": "old_05"
+    },
+    "old_04_road": {
+      "chapter": "옛이야기 · 과양 땅",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "세 형제는 고개를 숙이고 마을을 빠져나가려 했다."
+        },
+        {
+          "text": "그러나 바닷가로 가는 마지막 돌담 앞에서 등불을 든 여인이 길을 막아섰다. 오래 기다렸다는 듯이."
+        }
+      ],
+      "next": "old_05"
+    },
+    "old_05": {
+      "chapter": "옛이야기 · 그날 밤",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "여인의 고운 얼굴에 웃음이 걸려 있었다. 눈은 웃지 않았다."
+        },
+        {
+          "speaker": "과양생이 처",
+          "text": "아이고, 귀한 도련님들이 이 험한 데서 날을 새우려 하오? 우리 집이 바로 저기요. 누추해도 따뜻한 밥은 있소."
+        },
+        {
+          "speaker": "둘째",
+          "text": "(작게) 형님……."
+        }
+      ],
+      "choices": [
+        {
+          "text": "“고맙지만 갈 길이 바쁩니다.” 사양한다",
+          "next": "old_05b"
+        },
+        {
+          "text": "“신세 좀 지겠습니다.” 여인을 따라간다",
+          "next": "old_06"
+        }
+      ]
+    },
+    "old_05b": {
+      "chapter": "옛이야기 · 그날 밤",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "과양생이 처",
+          "text": "바닷바람이 얼마나 매운데. 청주 한 잔에 몸만 녹이고 가시오. 누가 잡아먹기라도 한답디까."
+        },
+        {
+          "text": "셋째의 다리가 휘청였다. 맏이는 동생을 부축한 채 끝내 그 집 문턱을 넘었다."
+        },
+        {
+          "text": "이야기는 처음부터 그렇게 정해져 있었는지도 모른다."
+        }
+      ],
+      "next": "old_06"
+    },
+    "old_06": {
+      "chapter": "옛이야기 · 그날 밤",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "여인은 세 형제를 방에 들이고 맑은 청주를 연거푸 따랐다."
+        },
+        {
+          "speaker": "과양생이 처",
+          "text": "먼 길 오셨으니 푹 주무시오. 짐은 내가 잘 맡아 두리다."
+        },
+        {
+          "text": "술기운이 오르자 눈꺼풀이 무거워졌다. 맏이가 마지막으로 본 것은 동생들의 짐 보따리를 향한 여인의 눈이었다."
+        },
+        {
+          "text": "목에 건 염주알 하나가 끊어져 굴러떨어졌다.",
+          "if": {
+            "flag": "old_beads"
+          }
+        },
+        {
+          "text": "그리고 아무것도 보이지 않았다."
+        }
+      ],
+      "next": "old_07"
+    },
+    "old_07": {
+      "chapter": "옛이야기 · 그 뒤",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "그 밤 이후, 버무왕의 세 아들을 본 사람은 아무도 없다."
+        },
+        {
+          "text": "얼마 뒤, 과양생이 집 뒤 주천강 연못에 이름 모를 꽃 세 송이가 피었다. 밤이면 꽃이 운다고 했다."
+        },
+        {
+          "text": "동경국의 버무왕은 해마다 바다를 바라보며 아들들을 기다렸다."
+        },
+        {
+          "text": "그리고 열여덟 해가 흘렀다."
+        }
+      ],
+      "next": "prologue_01"
+    },
+    "ch2_wives": {
+      "chapter": "2장 · 저승 가는 길",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "저승에 가라니. 산 사람이 어찌 저승에 간단 말인가. 강림은 넋이 나간 채 관아를 나섰다."
+        },
+        {
+          "text": "강림에게는 부인이 여럿 있었다. 젊고 고운 작은부인들의 집에서 그는 오래 웃고 떠들었다."
+        },
+        {
+          "text": "그러나 오늘 그 집들의 문은 굳게 닫혀 있었다."
+        },
+        {
+          "speaker": "작은부인",
+          "text": "저승이라니, 재수 없게. 다른 데 가서 알아보시오."
+        },
+        {
+          "text": "마지막으로 남은 곳은, 혼례만 올리고 한 번도 제대로 찾지 않았던 큰부인의 집이었다."
+        }
+      ],
+      "next": "ch2_home"
+    },
+    "ch2_home_bond": {
+      "chapter": "2장 · 큰부인",
+      "bg": "bg_gangrim_home",
+      "onEnter": {
+        "heal": "full",
+        "coin": 10,
+        "gear": "wife_robe"
+      },
+      "lines": [
+        {
+          "speaker": "큰부인",
+          "text": "……그 말 한마디를 십 년 기다렸소."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "울 시간이 없구려. 저승길은 맨몸으로 가는 길이 아니오."
+        },
+        {
+          "text": "큰부인은 밤새 등잔 아래서 바느질을 했다. 새벽이 되자 저승길에 입을 옷 한 벌과 떡 세 덩이가 놓여 있었다."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "떡 하나는 조왕할망께, 하나는 문전신께 올리고, 하나는 길에서 드시오."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "옷깃 안쪽에 바늘 하나를 꽂아 두었소. 길을 잃으면 그 바늘이 가리키는 쪽이 집이오."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "꼭 돌아오시오. 기다리겠소."
+        },
+        {
+          "text": "(장비 ‘큰부인의 저승옷’을 얻었다. 큰부인이 모아 둔 엽전 10냥도 받았다.)"
+        }
+      ],
+      "next": "prep_02"
+    },
+    "ch2_home_plain": {
+      "chapter": "2장 · 큰부인",
+      "bg": "bg_gangrim_home",
+      "onEnter": {
+        "heal": "full",
+        "coin": 10
+      },
+      "lines": [
+        {
+          "text": "큰부인은 한참 강림을 바라보다가, 말없이 부엌으로 들어갔다."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "저승길은 맨몸으로 가는 길이 아니오. 떡을 세 덩이 쪘으니, 하나는 조왕할망께, 하나는 문전신께 올리고, 하나는 길에서 드시오."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "신들께 정성을 다하시오. 그분들이 길을 열어 줄 것이오."
+        },
+        {
+          "text": "(큰부인이 모아 둔 엽전 10냥을 건넸다)"
+        }
+      ],
+      "next": "prep_02"
+    },
+    "ch2_haenggi": {
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "lines": [
+        {
+          "text": "고개를 넘자 검푸른 못이 길을 가로막았다. 저승에 들려면 반드시 건너야 하는 행기못이다."
+        },
+        {
+          "text": "못가에는 수많은 넋이 웅크리고 있었다. 명이 다하기 전에 죽어, 저승에도 이승에도 끼지 못한 이들이다."
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "산 사람이다…… 산 사람 냄새다…… 우리도 데려가 주오……"
+        },
+        {
+          "text": "넋들이 강림의 옷자락을 붙잡았다. 이대로는 못에 들어설 수 없다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "남은 떡을 잘게 떼어 넋들에게 나눠 준다",
+          "effects": {
+            "karma": 1
+          },
+          "next": "ch2_haenggi_kind"
+        },
+        {
+          "text": "“나는 억울한 넋을 위해 저승에 가는 길이오.” 정성으로 달랜다",
+          "check": {
+            "stat": "sin",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "karma": 1
+            },
+            "next": "ch2_haenggi_kind"
+          },
+          "fail": {
+            "next": "ch2_haenggi_fight"
+          }
+        },
+        {
+          "text": "옷자락을 뿌리치고 못으로 뛰어든다",
+          "next": "ch2_haenggi_fight"
+        }
+      ]
+    },
+    "ch2_haenggi_fight": {
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "lines": [
+        {
+          "text": "넋들의 얼굴이 일그러졌다. 서러움이 한으로 바뀌는 것은 한순간이었다."
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "우리를 버리고 가겠다고? 너도 여기 남아라……!"
+        }
+      ],
+      "choices": [
+        {
+          "text": "맞선다",
+          "next": "battle_02b"
+        }
+      ]
+    },
+    "battle_02b": {
+      "type": "battle",
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "enemies": [
+        "wraith_a",
+        "wraith_b"
+      ],
+      "win": "ch2_haenggi_cross",
+      "lose": "retry"
+    },
+    "ch2_haenggi_kind": {
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "onEnter": {
+        "clue": "C13"
+      },
+      "lines": [
+        {
+          "text": "넋들이 하나둘 손을 놓았다. 그중 한 넋만이 끝까지 강림 곁에 남았다."
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "사령 나리…… 혹시 비단옷 입은 젊은이 셋을 아시오?"
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "열여덟 해 전쯤, 그 셋이 이 못가에 왔었소. 그런데 이승 쪽에서 물소리가 들리자 셋 다 그쪽으로 끌려가 버렸소."
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "몸이 이승의 물속에 묶인 넋은 저승 문을 넘지 못하오. 그 셋은 지금도 물속에 있을 거요."
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "셋 다 목에 염주를 걸고 있었소. 한 사람 것만 알이 하나 모자랐지.",
+          "if": {
+            "flag": "old_beads"
+          }
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "맏이로 보이는 이는 종이 한 장을 쥐고 ‘과양 땅에서는 묵지 말라’고 중얼거렸소.",
+          "if": {
+            "flag": "old_note"
+          }
+        },
+        {
+          "speaker": "떠도는 넋",
+          "text": "자꾸 빈손을 내려다보며 은그릇을 찾더이다. 어머니가 주신 거라고.",
+          "if": {
+            "flag": "old_silver"
+          }
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch2_haenggi_cross"
+    },
+    "ch2_haenggi_cross": {
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "lines": [
+        {
+          "text": "강림은 숨을 크게 들이쉬고 행기못에 몸을 던졌다. 차가운 물이 뼛속까지 스몄다."
+        },
+        {
+          "text": "옷깃 안의 바늘이 뒤쪽을 가리켰다. 이승이, 집이 저쪽에 있다. 강림은 그 감촉을 붙잡고 버텼다.",
+          "if": {
+            "flag": "wife_bond"
+          }
+        },
+        {
+          "text": "눈을 뜨니 붉은 하늘 아래, 저승의 마을이 펼쳐져 있었다."
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_under_hub": {
+      "type": "hub",
+      "chapter": "2장 · 저승 마을",
+      "bg": "bg_underworld_road",
+      "ap": 2,
+      "lines": [
+        {
+          "text": "저승 문은 염라대왕의 행차가 지날 때에만 열린다고 했다. 그때까지 이 마을을 살필 수 있다."
+        },
+        {
+          "text": "(저승 수사: 행동력 2. 세 곳 중 두 곳을 살필 수 있다.)"
+        }
+      ],
+      "locations": [
+        {
+          "id": "clerk",
+          "name": "명부전 서기",
+          "desc": "명부를 베껴 적는 하급 서기. 붓보다 엽전을 좋아한다는 소문이다.",
+          "next": "ch2_clerk"
+        },
+        {
+          "id": "prison",
+          "name": "저승 옥사",
+          "desc": "죄지은 넋을 가두는 곳. 과양 고을에서 온 넋이 있다고 한다.",
+          "next": "ch2_prison"
+        },
+        {
+          "id": "flower",
+          "name": "서천꽃밭 울타리",
+          "desc": "사람을 살리고 죽이는 꽃이 핀다는 꽃밭. 늙은 꽃감관이 지킨다.",
+          "next": "ch2_flower"
+        }
+      ],
+      "exitText": "징 소리가 들린다. 저승 문으로 간다.",
+      "exit": "ch2_gate"
+    },
+    "ch2_clerk": {
+      "chapter": "2장 · 명부전 서기",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "speaker": "서기",
+          "text": "산 사람이 명부를 보겠다고? 허허, 그건 내 목이 달아날 일이지."
+        },
+        {
+          "speaker": "서기",
+          "text": "……물론 세상에 공짜로 달아나는 목은 없소만."
+        }
+      ],
+      "choices": [
+        {
+          "text": "엽전 5냥을 슬쩍 쥐여 준다",
+          "if": {
+            "coinMin": 5
+          },
+          "effects": {
+            "coin": -5,
+            "clue": "C15"
+          },
+          "next": "ch2_clerk_ok"
+        },
+        {
+          "text": "“명부 앞뒤가 맞지 않는 곳이 있지 않소?” 날카롭게 짚는다",
+          "check": {
+            "stat": "wis",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "clue": "C15"
+            },
+            "next": "ch2_clerk_ok"
+          },
+          "fail": {
+            "next": "ch2_clerk_fail"
+          }
+        },
+        {
+          "text": "뇌물은 쓰지 않는다. 그냥 돌아선다",
+          "next": "ch2_under_hub"
+        }
+      ]
+    },
+    "ch2_clerk_ok": {
+      "chapter": "2장 · 명부전 서기",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "서기는 주위를 둘러보더니 두꺼운 장부 한 권을 펼쳤다."
+        },
+        {
+          "speaker": "서기",
+          "text": "과양 고을이라…… 아, 이거. 내가 베끼다가 이상해서 여백에 적어 둔 거요."
+        },
+        {
+          "speaker": "서기",
+          "text": "과양생이 처가 아들 셋을 낳은 해에, 명부에는 사람이 아니라 ‘꽃 세 송이, 구슬 세 알’이 이승에 났다고 적혀 있소. 사람 이름은 없고."
+        },
+        {
+          "speaker": "서기",
+          "text": "저승 붓은 거짓말을 못 하오. 그 셋은 사람으로 난 게 아니란 말이지."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_clerk_fail": {
+      "chapter": "2장 · 명부전 서기",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "speaker": "서기",
+          "text": "무슨 소리를 하는지 모르겠구려. 바쁘니 가 보시오."
+        },
+        {
+          "text": "서기는 장부를 덮고 붓을 들어 버렸다."
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_prison": {
+      "chapter": "2장 · 저승 옥사",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "어두운 옥사 한구석에, 허리 굽은 넋 하나가 쇠사슬에 묶여 있었다."
+        },
+        {
+          "speaker": "옛 머슴의 넋",
+          "text": "……과양 고을 사령이라고? 나는 과양생이네 집에서 머슴을 살았던 돌쇠요. 죽어서 여기 갇혔소."
+        },
+        {
+          "speaker": "옛 머슴의 넋",
+          "text": "내가 무슨 죄를 지었는지, 나는 알고 있소. 그래서 말을 못 하겠소."
+        }
+      ],
+      "choices": [
+        {
+          "text": "곁에 앉아 넋을 위로하고 사연을 묻는다",
+          "check": {
+            "stat": "sin",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "clue": "C14",
+              "karma": 1
+            },
+            "next": "ch2_prison_ok"
+          },
+          "fail": {
+            "next": "ch2_prison_fail"
+          }
+        },
+        {
+          "text": "“사실대로 말하면 염라께 선처를 청하겠소.” 흥정한다",
+          "check": {
+            "stat": "wis",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "clue": "C14"
+            },
+            "next": "ch2_prison_ok"
+          },
+          "fail": {
+            "next": "ch2_prison_fail"
+          }
+        }
+      ]
+    },
+    "ch2_prison_ok": {
+      "chapter": "2장 · 저승 옥사",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "speaker": "옛 머슴의 넋",
+          "text": "열여덟 해 전 그 밤, 마님이 나를 깨웠소. 무거운 자루 세 개를 연못까지 같이 끌자고."
+        },
+        {
+          "speaker": "옛 머슴의 넋",
+          "text": "자루 끝으로 비단 자락이 삐져나와 있었소. 나는 아무것도 묻지 않았소. 엽전 몇 냥을 받고 입을 다물었지."
+        },
+        {
+          "speaker": "옛 머슴의 넋",
+          "text": "그 값으로 나는 여기 있소. 사령 나리, 그 젊은이들한테…… 미안하다고 전해 주오."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_prison_fail": {
+      "chapter": "2장 · 저승 옥사",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "speaker": "옛 머슴의 넋",
+          "text": "……돌아가시오. 나는 할 말이 없소."
+        },
+        {
+          "text": "넋은 벽 쪽으로 돌아누웠다."
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_flower": {
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "lines": [
+        {
+          "text": "울타리 너머로 처음 보는 꽃들이 바람도 없이 흔들렸다. 늙은 꽃감관이 물동이를 지고 꽃 사이를 오갔다."
+        },
+        {
+          "speaker": "꽃감관",
+          "text": "여기는 서천꽃밭이오. 뼈를 살리는 뼈살이꽃, 살을 돋게 하는 살살이꽃, 숨을 불어넣는 숨살이꽃이 피지."
+        }
+      ],
+      "next": "mg_flower_learn"
+    },
+    "ch2_flower_ok": {
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "lines": [
+        {
+          "text": "물동이는 산만큼 무거웠다. 강림이 이를 악물고 열두 번을 오가자, 꽃감관이 처음으로 웃었다."
+        },
+        {
+          "speaker": "꽃감관",
+          "text": "이승 사람이 꽃밭에 물을 주다니. 이건 품삯이오."
+        },
+        {
+          "text": "꽃감관은 꽃잎을 띄운 물을 부적에 적셔 주었다. 그리고 작은 씨앗 세 알을 손에 쥐여 주었다. (회복 부적 +1)"
+        },
+        {
+          "speaker": "꽃감관",
+          "text": "물속에 오래 잠긴 뼈라도, 때를 놓치지 않으면 다시 일으킬 수 있소. 그 씨앗을 염라께 보이시오."
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_flower_fail": {
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "lines": [
+        {
+          "text": "물동이가 기울어 꽃밭 고랑에 물이 쏟아졌다."
+        },
+        {
+          "speaker": "꽃감관",
+          "text": "허허, 마음은 고맙소. 꽃이 사람을 살린다는 것만 기억해 두시오."
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch2_flower_ask": {
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "lines": [
+        {
+          "speaker": "꽃감관",
+          "text": "이 꽃들은 염라대왕의 허락이 있어야만 이승으로 나가오. 억울하게 죽은 이를 살릴 때만."
+        },
+        {
+          "speaker": "꽃감관",
+          "text": "그 허락을 받아 낼 만한 이야기를 가져오시오."
+        }
+      ],
+      "next": "ch2_under_hub"
+    },
+    "ch5_flowers": {
+      "chapter": "결(結) · 몸과 혼",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "판결이 끝나자, 염라대왕은 연못에서 나온 뼈 앞에 섰다."
+        },
+        {
+          "speaker": "강림",
+          "text": "대왕님, 서천꽃밭의 꽃감관이 이 씨앗을 주었습니다. 때를 놓치지 않으면 다시 일으킬 수 있다고.",
+          "if": {
+            "flag": "flower_seed"
+          }
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "꽃감관이 이승 사람에게 씨앗을 내주었다고? ……허, 네가 정말 꽃밭에 물을 길었구나.",
+          "if": {
+            "flag": "flower_seed"
+          }
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "꽃은 네가 놓아라. 여기까지 온 것은 너니까."
+        }
+      ],
+      "next": "mg_flower_place"
+    },
+    "ch5_claim": {
+      "chapter": "결(結) · 몸과 혼",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "speaker": "염라대왕",
+          "text": "원님. 강림을 내게 주시오. 산 자의 억울함과 죽은 자의 억울함을 함께 아는 이가 저승에 필요하오."
+        },
+        {
+          "speaker": "원님",
+          "text": "아니 되오! 강림은 우리 고을의 사령이오. 저 녀석이 없으면 누가 소지를 받는단 말이오!"
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "그럼 나눕시다. 몸과 혼, 하나씩. 원님이 먼저 고르시오."
+        },
+        {
+          "text": "원님은 눈을 굴렸다. 혼은 보이지 않고, 몸은 눈앞에 서 있다."
+        },
+        {
+          "speaker": "원님",
+          "text": "……몸이오! 몸이 있어야 일을 하지."
+        },
+        {
+          "text": "염라대왕이 껄껄 웃으며 손을 뻗자, 강림의 혼이 몸에서 빠져나왔다. 강림의 몸은 선 채로 굳어 버렸다."
+        },
+        {
+          "speaker": "원님",
+          "text": "강림아? 강림아! 어찌 대답이 없느냐!"
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "혼 없는 몸이 무슨 일을 하겠소. 사또는 사또의 욕심을 고른 것이오."
+        },
+        {
+          "text": "몸을 떠난 강림의 눈에, 관아 마당과 고을과 바다가 한꺼번에 보였다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "큰부인에게 마지막 인사를 하게 해 달라고 청한다",
+          "if": {
+            "flag": "wife_bond"
+          },
+          "next": "ch5_farewell"
+        },
+        {
+          "text": "굳어 버린 제 몸 앞에서 원님께 마지막 절을 올린다",
+          "effects": {
+            "karma": 1
+          },
+          "next": "ch5_bow"
+        },
+        {
+          "text": "뒤돌아보지 않고 염라대왕을 따라간다",
+          "next": "ending_true"
+        }
+      ]
+    },
+    "ch5_farewell": {
+      "chapter": "결(結) · 몸과 혼",
+      "bg": "bg_gangrim_home",
+      "lines": [
+        {
+          "text": "큰부인은 마루에 앉아 바느질을 하고 있었다. 강림의 혼이 마당에 섰지만, 그녀는 고개를 들지 않았다."
+        },
+        {
+          "text": "반짇고리 속 바늘 하나가 저 혼자 돌더니, 마당 쪽을 가리켰다."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "……오셨구려. 그리고 가시는구려."
+        },
+        {
+          "speaker": "큰부인",
+          "text": "저승길이 춥지 않게, 해마다 옷 한 벌과 짚신을 지어 올리겠소. 그것만은 잊지 마시오."
+        },
+        {
+          "text": "강림은 아무 말도 할 수 없었다. 그저 오래도록, 그녀의 바느질 소리를 들었다."
+        },
+        {
+          "text": "제주 사람들이 상을 당하면 차사에게 옷과 짚신을 올리는 풍습은, 이날 큰부인에게서 시작되었다고 한다."
+        }
+      ],
+      "next": "ending_true"
+    },
+    "ch5_bow": {
+      "chapter": "결(結) · 몸과 혼",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "text": "강림의 혼은 굳어 버린 제 몸 앞에서 원님께 세 번 절했다. 원님에게는 그 모습이 보이지 않았다."
+        },
+        {
+          "text": "원님은 그제야 강림의 몸을 붙잡고 통곡했다. 사람들은 욕심 많은 원님이 껍데기만 가졌다고 수군거렸다."
+        },
+        {
+          "speaker": "원님",
+          "text": "내가…… 내가 너를 너무 쉽게 썼구나."
+        }
+      ],
+      "next": "ending_true"
+    },
+    "side_01": {
+      "chapter": "외전 · 까마귀의 적패지",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "강림이 저승차사가 된 지 몇 해가 지났다. 어느 날 염라대왕이 적패지 한 장을 내렸다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "과양 고을 동쪽 마을, 여든 넘은 노인의 명이 다했다. 데려오너라."
+        },
+        {
+          "text": "그날따라 강림은 다른 넋을 데리러 가느라 바빴다. 그는 저승 까마귀를 불러 적패지를 맡겼다."
+        },
+        {
+          "speaker": "강림",
+          "text": "이 종이를 그 집 지붕에 붙이고 세 번 울어라. 내가 곧 뒤따라가겠다."
+        },
+        {
+          "speaker": "까마귀",
+          "text": "까악. 맡겨만 줍서."
+        },
+        {
+          "text": "그런데 한나절이 지나도, 노인의 집 지붕에서는 아무 울음도 들리지 않았다."
+        }
+      ],
+      "next": "side_02"
+    },
+    "side_02": {
+      "chapter": "외전 · 과양 고을",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "강림이 이승에 내려와 보니, 까마귀는 돌담 위에서 깃털을 부풀린 채 시무룩하게 앉아 있었다."
+        },
+        {
+          "speaker": "강림",
+          "text": "적패지는 어찌했느냐."
+        },
+        {
+          "speaker": "까마귀",
+          "text": "그게…… 백정네 마당에서 말을 잡고 있길래, 한 점만 얻어먹으려다…… 입에 문 종이를 그만 떨어뜨렸수다."
+        },
+        {
+          "speaker": "까마귀",
+          "text": "바람이 휙 불더니 어디론가 날아가 버렸수다. 까악."
+        },
+        {
+          "speaker": "강림",
+          "text": "그 종이가 아무 집 지붕에나 떨어지면, 엉뚱한 사람이 명을 다하게 된다!"
+        },
+        {
+          "text": "(외전: 해가 지기 전에 적패지를 찾아야 한다. 행동력 2. 세 곳 중 두 곳을 살필 수 있다.)"
+        }
+      ],
+      "next": "side_hub"
+    },
+    "side_hub": {
+      "type": "hub",
+      "chapter": "외전 · 과양 고을",
+      "bg": "bg_gwayang_house",
+      "ap": 2,
+      "lines": [
+        {
+          "text": "해가 기울고 있다. 어디부터 찾을까."
+        }
+      ],
+      "locations": [
+        {
+          "id": "butcher",
+          "name": "백정네 마당",
+          "desc": "까마귀가 적패지를 떨어뜨린 곳. 아직 피 냄새가 난다.",
+          "next": "side_butcher"
+        },
+        {
+          "id": "well",
+          "name": "마을 우물",
+          "desc": "아낙들이 모여 빨래를 하며 수다를 떤다.",
+          "next": "side_well"
+        },
+        {
+          "id": "kids",
+          "name": "바닷가 언덕",
+          "desc": "마을 아이들이 연을 날리고 있다.",
+          "next": "side_kids"
+        }
+      ],
+      "exitText": "해가 진다. 찾은 것을 따라간다.",
+      "exit": "side_router"
+    },
+    "side_butcher": {
+      "chapter": "외전 · 백정네 마당",
+      "bg": "bg_tavern",
+      "onEnter": {
+        "clue": "S1"
+      },
+      "lines": [
+        {
+          "speaker": "백정",
+          "text": "붉은 글씨 쓴 종이? 아, 그 까마귀 놈이 떨어뜨린 거. 바람에 동쪽으로 날아갑디다. 바닷가 쪽으로."
+        },
+        {
+          "speaker": "백정",
+          "text": "그런데 그 종이, 이상하게 무겁게 날더이다. 꼭 가야 할 데를 아는 것처럼."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "side_hub"
+    },
+    "side_well": {
+      "chapter": "외전 · 마을 우물",
+      "bg": "bg_pond",
+      "onEnter": {
+        "clue": "S2"
+      },
+      "lines": [
+        {
+          "speaker": "우물가 아낙",
+          "text": "못 들었소? 바닷가 해녀네 지붕에 붉은 종이가 붙었다는구먼. 그 집 새댁이 오늘 아침부터 열이 펄펄 끓는다지 뭐요."
+        },
+        {
+          "speaker": "우물가 아낙",
+          "text": "아직 서른도 안 된 사람인데, 쯧쯧."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "side_hub"
+    },
+    "side_kids": {
+      "chapter": "외전 · 바닷가 언덕",
+      "bg": "bg_grave",
+      "onEnter": {
+        "clue": "S3"
+      },
+      "lines": [
+        {
+          "speaker": "마을 아이",
+          "text": "까마귀 아저씨들이 해녀 이모네 지붕에 잔뜩 앉아 있어요. 붉은 종이를 서로 물어뜯으려고 싸워요."
+        },
+        {
+          "speaker": "마을 아이",
+          "text": "이모 아들이 울면서 돌을 던지는데도 안 가요."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "side_hub"
+    },
+    "side_router": {
+      "type": "router",
+      "chapter": "외전 · 바닷가",
+      "routes": [
+        {
+          "if": {
+            "clueCount": {
+              "of": [
+                "S1",
+                "S2",
+                "S3"
+              ],
+              "min": 2
+            }
+          },
+          "next": "mg_chase"
+        },
+        {
+          "next": "side_roof_late"
+        }
+      ]
+    },
+    "side_roof": {
+      "chapter": "외전 · 해녀의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        "해녀의 초가 지붕 위에서, 강림은 마침내 까마귀의 부리에서 적패지를 낚아챘다.",
+        {
+          "text": "방 안에서 앓는 소리가 들렸다. 아직 늦지 않았다."
+        },
+        {
+          "speaker": "까마귀",
+          "text": "까악! 형님들, 그건 차사님 거라니까!"
+        },
+        {
+          "text": "떼 지어 앉은 까마귀들이 붉은 눈으로 강림을 내려다보았다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "적패지를 지킨다",
+          "next": "battle_side"
+        }
+      ]
+    },
+    "side_roof_late": {
+      "chapter": "외전 · 해녀의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "강림이 바닷가 해녀의 집을 찾아냈을 때, 해는 이미 수평선에 걸려 있었다."
+        },
+        {
+          "text": "지붕 위 적패지 주위로 까마귀 떼가 몰려 있었다. 방 안의 앓는 소리는 거의 들리지 않았다."
+        },
+        {
+          "speaker": "강림",
+          "text": "……늦었을지도 모른다. 그래도."
+        }
+      ],
+      "effects": {},
+      "choices": [
+        {
+          "text": "적패지를 되찾는다",
+          "effects": {
+            "flag": "side_late"
+          },
+          "next": "battle_side"
+        }
+      ]
+    },
+    "battle_side": {
+      "type": "battle",
+      "chapter": "외전 · 해녀의 집",
+      "bg": "bg_gwayang_house",
+      "enemies": [
+        "crow_a",
+        "crow_b",
+        "crow_c"
+      ],
+      "win": "side_after",
+      "lose": "retry"
+    },
+    "side_after": {
+      "chapter": "외전 · 해녀의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "text": "까마귀 떼가 흩어지자, 강림은 품 안의 적패지를 다시 확인했다.",
+          "if": {
+            "notFlag": "side_late"
+          }
+        },
+        {
+          "text": "까마귀 떼가 흩어지자, 강림은 지붕에서 적패지를 떼어 냈다.",
+          "if": {
+            "flag": "side_late"
+          }
+        },
+        {
+          "text": "방 안에서 해녀가 길게 숨을 내쉬었다. 열이 내리기 시작했다.",
+          "if": {
+            "notFlag": "side_late"
+          }
+        },
+        {
+          "text": "방 안은 조용했다. 해녀는 숨을 쉬고 있었지만, 눈을 뜨지 못했다. 강림은 그녀의 이름을 명부에 적힌 순서대로 되돌려 놓을 수 있기를 빌었다.",
+          "if": {
+            "flag": "side_late"
+          }
+        },
+        {
+          "speaker": "까마귀",
+          "text": "까악…… 차사님, 잘못했수다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "노인의 집으로 가서 적패지를 제대로 전한다",
+          "next": "side_oldman"
+        },
+        {
+          "text": "까마귀를 용서하고, 염라대왕께는 모든 것을 사실대로 아뢴다",
+          "effects": {
+            "flag": "side_honest"
+          },
+          "next": "side_oldman"
+        }
+      ]
+    },
+    "side_oldman": {
+      "chapter": "외전 · 노인의 집",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "text": "동쪽 마을 끝, 여든 넘은 노인은 마루에 앉아 해 지는 바다를 보고 있었다."
+        },
+        {
+          "speaker": "노인",
+          "text": "차사님이시오? 기다렸소. 어째 오늘 하루가 이리 길더라니."
+        },
+        {
+          "speaker": "노인",
+          "text": "내 손자 장가가는 것까지 봤으니, 이제 여한이 없소."
+        },
+        {
+          "text": "강림은 노인의 손을 잡고 천천히 일으켰다. 노인의 넋은 가벼웠다."
+        }
+      ],
+      "next": "ending_side"
+    },
+    "ending_side": {
+      "type": "ending",
+      "endingId": "side",
+      "chapter": "외전 · 순서",
+      "bg": "end_side",
+      "lines": [
+        {
+          "text": "염라대왕은 강림의 말을 끝까지 듣고 까마귀를 저승 문지기로 쫓아냈다. 그리고 해녀의 이름에 붉은 줄을 그어 지웠다.",
+          "if": {
+            "flag": "side_honest"
+          }
+        },
+        {
+          "text": "그러나 그날 바람에 날린 적패지가 그 한 장만은 아니었다고 한다."
+        },
+        {
+          "text": "그 뒤로 이승에서는 늙은이보다 젊은이가, 어버이보다 자식이 먼저 가는 일이 생겼다."
+        },
+        {
+          "text": "제주 사람들은 지금도 까마귀가 지붕에서 울면 불길하게 여기고, 사람이 죽으면 지붕에 그 옷을 올려 차사를 부른다."
+        }
+      ]
+    },
+    "old_02b": {
+      "chapter": "옛이야기 · 동관음절",
+      "bg": "bg_temple",
+      "lines": [
+        {
+          "speaker": "둘째",
+          "text": "형님, 손이 다 텄소. 그래도 마음은 편하오."
+        },
+        {
+          "speaker": "셋째",
+          "text": "어머님이 주신 은그릇에 밥을 먹으면 꼭 집에 있는 것 같소."
+        },
+        {
+          "speaker": "맏이",
+          "text": "삼 년만 견디자. 셋이 함께 돌아가는 거다.",
+          "if": {
+            "flag": "old_brave"
+          }
+        },
+        {
+          "text": "삼 년이 다 차던 날, 대사가 세 형제를 불렀다."
+        },
+        {
+          "speaker": "대사",
+          "text": "너희 명은 이어졌다. 이제 돌아가거라. 다만 한 가지, 과양 땅을 지나거든 결코 묵어 가지 마라."
+        },
+        {
+          "speaker": "대사",
+          "text": "그 땅에 재물을 탐하는 눈이 있다."
+        },
+        {
+          "text": "떠나기 전, 맏이는 무엇을 챙길지 생각했다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "절에서 받은 염주를 셋이 하나씩 나눠 목에 건다",
+          "effects": {
+            "flag": "old_beads"
+          },
+          "next": "old_03"
+        },
+        {
+          "text": "부모님께 드릴 비단과 은그릇을 정성껏 싼다",
+          "effects": {
+            "flag": "old_silver"
+          },
+          "next": "old_03"
+        },
+        {
+          "text": "대사의 말을 종이에 적어 품에 넣는다",
+          "effects": {
+            "flag": "old_note"
+          },
+          "next": "old_03"
+        }
+      ]
+    },
+    "mg_bell": {
+      "type": "minigame",
+      "game": "bell",
+      "chapter": "옛이야기 · 동관음절",
+      "bg": "bg_temple",
+      "gradeText": {
+        "great": "세 형제의 장단이 한 사람 손처럼 맞았다.",
+        "good": "조금씩 어긋났지만, 종소리는 산을 넘어갔다.",
+        "fail": "장단은 끝내 맞지 않았다. 그래도 새벽은 왔다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "flag": "bell_harmony",
+            "xp": 2
+          },
+          "lines": [
+            {
+              "speaker": "대사",
+              "text": "셋의 장단이 한 사람 손처럼 맞는구나. 그 소리를 잊지 마라."
+            }
+          ],
+          "next": "old_02b"
+        },
+        "good": {
+          "effects": {
+            "xp": 1
+          },
+          "lines": [
+            {
+              "speaker": "대사",
+              "text": "삼 년이면 종도 사람을 닮는다."
+            }
+          ],
+          "next": "old_02b"
+        },
+        "fail": {
+          "lines": [
+            {
+              "speaker": "둘째",
+              "text": "형님, 또 박자를 놓치셨소."
+            },
+            {
+              "speaker": "맏이",
+              "text": "……종이 무거워서 그렇다."
+            }
+          ],
+          "next": "old_02b"
+        }
+      }
+    },
+    "mg_house": {
+      "type": "minigame",
+      "game": "search",
+      "chapter": "1장 · 과양생이의 집",
+      "bg": "bg_gwayang_house",
+      "params": {
+        "bg": "bg_gwayang_house",
+        "time": 60,
+        "spots": [
+          {
+            "id": "bowl",
+            "name": "은그릇",
+            "x": 30,
+            "y": 58,
+            "key": true,
+            "suspicious": true,
+            "effects": {
+              "clue": "C04",
+              "flag": "found_bowl"
+            },
+            "text": "그릇 밑바닥에 낯선 문양이 새겨져 있다. 바다 건너 큰 집안에서나 쓸 법한 문양이다."
+          },
+          {
+            "id": "cert",
+            "name": "급제 증서",
+            "x": 50,
+            "y": 30,
+            "text": "세 장의 급제 증서. 날짜도, 글씨체도 꼭 같다."
+          },
+          {
+            "id": "sleeve",
+            "name": "상복 소매",
+            "x": 68,
+            "y": 44,
+            "key": true,
+            "suspicious": true,
+            "effects": {
+              "flag": "saw_sleeve"
+            },
+            "text": "곡을 하는 소매 끝이 보송하다. 눈물을 훔친 자국이 하나도 없다."
+          },
+          {
+            "id": "tablet",
+            "name": "위패 상",
+            "x": 46,
+            "y": 64,
+            "text": "세 아들의 위패. 이름 옆에 태어난 해가 적혀 있지 않다."
+          },
+          {
+            "id": "stove",
+            "name": "부엌 아궁이",
+            "x": 14,
+            "y": 36,
+            "text": "아궁이 재 속에 타다 남은 꽃대 같은 것이 섞여 있다."
+          },
+          {
+            "id": "door",
+            "name": "뒷문 문지방",
+            "x": 86,
+            "y": 60,
+            "key": true,
+            "suspicious": true,
+            "effects": {
+              "flag": "saw_mud"
+            },
+            "text": "뒷문 문지방에 마른 진흙이 켜켜이 붙어 있다. 연못 쪽 흙빛이다."
+          },
+          {
+            "id": "silk",
+            "name": "장롱 틈",
+            "x": 64,
+            "y": 74,
+            "suspicious": true,
+            "text": "장롱 틈에 낡은 비단 자락이 끼어 있다. 이 집 살림에는 과분한 비단이다."
+          }
+        ]
+      },
+      "skipEffects": {
+        "clue": "C04",
+        "flag": [
+          "found_bowl",
+          "saw_sleeve"
+        ]
+      },
+      "gradeText": {
+        "great": "핵심 단서를 모두 찾았다.",
+        "good": "수상한 것을 몇 가지 찾았다.",
+        "fail": "제대로 살피지 못했다."
+      },
+      "results": {
+        "great": {
+          "next": "ch1_house_after"
+        },
+        "good": {
+          "next": "ch1_house_after"
+        },
+        "fail": {
+          "lines": [
+            {
+              "speaker": "과양생이 처",
+              "text": "상중인 집에서 무얼 그리 두리번거리시오! 썩 나가시오!"
+            },
+            "강림은 등을 떠밀리듯 집을 나섰다."
+          ],
+          "next": "ch1_hub"
+        }
+      }
+    },
+    "ch1_house_after": {
+      "chapter": "1장 · 과양생이의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "과양생이 처",
+          "text": "그, 그건 손대지 마시오! 시집올 때 친정에서 가져온 귀한 물건이오.",
+          "if": {
+            "flag": "found_bowl"
+          }
+        },
+        {
+          "text": "그녀는 서둘러 은그릇을 치마폭에 감추었다.",
+          "if": {
+            "flag": "found_bowl"
+          }
+        },
+        {
+          "text": "강림은 그 은그릇에서 이상하게도 그리움 같은 것을 느꼈다. 누군가 이 그릇으로 집밥을 떠올렸을 것만 같았다.",
+          "if": {
+            "all": [
+              {
+                "flag": "found_bowl"
+              },
+              {
+                "flag": "old_silver"
+              }
+            ]
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "(곡소리는 저리 큰데, 소매가 젖지 않았다.)",
+          "if": {
+            "flag": "saw_sleeve"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "(뒷문 진흙은 연못 쪽 흙이다. 상중인 집 안주인이 밤마다 연못에 갈 일이 있나?)",
+          "if": {
+            "flag": "saw_mud"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "text": "과양생이 처를 다그친다. “당신, 뭔가 숨기고 있지?”",
+          "effects": {
+            "karma": -1,
+            "flag": "pressed_wife"
+          },
+          "next": "ch1_house_press"
+        },
+        {
+          "text": "위로의 말을 건네고 조용히 물러난다",
+          "effects": {
+            "karma": 1
+          },
+          "next": "ch1_house_leave"
+        }
+      ]
+    },
+    "ch1_maid_intro": {
+      "chapter": "1장 · 우물가",
+      "bg": "bg_alley",
+      "lines": [
+        "과양생이 집 하녀 옥단이가 물허벅을 지고 쪽문을 나선다. 우물과는 반대쪽, 마을 밖으로 가는 걸음이다.",
+        {
+          "speaker": "강림",
+          "text": "(어디로 가는 걸까. 말을 걸면 입을 닫을 얼굴이다.)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "들키지 않게 뒤를 밟는다",
+          "next": "mg_maid"
+        },
+        {
+          "text": "바로 다가가 말을 건다",
+          "next": "ch1_maid"
+        }
+      ]
+    },
+    "mg_maid": {
+      "type": "minigame",
+      "game": "stealth",
+      "chapter": "1장 · 돌담 골목",
+      "bg": "bg_alley",
+      "gradeText": {
+        "great": "옥단은 끝까지 아무것도 눈치채지 못했다.",
+        "good": "몇 번 아슬아슬했지만, 연못가까지 따라왔다.",
+        "fail": "옥단에게 들키고 말았다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "clue": "C08",
+            "karma": 1
+          },
+          "next": "ch1_maid_pond"
+        },
+        "good": {
+          "effects": {
+            "clue": "C08"
+          },
+          "next": "ch1_maid_pond"
+        },
+        "fail": {
+          "lines": [
+            {
+              "speaker": "하녀",
+              "text": "나, 나리? 왜 저를 따라오십니까……"
+            }
+          ],
+          "next": "ch1_maid"
+        }
+      }
+    },
+    "ch1_maid_pond": {
+      "chapter": "1장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        "옥단이는 연못가에 물허벅을 내려놓고, 아무도 없는 줄 알고 혼잣말을 하며 울었다.",
+        {
+          "speaker": "하녀",
+          "text": "연못 꽃이 우는 소리가 아직도 귀에 남았어요……. 마님이 그 꽃을 꺾어다 태웠더니, 재 속에서 구슬 세 알이 나왔지요."
+        },
+        {
+          "speaker": "하녀",
+          "text": "마님이 그걸 입에 굴리다 삼키시고, 도련님 셋을 낳으셨어요. 그 뒤로 마님은 연못 쪽은 쳐다보지도 않으셔요."
+        },
+        {
+          "speaker": "하녀",
+          "text": "그런데 왜 나는 자꾸 여기 오고 싶은지 몰라. 꽃한테 미안해서 그런가 봐."
+        },
+        "강림은 돌담 그림자 속에서 숨을 죽인 채 그 말을 모두 들었다. (단서 수첩에 기록되었다)"
+      ],
+      "choices": [
+        {
+          "text": "모습을 드러내 옥단을 다독인다",
+          "effects": {
+            "karma": 1
+          },
+          "next": "ch1_maid_comfort"
+        },
+        {
+          "text": "들은 것으로 충분하다. 조용히 자리를 뜬다",
+          "next": "ch1_hub"
+        }
+      ]
+    },
+    "ch1_maid_comfort": {
+      "chapter": "1장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "speaker": "하녀",
+          "text": "나, 나리! ……다 들으셨어요?"
+        },
+        {
+          "speaker": "강림",
+          "text": "네 탓이 아니다. 네가 말했다는 것은 아무도 모를 것이다."
+        },
+        "옥단이는 한참을 울다가, 처음으로 고개를 끄덕였다."
+      ],
+      "next": "ch1_hub"
+    },
+    "mg_yut": {
+      "type": "minigame",
+      "game": "yut",
+      "chapter": "1장 · 길목 주막",
+      "bg": "bg_tavern",
+      "noRetry": true,
+      "lines": [
+        {
+          "speaker": "노인",
+          "text": "사령 나리도 한 판 하실라우? 지면 막걸리 한 사발이우다."
+        }
+      ],
+      "gradeText": {
+        "great": "노인들이 혀를 차며 엽전을 내놓았다.",
+        "fail": "노인들이 껄껄 웃었다. 막걸리 한 사발 값을 치렀다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "coin": 4
+          },
+          "lines": [
+            {
+              "speaker": "노인",
+              "text": "허허, 손목이 좋구먼. 또 오시오."
+            }
+          ],
+          "next": "ch1_hub"
+        },
+        "good": {
+          "next": "ch1_hub"
+        },
+        "fail": {
+          "lines": [
+            {
+              "speaker": "노인",
+              "text": "사령 나리, 윷은 손목이라니까."
+            }
+          ],
+          "next": "ch1_hub"
+        }
+      }
+    },
+    "mg_road": {
+      "type": "minigame",
+      "game": "forks",
+      "chapter": "2장 · 저승길",
+      "bg": "bg_underworld_road",
+      "noRetry": true,
+      "params": {
+        "forks": 5,
+        "damage": 6
+      },
+      "gradeText": {
+        "great": "거의 헤매지 않고 저승길을 지났다.",
+        "good": "몇 번 헤맸지만 길을 찾았다.",
+        "fail": "한참을 헤맨 끝에 겨우 길을 찾았다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "coin": 5,
+            "items": {
+              "heal": 1
+            }
+          },
+          "lines": [
+            "안개 속 숨은 길가에서, 누군가 흘리고 간 엽전 꾸러미와 부적 한 장을 주웠다."
+          ],
+          "next": "ch2_iwon"
+        },
+        "good": {
+          "next": "ch2_iwon"
+        },
+        "fail": {
+          "next": "ch2_road_lost"
+        }
+      }
+    },
+    "mg_registry": {
+      "type": "minigame",
+      "game": "registry",
+      "chapter": "2장 · 명부전",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "잡귀를 물리치고 문을 넘자, 끝없는 서가가 늘어선 전각이 나타났다. 산 자와 죽은 자의 이름과 수명이 적힌 저승 명부, 장적을 보관하는 곳이다."
+        },
+        {
+          "speaker": "강림",
+          "text": "과양 고을의 장적을 찾아야 한다. 저 귀졸 눈에 띄면 끝이다."
+        }
+      ],
+      "gradeText": {
+        "great": "귀졸이 한 바퀴 돌기도 전에 장적을 찾았다.",
+        "good": "장적을 찾았다.",
+        "fail": "쫓겨나기 직전, 겨우 장 하나를 펼쳐 보았다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "clue": [
+              "C09",
+              "C10",
+              "C15"
+            ],
+            "flag": "reg_great",
+            "xp": 2
+          },
+          "next": "ch2_registry"
+        },
+        "good": {
+          "effects": {
+            "clue": [
+              "C09",
+              "C10"
+            ]
+          },
+          "next": "ch2_registry"
+        },
+        "fail": {
+          "effects": {
+            "clue": [
+              "C09",
+              "C10"
+            ],
+            "hp": -5
+          },
+          "lines": [
+            "귀졸의 창끝이 등을 스쳤다. 강림은 펼친 장을 눈에 새기며 서가 뒤로 몸을 날렸다."
+          ],
+          "next": "ch2_registry"
+        }
+      }
+    },
+    "ch2_flower_pick": {
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "lines": [
+        {
+          "speaker": "꽃감관",
+          "text": "이승 사람이 여기까지 오다니. 무얼 찾소?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "말없이 물동이를 받아 함께 물을 긷는다",
+          "check": {
+            "stat": "str",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "flag": [
+                "know_flowers",
+                "flower_seed"
+              ],
+              "items": {
+                "heal": 1
+              }
+            },
+            "next": "ch2_flower_ok"
+          },
+          "fail": {
+            "effects": {
+              "flag": "know_flowers"
+            },
+            "next": "ch2_flower_fail"
+          }
+        },
+        {
+          "text": "꽃의 쓰임을 공손히 묻고 물러난다",
+          "effects": {
+            "flag": "know_flowers"
+          },
+          "next": "ch2_flower_ask"
+        }
+      ]
+    },
+    "mg_flower_learn": {
+      "type": "minigame",
+      "game": "flowers",
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "params": {
+        "mode": "learn"
+      },
+      "noRetry": true,
+      "noResultCard": true,
+      "skipEffects": {
+        "flag": "know_flowers"
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "flag": "know_flowers"
+          },
+          "next": "ch2_flower_pick"
+        },
+        "good": {
+          "next": "ch2_flower_pick"
+        }
+      }
+    },
+    "mg_ambush": {
+      "type": "minigame",
+      "game": "ambush",
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "params": {
+        "hintIf": {
+          "flag": "iwon_ally"
+        }
+      },
+      "gradeText": {
+        "great": "귀졸들은 그림자 하나 보지 못했다.",
+        "good": "가마꾼이 바뀌는 틈에 닿았다.",
+        "fail": "매복이 들통났다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "flag": [
+              "ambush",
+              "ambush_great"
+            ]
+          },
+          "next": "ch3_ambush"
+        },
+        "good": {
+          "effects": {
+            "flag": "ambush"
+          },
+          "next": "ch3_ambush"
+        },
+        "fail": {
+          "effects": {
+            "flag": "approach_front"
+          },
+          "next": "ch3_ambush_fail"
+        }
+      }
+    },
+    "ch3_ambush_fail": {
+      "chapter": "3장 · 염라대왕 행차",
+      "bg": "bg_procession",
+      "lines": [
+        {
+          "speaker": "귀졸",
+          "text": "바위 뒤에 산 놈이 숨어 있다! 대왕을 지켜라!"
+        },
+        "매복은 실패했다. 소머리 귀졸이 창을 겨누고 달려들었다."
+      ],
+      "next": "battle_03"
+    },
+    "battle_04r": {
+      "type": "battle",
+      "chapter": "3장 · 염라대왕",
+      "bg": "bg_procession",
+      "enemies": [
+        "yeomra"
+      ],
+      "win": "ch3_after",
+      "lose": "retry",
+      "mods": [
+        {
+          "if": {
+            "flag": "ambush"
+          },
+          "playerFirst": true,
+          "dignity": -25
+        },
+        {
+          "if": {
+            "flag": "plea_heard"
+          },
+          "capture": 20
+        },
+        {
+          "if": {
+            "flag": "approach_front"
+          },
+          "dignity": -10
+        },
+        {
+          "if": {
+            "flag": "ambush_great"
+          },
+          "dignity": -5
+        },
+        {
+          "capture": 80,
+          "dignity": -40
+        }
+      ]
+    },
+    "mg_tug": {
+      "type": "minigame",
+      "game": "tug",
+      "chapter": "3장 · 염라대왕",
+      "bg": "bg_procession",
+      "lines": [
+        "포박 게이지가 가득 찼다. 오랏줄이 염라대왕의 몸을 칭칭 감았다.",
+        {
+          "speaker": "염라대왕",
+          "text": "이 줄 하나로 나를 끌고 가겠다고?"
+        }
+      ],
+      "gradeText": {
+        "great": "염라대왕이 끌려와 무릎을 꿇었다.",
+        "good": "끝내 염라대왕을 끌어왔다.",
+        "fail": "오랏줄이 느슨하게 풀렸다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "karma": 1,
+            "flag": "tug_great"
+          },
+          "next": "ch3_after"
+        },
+        "good": {
+          "next": "ch3_after"
+        },
+        "fail": {
+          "next": "ch3_tug_fail"
+        }
+      }
+    },
+    "ch3_tug_fail": {
+      "chapter": "3장 · 염라대왕",
+      "bg": "bg_procession",
+      "lines": [
+        "염라대왕이 어깨를 한 번 털자, 감겨 있던 오랏줄이 느슨하게 풀렸다.",
+        {
+          "speaker": "염라대왕",
+          "text": "아직 멀었다, 사령! 다시 묶어 보아라."
+        },
+        "(포박 게이지 80에서 다시 싸운다. 이번에는 묶이면 끝이다.)"
+      ],
+      "choices": [
+        {
+          "text": "오랏줄을 다시 고쳐 쥔다",
+          "next": "battle_04r"
+        }
+      ]
+    },
+    "ch4_pond_lift": {
+      "chapter": "4장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        "강림은 무릎까지 빠지는 진흙에 들어가, 뼈를 한 줌씩 품에 안아 올렸다. 열여덟 해 동안 찬물 속에 있던 뼈였다.",
+        {
+          "speaker": "염라대왕",
+          "text": "……산 자의 손이 닿으니, 뼈가 덜 서러워하는구나."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "과양생이 처를 불러라. 이제 네가 묻고, 내가 듣겠다. 사령 강림, 진실을 밝혀 보아라."
+        }
+      ],
+      "next": "ch4_trial_intro"
+    },
+    "ch4_pond_wait": {
+      "chapter": "4장 · 주천강 연못",
+      "bg": "bg_pond",
+      "lines": [
+        "염라대왕이 손짓하자, 뼈들이 저절로 떠올라 연못가에 가지런히 놓였다.",
+        {
+          "speaker": "염라대왕",
+          "text": "과양생이 처를 불러라. 이제 네가 묻고, 내가 듣겠다. 사령 강림, 진실을 밝혀 보아라."
+        }
+      ],
+      "next": "ch4_trial_intro"
+    },
+    "mg_flower_place": {
+      "type": "minigame",
+      "game": "flowers",
+      "chapter": "결(結) · 몸과 혼",
+      "bg": "bg_pond",
+      "params": {
+        "mode": "place"
+      },
+      "noRetry": true,
+      "gradeText": {
+        "great": "꽃을 놓는 손이 망설이지 않았다.",
+        "good": "세 송이 꽃이 뼈 위에 놓였다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "flag": "flower_first"
+          },
+          "next": "ch5_flowers_b"
+        },
+        "good": {
+          "next": "ch5_flowers_b"
+        }
+      }
+    },
+    "ch5_flowers_b": {
+      "chapter": "결(結) · 몸과 혼",
+      "bg": "bg_pond",
+      "lines": [
+        "뼈살이꽃, 살살이꽃, 숨살이꽃. 세 송이 꽃이 뼈 위에서 차례로 빛을 냈다.",
+        {
+          "text": "버무왕의 삼형제가 긴 잠에서 깨어나듯 눈을 떴다."
+        },
+        {
+          "speaker": "맏이",
+          "text": "……여기가 어디오. 우리는 과양 땅에서 묵지 말라는 말을 지키지 못했소."
+        },
+        {
+          "speaker": "맏이",
+          "text": "차가운 물속에서, 누군가 우리를 안아 올리던 손을 기억하오.",
+          "if": {
+            "flag": "bones_lifted"
+          }
+        },
+        {
+          "speaker": "맏이",
+          "text": "물속에서도…… 그 새벽 종소리가 들렸소. 동관음절의 종소리가.",
+          "if": {
+            "flag": "bell_harmony"
+          }
+        },
+        {
+          "speaker": "맏이",
+          "text": "꽃을 놓는 손이 망설이지 않더이다. 고맙소.",
+          "if": {
+            "flag": "flower_first"
+          }
+        },
+        {
+          "speaker": "맏이",
+          "text": "행기못에서 당신 이야기를 들었소. 우리를 찾아 저승까지 온 사람이 있다고.",
+          "if": {
+            "clue": "C13"
+          }
+        },
+        {
+          "text": "목에 건 염주는, 알 하나가 모자란 채 그대로였다.",
+          "if": {
+            "flag": "old_beads"
+          }
+        },
+        {
+          "speaker": "셋째",
+          "text": "형님, 집에 가오. 아버님이 기다리실 거요."
+        },
+        {
+          "text": "세 형제는 강림에게 세 번 절하고, 그리운 부모가 기다리는 동경국으로 돌아갔다."
+        }
+      ],
+      "next": "ch5_claim"
+    },
+    "mg_chase": {
+      "type": "minigame",
+      "game": "chase",
+      "chapter": "외전 · 바닷가 지붕",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        "바닷가 초가지붕 위로 까마귀 한 마리가 붉은 종이를 물고 날아간다. 해녀네 쪽이다!",
+        {
+          "speaker": "강림",
+          "text": "거기 서라!"
+        }
+      ],
+      "gradeText": {
+        "great": "해녀 집에 닿기 전에 적패지를 낚아챘다.",
+        "good": "해녀 집 지붕 위에서 적패지를 되찾았다.",
+        "fail": "까마귀가 해녀 집 지붕에 먼저 내려앉았다."
+      },
+      "results": {
+        "great": {
+          "effects": {
+            "flag": "side_early"
+          },
+          "next": "side_roof_early"
+        },
+        "good": {
+          "next": "side_roof"
+        },
+        "fail": {
+          "next": "side_roof_late"
+        }
+      }
+    },
+    "side_roof_early": {
+      "chapter": "외전 · 해녀의 집",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        "해녀 집 돌담에 닿기도 전에, 강림의 손이 적패지 끝을 낚아챘다.",
+        "방 안에서 앓던 새댁의 숨소리가 금세 고르게 돌아왔다.",
+        {
+          "speaker": "까마귀",
+          "text": "까악! 형님들, 차사님이 우리 걸 뺏었다!"
+        },
+        "지붕마다 앉아 있던 까마귀 떼가 한꺼번에 날아올랐다."
+      ],
+      "choices": [
+        {
+          "text": "적패지를 품에 넣고 오랏줄을 푼다",
+          "next": "battle_side"
+        }
+      ]
+    }
+  }
+}

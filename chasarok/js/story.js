@@ -1,0 +1,140 @@
+// 장면 실행기: story / hub / battle / trial / router / ending
+import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint } from './state.js';
+import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
+import { runPrep } from './prep.js';
+import { runMinigame } from './minigame.js';
+import { runHub, runTrial } from './investigate.js';
+import { runBattle } from './battle.js';
+import { titleCard, sfx } from './fx.js';
+
+let goTitle = () => {};
+export function setTitleHandler(fn) { goTitle = fn; }
+
+// 대사 배열 재생 (if 조건에 맞는 줄만)
+export async function playLines(lines) {
+  for (const raw of lines || []) {
+    const line = typeof raw === 'string' ? { text: raw } : raw;
+    if (!test(line.if)) continue;
+    await say(line);
+  }
+}
+
+let running = 0; // 장면 전환이 겹치지 않도록 하는 번호
+let lastChapter = null;
+export function resetChapter() { lastChapter = null; }
+
+export async function runScene(id, { transition = true } = {}) {
+  const scene = data.scenes[id];
+  if (!scene) { alert(`장면을 찾을 수 없습니다: ${id}`); return; }
+  const my = ++running;
+  // 빨리 넘기기: 전 회차까지 포함해 이미 본 장면이면 대사를 빠르게 넘긴다
+  fast.seenScene = wasSeen(id);
+  markSeen(id);
+  const enter = async () => {
+    hideAllPanels();
+    state.scene = id;
+    const notes = apply(scene.onEnter);
+    save();
+    if (scene.bg) setBg(scene.bg);
+    renderTop(scene.chapter);
+    toastAll(notes);
+  };
+  const changingBg = scene.bg && $('#bg').dataset.name !== scene.bg;
+  if (transition && changingBg) await fade(enter); else await enter();
+  if (my !== running) return;
+
+  // 새 장(章)에 들어서면 장 제목 카드
+  const [main, ...rest] = (scene.chapter || '').split(' · ');
+  if (scene.type !== 'router' && main && main !== lastChapter) {
+    lastChapter = main;
+    hideDialog();
+    setPortrait(null);
+    await titleCard(main, rest.join(' · '));
+    if (my !== running) return;
+  }
+
+  switch (scene.type || 'story') {
+    case 'story': return runStory(scene);
+    case 'hub': return runHub(id, scene);
+    case 'battle': return runBattle(id, scene);
+    case 'trial': return runTrial(id, scene);
+    case 'prep': return runPrep(id, scene);
+    case 'minigame': return runMinigame(id, scene);
+    case 'router': return runRouter(scene);
+    case 'ending': return runEnding(scene);
+    default: alert(`알 수 없는 장면 종류: ${scene.type}`);
+  }
+}
+
+async function runStory(scene) {
+  await playLines(scene.lines);
+  const options = (scene.choices || []).filter(c => test(c.if));
+  if (!options.length) {
+    hideDialog();
+    if (scene.next) return runScene(scene.next);
+    return;
+  }
+  const n = data.config.statNames;
+  const idx = await choose(options.map(c => ({
+    label: c.text,
+    tag: c.check ? `[${n[c.check.stat]} ${c.check.dc}]` : ''
+  })));
+  return resolveChoice(options[idx]);
+}
+
+export async function resolveChoice(c) {
+  let branch = c; // 판정이 없으면 선택지 자체가 결과
+  if (c.check) {
+    const statValue = state.stats[c.check.stat];
+    const roll = rollDie(data.config.check.die);
+    const success = roll + statValue >= c.check.dc;
+    await showRoll({ title: c.text, statName: data.config.statNames[c.check.stat], statValue, roll, dc: c.check.dc, success });
+    branch = success ? c.success : (c.fail || c.success);
+    if (success) toastAll(apply({ xp: data.config.growth?.checkSuccessXp || 0 }));
+  }
+  toastAll(apply(branch.effects));
+  renderTop();
+  save();
+  hideDialog();
+  if (branch.next) return runScene(branch.next);
+}
+
+function runRouter(scene) {
+  const route = scene.routes.find(r => test(r.if));
+  return runScene(route.next, { transition: false });
+}
+
+async function runEnding(scene) {
+  await playLines(scene.lines);
+  hideDialog();
+  const end = data.endings[scene.endingId] || { title: '끝', summary: '' };
+  unlockEnding(scene.endingId);
+  clearSave();
+  const canRetry = scene.retryTrial && hasCheckpoint();
+  if (!canRetry) clearCheckpoint();
+  const reward = data.config.rewards?.[scene.endingId];
+  const o = $('#ending');
+  o.innerHTML = `
+    <div class="sheet">
+      <div class="end-pic" style="height:220px;border-radius:4px;margin-bottom:12px"></div>
+      <p class="end-title">${esc(end.title)}</p>
+      <p class="end-sum">${esc(end.summary)}</p>
+      <div>엔딩 도감에 기록되었습니다.</div>
+      ${reward ? `<div class="end-reward">다음 회차 보상 해금: <b>${esc(reward.name)}</b> — ${esc(reward.desc)}</div>` : ''}
+      <div class="credits">
+        원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
+        참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
+        일러스트: AI 생성 (ChatGPT / Gemini) · 제작: 제주 콘텐츠 AI 부트캠프 3기
+      </div>
+      <div style="margin-top:16px">
+        ${canRetry ? '<button class="btn" type="button" data-a="retry">심문 다시 하기</button>' : ''}
+        <button class="btn btn-red" type="button" data-a="title">타이틀로</button>
+      </div>
+    </div>`;
+  setImage(o.querySelector('.end-pic'), end.image);
+  show(o);
+  sfx('gong');
+  o.querySelector('[data-a=title]').onclick = () => { show(o, false); clearCheckpoint(); goTitle(); };
+  const rb = o.querySelector('[data-a=retry]');
+  if (rb) rb.onclick = () => { show(o, false); loadCheckpoint(); save(); runScene(state.scene); };
+}

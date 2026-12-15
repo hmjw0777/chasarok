@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>차사록 그림 미리보기</title>
+<style>
+  body { background: #2a2622; color: #efe6d2; font-family: sans-serif; margin: 16px; }
+  h2 { margin: 18px 0 8px; font-size: 16px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  figure { margin: 0; background: #efe6d2; color: #1d1a16; padding: 6px; border-radius: 4px; }
+  figure img { display: block; background: repeating-conic-gradient(#ddd 0 25%, #f4f4f4 0 50%) 0 0 / 16px 16px; }
+  figcaption { font-size: 12px; text-align: center; padding-top: 4px; font-family: monospace; }
+</style>
+</head>
+<body>
+<p>실제 그림(.png)이 있으면 그것을, 없으면 데모 그림(.svg)을 보여 준다. 서버로 열 것: http://localhost:5173/tools/art-preview.html</p>
+<div id="out"></div>
+<script>
+const groups = {
+  '배경': ['bg/bg_title', 'bg/bg_gwanah', 'bg/bg_gwayang_house', 'bg/bg_grave', 'bg/bg_pond', 'bg/bg_tavern', 'bg/bg_alley', 'bg/bg_underworld_road', 'bg/bg_underworld_gate', 'bg/bg_procession', 'bg/bg_trial', 'bg/bg_donggyeong', 'bg/bg_temple', 'bg/bg_haenggi', 'bg/bg_flowerfield'],
+  '인물': ['char/char_gangrim', 'char/char_wonnim', 'char/char_gwayang_wife', 'char/char_bigwife', 'char/char_jowang', 'char/char_iwon', 'char/char_maid', 'char/char_jumo', 'char/char_yeomra', 'char/char_senior', 'char/char_husband', 'char/char_beomu', 'char/char_monk', 'char/char_brother', 'char/char_clerk', 'char/char_flowerkeeper'],
+  '적': ['enemy/enemy_thug_big', 'enemy/enemy_thug_small', 'enemy/enemy_ghost_a', 'enemy/enemy_ghost_b', 'enemy/enemy_ghost_c', 'enemy/enemy_guard', 'enemy/enemy_wraith', 'enemy/enemy_crow', 'enemy/enemy_thug', 'enemy/enemy_ghosts'],
+  '엔딩': ['ending/end_true', 'ending/end_normal', 'ending/end_dark', 'ending/end_fail', 'ending/end_side']
+};
+const out = document.getElementById('out');
+for (const [title, list] of Object.entries(groups)) {
+  const h = document.createElement('h2'); h.textContent = title; out.appendChild(h);
+  const g = document.createElement('div'); g.className = 'grid'; out.appendChild(g);
+  for (const p of list) {
+    const fig = document.createElement('figure');
+    const img = new Image();
+    const wide = p.startsWith('bg') || p.startsWith('ending');
+    img.width = wide ? 384 : 180;
+    img.src = `../assets/${p}.png`;
+    img.onerror = () => { img.onerror = null; img.src = `../assets/${p}.svg`; };
+    const cap = document.createElement('figcaption'); cap.textContent = p.split('/')[1];
+    fig.append(img, cap); g.appendChild(fig);
+  }
+}
+</script>
+</body>
+</html>

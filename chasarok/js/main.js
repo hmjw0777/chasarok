@@ -1,0 +1,112 @@
+// 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
+import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, activeRewards, save, maxHp } from './state.js';
+import { $, el, esc, show, fitStage, setImage, hideAllPanels, session, setPortrait, fast } from './ui.js';
+import { runScene, setTitleHandler, resetChapter } from './story.js';
+import { sound, setMuted, sfx } from './fx.js';
+import { openNotebook } from './investigate.js';
+
+function showTitle() {
+  session.id++; // 진행은 장면마다 이미 저장되어 있다
+  hideAllPanels();
+  setPortrait(null);
+  show($('#topbar'), false);
+  const t = $('#title');
+  t.innerHTML = `
+    <div class="t-bg img-box"></div>
+    <div class="t-inner">
+      <h1>차사록</h1>
+      <div class="sub">강림, 저승을 수사하다</div>
+      <div class="menu">
+        <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
+        <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
+        ${meta().endings.some(e => e !== 'side') ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>' : ''}
+        <button class="btn" type="button" data-a="gallery">엔딩 도감</button>
+      </div>
+      <button class="btn sound-toggle" type="button" data-a="sound">${sound.muted ? '소리 끔' : '소리 켬'}</button>
+      ${meta().plays ? `<div class="cycle">${meta().plays + 1}회차 · 보상 ${activeRewards().length}개 적용</div>` : ''}
+      <div class="foot">제주 무속 신화 〈차사본풀이〉를 바탕으로 한 이야기 · 제주 콘텐츠 AI 부트캠프 3기</div>
+    </div>`;
+  setImage(t.querySelector('.t-bg'), 'bg_title');
+  t.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'new') {
+        if (hasSave() && !confirm('저장된 진행이 사라집니다. 새로 시작할까요?')) return;
+        start(() => { clearCheckpoint(); newGame(); });
+      } else if (a === 'continue') {
+        start(() => loadSave() || newGame());
+      } else if (a === 'side') {
+        if (hasSave() && !confirm('저장된 진행이 사라집니다. 외전을 시작할까요?')) return;
+        start(() => { clearCheckpoint(); startSide(); });
+      } else if (a === 'gallery') {
+        showGallery();
+      } else if (a === 'sound') {
+        setMuted(!sound.muted);
+        b.textContent = sound.muted ? '소리 끔' : '소리 켬';
+        $('#btn-sound').textContent = b.textContent;
+        sfx('brush');
+      }
+    };
+  });
+  show(t);
+}
+
+// 외전: 저승차사가 된 강림. 능력치와 기술을 갖춘 채 시작한다
+function startSide() {
+  newGame();
+  const sd = data.config.side;
+  Object.assign(state, { scene: sd.start, stats: { ...sd.stats }, skills: [...sd.skills], items: { ...sd.items }, flags: ['side'] });
+  state.skillLv = Object.fromEntries(sd.skills.map(k => [k, sd.skillLv]));
+  state.hp = maxHp();
+  save();
+}
+
+function start(prepare) {
+  session.id++;
+  resetChapter();
+  prepare();
+  show($('#title'), false);
+  // 저장된 허브 장면이면 허브로, 아니면 그 장면 처음부터
+  runScene(state.scene, { transition: false });
+}
+
+function showGallery() {
+  const seen = gallery();
+  const o = $('#ending');
+  const rw = data.config.rewards || {};
+  const rewardLine = id => rw[id] ? `<p class="g-reward">${seen.includes(id) ? '보상' : '해금 보상'}: <b>${esc(rw[id].name)}</b> — ${esc(rw[id].desc)}</p>` : '';
+  const items = Object.entries(data.endings).map(([id, e]) => seen.includes(id)
+    ? `<div class="g"><h4>${esc(e.title)}</h4><p>${esc(e.summary)}</p>${rewardLine(id)}</div>`
+    : `<div class="g locked"><h4>??? </h4><p>조건: ${esc(e.condition)}</p>${rewardLine(id)}</div>`).join('');
+  o.innerHTML = `
+    <div class="sheet">
+      <h2>엔딩 도감 (${seen.filter(id => data.endings[id]).length} / ${Object.keys(data.endings).length})</h2>
+      <div class="gallery">${items}</div>
+      <div class="nb-foot"><button class="btn" type="button">닫기</button></div>
+    </div>`;
+  o.querySelector('button').onclick = () => show(o, false);
+  show(o);
+}
+
+async function boot() {
+  fitStage();
+  window.addEventListener('resize', fitStage);
+  try {
+    await loadData();
+  } catch (err) {
+    document.body.innerHTML = `<pre style="color:#efe6d2;padding:20px;font-size:16px">데이터를 불러오지 못했습니다.\n${esc(err.message)}\n\nindex.html을 더블클릭해서 열었다면, 로컬 서버(node server.js 또는 VS Code Live Server)로 열어 주세요.</pre>`;
+    return;
+  }
+  setTitleHandler(showTitle);
+  $('#btn-notebook').onclick = () => openNotebook();
+  const soundBtn = $('#btn-sound');
+  const syncSound = () => { soundBtn.textContent = sound.muted ? '소리 끔' : '소리 켬'; };
+  soundBtn.onclick = () => { setMuted(!sound.muted); syncSound(); sfx('brush'); };
+  syncSound();
+  $('#btn-title').onclick = () => showTitle();
+  const skipBtn = $('#btn-skip');
+  skipBtn.onclick = () => { fast.on = !fast.on; skipBtn.textContent = fast.on ? '빨리 넘기기 켬' : '빨리 넘기기 끔'; skipBtn.classList.toggle('on', fast.on); };
+  showTitle();
+}
+
+boot();

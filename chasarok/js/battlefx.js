@@ -1,0 +1,473 @@
+// 전투 연출: 기술과 공격의 움직임을 무대 위 캔버스 한 장에 그린다.
+// config.json 의 fxTextures 에 적힌 그림(fx_slash, fx_splat, fx_talisman, fx_flame)은 assets/fx/ 에서 불러 쓰고,
+// 적혀 있지 않으면 붓 느낌으로 직접 그린다.
+// 연출 함수는 '맞는 순간'에 끝나는 Promise를 돌려준다. 그 뒤 사라지는 부분은 혼자 이어서 그린다.
+import { fast } from './ui.js';
+import { data } from './state.js';
+
+const W = 1280, H = 720;
+const INK = '#17120e', RED = '#a8382a', PAPER = '#ecdfbd';
+let cv = null, cx = null, list = [], raf = 0;
+
+// ---------- 그림(있으면) ----------
+const tex = {};
+export function preloadFx() {
+  for (const n of data.config.fxTextures || []) {
+    if (n in tex) continue;
+    tex[n] = null;
+    const im = new Image();
+    im.onload = () => { tex[n] = im; };
+    im.src = `assets/fx/${n}.png`;
+  }
+}
+
+// ---------- 틀 ----------
+const spd = () => (fast.on ? 0.55 : 1);
+const sleep = ms => new Promise(r => setTimeout(r, ms * spd()));
+const ease = t => 1 - (1 - t) ** 3;
+const clamp01 = t => Math.max(0, Math.min(1, t));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function layer() {
+  const st = document.querySelector('#stage');
+  if (!cv || !cv.isConnected) {
+    cv = document.createElement('canvas');
+    cv.id = 'fx-layer';
+    cv.width = W; cv.height = H;
+    st.appendChild(cv);
+    cx = cv.getContext('2d');
+  }
+  return cx;
+}
+function frame(now) {
+  cx.clearRect(0, 0, W, H);
+  list = list.filter(f => {
+    cx.save();
+    const keep = f.draw(cx, (now - f.t0) / f.k) !== false;
+    cx.restore();
+    return keep;
+  });
+  raf = list.length ? requestAnimationFrame(frame) : 0;
+  if (!raf) cx.clearRect(0, 0, W, H);
+}
+function add(draw) {
+  layer();
+  list.push({ draw, t0: performance.now(), k: spd() });
+  if (!raf) raf = requestAnimationFrame(frame);
+}
+export function clearFx() { list = []; if (cx) cx.clearRect(0, 0, W, H); }
+
+// 화면 요소의 위치를 무대 좌표(1280×720)로
+export function spot(node, fy = 0.5) {
+  if (!node) return { x: W / 2, y: H / 2, w: 200, h: 200 };
+  const s = document.querySelector('#stage').getBoundingClientRect(), k = s.width / W;
+  const r = node.getBoundingClientRect();
+  return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height * fy) / k, w: r.width / k, h: r.height / k };
+}
+
+// ---------- 붓 도구 ----------
+// a→b 곡선 위의 점들 (bend: 곡선이 휘는 정도, +면 진행 방향 왼쪽)
+function curve(a, b, bend = 0, n = 48) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+  const c = { x: (a.x + b.x) / 2 - (dy / L) * bend, y: (a.y + b.y) / 2 + (dx / L) * bend };
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    pts.push({ x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y, j: Math.random() });
+  }
+  return pts;
+}
+// 끝이 가늘어지는 붓 획. p: 그려진 비율(0~1)
+function brush(c, pts, p, width, color = INK, alpha = 1) {
+  const n = Math.max(2, Math.round((pts.length - 1) * clamp01(p)) + 1);
+  c.globalAlpha = alpha;
+  c.fillStyle = color;
+  for (let i = 0; i < n; i++) {
+    const u = i / (pts.length - 1);
+    const r = width * Math.pow(Math.sin(Math.PI * Math.min(1, 0.08 + u * 0.95)), 0.55) * (0.85 + 0.3 * pts[i].j);
+    c.beginPath(); c.arc(pts[i].x, pts[i].y, Math.max(0.6, r), 0, 7); c.fill();
+  }
+  // 마른 붓 결
+  c.globalAlpha = alpha * 0.5;
+  c.strokeStyle = color; c.lineWidth = 1.2;
+  for (const off of [-1, 1]) {
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[i];
+      const nx = -(q.y - o.y), ny = q.x - o.x, L = Math.hypot(nx, ny) || 1;
+      const x = o.x + (nx / L) * width * 1.15 * off, y = o.y + (ny / L) * width * 1.15 * off;
+      i ? c.lineTo(x, y) : c.moveTo(x, y);
+    }
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+// 그림으로 된 획을 a→b 방향으로 펼쳐 그린다(p만큼 드러냄)
+function drawStrip(c, im, a, b, p, thick, alpha) {
+  const ang = Math.atan2(b.y - a.y, b.x - a.x), L = Math.hypot(b.x - a.x, b.y - a.y) * 1.2;
+  const h = Math.max(thick, (L * im.height) / im.width);
+  c.globalAlpha = alpha;
+  c.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
+  c.rotate(ang);
+  c.beginPath(); c.rect(-L / 2, -h, L * clamp01(p), h * 2); c.clip();
+  c.drawImage(im, -L / 2, -h / 2, L, h);
+}
+// 먹물 튀김
+function splatter(x, y, { n = 16, r = 70, color = INK, size = 7, life = 650 } = {}) {
+  const im = tex.fx_splat;
+  const dots = Array.from({ length: n }, () => ({ a: rnd(0, 6.28), d: r * rnd(0.25, 1.1), s: size * rnd(0.3, 1.2) }));
+  const rot = rnd(0, 6.28);
+  add((c, t) => {
+    const p = ease(clamp01(t / 160)), fade = 1 - clamp01((t - life * 0.5) / (life * 0.5));
+    if (fade <= 0) return false;
+    c.globalAlpha = fade;
+    if (im) {
+      const s = r * 2.4 * (0.6 + 0.4 * p);
+      c.translate(x, y); c.rotate(rot);
+      c.drawImage(im, -s / 2, -s / 2, s, s);
+      return;
+    }
+    c.fillStyle = color;
+    for (const o of dots) { c.beginPath(); c.arc(x + Math.cos(o.a) * o.d * p, y + Math.sin(o.a) * o.d * p, o.s, 0, 7); c.fill(); }
+  });
+}
+// 둥글게 퍼지는 빛
+function glow(x, y, { r = 120, color = '255,190,90', life = 450, peak = 0.7 } = {}) {
+  add((c, t) => {
+    const p = clamp01(t / life);
+    if (p >= 1) return false;
+    const a = peak * (1 - p), R = r * (0.5 + 0.7 * ease(p));
+    const g = c.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`);
+    c.fillStyle = g; c.fillRect(x - R, y - R, R * 2, R * 2);
+  });
+}
+
+// ---------- 강림의 공격 ----------
+// 기본 공격: 대상 위로 비스듬히 긋는 먹 획
+export async function slash(to) {
+  const a = { x: to.x - to.w * 0.42, y: to.y - to.h * 0.32 }, b = { x: to.x + to.w * 0.42, y: to.y + to.h * 0.28 };
+  const pts = curve(a, b, -26);
+  add((c, t) => {
+    const p = ease(clamp01(t / 130)), fade = 1 - clamp01((t - 300) / 300);
+    if (fade <= 0) return false;
+    if (tex.fx_slash) drawStrip(c, tex.fx_slash, a, b, p, 40, fade);
+    else brush(c, pts, p, 15, INK, fade * 0.92);
+  });
+  await sleep(130);
+  splatter(b.x - 10, b.y - 6, { n: 12, r: 50, size: 6 });
+}
+
+// 오랏줄: 붉은 줄이 날아가 대상을 세 번 감고 조인다
+export async function rope(from, to) {
+  const start = { x: from.x + 40, y: from.y - 20 };
+  const end = { x: to.x, y: to.y };
+  const pts = curve(start, end, -140, 60);
+  const rx = to.w * 0.36, ry = to.h * 0.12;
+  const rings = [-0.18, 0, 0.18].map(o => ({ y: to.y + to.h * o * 0.9, tilt: rnd(-0.12, 0.12) }));
+  add((c, t) => {
+    const fly = ease(clamp01(t / 260));
+    const fade = 1 - clamp01((t - 900) / 300);
+    if (fade <= 0) return false;
+    c.globalAlpha = fade;
+    c.lineCap = 'round';
+    // 날아가는 줄 (꼬인 무늬)
+    const n = Math.max(2, Math.round((pts.length - 1) * fly) + 1);
+    const slack = t > 520 ? clamp01((t - 520) / 200) : 0; // 다 감은 뒤 줄이 느슨해지며 사라진다
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const sag = Math.sin((i / (pts.length - 1)) * Math.PI) * 40 * slack;
+      i ? c.lineTo(pts[i].x, pts[i].y + sag) : c.moveTo(pts[i].x, pts[i].y + sag);
+    }
+    c.strokeStyle = '#6e2018'; c.lineWidth = 7; c.stroke();
+    c.strokeStyle = RED; c.lineWidth = 4.5; c.setLineDash([7, 5]); c.stroke(); c.setLineDash([]);
+    // 줄 끝
+    const tip = pts[n - 1];
+    if (fly < 1) { c.fillStyle = '#6e2018'; c.beginPath(); c.arc(tip.x, tip.y, 6, 0, 7); c.fill(); }
+    // 감기: 260ms부터 고리가 하나씩 생기고, 560ms쯤 조여 든다
+    const tighten = 1 - 0.14 * ease(clamp01((t - 560) / 120));
+    rings.forEach((rg, i) => {
+      const p = clamp01((t - 260 - i * 90) / 140);
+      if (p <= 0) return;
+      c.save();
+      c.translate(end.x, rg.y); c.rotate(rg.tilt);
+      c.beginPath(); c.ellipse(0, 0, rx * tighten, ry * tighten, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+      c.strokeStyle = '#6e2018'; c.lineWidth = 7; c.stroke();
+      c.strokeStyle = RED; c.lineWidth = 4.5; c.setLineDash([7, 5]); c.stroke();
+      c.restore();
+    });
+  });
+  await sleep(560);
+  glow(end.x, end.y, { r: to.w * 0.6, color: '168,56,42', life: 380, peak: 0.45 });
+  await sleep(90);
+}
+
+// 조왕의 불씨: 불덩이가 날아가 터지고 불꽃이 솟는다
+export async function fire(from, to) {
+  const start = { x: from.x + 30, y: from.y - 30 }, end = { x: to.x, y: to.y };
+  const pts = curve(start, end, -90, 40);
+  const trail = [];
+  add((c, t) => {
+    const p = ease(clamp01(t / 320));
+    if (t > 320 && !trail.length) return false;
+    const i = Math.min(pts.length - 1, Math.round(p * (pts.length - 1)));
+    const o = pts[i];
+    if (t <= 320) {
+      for (let k = 0; k < 3; k++) trail.push({ x: o.x + rnd(-6, 6), y: o.y + rnd(-6, 6), r: rnd(3, 7), t0: t });
+      const g = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, 26);
+      g.addColorStop(0, 'rgba(255,245,200,1)'); g.addColorStop(0.4, 'rgba(255,170,60,.95)'); g.addColorStop(1, 'rgba(200,60,20,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(o.x, o.y, 26, 0, 7); c.fill();
+    }
+    for (let k = trail.length - 1; k >= 0; k--) {
+      const s = trail[k], age = (t - s.t0) / 280;
+      if (age >= 1) { trail.splice(k, 1); continue; }
+      c.globalAlpha = 1 - age;
+      c.fillStyle = age < 0.4 ? '#ffcf6a' : '#d0552a';
+      c.beginPath(); c.arc(s.x, s.y - age * 14, s.r * (1 - age * 0.6), 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+  });
+  await sleep(320);
+  glow(end.x, end.y, { r: to.w * 0.75, color: '255,150,50', life: 520, peak: 0.8 });
+  const im = tex.fx_flame;
+  const parts = Array.from({ length: 34 }, () => ({ x: end.x + rnd(-to.w * 0.25, to.w * 0.25), y: end.y + rnd(-10, to.h * 0.25),
+    vx: rnd(-30, 30), vy: rnd(-260, -120), r: rnd(6, 16), life: rnd(420, 720) }));
+  add((c, t) => {
+    let any = false;
+    if (im) {
+      const p = clamp01(t / 600);
+      if (p < 1) {
+        any = true;
+        const s = to.w * (0.7 + 0.4 * ease(p));
+        c.globalAlpha = 1 - p * p;
+        c.drawImage(im, end.x - s / 2, end.y + to.h * 0.3 - s, s, s);
+      }
+    }
+    for (const q of parts) {
+      const a = t / q.life;
+      if (a >= 1) continue;
+      any = true;
+      const x = q.x + q.vx * a, y = q.y + q.vy * a * (1 - a * 0.3);
+      c.globalAlpha = (1 - a) * 0.95;
+      c.fillStyle = a < 0.3 ? '#fff0b0' : a < 0.6 ? '#ffae45' : '#c4441f';
+      c.beginPath();
+      c.moveTo(x, y - q.r * 1.6 * (1 - a * 0.5));
+      c.quadraticCurveTo(x + q.r, y, x, y + q.r * 0.6);
+      c.quadraticCurveTo(x - q.r, y, x, y - q.r * 1.6 * (1 - a * 0.5));
+      c.fill();
+    }
+    return any;
+  });
+  await sleep(60);
+}
+
+// 부적 한 장 그리기 (그림이 없으면 종이와 붉은 획)
+function talisman(c, x, y, rot, scale, alpha, burn = 0) {
+  const w = 34 * scale, h = 72 * scale;
+  c.save();
+  c.globalAlpha = alpha;
+  c.translate(x, y); c.rotate(rot);
+  if (tex.fx_talisman) c.drawImage(tex.fx_talisman, -w / 2, -h / 2, w, h);
+  else {
+    c.fillStyle = PAPER; c.fillRect(-w / 2, -h / 2, w, h);
+    c.strokeStyle = RED; c.lineWidth = 2 * scale; c.strokeRect(-w / 2 + 3 * scale, -h / 2 + 3 * scale, w - 6 * scale, h - 6 * scale);
+    c.lineWidth = 3 * scale; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-w * 0.2, -h * 0.32); c.lineTo(w * 0.2, -h * 0.32);
+    c.moveTo(0, -h * 0.38); c.lineTo(0, h * 0.3);
+    c.moveTo(-w * 0.22, -h * 0.08); c.lineTo(w * 0.22, -h * 0.14);
+    c.moveTo(-w * 0.18, h * 0.12); c.quadraticCurveTo(0, h * 0.02, w * 0.2, h * 0.16);
+    c.moveTo(-w * 0.1, h * 0.3); c.lineTo(w * 0.12, h * 0.36);
+    c.stroke();
+  }
+  if (burn > 0) { // 아래에서 위로 타 들어간다
+    c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = '#000';
+    c.fillRect(-w, h / 2 - h * burn, w * 2, h * 2);
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = 'rgba(255,140,40,.9)';
+    c.fillRect(-w / 2, h / 2 - h * burn - 2 * scale, w, 3 * scale);
+  }
+  c.restore();
+}
+
+// 적패지: 붉은 부적이 날아가 붙고, 붉은 원이 퍼진 뒤 타서 사라진다
+export async function redseal(from, targets) {
+  const start = { x: from.x + 30, y: from.y - 40 };
+  targets.forEach((to, i) => {
+    const end = { x: to.x, y: to.y - to.h * 0.05 };
+    const pts = curve(start, end, rnd(-160, -80), 40);
+    const delay = i * 110, spin = rnd(5, 8) * (Math.random() < 0.5 ? -1 : 1);
+    add((c, t) => {
+      t -= delay;
+      if (t < 0) return;
+      if (t > 1150) return false;
+      const fly = ease(clamp01(t / 300));
+      const o = pts[Math.round(fly * (pts.length - 1))];
+      const rot = (1 - fly) * spin;
+      if (t > 300) { // 붙은 자리에서 붉은 원
+        const p = clamp01((t - 300) / 420);
+        c.strokeStyle = `rgba(168,56,42,${0.85 * (1 - p)})`;
+        c.lineWidth = 5 * (1 - p) + 1;
+        c.beginPath(); c.arc(end.x, end.y, 20 + to.w * 0.5 * ease(p), 0, 7); c.stroke();
+      }
+      const burn = clamp01((t - 700) / 400);
+      talisman(c, o.x, o.y, rot, 1 + 0.25 * clamp01((t - 300) / 120), 1, burn);
+    });
+  });
+  await sleep(300 + (targets.length - 1) * 110);
+  targets.forEach(to => glow(to.x, to.y, { r: to.w * 0.6, color: '168,56,42', life: 420, peak: 0.5 }));
+  await sleep(120);
+}
+
+// 퇴마 부적: 부적 한 장이 날아가 터진다
+export async function ward(from, to) {
+  const start = { x: from.x + 30, y: from.y - 40 }, end = { x: to.x, y: to.y };
+  const pts = curve(start, end, -110, 36);
+  add((c, t) => {
+    if (t > 300) return false;
+    const fly = ease(clamp01(t / 300));
+    const o = pts[Math.round(fly * (pts.length - 1))];
+    talisman(c, o.x, o.y, (1 - fly) * 6, 1, 1);
+  });
+  await sleep(300);
+  glow(end.x, end.y, { r: to.w * 0.7, color: '255,240,200', life: 420, peak: 0.9 });
+  splatter(end.x, end.y, { n: 14, r: 70, color: RED, size: 5 });
+}
+
+// 사령의 일갈: 강림에게서 먹빛 파동이 퍼진다
+export async function shout(from) {
+  const o = { x: from.x, y: from.y - 30 };
+  const lines = Array.from({ length: 22 }, () => ({ a: rnd(-Math.PI * 0.95, -Math.PI * 0.05), len: rnd(260, 520), w: rnd(4, 9) }));
+  add((c, t) => {
+    if (t > 900) return false;
+    for (let i = 0; i < 3; i++) {
+      const p = clamp01((t - i * 110) / 650);
+      if (p <= 0 || p >= 1) continue;
+      c.strokeStyle = `rgba(23,18,14,${0.75 * (1 - p)})`;
+      c.lineWidth = 16 * (1 - p) + 2;
+      c.beginPath(); c.arc(o.x, o.y, 40 + 900 * ease(p), 0, 7); c.stroke();
+    }
+    const q = clamp01(t / 260), f = 1 - clamp01((t - 300) / 400);
+    if (f > 0) {
+      c.fillStyle = INK; c.globalAlpha = 0.8 * f;
+      for (const l of lines) {
+        const r0 = 60 + l.len * 0.25 * q, r1 = 60 + l.len * q;
+        const ca = Math.cos(l.a), sa = Math.sin(l.a), nx = -sa * l.w, ny = ca * l.w;
+        c.beginPath();
+        c.moveTo(o.x + ca * r0, o.y + sa * r0);
+        c.lineTo(o.x + ca * r1 + nx * 0.2, o.y + sa * r1 + ny * 0.2);
+        c.lineTo(o.x + ca * (r0 + 20) + nx, o.y + sa * (r0 + 20) + ny);
+        c.fill();
+      }
+    }
+  });
+  await sleep(260);
+}
+
+// 회복 부적: 강림 둘레로 금빛 불티가 오른다
+export async function heal(at) {
+  glow(at.x, at.y, { r: at.w * 0.7, color: '235,170,40', life: 650, peak: 0.55 });
+  const parts = Array.from({ length: 30 }, () => ({ x: at.x + rnd(-at.w * 0.45, at.w * 0.45), y: at.y + rnd(-10, at.h * 0.4), r: rnd(3, 6), life: rnd(550, 900), vy: rnd(70, 150) }));
+  add((c, t) => {
+    let any = false;
+    for (const q of parts) {
+      const a = t / q.life;
+      if (a >= 1) continue;
+      any = true;
+      const x = q.x + Math.sin(a * 8 + q.x) * 6, y = q.y - q.vy * a, r = q.r * (1 - a * 0.4);
+      c.globalAlpha = Math.sin(a * Math.PI);
+      // 반짝이는 십자 불티 (밝은 종이 위에서도 보이게 진한 금색 테두리)
+      c.fillStyle = '#c98a14';
+      c.beginPath(); c.moveTo(x, y - r * 2.2); c.lineTo(x + r * 0.55, y); c.lineTo(x, y + r * 2.2); c.lineTo(x - r * 0.55, y); c.fill();
+      c.beginPath(); c.moveTo(x - r * 2.2, y); c.lineTo(x, y + r * 0.55); c.lineTo(x + r * 2.2, y); c.lineTo(x, y - r * 0.55); c.fill();
+      c.fillStyle = '#fff2b8';
+      c.beginPath(); c.arc(x, y, r * 0.5, 0, 7); c.fill();
+    }
+    return any;
+  });
+  await sleep(250);
+}
+
+// ---------- 적의 공격 ----------
+// 카드가 뒤로 젖혔다가(예비 동작) 앞으로 덮친다. heavy면 붉게 오래 모은다.
+export async function enemyStrike(card, playerBox, kind, heavy) {
+  if (!card) return;
+  card.classList.remove('windup', 'lunge', 'heavy');
+  void card.offsetWidth;
+  card.classList.add('windup');
+  if (heavy) card.classList.add('heavy');
+  await sleep(heavy ? 560 : 300);
+  card.classList.remove('windup');
+  card.classList.add('lunge');
+  await sleep(90);
+  const p = spot(playerBox, 0.45);
+  const big = heavy ? 1.5 : 1;
+  if (kind === 'ghost') claws(p, big, heavy ? RED : '#2c3440');
+  else if (kind === 'beast') pecks(p, big);
+  else if (kind === 'god') {
+    const a = { x: p.x - p.w * 0.55, y: p.y - p.h * 0.6 }, b = { x: p.x + p.w * 0.55, y: p.y + p.h * 0.5 };
+    const pts = curve(a, b, 30);
+    add((c, t) => { const f = 1 - clamp01((t - 280) / 320); if (f <= 0) return false; brush(c, pts, ease(clamp01(t / 150)), 20 * big, heavy ? RED : INK, f); });
+    splatter(p.x, p.y, { n: 18, r: 90 * big, color: heavy ? RED : INK });
+  } else { // 사람: 둔탁한 타격
+    splatter(p.x + rnd(-30, 30), p.y, { n: 18, r: 80 * big, size: 7 * big });
+    const a = { x: p.x - 70 * big, y: p.y - 40 }, b = { x: p.x + 70 * big, y: p.y + 30 };
+    const pts = curve(a, b, -18);
+    add((c, t) => { const f = 1 - clamp01((t - 200) / 260); if (f <= 0) return false; brush(c, pts, ease(clamp01(t / 110)), 12 * big, INK, f * 0.9); });
+  }
+  await sleep(60);
+}
+function claws(p, big, color) {
+  [-1, 0, 1].forEach((k, i) => {
+    const a = { x: p.x - 60 * big + k * 26, y: p.y - 55 * big }, b = { x: p.x + 50 * big + k * 26, y: p.y + 50 * big };
+    const pts = curve(a, b, 22);
+    add((c, t) => {
+      t -= i * 40;
+      if (t < 0) return;
+      const f = 1 - clamp01((t - 260) / 300);
+      if (f <= 0) return false;
+      brush(c, pts, ease(clamp01(t / 120)), 7 * big, color, f * 0.9);
+    });
+  });
+}
+function pecks(p, big) {
+  for (let i = 0; i < 4; i++) {
+    const x = p.x + rnd(-p.w * 0.35, p.w * 0.35), y = p.y + rnd(-p.h * 0.3, p.h * 0.3), s = 18 * big;
+    add((c, t) => {
+      t -= i * 70;
+      if (t < 0) return;
+      const f = 1 - clamp01((t - 160) / 220);
+      if (f <= 0) return false;
+      c.globalAlpha = f; c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x - s, y - s * 0.6); c.lineTo(x, y); c.lineTo(x - s * 0.3, y - s * 1.1); c.stroke();
+    });
+  }
+}
+// 적의 약화 기술(모래 뿌리기, 곡소리, 명부 펼치기): 잿빛 안개가 강림에게 몰려든다
+export async function enemyHex(card, playerBox) {
+  const from = spot(card, 0.4), to = spot(playerBox, 0.45);
+  const parts = Array.from({ length: 26 }, (_, i) => ({ d: i * 12, off: rnd(-40, 40), r: rnd(10, 22) }));
+  add((c, t) => {
+    let any = false;
+    for (const q of parts) {
+      const a = (t - q.d) / 520;
+      if (a < 0 || a >= 1) { if (a < 0) any = true; continue; }
+      any = true;
+      const e = ease(a);
+      const x = from.x + (to.x - from.x) * e + q.off * Math.sin(a * 3), y = from.y + (to.y - from.y) * e + q.off * 0.5;
+      c.globalAlpha = 0.45 * Math.sin(a * Math.PI);
+      c.fillStyle = '#4a4550';
+      c.beginPath(); c.arc(x, y, q.r * (0.6 + a), 0, 7); c.fill();
+    }
+    return any;
+  });
+  await sleep(520);
+}
+// 묶여서 못 움직인 적: 버둥거린다
+export async function struggle(card) {
+  if (!card) return;
+  card.classList.remove('struggle'); void card.offsetWidth;
+  card.classList.add('struggle');
+  await sleep(380);
+}

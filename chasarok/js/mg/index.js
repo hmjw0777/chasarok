@@ -1,0 +1,13 @@
+// 미니게임 목록: 장면의 game 값 → 게임
+import { bell } from './bell.js';
+import { search } from './search.js';
+import { stealth } from './stealth.js';
+import { yut } from './yut.js';
+import { forks } from './forks.js';
+import { registry } from './registry.js';
+import { flowers } from './flowers.js';
+import { ambush } from './ambush.js';
+import { tug } from './tug.js';
+import { chase } from './chase.js';
+
+export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase };

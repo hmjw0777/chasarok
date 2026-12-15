@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e4a52"/><stop offset="1" stop-color="#141a1e"/></linearGradient>
+  <filter id="ink" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="24" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="inkSoft" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="mist" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+  <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="27"/><feColorMatrix values="0 0 0 0 0.28  0 0 0 0 0.22  0 0 0 0 0.14  0.55 0 0 0 -0.16"/></filter>
+  <radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset="55%" stop-color="#140e08" stop-opacity="0"/><stop offset="100%" stop-color="#140e08" stop-opacity="0.5"/></radialGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".85"/><stop offset=".4" stop-color="#ffab4a" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowWhite"><stop offset="0" stop-color="#fffbe9" stop-opacity=".95"/><stop offset=".5" stop-color="#fff1c4" stop-opacity=".4"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowRed"><stop offset="0" stop-color="#ff6a4a" stop-opacity=".6"/><stop offset="1" stop-color="#7a0f08" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+
+    <path d="M -60 740 L -60 330 L -60 282.3 L -36 285.2 L -12 287.5 L 12 291.3 L 36 298 L 60 307 L 84 316.2 L 108 322.4 L 132 323.4 L 156 318.8 L 180 310.1 L 204 300 L 228 291 L 252 284.1 L 276 278.4 L 300 272 L 324 262.8 L 348 250.1 L 372 235.2 L 396 220.8 L 420 210 L 444 204.5 L 468 204.3 L 492 207.4 L 516 211 L 540 213.1 L 564 213.4 L 588 213.4 L 612 215.3 L 636 221 L 660 230.6 L 684 242.4 L 708 253.3 L 732 260.9 L 756 263.9 L 780 263.1 L 804 261.1 L 828 260.5 L 852 262.8 L 876 267.6 L 900 272.9 L 924 276.4 L 948 276.6 L 972 273.9 L 996 270.2 L 1020 268.4 L 1044 270.6 L 1068 277.1 L 1092 286.1 L 1116 294.7 L 1140 300.5 L 1164 302.3 L 1188 301 L 1212 298.7 L 1236 297.7 L 1260 298.9 L 1284 301.3 L 1308 302.5 L 1332 299.9 L 1340 740 Z" fill="#20282c" opacity="0.7" filter="url(#inkSoft)"/>
+<path d="M -60 740 L -60 410 L -60 367.7 L -36 374.3 L -12 379.8 L 12 383.5 L 36 385.4 L 60 386.8 L 84 388.9 L 108 392.7 L 132 398 L 156 403.5 L 180 407.6 L 204 409.1 L 228 407.8 L 252 404.6 L 276 401 L 300 398.4 L 324 397.4 L 348 397.2 L 372 396.6 L 396 394.3 L 420 389.7 L 444 383.5 L 468 377.2 L 492 372.2 L 516 369.6 L 540 369.3 L 564 370.2 L 588 370.6 L 612 369.6 L 636 367.1 L 660 363.9 L 684 361.7 L 708 361.4 L 732 363.4 L 756 366.7 L 780 369.7 L 804 371 L 828 369.8 L 852 366.8 L 876 363.2 L 900 360.5 L 924 359.5 L 948 359.8 L 972 360.3 L 996 359.4 L 1020 356.4 L 1044 351.3 L 1068 345.5 L 1092 340.5 L 1116 337.6 L 1140 337.3 L 1164 338.6 L 1188 340.1 L 1212 340.7 L 1236 339.8 L 1260 338.4 L 1284 337.6 L 1308 339 L 1332 343.1 L 1340 740 Z" fill="#141a1c" opacity="0.8" filter="url(#inkSoft)"/><rect x="-100" y="380" width="1480" height="140" fill="#8fa0a4" opacity="0.3" filter="url(#mist)"/>
+    <rect x="-20" y="480" width="1320" height="260" fill="#1e2426" opacity="1" filter="url(#ink)"/>
+    <ellipse cx="640" cy="600" rx="560" ry="130" fill="#0c1416" filter="url(#ink)"/>
+    <ellipse cx="640" cy="590" rx="500" ry="96" fill="#1c3036" opacity=".85" filter="url(#inkSoft)"/>
+    <g opacity=".55" filter="url(#inkSoft)"><ellipse cx="180" cy="520" rx="34" ry="46" fill="#d6dcd8"/><ellipse cx="290" cy="506" rx="34" ry="46" fill="#d6dcd8"/><ellipse cx="990" cy="520" rx="34" ry="46" fill="#d6dcd8"/><ellipse cx="1100" cy="506" rx="34" ry="46" fill="#d6dcd8"/><ellipse cx="1180" cy="520" rx="34" ry="46" fill="#d6dcd8"/></g>
+    <rect x="-100" y="540" width="1480" height="90" fill="#a8b8bc" opacity="0.35" filter="url(#mist)"/>
+<rect width="1280" height="720" filter="url(#grain)" opacity=".9"/>
+<rect width="1280" height="720" fill="url(#vig)" opacity="0.9"/>
+</svg>

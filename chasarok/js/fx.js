@@ -1,0 +1,138 @@
+// 연출과 효과음: 장 제목, 피해 숫자, 흔들림, 번쩍임, 웹 오디오로 합성한 소리
+const MUTE_KEY = 'chasarok_mute';
+const $ = s => document.querySelector(s);
+
+// ---------- 소리 ----------
+let ctx = null;
+export const sound = { muted: localStorage.getItem(MUTE_KEY) === '1' };
+
+export function setMuted(m) {
+  sound.muted = m;
+  localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+}
+
+function ac() {
+  if (sound.muted) return null;
+  if (!ctx) {
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function tone(c, { freq, type = 'sine', start = 0, dur = 0.3, vol = 0.3, slideTo = null, attack = 0.005 }) {
+  const t = c.currentTime + start;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+function noise(c, { start = 0, dur = 0.15, vol = 0.2, filter = 1200, q = 1 }) {
+  const t = c.currentTime + start;
+  const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = filter; bp.Q.value = q;
+  g.gain.value = vol;
+  src.connect(bp).connect(g).connect(c.destination);
+  src.start(t);
+}
+
+const sounds = {
+  // 북: 낮게 떨어지는 울림
+  drum: c => { tone(c, { freq: 140, slideTo: 50, dur: 0.35, vol: 0.6 }); noise(c, { dur: 0.06, vol: 0.25, filter: 900 }); },
+  // 강한 북 (강림이 맞을 때)
+  hit: c => { tone(c, { freq: 90, slideTo: 38, dur: 0.45, vol: 0.7 }); noise(c, { dur: 0.12, vol: 0.35, filter: 500 }); },
+  // 징: 배음이 섞인 긴 울림
+  gong: c => { [1, 1.48, 2.02, 2.74].forEach((m, i) => tone(c, { freq: 160 * m, dur: 2.6 - i * 0.4, vol: 0.18 / (i + 1), attack: 0.02 })); },
+  // 꽹과리: 짧고 높은 쇳소리
+  clang: c => { [1, 1.37, 1.92].forEach(m => tone(c, { freq: 820 * m, type: 'square', dur: 0.18, vol: 0.05 })); },
+  // 단서 획득: 맑은 두 음
+  chime: c => { tone(c, { freq: 880, type: 'triangle', dur: 0.5, vol: 0.18 }); tone(c, { freq: 1320, type: 'triangle', start: 0.09, dur: 0.6, vol: 0.14 }); },
+  // 선택: 붓이 지나가는 소리
+  brush: c => noise(c, { dur: 0.12, vol: 0.12, filter: 2600, q: 0.6 }),
+  // 주사위 굴림
+  dice: c => { for (let i = 0; i < 6; i++) noise(c, { start: i * 0.07, dur: 0.04, vol: 0.2, filter: 3000, q: 2 }); },
+  success: c => { tone(c, { freq: 523, type: 'triangle', dur: 0.25, vol: 0.18 }); tone(c, { freq: 784, type: 'triangle', start: 0.1, dur: 0.4, vol: 0.18 }); },
+  fail: c => { tone(c, { freq: 220, type: 'sawtooth', slideTo: 140, dur: 0.45, vol: 0.08 }); },
+  rope: c => { noise(c, { dur: 0.25, vol: 0.18, filter: 1600, q: 0.8 }); tone(c, { freq: 300, slideTo: 600, dur: 0.2, vol: 0.06, type: 'triangle' }); },
+  victory: c => { sounds.clang(c); tone(c, { freq: 392, type: 'triangle', start: 0.15, dur: 0.3, vol: 0.18 }); tone(c, { freq: 523, type: 'triangle', start: 0.32, dur: 0.6, vol: 0.18 }); },
+  bad: c => tone(c, { freq: 180, slideTo: 120, dur: 0.35, vol: 0.12, type: 'triangle' }),
+  // 미니게임용
+  bell: c => { [1, 2.01, 2.76].forEach((m, i) => tone(c, { freq: 220 * m, dur: 1.4 - i * 0.3, vol: 0.2 / (i + 1), attack: 0.004 })); },
+  mok: c => { tone(c, { freq: 720, slideTo: 520, dur: 0.09, vol: 0.35, type: 'triangle' }); noise(c, { dur: 0.03, vol: 0.15, filter: 1800, q: 3 }); },
+  bark: c => { tone(c, { freq: 420, slideTo: 260, dur: 0.12, vol: 0.2, type: 'sawtooth' }); tone(c, { freq: 400, slideTo: 250, start: 0.18, dur: 0.12, vol: 0.2, type: 'sawtooth' }); },
+  alert: c => { tone(c, { freq: 660, dur: 0.12, vol: 0.12, type: 'square' }); tone(c, { freq: 990, start: 0.12, dur: 0.2, vol: 0.12, type: 'square' }); },
+  whoosh: c => noise(c, { dur: 0.3, vol: 0.18, filter: 700, q: 0.5 }),
+  tick: c => tone(c, { freq: 1500, dur: 0.04, vol: 0.06, type: 'square' }),
+  sob: c => { tone(c, { freq: 520, slideTo: 380, dur: 0.5, vol: 0.06, type: 'triangle' }); tone(c, { freq: 500, slideTo: 360, start: 0.45, dur: 0.6, vol: 0.05, type: 'triangle' }); }
+};
+
+export function sfx(name) {
+  const c = ac();
+  if (!c || !sounds[name]) return;
+  try { sounds[name](c); } catch { /* 소리 실패는 무시 */ }
+}
+
+// ---------- 화면 연출 ----------
+function stageScale() {
+  const st = $('#stage');
+  return st.getBoundingClientRect().width / 1280;
+}
+
+// 요소 위로 떠오르는 숫자/글자
+export function popAt(target, text, cls = '') {
+  if (!target) return;
+  const st = $('#stage'), sr = st.getBoundingClientRect(), tr = target.getBoundingClientRect(), k = stageScale();
+  const p = document.createElement('div');
+  p.className = 'pop ' + cls;
+  p.textContent = text;
+  p.style.left = `${(tr.left - sr.left + tr.width / 2) / k}px`;
+  p.style.top = `${(tr.top - sr.top + tr.height * 0.35) / k}px`;
+  st.appendChild(p);
+  setTimeout(() => p.remove(), 1100);
+}
+
+export function shake(sel = '#battle') {
+  const n = $(sel);
+  if (!n) return;
+  n.classList.remove('shake');
+  void n.offsetWidth;
+  n.classList.add('shake');
+}
+
+export function flash(color = 'red') {
+  const f = document.createElement('div');
+  f.className = 'flash ' + color;
+  $('#stage').appendChild(f);
+  setTimeout(() => f.remove(), 450);
+}
+
+// 장 제목 카드: 클릭하거나 잠시 기다리면 사라진다
+export function titleCard(main, sub = '', { ms = 2000, sound: s = 'gong' } = {}) {
+  return new Promise(resolve => {
+    const o = document.createElement('div');
+    o.className = 'title-card';
+    o.innerHTML = `<div class="tc-ink"></div><div class="tc-main"></div><div class="tc-sub"></div>`;
+    o.querySelector('.tc-main').textContent = main;
+    o.querySelector('.tc-sub').textContent = sub;
+    $('#stage').appendChild(o);
+    if (s) sfx(s);
+    let done = false;
+    const end = () => {
+      if (done) return;
+      done = true;
+      o.classList.add('out');
+      setTimeout(() => { o.remove(); resolve(); }, 400);
+    };
+    o.addEventListener('click', end);
+    setTimeout(end, ms);
+  });
+}
