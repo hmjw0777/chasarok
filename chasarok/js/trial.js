@@ -3,7 +3,7 @@
 // - 마지막 물음에서는 대청 바닥에 붉은 실이 깔리고, 증거를 순서대로 이어 진실을 엮는다 (먹 그림이 번진다).
 // - 신뢰도는 향 세 대. 틀린 짝을 대면 향 하나가 꺾인다. 다 꺾이면 실패.
 import { data, state, test, apply, saveCheckpoint } from './state.js';
-import { $, esc, show, hideDialog, toast, toastAll, setPortrait } from './ui.js';
+import { $, esc, show, hideDialog, toast, toastAll, setPortrait, setImage } from './ui.js';
 import { sfx } from './fx.js';
 import { runScene, playLines } from './story.js';
 
@@ -30,17 +30,29 @@ export async function runTrial(id, scene) {
 
   hideDialog(); setPortrait(null);
   panel.innerHTML = `
-    <div class="ks-top">
-      <span class="ks-round"></span>
-      <span class="ks-incwrap" title="신뢰도. 틀린 증거를 대면 향이 하나 꺾인다"><small>신뢰의 향</small><span class="ks-incense"></span></span>
-      <button class="btn ks-hintbtn" type="button" hidden>힌트 (${state.stats.wis >= (tc.hintMinWis ?? 7) ? '지혜' : '전생의 기억'})</button>
+    <div class="ks-stage">
+      <figure class="ks-fig left" data-sp="과양생이 처"><div class="img"></div><figcaption>과양생이 처</figcaption></figure>
+      <div class="ks-center">
+        <div class="ks-top">
+          <span class="ks-round"></span>
+          <span class="ks-incwrap" title="신뢰도. 틀린 증거를 대면 향이 하나 꺾인다"><small>신뢰의 향</small><span class="ks-incense"></span></span>
+          <button class="btn ks-hintbtn" type="button" hidden>힌트</button>
+        </div>
+        <div class="ks-hint" hidden></div>
+        <div class="ks-paper"><div class="ks-lines"></div></div>
+        <div class="ks-thread" hidden></div>
+        <div class="ks-do"></div>
+      </div>
+      <figure class="ks-fig right" data-sp="강림"><div class="img"></div><figcaption>강림</figcaption></figure>
     </div>
-    <div class="ks-hint" hidden></div>
-    <div class="ks-paper"><div class="ks-lines"></div></div>
-    <div class="ks-thread" hidden></div>
-    <div class="ks-do"></div>
+    <div class="ks-info"></div>
     <div class="ks-tray"></div>`;
   const q = s => panel.querySelector(s);
+  setImage(q('.ks-fig.left .img'), data.config.portraits['과양생이 처']);
+  setImage(q('.ks-fig.right .img'), data.config.portraits['강림']);
+  const figs = [...panel.querySelectorAll('.ks-fig')];
+  const react = (who, cls) => { const f = panel.querySelector(`.ks-fig[data-sp="${who}"]`); if (!f) return; f.classList.remove(cls); void f.offsetWidth; f.classList.add(cls); };
+  document.body.classList.add('trial-on');
   const $lines = q('.ks-lines'), $thread = q('.ks-thread'), $do = q('.ks-do'), $tray = q('.ks-tray'), $inc = q('.ks-incense'), $hint = q('.ks-hint'), $hintBtn = q('.ks-hintbtn');
 
   // ---- 향 ----
@@ -56,9 +68,14 @@ export async function runTrial(id, scene) {
   // ---- 증거 카드 ----
   let selected = null, onDrop = null;
   $tray.innerHTML = cards.length
-    ? cards.map(c => `<button type="button" class="ev" data-c="${c}" title="${esc(data.clues[c].desc)}"><b>${esc(data.clues[c].name)}</b><span>${esc(data.clues[c].desc)}</span></button>`).join('')
+    ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${esc(data.clues[c].name)}</button>`).join('')
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
-  const selectCard = c => { selected = selected === c ? null : c; $tray.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.c === selected)); };
+  const $info = q('.ks-info');
+  const INFO0 = '증거 카드에 마우스를 올리면 내용이 보인다. 카드를 거짓 구절(또는 실의 빈칸)에 끌어다 댄다.';
+  const info = c => { $info.innerHTML = c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}` : INFO0; };
+  info(selected);
+  $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
+  const selectCard = c => { info(selected === c ? null : c); selected = selected === c ? null : c; $tray.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.c === selected)); };
   const targetAt = (x, y) => document.elementFromPoint(x, y)?.closest('.ks-target');
   $tray.querySelectorAll('.ev').forEach(card => {
     card.onpointerdown = e => {
@@ -99,7 +116,13 @@ export async function runTrial(id, scene) {
   // ---- 대사 (공초지는 뒤에 남겨 둔다) ----
   const talk = async lines => {
     panel.classList.add('talking'); document.body.classList.add('trial-talk');
-    await playLines(lines);
+    for (const l of lines || []) {
+      if (l.if && !test(l.if)) continue;
+      figs.forEach(f => f.classList.toggle('speaking', f.dataset.sp === l.speaker));
+      if (l.react) react('과양생이 처', l.react);   // 장면 데이터에서 처의 몸짓을 정한다 (예: 주저앉기)
+      await playLines([l]);
+    }
+    figs.forEach(f => f.classList.remove('speaking'));
     hideDialog(); setPortrait(null);
     panel.classList.remove('talking'); document.body.classList.remove('trial-talk');
   };
@@ -107,7 +130,7 @@ export async function runTrial(id, scene) {
   const loseTrust = async lines => {
     trust--; clean = false; burn = 1; drawIncense();
     sfx('bad'); toast(`향 하나가 꺾였다 (남은 향 ${trust})`, true);
-    panel.classList.add('shake'); setTimeout(() => panel.classList.remove('shake'), 400);
+    panel.classList.add('shake'); setTimeout(() => panel.classList.remove('shake'), 400); react('과양생이 처', 'smug');
     await talk(lines);
     return trust <= 0;
   };
@@ -135,7 +158,7 @@ export async function runTrial(id, scene) {
       if (ph.correct && ph.correct.includes(c)) {
         clearInterval(timer); onDrop = null;
         sfx('clang');
-        t.classList.add('struck'); t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(data.clues[c].name)}</em>`);
+        t.classList.add('struck'); t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(data.clues[c].name)}</em>`); react('과양생이 처', 'hit');
         lineEl.classList.add('done');
         await talk([{ speaker: '강림', text: `이의 있소! “${ph.text}” — 이 ‘${data.clues[c].name}’${eul(data.clues[c].name).slice(-1)} 보시오.` }]);
         return resolve(c);
@@ -183,7 +206,7 @@ export async function runTrial(id, scene) {
   });
 
   // ---- 진행 ----
-  const lose = () => { onDrop = null; panel.classList.remove('talking'); document.body.classList.remove('trial-talk'); show(panel, false); hideDialog(); return runScene(scene.lose); };
+  const lose = () => { document.body.classList.remove('trial-on'); onDrop = null; panel.classList.remove('talking'); document.body.classList.remove('trial-talk'); show(panel, false); hideDialog(); return runScene(scene.lose); };
   drawIncense();
   show(panel);
   for (let r = 0; r < scene.rounds.length; r++) {
@@ -191,7 +214,7 @@ export async function runTrial(id, scene) {
     q('.ks-round').textContent = `대질 심문 · ${ROUND_NAMES[r] || `${r + 1}번째 물음`} (${r + 1} / ${scene.rounds.length})`;
     $lines.innerHTML = ''; $thread.hidden = true; $thread.innerHTML = ''; q('.ks-paper').classList.remove('small');
     $hint.hidden = true;
-    $hintBtn.hidden = !(canHint && round.hint);
+    $hintBtn.hidden = !(canHint && round.hint); $hintBtn.textContent = `힌트 (${state.stats.wis >= (tc.hintMinWis ?? 7) ? '지혜' : '전생의 기억'})`;
     $hintBtn.onclick = () => { $hint.textContent = `힌트: ${round.hint}`; $hint.hidden = false; $hintBtn.hidden = true; };
     sfx('brush');
     for (const step of round.steps) {
@@ -215,7 +238,7 @@ export async function runTrial(id, scene) {
       await talk(round.thread.success);
     }
   }
-  onDrop = null;
+  onDrop = null; document.body.classList.remove('trial-on');
   show(panel, false); hideDialog();
   if (clean && scene.sharp) { toastAll(apply(scene.sharp.effects)); await playLines(scene.sharp.lines); hideDialog(); }
   return runScene(scene.win);
