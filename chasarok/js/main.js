@@ -135,10 +135,18 @@ async function boot() {
 // 이 창에서는 이어하기 저장과 기록을 남기지 않는다 (지금 하던 이야기를 덮어쓰지 않게)
 async function trialMinigame(id) {
   const scene = data.scenes[id];
-  if (scene?.type !== 'minigame') { showTitle(); return; }
+  if (scene?.type !== 'minigame' && scene?.type !== 'trial') { showTitle(); return; }
   const setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('chasarok')) return; return setItem.call(this, k, v); };
   newGame();
+  if (scene.type === 'trial') {
+    // 심문 시험: 단서는 &clues=C07,C11 처럼 고르거나, 없으면 본편 단서 전부를 쥐고 시작한다
+    const pick = new URLSearchParams(location.search).get('clues');
+    state.clues = pick ? pick.split(',') : Object.keys(data.clues).filter(c => !c.startsWith('S'));
+    data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 심문이 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };
+    data.scenes.__trial = { ...scene, win: '__trial_end', lose: '__trial_end' };
+    return runScene('__trial');
+  }
   data.scenes.__trial = { ...scene, lines: [], noRetry: false, results: Object.fromEntries(['great', 'good', 'fail'].map(g => [g, { next: '__trial_end' }])) };
   data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 플레이가 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };
   runScene('__trial');

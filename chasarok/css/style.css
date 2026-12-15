@@ -191,15 +191,68 @@ button.nb-item:hover { background: var(--ink); color: var(--paper); }
 .b-cmds .btn { font-size: 17px; padding: 8px 16px; }
 .b-cmds .hint { font-size: 13px; color: var(--ink-soft); width: 100%; }
 
-/* 심문 */
-#trial { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 50px; }
-.t-sheet { width: 900px; }
-.t-round { color: var(--ink-soft); font-size: 15px; display: flex; justify-content: space-between; }
-.t-trust { color: var(--red); font-size: 22px; letter-spacing: 3px; }
-.t-speaker { font-weight: 800; font-size: 18px; margin-top: 10px; }
-.t-statement { font-size: 25px; line-height: 1.6; margin: 8px 0 18px; padding: 14px 18px; border-left: 6px solid var(--red); background: #f7f0de; }
-.t-hint { font-size: 16px; color: var(--indigo); margin: -6px 0 14px; }
-.t-buttons { display: flex; gap: 10px; }
+/* 심문 (🎮⑩ 공초지 위에 증거 대기) */
+#trial { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 14px 40px 16px; gap: 10px; user-select: none; }
+#trial.talking { z-index: 2; filter: brightness(.82); }
+body.trial-talk #portrait { opacity: 0; } /* 공초지를 가리지 않게 */
+#trial.shake { animation: ksShake .4s; }
+@keyframes ksShake { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+.ks-top { width: 1000px; display: flex; align-items: center; gap: 18px; color: var(--paper); text-shadow: 0 2px 6px #000; font-size: 16px; }
+.ks-round { font-weight: 800; flex: 1; }
+.ks-incwrap { display: flex; align-items: flex-end; gap: 10px; background: rgba(14,12,10,.6); padding: 6px 12px; border-radius: 6px; }
+.ks-incwrap small { font-size: 14px; color: #f3d99a; }
+.ks-incense { display: flex; align-items: flex-end; gap: 14px; height: 64px; padding: 0 12px; border-bottom: 7px solid #8a6b45; border-radius: 0 0 8px 8px; }
+.ks-incense .stick { width: 6px; background: #d8b878; border-radius: 2px; position: relative; transition: height .25s; }
+.ks-incense .stick.lit::before { content: ''; position: absolute; left: -2px; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: #ff9a3c; box-shadow: 0 0 10px 4px rgba(255,140,40,.7); animation: ksEmber 1.2s infinite alternate; }
+.ks-incense .stick.lit::after { content: ''; position: absolute; left: 0; top: -30px; width: 4px; height: 24px; border-radius: 4px; background: linear-gradient(rgba(220,220,220,0), rgba(220,220,220,.45)); animation: ksSmoke 2.4s infinite; }
+.ks-incense .stick.broken { background: #6b5a48; transform: rotate(18deg); transform-origin: bottom; }
+@keyframes ksEmber { to { box-shadow: 0 0 14px 6px rgba(255,140,40,.9); } }
+@keyframes ksSmoke { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) translateX(4px); } }
+.ks-hintbtn { font-size: 14px; padding: 5px 12px; }
+.ks-hint { width: 1000px; background: rgba(44,62,92,.92); color: #f3ead6; padding: 8px 16px; border-radius: 4px; font-size: 16px; }
+.ks-paper { width: 1000px; min-height: 210px; background: #f3ead6 repeating-linear-gradient(90deg, transparent 0 69px, rgba(168,56,42,.13) 69px 70px); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5); padding: 18px 28px; transition: min-height .3s; }
+.ks-paper.small { min-height: 0; padding: 10px 24px; }
+.ks-line { font-size: 27px; line-height: 1.9; margin-bottom: 6px; animation: ksWrite .5s ease-out; }
+.ks-line.old { font-size: 20px; line-height: 1.6; opacity: .55; }
+.ks-line.old .ks-ph, .ks-line.done .ks-ph { pointer-events: none; }
+.ks-paper.small .ks-line.old { font-size: 16px; }
+@keyframes ksWrite { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.ks-who { font-size: 15px; font-weight: 800; color: #fff; background: var(--ink); padding: 2px 10px; border-radius: 3px; margin-right: 10px; vertical-align: middle; }
+.ks-ph { position: relative; padding: 0 4px; border-radius: 3px; border-bottom: 2px dashed rgba(29,26,22,.35); cursor: pointer; transition: background .12s; }
+.ks-ph:hover, .ks-ph.over { background: rgba(168,56,42,.16); border-bottom-color: var(--red); }
+.ks-ph.over { outline: 3px solid var(--red); }
+.ks-ph.struck { color: #7a1c12; text-decoration: line-through 4px var(--red); border-bottom: none; }
+.ks-seal { display: inline-block; font-style: normal; font-size: 13px; color: #fff; background: var(--red); padding: 1px 8px; border-radius: 3px; margin-left: 6px; vertical-align: middle; animation: stamp .35s ease-out; text-decoration: none; }
+.ks-thread { width: 1000px; height: 250px; position: relative; display: flex; gap: 18px; padding: 10px 6px 0; }
+.ks-cord { position: absolute; left: 0; right: 0; top: 116px; width: 100%; height: 20px; pointer-events: none; }
+.ks-cord path { fill: none; stroke: #b3261e; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.ks-slot { flex: 1; position: relative; z-index: 1; background: rgba(243,234,214,.55); border: 3px dashed rgba(29,26,22,.45); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.ks-slot.active { background: rgba(243,234,214,.95); border: 3px solid var(--red); box-shadow: 0 0 0 4px rgba(168,56,42,.25), 0 8px 20px rgba(0,0,0,.4); cursor: pointer; animation: ksPulse 1.4s infinite; }
+.ks-slot.over { background: #fff6dc; transform: translateY(-3px); }
+.ks-slot.filled { background: #f3ead6; border: 3px solid var(--ink); }
+@keyframes ksPulse { 50% { box-shadow: 0 0 0 9px rgba(168,56,42,.12), 0 8px 20px rgba(0,0,0,.4); } }
+.ks-ink { width: 150px; height: 100px; }
+.ks-ink svg { width: 100%; height: 100%; animation: ksBleed 1.1s ease-out; }
+@keyframes ksBleed { from { opacity: 0; filter: blur(7px); transform: scale(1.15); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+.ink-l, .ink-s { fill: none; stroke: #1d1a16; stroke-width: 3; stroke-linecap: round; }
+.ink-s { stroke-width: 2.5; stroke-dasharray: 4 3; }
+.ink-f { fill: #2a2520; } .ink-r { fill: #a8382a; } .ink-b { fill: #3b3a52; } .ink-w { fill: #f3ead6; } .ink-g { fill: rgba(80,110,160,.6); stroke: #2c3e5c; stroke-width: 1.5; }
+.ks-ask { font-size: 17px; line-height: 1.45; font-weight: 700; }
+.ks-slot.filled .ks-ask { font-weight: 400; font-size: 15px; }
+.ks-slot:not(.filled):not(.active) .ks-ask { color: rgba(29,26,22,.5); }
+.ks-reason { font-size: 13px; padding: 4px 10px; margin-top: auto; }
+.ks-do { color: #f3d99a; font-size: 17px; text-shadow: 0 2px 6px #000; min-height: 24px; }
+.ks-tray { width: 1180px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: auto; }
+.ks-tray.pulse { animation: ksTray .6s; }
+@keyframes ksTray { 50% { transform: translateY(-6px); filter: brightness(1.25); } }
+.ev { width: 138px; height: 70px; padding: 6px 8px; text-align: left; background: #efe2c2; border: 2px solid var(--ink); border-radius: 4px; box-shadow: 0 3px 0 #6d5a3a, 0 6px 12px rgba(0,0,0,.35); cursor: grab; overflow: hidden; touch-action: none; }
+.ev b { display: block; font-size: 14px; line-height: 1.25; }
+.ev span { display: block; font-size: 11px; line-height: 1.3; color: var(--ink-soft); margin-top: 2px; max-height: 29px; overflow: hidden; }
+.ev:hover { transform: translateY(-3px); }
+.ev.sel { outline: 3px solid var(--red); transform: translateY(-5px); }
+.ev.lifted { opacity: .35; }
+.ev-ghost { position: fixed; z-index: 9999; pointer-events: none; transform: rotate(-4deg) scale(1.05); cursor: grabbing; box-shadow: 0 14px 28px rgba(0,0,0,.5); }
+.ks-empty { color: var(--paper); }
 
 /* 엔딩 */
 #ending { z-index: 45; } /* 타이틀(.screen, 40) 위에서도 보이게: 엔딩 도감은 타이틀에서 연다 */

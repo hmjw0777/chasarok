@@ -1,0 +1,222 @@
+// 대질 심문 (🎮⑩): 공초지 위에 증거를 끌어다 댄다
+// - 처의 진술이 공초지에 구절로 적힌다. 거짓 구절에 맞는 증거 카드를 대면 붉은 줄이 그어지고, 처가 말을 바꾼다.
+// - 마지막 물음에서는 대청 바닥에 붉은 실이 깔리고, 증거를 순서대로 이어 진실을 엮는다 (먹 그림이 번진다).
+// - 신뢰도는 향 세 대. 틀린 짝을 대면 향 하나가 꺾인다. 다 꺾이면 실패.
+import { data, state, test, apply, saveCheckpoint } from './state.js';
+import { $, esc, show, hideDialog, toast, toastAll, setPortrait } from './ui.js';
+import { sfx } from './fx.js';
+import { runScene, playLines } from './story.js';
+
+const ROUND_NAMES = ['첫째 물음', '둘째 물음', '셋째 물음', '넷째 물음'];
+// 받침에 따라 을/를
+const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c <= 11171 && c % 28 ? '을' : '를'); };
+
+// 실 위에 번지는 먹 그림 (작은 SVG)
+const INK = {
+  flower: `<svg viewBox="0 0 120 80"><path d="M10 70 Q60 60 110 70" class="ink-l"/>${[30, 60, 90].map(x => `<path d="M${x} 68 Q${x - 4} 50 ${x} 36" class="ink-l"/><g transform="translate(${x} 30)">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="5" ry="10" transform="rotate(${a}) translate(0 -8)" class="ink-f"/>`).join('')}<circle r="3" class="ink-r"/></g>`).join('')}</svg>`,
+  beads: `<svg viewBox="0 0 120 80"><path d="M14 66 Q60 74 106 66" class="ink-l"/><path d="M40 60 Q48 40 44 22 M60 60 Q64 36 58 16 M80 60 Q76 42 82 24" class="ink-s"/>${[38, 60, 82].map(x => `<circle cx="${x}" cy="56" r="8" class="ink-b"/><circle cx="${x - 3}" cy="53" r="2" class="ink-w"/>`).join('')}</svg>`,
+  sons: `<svg viewBox="0 0 120 80">${[34, 60, 86].map(x => `<circle cx="${x}" cy="24" r="7" class="ink-f"/><path d="M${x - 10} 70 L${x - 7} 36 Q${x} 31 ${x + 7} 36 L${x + 10} 70 Z" class="ink-f"/><path d="M${x - 9} 18 L${x + 9} 18 L${x} 9 Z" class="ink-r"/>`).join('')}</svg>`,
+  souls: `<svg viewBox="0 0 120 80">${[30, 60, 90].map((x, i) => `<path d="M${x} 72 Q${x - 12} 54 ${x} 40 Q${x + 12} 26 ${x - 2} ${12 + i * 2}" class="ink-s"/><circle cx="${x}" cy="40" r="6" class="ink-g"/>`).join('')}</svg>`
+};
+
+export async function runTrial(id, scene) {
+  saveCheckpoint(); // 실패하면 여기서 다시 할 수 있게
+  const tc = data.config.trial || {};
+  const canHint = state.stats.wis >= (tc.hintMinWis ?? 7) || (tc.hintFlag && state.flags.includes(tc.hintFlag));
+  const maxTrust = scene.trust ?? 3;
+  let trust = maxTrust, clean = true, wrongN = 0;
+  const panel = $('#trial');
+  const cards = state.clues.filter(c => data.clues[c] && !c.startsWith('S')).sort();
+
+  hideDialog(); setPortrait(null);
+  panel.innerHTML = `
+    <div class="ks-top">
+      <span class="ks-round"></span>
+      <span class="ks-incwrap" title="신뢰도. 틀린 증거를 대면 향이 하나 꺾인다"><small>신뢰의 향</small><span class="ks-incense"></span></span>
+      <button class="btn ks-hintbtn" type="button" hidden>힌트 (${state.stats.wis >= (tc.hintMinWis ?? 7) ? '지혜' : '전생의 기억'})</button>
+    </div>
+    <div class="ks-hint" hidden></div>
+    <div class="ks-paper"><div class="ks-lines"></div></div>
+    <div class="ks-thread" hidden></div>
+    <div class="ks-do"></div>
+    <div class="ks-tray"></div>`;
+  const q = s => panel.querySelector(s);
+  const $lines = q('.ks-lines'), $thread = q('.ks-thread'), $do = q('.ks-do'), $tray = q('.ks-tray'), $inc = q('.ks-incense'), $hint = q('.ks-hint'), $hintBtn = q('.ks-hintbtn');
+
+  // ---- 향 ----
+  let burn = 1; // 지금 타는 향의 남은 길이 (제한 시간이 있을 때만 줄어든다)
+  const drawIncense = () => {
+    $inc.innerHTML = Array.from({ length: maxTrust }, (_, i) => {
+      const lit = i === trust - 1, alive = i < trust;
+      const h = alive ? (lit ? 16 + 40 * burn : 56) : 12;
+      return `<i class="stick${alive ? '' : ' broken'}${lit ? ' lit' : ''}" style="height:${h}px"></i>`;
+    }).join('');
+  };
+
+  // ---- 증거 카드 ----
+  let selected = null, onDrop = null;
+  $tray.innerHTML = cards.length
+    ? cards.map(c => `<button type="button" class="ev" data-c="${c}" title="${esc(data.clues[c].desc)}"><b>${esc(data.clues[c].name)}</b><span>${esc(data.clues[c].desc)}</span></button>`).join('')
+    : '<p class="ks-empty">내밀 증거가 없다.</p>';
+  const selectCard = c => { selected = selected === c ? null : c; $tray.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.c === selected)); };
+  const targetAt = (x, y) => document.elementFromPoint(x, y)?.closest('.ks-target');
+  $tray.querySelectorAll('.ev').forEach(card => {
+    card.onpointerdown = e => {
+      if (panel.classList.contains('talking')) return;
+      e.preventDefault();
+      const c = card.dataset.c, r = card.getBoundingClientRect();
+      const sx = e.clientX, sy = e.clientY;
+      let ghost = null, over = null;
+      const move = ev => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+          ghost = card.cloneNode(true); ghost.className = 'ev ev-ghost';
+          Object.assign(ghost.style, { width: r.width + 'px', height: r.height + 'px' });
+          document.body.appendChild(ghost); card.classList.add('lifted');
+        }
+        if (!ghost) return;
+        ghost.style.left = ev.clientX - r.width / 2 + 'px'; ghost.style.top = ev.clientY - r.height / 2 + 'px';
+        const t = targetAt(ev.clientX, ev.clientY);
+        if (t !== over) { over?.classList.remove('over'); over = t; over?.classList.add('over'); }
+      };
+      const up = ev => {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+        card.classList.remove('lifted'); over?.classList.remove('over');
+        if (!ghost) { selectCard(c); return; }
+        ghost.remove();
+        const t = targetAt(ev.clientX, ev.clientY);
+        if (t && onDrop) onDrop(c, t);
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    };
+  });
+  panel.addEventListener('click', e => {
+    const t = e.target.closest('.ks-target');
+    if (!t || panel.classList.contains('talking')) return;
+    if (selected) { const c = selected; selectCard(null); onDrop?.(c, t); }
+    else { toast('아래 증거 카드를 이 자리에 끌어다 대시오. (카드를 누른 뒤 여기를 눌러도 된다)'); $tray.classList.remove('pulse'); void $tray.offsetWidth; $tray.classList.add('pulse'); }
+  });
+
+  // ---- 대사 (공초지는 뒤에 남겨 둔다) ----
+  const talk = async lines => {
+    panel.classList.add('talking'); document.body.classList.add('trial-talk');
+    await playLines(lines);
+    hideDialog(); setPortrait(null);
+    panel.classList.remove('talking'); document.body.classList.remove('trial-talk');
+  };
+  const byCard = (lines, c) => (lines || []).filter(l => !l.card || [].concat(l.card).includes(c));
+  const loseTrust = async lines => {
+    trust--; clean = false; burn = 1; drawIncense();
+    sfx('bad'); toast(`향 하나가 꺾였다 (남은 향 ${trust})`, true);
+    panel.classList.add('shake'); setTimeout(() => panel.classList.remove('shake'), 400);
+    await talk(lines);
+    return trust <= 0;
+  };
+  const wrongLine = () => { const w = scene.wrong || [{ speaker: '과양생이 처', text: '그게 무슨 증거요?' }]; return [w[wrongN++ % w.length]]; };
+
+  // ---- 진술 한 단계: 거짓 구절에 맞는 증거를 댈 때까지 ----
+  const runStep = (round, step, lineEl) => new Promise(resolve => {
+    $do.textContent = '거짓인 구절에, 그 말을 무너뜨릴 증거를 끌어다 댄다.';
+    let left = step.timer || 0, busy = false;
+    burn = 1; drawIncense();
+    const timer = left ? setInterval(async () => {
+      if (busy || panel.classList.contains('talking') || !$('#notebook').hidden) return;
+      left -= 0.25; burn = Math.max(0, left / step.timer); drawIncense();
+      if (left <= 0) {
+        busy = true; sfx('alert');
+        if (await loseTrust([{ speaker: round.speaker, text: step.timeoutText || '거보시오, 아무 말도 못 하지 않소!' }])) { clearInterval(timer); return resolve(null); }
+        left = step.timer; burn = 1; drawIncense(); busy = false;
+      }
+    }, 250) : null;
+    if (left) $do.textContent += ' 향이 빨리 탄다. 서둘러라!';
+    onDrop = async (c, t) => {
+      if (busy || t.dataset.kind !== 'ph') return;
+      const ph = step.phrases[Number(t.dataset.i)];
+      busy = true;
+      if (ph.correct && ph.correct.includes(c)) {
+        clearInterval(timer); onDrop = null;
+        sfx('clang');
+        t.classList.add('struck'); t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(data.clues[c].name)}</em>`);
+        lineEl.classList.add('done');
+        await talk([{ speaker: '강림', text: `이의 있소! “${ph.text}” — 이 ‘${data.clues[c].name}’${eul(data.clues[c].name).slice(-1)} 보시오.` }]);
+        return resolve(c);
+      }
+      if (await loseTrust(wrongLine())) { clearInterval(timer); return resolve(null); }
+      busy = false;
+    };
+  });
+
+  // ---- 붉은 실: 증거를 순서대로 이어 진실을 엮는다 ----
+  const runThread = th => new Promise(resolve => {
+    $thread.hidden = false; q('.ks-paper').classList.add('small');
+    let at = 0;
+    const render = () => {
+      $thread.innerHTML = `<svg class="ks-cord" viewBox="0 0 1000 20" preserveAspectRatio="none"><path d="M0 10 Q250 2 500 10 T1000 10"/></svg>` +
+        th.slots.map((s, i) => `
+          <div class="ks-slot${i < at ? ' filled' : i === at ? ' active ks-target' : ''}" data-kind="slot" data-i="${i}">
+            <div class="ks-ink">${i < at ? INK[s.ink] || '' : ''}</div>
+            <div class="ks-ask">${i < at ? esc(s.tell) : esc(s.ask)}</div>
+            ${i < at ? `<em class="ks-seal">${esc(s.used)}</em>` : ''}
+            ${i === at && !s.best.concat(s.ok).some(c => cards.includes(c)) ? '<button class="btn ks-reason" type="button">추리로 잇는다 (향 하나)</button>' : ''}
+          </div>`).join('');
+      const rb = $thread.querySelector('.ks-reason');
+      if (rb) rb.onclick = async e => {
+        e.stopPropagation();
+        const s = th.slots[at];
+        if (await loseTrust([{ speaker: '강림', text: '증거는 없으나…… 이치로 따지면 이렇게밖에 이어지지 않소.' }])) return resolve(false);
+        s.used = '강림의 추리'; at++; sfx('brush'); render(); if (at >= th.slots.length) resolve(true);
+      };
+      $do.textContent = at < th.slots.length ? `실의 ${at + 1}번째 자리: “${th.slots[at].ask}” 에 맞는 증거를 이어 놓는다.` : '';
+    };
+    render();
+    let busy = false;
+    onDrop = async (c, t) => {
+      if (busy || t.dataset.kind !== 'slot' || Number(t.dataset.i) !== at) return;
+      const s = th.slots[at];
+      busy = true;
+      if (s.best.includes(c) || s.ok.includes(c)) {
+        if (!s.best.includes(c)) { clean = false; toast('이어지긴 하나, 조금 억지스럽다.'); }
+        s.used = data.clues[c].name; at++; sfx('brush'); render();
+        if (at >= th.slots.length) { onDrop = null; return resolve(true); }
+      } else if (await loseTrust(scene.threadWrong || wrongLine())) return resolve(false);
+      busy = false;
+    };
+  });
+
+  // ---- 진행 ----
+  const lose = () => { onDrop = null; panel.classList.remove('talking'); document.body.classList.remove('trial-talk'); show(panel, false); hideDialog(); return runScene(scene.lose); };
+  drawIncense();
+  show(panel);
+  for (let r = 0; r < scene.rounds.length; r++) {
+    const round = scene.rounds[r];
+    q('.ks-round').textContent = `대질 심문 · ${ROUND_NAMES[r] || `${r + 1}번째 물음`} (${r + 1} / ${scene.rounds.length})`;
+    $lines.innerHTML = ''; $thread.hidden = true; $thread.innerHTML = ''; q('.ks-paper').classList.remove('small');
+    $hint.hidden = true;
+    $hintBtn.hidden = !(canHint && round.hint);
+    $hintBtn.onclick = () => { $hint.textContent = `힌트: ${round.hint}`; $hint.hidden = false; $hintBtn.hidden = true; };
+    sfx('brush');
+    for (const step of round.steps) {
+      const lineEl = document.createElement('div');
+      lineEl.className = 'ks-line';
+      lineEl.innerHTML = `<span class="ks-who">${esc(round.speaker)}</span>` +
+        step.phrases.map((p, i) => `<span class="ks-ph ks-target" data-kind="ph" data-i="${i}">${esc(p.text)}</span>`).join(' ');
+      $lines.querySelectorAll('.ks-line').forEach(l => l.classList.add('old'));
+      $lines.appendChild(lineEl);
+      sfx('brush');
+      const c = await runStep(round, step, lineEl);
+      if (!c) return lose();
+      await talk(byCard(step.success, c));
+    }
+    if (round.thread) {
+      await talk(round.thread.intro);
+      $lines.querySelectorAll('.ks-line').forEach(l => l.classList.add('old'));
+      if (!(await runThread(round.thread))) return lose();
+      $do.textContent = '';
+      sfx('success');
+      await talk(round.thread.success);
+    }
+  }
+  onDrop = null;
+  show(panel, false); hideDialog();
+  if (clean && scene.sharp) { toastAll(apply(scene.sharp.effects)); await playLines(scene.sharp.lines); hideDialog(); }
+  return runScene(scene.win);
+}

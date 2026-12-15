@@ -3,7 +3,8 @@ import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markS
 import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
 import { runMinigame } from './minigame.js';
-import { runHub, runTrial } from './investigate.js';
+import { runHub } from './investigate.js';
+import { runTrial } from './trial.js';
 import { runBattle } from './battle.js';
 import { titleCard, sfx } from './fx.js';
 
