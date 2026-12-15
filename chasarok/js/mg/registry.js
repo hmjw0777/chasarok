@@ -15,7 +15,7 @@ const PLACES = [
   ['조천 고을', '21~40년 전'], ['성산 고을', '15~20년 전'], ['한림 고을', '1~14년 전'], ['과양 고을', '41~60년 전']
 ];
 const TARGET = 2;
-const MARK = 7;                                  // 버무왕 집안 문양의 씨앗
+export const MARK = 7;                                  // 버무왕 집안 문양의 씨앗
 const CRESTS = [                                 // 장에 찍힌 집안들: [씨앗, 나라, 달라진 점]
   [MARK, '동경국', 0], [MARK, '동경국', 1], [21, '제주목', 0], [34, '동경국', 0], [55, '대정 고을', 0], [13, '과양 고을', 0]
 ];
@@ -27,7 +27,7 @@ const P = {
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // 집안 문양: 씨앗으로 만든 15×15 네 겹 대칭 무늬. diff 가 있으면 가운데가 조금 다르다
-function crest(seed, diff) {
+export function crest(seed, diff) {
   let s = seed * 9301 + 49297;
   const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   const q = [];
