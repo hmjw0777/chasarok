@@ -36,8 +36,8 @@ export const house = {
     desc: '과양생이 처가 곡을 한다. 곡소리 사이로, 그녀의 눈길이 자꾸 어딘가로 간다.',
     how: [
       '마우스가 강림의 손이다. 처의 눈길(힐끔 보는 곳)과 곡소리를 읽어라. 손이 숨긴 것에 다가가면 곡소리가 커지고 떨린다.',
-      '처가 흐느끼면 곧 엎드려 곡한다. 그 틈에 물건을 눌러 끌어 만져라(기울이기 · 긁기). 보고 있을 때 만지면 눈치가 오른다.',
-      '곡하는 처도 살필 거리다. 눈물을 훔칠 때 손을 그녀 위에 올려 지켜보라.',
+      '처가 어깨를 들썩이며 흐느끼면 곧 엎드려 곡한다. 그 틈에 물건을 눌러 끌어 만져라(기울이기 · 긁기). 보고 있을 때 만지면 눈치가 오른다.',
+      '곡하는 처도 살필 거리다. 처가 소매로 눈가를 훔칠 때 손을 그녀 위에 올려 지켜보라 (보고 있을 때 해도 된다).',
       '눈치가 가득 차면 쫓겨난다. 찾은 것은 남는다.'
     ],
     keys: [['마우스', '손 옮기기 · 살피기'], ['누른 채 끌기', '물건 만지기'], ['Enter', '수색을 마친다']],
@@ -61,7 +61,8 @@ export const house = {
     let time = (ctx.p.time || 60) * (ctx.easy ? 1.3 : 1);
     let sus = 0, t = 0, ending = null, msg = '', msgT = 0;
     let hand = [70, 150], over = null, hold = null;      // hold: { s, prog, moved }
-    let wife = 'bow', wifeT = 3, glance = null, glanceT = 2.5, wipeSeen = 0, wail = 0;
+    let wife = 'bow', wifeT = 3, glance = null, glanceT = 2.5, wail = 0;
+    let wipe = 0, wipeCD = 2, watched = ctx.persist.watched || 0, thought = false;   // 눈물 훔치기(보고 있는 동안) · 지켜봄 고리
     let inset = null;                                    // { id, t } 드러난 것을 크게 보여 준다
     const prog = ctx.persist.prog ||= {};                // 반쯤 한 손질은 다시 해도 남는다
     const mark = crest(MARK, 0);
@@ -119,7 +120,7 @@ export const house = {
     };
 
     ctx.expose({
-      get wife() { return wife; }, get sus() { return sus; }, get glance() { return glance; }, get wail() { return wail; }, get hold() { return hold; },
+      get wife() { return wife; }, get wipe() { return wipe; }, get watched() { return watched; }, get sus() { return sus; }, get glance() { return glance; }, get wail() { return wail; }, get hold() { return hold; },
       get time() { return time; }, found, SPOTS, center,
       setHand(x, y) { hand = [x, y]; over = spotAt(x, y); }, grab(id) { const s = SPOTS.find(x => x.id === id); hold = { s, moved: 0 }; }, move(d) { if (hold) hold.moved += d; }, release
     });
@@ -136,12 +137,17 @@ export const house = {
       // 처: watch(보는 중) → sob(흐느끼며 소매로 눈물을 훔침, 곧 숙임) → bow(엎드려 곡)
       wifeT -= dt;
       if (wifeT <= 0) {
-        if (wife === 'bow') { wife = 'watch'; wifeT = (6 + Math.random() * 3) * (ctx.easy ? 0.8 : 1); glanceT = 1.2 + Math.random(); }
-        else if (wife === 'watch') { wife = 'sob'; wifeT = 1.1 * ctx.ease; wipeSeen = 0; ctx.sfx('sob'); }
+        if (wife === 'bow') { wife = 'watch'; wifeT = (6 + Math.random() * 3) * (ctx.easy ? 0.8 : 1); glanceT = 1.2 + Math.random(); wipeCD = 1.2 + Math.random() * 1.8; }
+        else if (wife === 'watch') { wife = 'sob'; wifeT = 1.1 * ctx.ease; wipe = 0; glance = null; ctx.sfx('sob'); }
         else { wife = 'bow'; wifeT = 2.6 * ctx.ease; glance = null; }
       }
       // 힐끔: 보고 있을 때 가끔 숨긴 곳 쪽으로 눈을 돌린다
+      // 눈물 훔치기: 보고 있는 동안 한두 번, 소매로 눈가를 훔친다 (그동안은 힐끔 보지 않는다)
       if (wife === 'watch') {
+        if (wipe > 0) { wipe -= dt; if (wipe <= 0) wipeCD = 2.8 + Math.random() * 1.5; }
+        else if ((wipeCD -= dt) <= 0 && wifeT > 1.8) { wipe = 1.6 * (ctx.easy ? 1.3 : 1); glance = null; ctx.sfx('sob'); }
+      }
+      if (wife === 'watch' && wipe <= 0) {
         glanceT -= dt;
         if (glance) { glance.t -= dt; if (glance.t <= 0) { glance = null; glanceT = 1.6 + Math.random() * 1.4; } }
         else if (glanceT <= 0) {
@@ -157,13 +163,18 @@ export const house = {
       let near = 0;
       for (const s of worryLeft()) { const [cx, cy] = center(s); near = Math.max(near, 1 - Math.hypot(cx - hand[0], (cy - hand[1]) * 1.2) / 80); }
       near = Math.max(0, near);
-      const target = wife === 'watch' ? near : wife === 'sob' ? 0.3 : 0.15;
+      const target = wife === 'watch' ? (wipe > 0 ? 0.25 : near) : wife === 'sob' ? 0.3 : 0.15;
       wail += (target - wail) * Math.min(1, dt * 4);
 
       // 눈물 훔치기를 지켜보기 (소매)
-      if (wife === 'sob' && !found.includes('sleeve') && over?.id === 'sleeve') {
-        wipeSeen += dt;
-        if (wipeSeen >= 0.6 / (1 + wis * 0.05)) reveal(SPOTS.find(s => s.id === 'sleeve'));
+      // 처를 지켜보기: 손을 처 위에 두면 '지켜봄' 고리. 눈물을 훔치는 동안에만 차오른다
+      if (over?.id === 'sleeve' && !found.includes('sleeve')) {
+        if (!thought) { thought = true; say('강림: (곡소리는 저리 큰데… 눈가가 말라 있었지.)', 3); }
+        if (wife === 'watch' && wipe > 0) {
+          watched = Math.min(1, watched + dt / (1.0 / (1 + wis * 0.05)));
+          ctx.persist.watched = watched;
+          if (watched >= 1) reveal(SPOTS.find(s => s.id === 'sleeve'));
+        }
       }
       // 만지기
       if (hold) {
@@ -248,7 +259,7 @@ export const house = {
     }
 
     function drawWife() {
-      const x = WX, y = FY;
+      const x = WX; let y = FY;
       const R = (c, xx, yy, w, h) => { b.fillStyle = c; b.fillRect(Math.round(xx), Math.round(yy), w, h); };
       if (wife === 'bow') {
         // 엎드려 곡한다: 둥근 등이 들썩이고, 머리는 바닥 가까이
@@ -260,7 +271,8 @@ export const house = {
         R(C.hair, x - 8, y - 16, 16, 10); R(C.hemp, x - 9, y - 14, 18, 2);
         return;
       }
-      // 무릎 꿇고 앉은 몸 (삼베 상복)
+      // 무릎 꿇고 앉은 몸 (삼베 상복). 흐느낄 때(엎드리기 직전)는 어깨가 들썩인다
+      if (wife === 'sob' && Math.sin(t * 16) > 0) y -= 1;
       R(C.paperD, x - 30, y - 18, 60, 18); R(C.paper, x - 28, y - 22, 56, 18);
       for (let i = -24; i < 26; i += 7) R(C.paperD, x + i, y - 20, 1, 16);
       R(C.paper, x - 16, y - 46, 32, 26); R(C.paperD, x - 16, y - 46, 1, 26); R(C.paperD, x + 15, y - 46, 1, 26);
@@ -279,8 +291,8 @@ export const house = {
       R(C.ink, hx + 3, y - 59, 3, 1); R(C.ink, hx + 8, y - 59, 3, 1);
       const open = wail > 0.5 && Math.sin(t * 7) > -0.3 ? 3 : 1;
       R(C.redD, hx + 5, y - 52, 4, open);
-      if (wife === 'sob') {
-        // 소매로 눈물을 훔친다 (오른팔을 들어 얼굴을 가림)
+      if (wife === 'watch' && wipe > 0) {
+        // 소매로 눈물을 훔친다 (오른팔을 들어 눈가를 가림)
         R(C.paper, hx + 6, y - 60, 16, 8); R(C.paperD, hx + 6, y - 53, 16, 1); R(C.paper, x + 10, y - 52, 8, 18);
         R(C.paper, x - 20, y - 30, 16, 7);
       } else {
@@ -314,11 +326,20 @@ export const house = {
       {
         const big = wife === 'bow' ? 0.35 : wail;
         const sz = Math.round(16 + big * 16), sh = big > 0.45 ? (Math.random() - 0.5) * big * 8 : 0;
-        const word = wife === 'sob' ? '흑… 흐윽…' : wife === 'bow' ? '아이고… 아이고…' : big > 0.7 ? '아이고오—! 아이고오—!' : big > 0.4 ? '아이고— 아이고—' : '아이고…';
+        const word = wife === 'sob' ? '흐윽… 흐으윽…' : wipe > 0 && wife === 'watch' ? '흑… (소매로 눈가를 훔친다)' : wife === 'bow' ? '아이고… 아이고…' : big > 0.7 ? '아이고오—! 아이고오—!' : big > 0.4 ? '아이고— 아이고—' : '아이고…';
         g.font = font(sz); g.textAlign = 'center';
         g.fillStyle = 'rgba(7,6,10,.6)'; const w = g.measureText(word).width + 26; g.fillRect(WX * S - w / 2 + sh, (FY - 76) * S - sz - 6, w, sz + 18);
         g.fillStyle = big > 0.7 ? '#f0b358' : '#ece4d0'; g.fillText(word, WX * S + sh, (FY - 76) * S + 2);
         g.textAlign = 'left';
+      }
+      // 지켜봄 고리 (처 위에 손을 두었을 때)
+      if (over?.id === 'sleeve' && !found.includes('sleeve') && !ending) {
+        const cx = hand[0] * S + 4, cy = hand[1] * S + 60, live = wife === 'watch' && wipe > 0;
+        g.lineWidth = 5; g.strokeStyle = 'rgba(42,40,56,.9)'; g.beginPath(); g.arc(cx, cy, 16, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = live ? '#f0b358' : '#7f6f68'; g.beginPath(); g.arc(cx, cy, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * watched); g.stroke();
+        g.font = font(15); const lb = live ? '지켜본다…' : '지금은 아니다', lw = g.measureText(lb).width + 14;
+        g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(cx + 22, cy - 13, lw, 26);
+        g.fillStyle = live ? '#f0b358' : '#c8c1c4'; g.fillText(lb, cx + 29, cy + 6);
       }
       // 손이 닿은 곳 이름
       if (over && !ending) {
@@ -330,7 +351,7 @@ export const house = {
       // 처의 상태 · 눈치 · 시간
       g.fillStyle = 'rgba(7,6,10,.78)'; g.fillRect(20, 16, 420, 92);
       g.font = font(17); g.fillStyle = wife === 'watch' ? '#f0b358' : wife === 'sob' ? '#d7722c' : '#c8c1c4';
-      g.fillText(wife === 'watch' ? '처가 이쪽을 본다 — 만지지 마라' : wife === 'sob' ? '흐느낀다… 곧 엎드린다' : '엎드려 곡한다 — 지금 만져라', 36, 44);
+      g.fillText(wife === 'watch' ? (wipe > 0 ? '처가 소매로 눈가를 훔친다' : '처가 이쪽을 본다 — 만지지 마라') : wife === 'sob' ? '어깨를 들썩인다… 곧 엎드린다' : '엎드려 곡한다 — 지금 만져라', 36, 44);
       g.fillStyle = '#ece4d0'; g.font = font(15); g.fillText('눈치', 36, 76);
       g.fillStyle = '#2a2838'; g.fillRect(84, 62, 250, 16);
       g.fillStyle = sus > 65 ? '#b23a26' : '#d7722c'; g.fillRect(84, 62, 250 * Math.min(1, sus / 100), 16);
