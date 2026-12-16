@@ -1,6 +1,6 @@
 // 장면 실행기: story / hub / battle / trial / router / ending
 import { GAMES } from './mg/index.js';
-import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint } from './state.js';
+import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName } from './state.js';
 import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
 import { runMinigame } from './minigame.js';
@@ -102,6 +102,9 @@ export function sceneKind(next) {
 // 판정 목표 수: 귀띔(ease) 같은 조건이 맞으면 낮아진다. ease: [{ flag, by, why }]
 export function checkDc(ch) {
   const on = [].concat(ch.ease || []).filter(e => test(e.if || { flag: e.flag }));
+  // 인덕이 두터우면 사람 · 넋을 상대하는 판정(정성 · 지혜)이 쉬워진다
+  const kt = karmaTier();
+  if (kt.checkEase && (kt.checkStats || []).includes(ch.stat)) on.push({ by: kt.checkEase, why: `${karmaName()} ${kt.name}` });
   return { dc: ch.dc - on.reduce((a, e) => a + (e.by ?? 2), 0), why: on.map(e => e.why || '귀띔') };
 }
 export function choiceTag(c) {

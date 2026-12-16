@@ -12,7 +12,7 @@ const cfg = read('data/config.json');
 const SC = read('data/scenes.json'); const D = st.data; Object.assign(D, { config: cfg, start: SC.start, scenes: SC.scenes, clues: read('data/clues.json'), endings: read('data/endings.json'), enemies: read('data/enemies.json') });
 const OPT = ['C03','C04','C05','C06','C07','C08','C12','C13','C14','C15'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
-function dcOf(ch) { const on = [].concat(ch.ease || []).filter(e => st.test(e.if || { flag: e.flag })); return ch.dc - on.reduce((a, e) => a + (e.by ?? 2), 0); }
+function dcOf(ch) { const on = [].concat(ch.ease || []).filter(e => st.test(e.if || { flag: e.flag })); const kt = st.karmaTier(); if (kt.checkEase && (kt.checkStats || []).includes(ch.stat)) on.push({ by: kt.checkEase }); return ch.dc - on.reduce((a, e) => a + (e.by ?? 2), 0); } // story.js checkDc 와 같게 (인덕 보정 포함)
 function run(policy) {
   st.newGame(); const S = st.state; let id = S.scene, guard = 0; const path = [];
   while (guard++ < 2000) {
@@ -45,7 +45,7 @@ function run(policy) {
 const karmaOf = c => { const b = c.success || c; return (b.effects?.karma || 0); };
 const policies = {
   '무작위(처음 하는 사람)': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: pick, choose: pick },
-  '착하게 고르기(업보 + 쪽)': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: pick, choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
+  '착하게 고르기(인덕 + 쪽)': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: pick, choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
   '착하게 + 서천꽃 우선': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: (ls, id) => id === 'ch2_under_hub' && ls.find(l => l.id === 'flower') || pick(ls), choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
 };
 const N = 20000;
@@ -58,9 +58,9 @@ for (const [name, pol] of Object.entries(policies)) {
   }
   console.log(`\n[${name}] ${N}회`);
   for (const [e, n] of Object.entries(ends)) console.log(`  ${e}: ${(n / N * 100).toFixed(1)}%`);
-  console.log(`  평균 업보 ${(ks / N).toFixed(2)} · 평균 선택 단서 ${(cs / N).toFixed(2)}개`);
+  console.log(`  평균 인덕 ${(ks / N).toFixed(2)} · 평균 선택 단서 ${(cs / N).toFixed(2)}개`);
   console.log('  선택 단서 개수 분포: ' + Object.entries(hist).map(([k, v]) => `${k}개 ${(v / N * 100).toFixed(0)}%`).join(' · '));
-  const nn = ends.normal || 1; console.log(`  보통 엔딩이 된 까닭: 업보만 모자람 ${(why.karma / nn * 100).toFixed(0)}% · 단서만 모자람 ${(why.clue / nn * 100).toFixed(0)}% · 둘 다 ${(why.both / nn * 100).toFixed(0)}%`);
+  const nn = ends.normal || 1; console.log(`  보통 엔딩이 된 까닭: 인덕만 모자람 ${(why.karma / nn * 100).toFixed(0)}% · 단서만 모자람 ${(why.clue / nn * 100).toFixed(0)}% · 둘 다 ${(why.both / nn * 100).toFixed(0)}%`);
 }
 { const pol = policies['착하게 + 서천꽃 우선']; let seed = 0, n = 5000, visitFlower = 0; const tally = {};
   for (let i = 0; i < n; i++) { const { S, path } = run(pol); if (S.flags.includes('flower_seed')) seed++; if (path.includes('ch2_flower')) visitFlower++;

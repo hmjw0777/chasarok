@@ -59,6 +59,8 @@ button { font-family: inherit; cursor: pointer; }
 #stats .stat b { color: #f3d99a; margin-left: 4px; }
 #stats .karma-pos b { color: #9fd3a5; }
 #stats .karma-neg b { color: #f19a8a; }
+#stats .karma-tier { margin-left: 4px; font-size: 12px; opacity: .8; }
+#stats .karma-pos .karma-tier { color: #9fd3a5; } #stats .karma-neg .karma-tier { color: #f19a8a; }
 .top-buttons { display: flex; gap: 8px; }
 .top-buttons button, .btn {
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink);
@@ -410,6 +412,8 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .prep-cols.single { grid-template-columns: 1fr; width: 640px; margin: 0 auto; }
 .prep-col h3 { margin: 4px 0 8px; font-size: 21px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
 .prep-col h3 small { font-size: 14px; color: var(--ink-soft); font-weight: 400; margin-left: 8px; }
+.prep-karma { margin: 0 0 6px; font-size: 14px; } .prep-karma.high { color: #3d6b45; } .prep-karma.low { color: var(--red); }
+.prep-row .btn s { opacity: .55; margin-left: 4px; font-size: .9em; }
 .prep-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px dashed #b8ab90; }
 .prep-row b { font-size: 18px; }
 .prep-row small { display: block; font-size: 14px; color: var(--ink-soft); line-height: 1.4; margin-top: 2px; }

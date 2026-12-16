@@ -190,8 +190,16 @@ export function apply(effects) {
     }
   }
   if (effects.karma) {
+    const before = karmaTier();
     state.karma = clamp(state.karma + effects.karma, cfg.karmaRange);
-    notes.push({ text: `업보 ${effects.karma > 0 ? '+' : ''}${effects.karma}`, bad: effects.karma < 0 });
+    notes.push({ text: `${karmaName()} ${effects.karma > 0 ? '+' : ''}${effects.karma}`, bad: effects.karma < 0 });
+    const after = karmaTier();
+    if (after.id !== before.id) {
+      // 등급이 바뀌면 무엇이 달라지는지 알린다 (보통으로 돌아오면 붙던 것이 사라진다)
+      const msg = after.id === 'mid' ? `${karmaName()} 보통 — ${before.name}에 붙던 것이 사라졌다` : `${karmaName()} ${after.name} — ${after.desc}`;
+      const flavor = after.up || after.down || '';
+      notes.push({ text: flavor ? `${flavor} ${msg}` : msg, bad: after.id === 'low' || before.id === 'high' });
+    }
   }
   if (effects.heal === 'full') state.hp = maxHp();
   if (effects.hp) {
@@ -231,6 +239,15 @@ export function apply(effects) {
   }
   return notes;
 }
+
+// ---------- 인덕 (내부 이름 karma): 등급에 따라 이득 · 손해 ----------
+export function karmaName() { return data.config.karmaSystem?.name || '인덕'; }
+export function karmaTier(k = state?.karma ?? 0) {
+  const tiers = data.config.karmaSystem?.tiers || [];
+  return tiers.find(t => (t.min != null && k >= t.min) || (t.max != null && k <= t.max)) || tiers.find(t => t.id === 'mid') || { id: 'mid', name: '보통', desc: '' };
+}
+// 장터 값: 두터우면 깎아 주고, 박하면 더 받는다
+export function priceOf(base) { return Math.max(1, Math.round(base * (karmaTier().priceMul || 1))); }
 
 // ---------- 강화: 기술 등급, 장비 ----------
 export function skillLv(sid) { return state.skillLv?.[sid] || 1; }

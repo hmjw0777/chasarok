@@ -1,5 +1,5 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
-import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum } from './state.js';
+import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene } from './story.js';
 import { sfx, popAt, shake, flash, titleCard } from './fx.js';
@@ -316,7 +316,8 @@ function finish(b, id, scene, how) {
   if (scene.practice) addFlag('drill_won');
   // 보상: 수련치·엽전 (설득으로 끝내면 엽전은 없다)
   const xp = b.enemies.reduce((s, e) => s + (e.d.xp || 0), 0);
-  const coin = how === 'persuaded' ? 0 : b.enemies.reduce((s, e) => s + (e.d.coin || 0), 0);
+  // 인덕이 박하면 을러서 엽전을 더 거둔다
+  const coin = how === 'persuaded' ? 0 : Math.round(b.enemies.reduce((s, e) => s + (e.d.coin || 0), 0) * (karmaTier().coinMul || 1));
   const rewardNotes = apply({ xp, coin });
   save();
   renderTop();

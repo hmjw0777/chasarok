@@ -134,6 +134,19 @@
     -10,
     10
   ],
+  "_인덕_설명": "내부 이름은 karma. 화면 이름은 karmaSystem.name. 등급에 따라 게임 안에서 이득·손해가 붙는다 (장터 값 · 판정 목표 · 심문 향 · 전투 엽전). 참 엔딩은 '두터움', 흑 엔딩은 -5 이하.",
+  "karmaSystem": {
+    "name": "인덕",
+    "tiers": [
+      { "id": "high", "min": 4, "name": "두터움", "priceMul": 0.8, "checkEase": 1, "checkStats": ["sin", "wis"], "trialTrust": 1,
+        "desc": "장터 값 2할 할인 · 정성·지혜 판정 목표 −1 · 심문의 향 하나 더",
+        "up": "사람들이 강림을 믿기 시작했다." },
+      { "id": "mid", "name": "보통", "desc": "따로 붙는 것이 없다." },
+      { "id": "low", "max": -3, "name": "박함", "priceMul": 1.25, "coinMul": 1.5,
+        "desc": "전투에서 엽전을 5할 더 거둔다 · 장터 값 2할 5푼 비쌈",
+        "down": "사람들이 강림을 보면 슬금슬금 피한다." }
+    ]
+  },
   "check": {
     "die": 10,
     "showRoll": true

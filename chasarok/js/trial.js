@@ -2,7 +2,7 @@
 // - 처의 진술이 공초지에 구절로 적힌다. 거짓 구절에 맞는 증거 카드를 대면 붉은 줄이 그어지고, 처가 말을 바꾼다.
 // - 마지막 물음에서는 대청 바닥에 붉은 실이 깔리고, 증거를 순서대로 이어 진실을 엮는다 (먹 그림이 번진다).
 // - 신뢰도는 향 세 대. 틀린 짝을 대면 향 하나가 꺾인다. 다 꺾이면 실패.
-import { data, state, test, apply, saveCheckpoint, rollDie } from './state.js';
+import { data, state, test, apply, saveCheckpoint, rollDie, karmaTier, karmaName } from './state.js';
 import { $, esc, show, hideDialog, toast, toastAll, setPortrait, setImage, showRoll } from './ui.js';
 import { sfx } from './fx.js';
 import { runScene, playLines } from './story.js';
@@ -23,7 +23,8 @@ export async function runTrial(id, scene) {
   saveCheckpoint(); // 실패하면 여기서 다시 할 수 있게
   const tc = data.config.trial || {};
   const canHint = state.stats.wis >= (tc.hintMinWis ?? 7) || (tc.hintFlag && state.flags.includes(tc.hintFlag));
-  const maxTrust = scene.trust ?? 3;
+  const kt = karmaTier();
+  const maxTrust = (scene.trust ?? 3) + (kt.trialTrust || 0); // 인덕이 두터우면 향 하나 더 (지켜보는 사람들이 강림 편이다)
   let trust = maxTrust, clean = true, wrongN = 0;
   const panel = $('#trial');
   const cards = state.clues.filter(c => data.clues[c] && !c.startsWith('S')).sort();
@@ -304,6 +305,7 @@ export async function runTrial(id, scene) {
   const lose = () => { document.body.classList.remove('trial-on'); onDrop = null; panel.classList.remove('talking'); document.body.classList.remove('trial-talk'); show(panel, false); hideDialog(); return runScene(scene.lose); };
   drawIncense();
   show(panel);
+  if (kt.trialTrust) toast(`${karmaName()} ${kt.name} — 마당에 모인 사람들이 강림 편이다. 신뢰의 향이 하나 더 탄다.`);
   for (let r = 0; r < scene.rounds.length; r++) {
     const round = scene.rounds[r];
     q('.ks-round').textContent = `대질 심문 · ${ROUND_NAMES[r] || `${r + 1}번째 물음`} (${r + 1} / ${scene.rounds.length})`;

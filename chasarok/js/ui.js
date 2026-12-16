@@ -1,5 +1,5 @@
 // 공통 화면 도구: 이미지, 대사 출력, 알림, 판정 연출, 상태 표시줄
-import { data, state, maxHp } from './state.js';
+import { data, state, maxHp, karmaTier, karmaName } from './state.js';
 import { sfx } from './fx.js';
 
 export const $ = sel => document.querySelector(sel);
@@ -232,12 +232,12 @@ export function renderTop(chapter) {
   if (chapter !== undefined) $('#chapter').textContent = chapter || '';
   if (!state) return;
   const n = data.config.statNames;
-  const k = state.karma;
+  const k = state.karma, kt = karmaTier();
   $('#stats').innerHTML = `
     <span class="stat">${n.str}<b>${state.stats.str}</b></span>
     <span class="stat">${n.wis}<b>${state.stats.wis}</b></span>
     <span class="stat">${n.sin}<b>${state.stats.sin}</b></span>
-    <span class="stat ${k > 0 ? 'karma-pos' : k < 0 ? 'karma-neg' : ''}">업보<b>${k > 0 ? '+' : ''}${k}</b></span>
+    <span class="stat ${kt.id === 'high' ? 'karma-pos' : kt.id === 'low' ? 'karma-neg' : ''}" title="${esc(kt.desc || '')}">${esc(karmaName())}<b>${k > 0 ? '+' : ''}${k}</b><small class="karma-tier">${esc(kt.name)}</small></span>
     <span class="stat">체력<b>${state.hp}/${maxHp()}</b></span>
     <span class="stat">부적<b>${Object.values(state.items).reduce((a, b) => a + b, 0)}</b></span>
     <span class="stat">수련<b>${state.xp || 0}</b></span>

@@ -1,5 +1,5 @@
 // 출전 준비: 수련(수련치로 능력치·기술 강화) + 장터(엽전으로 부적·장비 구입)
-import { data, state, save, formula, maxHp, skillLv, skillKi } from './state.js';
+import { data, state, save, formula, maxHp, skillLv, skillKi, priceOf, karmaTier, karmaName } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, renderTop, toast } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx } from './fx.js';
@@ -81,11 +81,17 @@ export async function runPrep(id, scene) {
     if (scene.market) {
       const shop = el('div', 'prep-col');
       shop.appendChild(el('h3', '', '장터 <small>엽전으로 부적과 장비를 산다</small>'));
-      for (const { item, price } of cfg.market.items) {
+      // 인덕에 따라 값이 달라진다 (두터우면 깎아 주고, 박하면 더 받는다)
+      const kt = karmaTier();
+      if (kt.priceMul && kt.priceMul !== 1) shop.appendChild(el('p', 'prep-karma ' + kt.id, esc(kt.priceMul < 1
+        ? `${karmaName()} ${kt.name} — 장사꾼이 값을 깎아 준다.`
+        : `${karmaName()} ${kt.name} — 장사꾼이 눈치를 보며 값을 더 부른다.`)));
+      for (const { item, price: base } of cfg.market.items) {
+        const price = priceOf(base);
         const it = cfg.items[item];
         const row = el('div', 'prep-row');
         row.innerHTML = `<div><b>${esc(it.name)}</b> <span class="own">가진 것 ${state.items[item] || 0}</span><small>${esc(it.desc)}</small></div>`;
-        const b = el('button', 'btn', `사기 (${price}냥)`);
+        const b = el('button', 'btn', `사기 (${price}냥)` + (price !== base ? ` <s>${base}</s>` : ''));
         b.type = 'button';
         b.disabled = state.coin < price;
         b.onclick = () => {
@@ -100,13 +106,14 @@ export async function runPrep(id, scene) {
       for (const gid of cfg.market.gear) {
         const gr = cfg.gear[gid];
         const owned = state.gear.includes(gid);
+        const gp = priceOf(gr.price);
         const row = el('div', 'prep-row' + (owned ? ' owned' : ''));
         row.innerHTML = `<div><b>${esc(gr.name)}</b> <span class="own">장비</span><small>${esc(gr.desc)}</small></div>`;
-        const b = el('button', 'btn', owned ? '갖춤' : `사기 (${gr.price}냥)`);
+        const b = el('button', 'btn', owned ? '갖춤' : `사기 (${gp}냥)` + (gp !== gr.price ? ` <s>${gr.price}</s>` : ''));
         b.type = 'button';
-        b.disabled = owned || state.coin < gr.price;
+        b.disabled = owned || state.coin < gp;
         b.onclick = () => {
-          spend('coin', gr.price);
+          spend('coin', gp);
           state.gear.push(gid);
           save(); sfx('clang');
           toast(`장비: ${gr.name}`);
