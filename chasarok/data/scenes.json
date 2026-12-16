@@ -4669,6 +4669,7 @@
         "maxMistakes": 2
       },
       "noRetry": true,
+      "noSkip": true,
       "gradeText": {
         "great": "꽃을 놓는 손이 망설이지 않았다.",
         "good": "세 송이 꽃이 뼈 위에 놓였다.",

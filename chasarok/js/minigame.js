@@ -1,5 +1,5 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
-// 장면 형식: { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
+// 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, toastAll, renderTop, session } from './ui.js';
 import { runScene, playLines } from './story.js';
@@ -83,7 +83,7 @@ function introCard(id, scene, game, panel) {
         <label class="mg-easy"><input type="checkbox" ${m.mgEasy ? 'checked' : ''}> 미니게임 쉽게 (판정이 넉넉해진다)</label>
         <div class="mg-btns">
           <button class="btn btn-red" type="button" data-a="play">시작 (Space)</button>
-          <button class="btn" type="button" data-a="skip">${cleared ? '건너뛰기 (지난 회차에 성공함)' : '건너뛰기 (성공으로 처리, 대성공 보상 없음)'}</button>
+          ${scene.noSkip ? '' : `<button class="btn" type="button" data-a="skip">${cleared ? '건너뛰기 (지난 회차에 성공함)' : '건너뛰기 (성공으로 처리, 대성공 보상 없음)'}</button>`}
         </div>
         </div>
       </div>`;
