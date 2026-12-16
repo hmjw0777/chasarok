@@ -3789,7 +3789,7 @@
     },
     "mg_bell": {
       "type": "minigame",
-      "game": "bell",
+      "game": "temple",
       "chapter": "옛이야기 · 동관음절",
       "bg": "bg_temple",
       "gradeText": {
