@@ -20,7 +20,8 @@ button { font-family: inherit; cursor: pointer; }
 
 /* 1280x720 무대를 화면에 맞춰 늘리고 줄인다 */
 #stage {
-  position: absolute; left: 50%; top: 50%;
+  /* fixed: 축소 전 1280px 폭이 문서 폭을 넓히지 않게 한다 (휴대폰에서 화면이 잘리던 문제) */
+  position: fixed; left: 50%; top: 50%;
   width: 1280px; height: 720px;
   transform-origin: center center;
   overflow: hidden; background: var(--paper);
