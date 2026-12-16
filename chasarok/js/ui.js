@@ -174,7 +174,7 @@ export function choose(options) {
     };
     const pick = idx => { window.removeEventListener('keydown', onKey); sfx('brush'); show(box, false); resolve(idx); };
     options.forEach((o, idx) => {
-      const b = el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check">${esc(o.tag)}</span>` : ''));
+      const b = el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check ${o.tagKind || ''}">(${esc(o.tag)})</span>` : ''));
       b.type = 'button';
       b.onclick = () => pick(idx);
       box.appendChild(b);

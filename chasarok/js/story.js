@@ -1,4 +1,5 @@
 // 장면 실행기: story / hub / battle / trial / router / ending
+import { GAMES } from './mg/index.js';
 import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint } from './state.js';
 import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
@@ -75,12 +76,33 @@ async function runStory(scene) {
     if (scene.next) return runScene(scene.next);
     return;
   }
-  const n = data.config.statNames;
-  const idx = await choose(options.map(c => ({
-    label: c.text,
-    tag: c.check ? `[${n[c.check.stat]} ${c.check.dc}]` : ''
-  })));
+  const idx = await choose(options.map(c => ({ label: c.text, ...choiceTag(c) })));
   return resolveChoice(options[idx]);
+}
+
+// 선택지 꼬리표: 고르면 무엇이 시작되는지 미리 알려 준다 (주사위 · 미니게임 · 전투 · 심문)
+// 바로 이어지는 장면(선택지 없이 next 로 넘어가는 장면)을 몇 개 따라가 본다
+export function sceneKind(next) {
+  for (let id = next, hop = 0; id && hop < 4; hop++) {
+    const sc = data.scenes[id];
+    if (!sc) return null;
+    if (sc.type === 'minigame') {
+      const g = GAMES[sc.game];
+      let title = '';
+      try { title = sc.title || g?.info(sc).title || ''; } catch { /* 제목 없음 */ }
+      return { kind: 'mg', text: `미니게임${title ? ' · ' + title : ''}` };
+    }
+    if (sc.type === 'battle') return { kind: 'battle', text: '전투' };
+    if (sc.type === 'trial') return { kind: 'trial', text: '대질 심문' };
+    if ((sc.type && sc.type !== 'story') || (sc.choices && sc.choices.length)) return null;
+    id = sc.next;
+  }
+  return null;
+}
+export function choiceTag(c) {
+  if (c.check) return { tag: `주사위를 굴려 성공 시도 · ${data.config.statNames[c.check.stat]} ${c.check.dc}`, tagKind: 'dice' };
+  const k = sceneKind(c.next);
+  return k ? { tag: k.text, tagKind: k.kind } : {};
 }
 
 export async function resolveChoice(c) {

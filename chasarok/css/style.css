@@ -97,6 +97,11 @@ button { font-family: inherit; cursor: pointer; }
 .choice:hover { background: var(--ink); color: var(--paper); }
 .choice .check { color: var(--red); font-weight: 800; margin-left: 6px; }
 .choice:hover .check { color: #f3b8a8; }
+.choice .check { font-size: .86em; white-space: nowrap; }
+.choice .check.mg, .hub-card .kind-tag.mg { color: var(--indigo); }
+.choice .check.battle, .choice .check.trial, .hub-card .kind-tag.battle { color: #7f361b; }
+.choice:hover .check.mg { color: #b8c8ec; }
+.hub-card .kind-tag { font-size: 13px; font-weight: 800; margin: 6px 0 0; }
 
 /* 공통 패널 */
 .panel {

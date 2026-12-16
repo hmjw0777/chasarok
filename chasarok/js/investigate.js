@@ -1,7 +1,7 @@
 // 수사 허브, 단서 수첩 (대질 심문은 trial.js)
 import { data, state, save, test } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait } from './ui.js';
-import { runScene, playLines } from './story.js';
+import { runScene, playLines, sceneKind } from './story.js';
 
 // ---------- 수사 허브 ----------
 export async function runHub(id, scene) {
@@ -23,7 +23,7 @@ export async function runHub(id, scene) {
     const plays = (h.plays ||= {})[loc.id] || 0;
     const visited = loc.free ? plays >= (loc.limit || 1) : h.visited.includes(loc.id);
     const b = el('button', 'hub-card' + (loc.free ? ' free' : ''),
-      `<h3>${esc(loc.name)}</h3><p>${esc(loc.desc)}</p>${loc.free ? `<p class="free-tag">행동력을 쓰지 않음 · 남은 판 ${Math.max(0, (loc.limit || 1) - plays)}</p>` : ''}${visited ? `<p class="done">${loc.free ? '오늘은 그만' : '조사 완료'}</p>` : ''}`);
+      `<h3>${esc(loc.name)}</h3><p>${esc(loc.desc)}</p>${(k => k ? `<p class="kind-tag ${k.kind}">${esc(k.text)}</p>` : '')(sceneKind(loc.next))}${loc.free ? `<p class="free-tag">행동력을 쓰지 않음 · 남은 판 ${Math.max(0, (loc.limit || 1) - plays)}</p>` : ''}${visited ? `<p class="done">${loc.free ? '오늘은 그만' : '조사 완료'}</p>` : ''}`);
     b.type = 'button';
     b.disabled = visited || (!loc.free && h.ap <= 0);
     b.onclick = () => {
