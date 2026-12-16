@@ -11,5 +11,6 @@ import { tug } from './tug.js';
 import { chase } from './chase.js';
 import { market } from './market.js';
 import { house } from './house.js';
+import { thread } from './thread.js';
 
-export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase, market, house };
+export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase, market, house, thread };

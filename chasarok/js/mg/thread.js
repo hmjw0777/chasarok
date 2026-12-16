@@ -1,0 +1,308 @@
+// ⑤ 일흔여덟 갈래 길 (도트 · 위에서 보기 · 마우스): 문전신의 붉은 실을 손으로 따라 안개 낀 저승길을 간다
+// - 마우스를 누른 채 실을 따라 그으면 강림이 뒤따라 걷는다. 손 가까이의 실만 안개 속에서 드러난다.
+// - 갈림길에서 실이 세 가닥으로 갈라진다. 맞는 가닥 하나, 나머지는 그럴듯한 헛길:
+//   재가 거꾸로 날려 오는 길 · 산 사람 발자국이 이쪽을 향한 길(이승으로) · 우는 넋이 붙은 길 · 휘어 집으로 돌아가는 길.
+// - 앞에서 한 일이 도구가 된다: 문전신 → 참 실이 밝게 빛난다 / 조왕할망 → 불씨로 안개를 걷고 넋을 쫓는다 /
+//   큰부인 → 옷깃 바늘이 집 쪽을 가리키고, 집 쪽으로 걸으면 떤다.
+import { makeCanvas } from '../minigame.js';
+import { frames } from './market.js';
+
+const BW = 320, BH = 168, S = 4;
+const F = [160, 96];                     // 갈림목
+const C = {
+  ground: '#3f3d52', groundD: '#2a2838', groundL: '#625352', stone: '#7f6f68', grass: '#4a3a22',
+  fog: [98, 88, 92], fogD: [63, 61, 82],
+  red: '#b23a26', redL: '#d7722c', redD: '#7f361b', dull: '#5c3533',
+  ash: '#c8c1c4', ashD: '#7f6f68', foot: '#1c1a28', wisp: '#c8c1c4', wispD: '#4f5f8a',
+  ink: '#07060a', gold: '#f0b358', flame: '#fcd47c', paper: '#ece4d0'
+};
+const WHY = {
+  ash: '재가 거꾸로 날려 오던 길 — 저승 쪽이 아니었다.',
+  feet: '산 사람 발자국을 따라갔다 — 이승으로 되돌아가는 길이었다.',
+  cry: '우는 넋이 붙은 길이었다. 잡귀가 들러붙었다!',
+  home: '길이 휘어 집 쪽으로 돌아가고 있었다.'
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// 베지어 곡선을 1도트 간격 점 목록으로
+function curve(p0, p1, p2, p3) {
+  const raw = [];
+  for (let i = 0; i <= 200; i++) {
+    const t = i / 200, u = 1 - t;
+    raw.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+              u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]);
+  }
+  const out = [raw[0]];
+  for (const p of raw) { const q = out[out.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 1.4) out.push(p); }
+  return out;
+}
+
+export const thread = {
+  info: () => ({
+    title: '일흔여덟 갈래 길',
+    desc: '해도 달도 없는 잿빛 들판. 문전신이 걸어 둔 붉은 실 한 가닥이 안개 속으로 이어진다.',
+    how: [
+      '마우스를 누른 채 붉은 실을 따라 그어라. 강림이 뒤따라 걷는다. 손 가까이의 실만 안개 속에 보인다.',
+      '갈림길에서 실이 세 가닥으로 갈라진다. 재가 날려 가는 쪽이 저승이다. 산 사람 발자국 · 우는 넋이 붙은 길은 헛길이다.',
+      '틀린 가닥은 해지다 끊기고 잡귀가 달라붙는다(체력이 깎이고 갈림목으로 돌아온다).',
+      '신들께 받은 것이 있다면 쓰라: 밝은 실(문전신), Space 로 피우는 불씨(조왕할망), 집을 가리키는 옷깃 바늘(큰부인).'
+    ],
+    keys: [['마우스 누른 채 끌기', '실 따라가기'], ['Space', '조왕의 불씨 (있으면)']],
+    grade: '헤맨 횟수 0~1번 대성공 · 2~3번 성공 · 4번 이상 실패 (그래도 길은 지난다)'
+  }),
+
+  play(ctx) {
+    const g = makeCanvas(ctx.root);
+    g.imageSmoothingEnabled = false;
+    const cv = g.canvas; cv.style.cursor = 'none';
+    const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
+    const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
+    const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
+
+    // ---- 앞에서 한 일 ----
+    const munjeon = ctx.has({ flag: 'munjeon_guide' });
+    const jowang = ctx.has({ flag: 'jowang_blessed' });
+    const needle = ctx.has({ flag: 'wife_bond' });
+    const wis = ctx.stat('wis');
+    const total = ctx.p.forks || 5, damage = ctx.p.damage ?? 6;
+    const SEE = (30 + (munjeon ? 12 : 0) + Math.max(0, wis - 5) * 1.5) * (ctx.easy ? 1.3 : 1);
+
+    let n = 0, wrong = 0, t = 0, ending = null, msg = '', msgT = 0;
+    let fires = jowang ? 2 : 0, flare = 0;
+    let hand = [160, 160], down = false;
+    let fork = null, on = null, idx = 0, snap = null, shake = 0, quiver = 0, warned = false, lost = 0;
+    const me = { x: 160, y: 166, face: 'r', anim: 0, fr: frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' }) };
+    const say = (s, d = 2.6) => { msg = s; msgT = d; };
+
+    // ---- 갈림길 하나 만들기 ----
+    function makeFork() {
+      const stem = curve([160 + rnd(-6, 6), 160], [160 + rnd(-14, 14), 144], [160 + rnd(-10, 10), 116], F);
+      const exits = shuffle([[44, -6], [160, -6], [276, -6]]);
+      const falses = shuffle(['feet', 'cry', 'home', 'ash']).slice(0, 2);
+      const kinds = shuffle(['true', ...falses]);
+      // 집으로 휘는 길은 양옆 가닥이어야 자연스럽다
+      const hi = kinds.indexOf('home');
+      if (hi >= 0 && exits[hi][0] === 160) { const k = exits.findIndex(e => e[0] !== 160); [exits[hi], exits[k]] = [exits[k], exits[hi]]; }
+      const branches = kinds.map((kind, i) => {
+        const [ex] = exits[i], dir = Math.sign(ex - 160);
+        const first = [F[0] + (ex - 160) * 0.28, F[1] - 22];
+        const pts = kind === 'home'
+          ? curve(F, first, [ex + dir * 10, 8], [dir > 0 ? 312 : 8, 150])
+          : curve(F, first, [ex + rnd(-14, 14), 40], [ex, -6]);
+        return { kind, pts, ex, dir };
+      });
+      // 재: 참 길에선 저승 쪽(가닥 끝)으로, 헛길에선 이쪽으로 날려 온다. 셋째 갈림부터는 헛길 하나에 회오리(앞으로 날리는 재)를 섞는다
+      const decoy = n >= 2 ? branches.find(x => x.kind !== 'true' && x.kind !== 'ash') : null;
+      for (const br of branches) {
+        br.ashDir = br.kind === 'true' || br === decoy ? 1 : -1;
+        br.ash = Array.from({ length: 14 }, () => ({ s: Math.random() * 0.55, o: rnd(-3, 3) }));
+        br.feet = br.kind === 'feet' ? [0.12, 0.2, 0.28, 0.36, 0.44].map((s, k) => ({ s, side: k % 2 ? 1 : -1 })) : [];
+        br.wisp = br.kind === 'cry' ? { s: rnd(0.22, 0.34), side: Math.random() < 0.5 ? -1 : 1, flee: 0 } : null;
+      }
+      return { stem, branches, gust: n < 2 || ctx.easy };
+    }
+    function startFork() { fork = makeFork(); on = fork.stem; idx = 0; snap = null; warned = false; me.x = fork.stem[0][0]; me.y = 164; }
+    startFork();
+    say('붉은 실 끝을 쥐었다. 마우스를 누른 채 실을 따라 그어라.', 3);
+
+    // ---- 손 ----
+    const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
+    cv.addEventListener('pointermove', e => { hand = toBuf(e); });
+    cv.addEventListener('pointerdown', e => { hand = toBuf(e); down = true; cv.setPointerCapture?.(e.pointerId); });
+    const up = () => { down = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    ctx.onKey(k => {
+      if (k !== 'space' || ending) return;
+      if (fires <= 0) { say(jowang ? '불씨를 다 썼다.' : '불씨가 없다. (조왕할망께 정성을 들였다면…)', 1.6); return; }
+      fires--; flare = 2.4; ctx.sfx('chime'); say('조왕의 불씨가 타오른다! 안개가 걷히고 넋이 달아난다.', 2.2);
+      for (const br of fork.branches) if (br.wisp) br.wisp.flee = 1;
+    });
+
+    const head = () => on[Math.min(idx, on.length - 1)];
+    // (아래 그리기 함수들이 쓰는 값: return 앞에 두어야 한다)
+    const at = (br, s) => br.pts[Math.min(br.pts.length - 1, Math.floor(s * br.pts.length))];
+    const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    function follow() {
+      // 손이 실의 앞쪽 가까이에 있으면 그만큼 나아간다
+      let best = -1, bd = 7;
+      // 실 끝은 강림보다 한 걸음(약 12도트) 넘게 앞서지 못한다: 안개 속 길은 걸어서 간다
+      for (let k = idx + 1; k < Math.min(on.length, idx + 16); k++) {
+        if (Math.hypot(on[k][0] - me.x, on[k][1] + 4 - me.y) > 12) break;
+        const d = Math.hypot(on[k][0] - hand[0], on[k][1] - hand[1]); if (d < bd) { bd = d; best = k; }
+      }
+      if (best > idx) { idx = best; lost = 0; }
+      else if (Math.hypot(head()[0] - hand[0], head()[1] - hand[1]) > 12) lost += 1;
+    }
+
+    ctx.expose({
+      get n() { return n; }, get wrong() { return wrong; }, get on() { return on; }, get idx() { return idx; }, get fork() { return fork; },
+      get snap() { return snap; }, get fires() { return fires; }, get quiver() { return quiver; }, me,
+      setHand(x, y, d = true) { hand = [x, y]; down = d; }
+    });
+
+    return ctx.loop(dt => {
+      t += dt; msgT -= dt; flare = Math.max(0, flare - dt); shake = Math.max(0, shake - dt); quiver = Math.max(0, quiver - dt);
+      if (ending) { ending.t -= dt; draw(); return ending.t <= 0 ? ending.res : undefined; }
+
+      if (snap) {
+        // 끊어진 실: 잠깐 보여 주고 갈림목으로 되돌아간다
+        snap.t -= dt;
+        if (snap.t <= 0) { on = fork.stem; idx = fork.stem.length - 1; snap = null; warned = false; }
+      } else if (down) {
+        follow();
+        // 갈림목에 닿으면 손이 가 있는 가닥을 고른다
+        if (on === fork.stem && idx >= on.length - 1) {
+          // 갈림목에서 조금 나아가 한 가닥 위에 손이 올라야 고른다 (갈림목 한가운데서는 고르지 않는다)
+          if (Math.hypot(hand[0] - F[0], hand[1] - F[1]) > 7) {
+            const ds = fork.branches.map(br => Math.min(...br.pts.slice(5, 22).map(p => Math.hypot(p[0] - hand[0], p[1] - hand[1]))));
+            const k = ds.indexOf(Math.min(...ds));
+            if (ds[k] < 5) { const br = fork.branches[k]; on = br.pts; idx = 4; on.br = br; ctx.sfx('brush'); }
+          }
+        }
+        const br = on.br;
+        if (br) {
+          // 옷깃 바늘: 집 쪽으로 걷고 있으면 떤다
+          if (needle && idx > 8) {
+            const a = on[idx], p = on[Math.max(0, idx - 8)];
+            if (a[1] - p[1] > 2.5) { quiver = 0.4; if (!warned) { warned = true; say('옷깃 바늘이 파르르 떤다 — 이 길은 집 쪽이다.', 2.4); ctx.sfx('heart'); } }
+          }
+          if (br.kind === 'true' && idx >= on.length - 1) {
+            n++; ctx.sfx('chime');
+            if (n >= total) { ending = { t: 1.6, res: wrong <= 1 ? 'great' : wrong <= 3 ? 'good' : 'fail' }; say('안개가 걷히고, 저승 문이 보인다.', 2); }
+            else { startFork(); say(`갈림길 ${n + 1} / ${total}`, 1.6); }
+          } else if (br.kind !== 'true' && idx >= on.length * 0.55) {
+            wrong++; snap = { t: 1.5, at: on[idx] }; shake = 0.5; ctx.sfx('hit');
+            ctx.give({ hp: -damage });
+            say(WHY[br.kind], 2.8);
+          }
+        }
+      }
+      if (lost > 50 && down && !snap) { say('실을 놓쳤다. 실 끝(빛나는 점)에서 다시 그어라.', 1.6); lost = 0; }
+      // 강림이 실 끝을 따라 걷는다
+      const [hx, hy] = head(), dx = hx - me.x, dy = hy + 4 - me.y, dd = Math.hypot(dx, dy);
+      if (dd > 2) { const sp = Math.min(dd, 46 * dt); me.x += dx / dd * sp; me.y += dy / dd * sp; me.anim += dt * 7; if (Math.abs(dx) > 0.5) me.face = dx > 0 ? 'r' : 'l'; }
+      // 재: 바람이 불 때 날린다 (셋째 갈림부터는 이따금 부는 돌풍)
+      const gusting = fork.gust || (t % 3.4) < 1.6;
+      for (const br of fork.branches) for (const a of br.ash) {
+        a.s += br.ashDir * dt * 0.16;
+        if (a.s > 0.6) a.s = 0.02; if (a.s < 0.02) a.s = 0.58;
+        a.vis = gusting;
+      }
+      for (const br of fork.branches) if (br.wisp && br.wisp.flee) br.wisp.flee += dt;
+      draw();
+    });
+
+    // ---------- 그리기 ----------
+    function draw() {
+      // 잿빛 들판
+      b.fillStyle = C.ground; b.fillRect(0, 0, BW, BH);
+      for (let i = 0; i < 90; i++) { const x = (i * 97 + n * 31) % BW, y = (i * 53 + n * 17) % BH; b.fillStyle = i % 3 ? C.groundD : C.groundL; b.fillRect(x, y, 2 + (i % 3), 1); }
+      for (let i = 0; i < 16; i++) { const x = (i * 71 + n * 13) % BW, y = (i * 41 + 7) % BH; b.fillStyle = C.grass; b.fillRect(x, y, 1, 2); b.fillRect(x + 2, y + 1, 1, 2); }
+      // 실 가닥
+      const fl = flare > 0;
+      const strand = (pts, col, from = 0, to = pts.length) => {
+        // 두 도트 굵기 + 아래 그늘 한 줄 (잿빛 땅에서 또렷하게)
+        b.fillStyle = C.ink; for (let k = from; k < to; k++) b.fillRect(Math.round(pts[k][0]), Math.round(pts[k][1]) + 1, 2, 1);
+        b.fillStyle = col; for (let k = from; k < to; k++) b.fillRect(Math.round(pts[k][0]), Math.round(pts[k][1]), 2, 1);
+      };
+      strand(fork.stem, munjeon ? C.red : C.redD);
+      for (const br of fork.branches) {
+        const col = br.kind === 'true' ? (munjeon ? C.red : C.redD) : (munjeon ? C.dull : C.redD);
+        const cut = snap && on.br === br ? idx : br.pts.length;
+        strand(br.pts, col, 0, cut);
+        if (munjeon && br.kind === 'true' && Math.sin(t * 6) > 0) strand(br.pts, C.redL, 0, Math.min(br.pts.length, 40));
+        // 발자국 (산 사람: 발끝이 이쪽 — 갈림목 쪽을 향한다)
+        for (const f of br.feet) {
+          const p = at(br, f.s), q = at(br, f.s + 0.03), ax = q[0] - p[0], ay = q[1] - p[1], L = Math.hypot(ax, ay) || 1;
+          const nx = -ay / L * 4 * f.side, ny = ax / L * 4 * f.side;
+          const x = Math.round(p[0] + nx), y = Math.round(p[1] + ny);
+          b.fillStyle = C.foot; b.fillRect(x, y, 2, 3); b.fillRect(x + Math.round(-ax / L * 2), y + Math.round(-ay / L * 2) , 2, 1);   // 뒤꿈치 → 발끝(갈림목 쪽)
+        }
+        // 우는 넋
+        if (br.wisp) {
+          const w = br.wisp, p = at(br, w.s), up = w.flee ? w.flee * 40 : 0;
+          if (!w.flee || w.flee < 1.4) {
+            const x = Math.round(p[0] + w.side * 9 + (w.flee ? w.side * up : 0)), y = Math.round(p[1] - 3 + Math.sin(t * 3) * 1.5 - up * 0.3);
+            b.fillStyle = C.wispD; b.fillRect(x - 3, y - 2, 7, 6); b.fillStyle = C.wisp; b.fillRect(x - 2, y - 3, 5, 6); b.fillRect(x - 1, y + 3, 1, 2); b.fillRect(x + 1, y + 3, 1, 3);
+            b.fillStyle = C.ink; b.fillRect(x - 1, y - 1, 1, 1); b.fillRect(x + 1, y - 1, 1, 1); b.fillRect(x, y + 1, 1, 1);
+          }
+        }
+        // 재
+        for (const a of br.ash) if (a.vis) { const p = at(br, a.s); b.fillStyle = a.o > 0 ? C.ash : C.ashD; b.fillRect(Math.round(p[0] + a.o), Math.round(p[1] + a.o * 0.6), 1, 1); }
+      }
+      // 끊어진 실 끝 (해진 올)
+      if (snap) { const [x, y] = snap.at; b.fillStyle = C.redL; for (let k = 0; k < 5; k++) b.fillRect(Math.round(x + rnd(-3, 3)), Math.round(y + rnd(-3, 3)), 1, 1); }
+      // 강림 · 쥔 실
+      b.fillStyle = C.ink; b.fillRect(Math.round(me.x - 4), Math.round(me.y), 8, 1);
+      b.drawImage(me.fr[me.face][Math.floor(me.anim) % 2], Math.round(me.x - 6), Math.round(me.y - 19));
+      fogPass();
+      // 실 끝 (지금 이어 갈 자리) · 손
+      const [hx, hy] = head();
+      if (!snap) { b.fillStyle = Math.sin(t * 8) > 0 ? C.gold : C.redL; b.fillRect(Math.round(hx) - 1, Math.round(hy) - 1, 3, 3); }
+      drawHand();
+      const ox = shake > 0 ? (Math.random() - 0.5) * 12 : 0;
+      g.fillStyle = '#07060a'; g.fillRect(0, 0, BW * S, BH * S);
+      g.drawImage(buf, ox, 0, BW * S, BH * S);
+      if (shake > 0) { g.fillStyle = `rgba(107,31,36,${shake * 0.6})`; g.fillRect(0, 0, BW * S, BH * S); }
+      hud();
+    }
+
+    // 안개: 손과 강림 둘레만 맑고, 멀어질수록 점무늬로 뿌옇게 덮인다
+    function fogPass() {
+      const img = b.getImageData(0, 0, BW, BH), px = img.data;
+      const R1 = flare > 0 ? 240 : SEE, R0 = R1 * 0.55, R2 = 18;
+      const [hx, hy] = hand;
+      for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+        const d1 = Math.hypot(x - hx, y - hy), d2 = Math.hypot(x - me.x, y - me.y + 8);
+        let f = Math.min((d1 - R0) / (R1 - R0), (d2 - R2 * 0.4) / R2);
+        if (f <= 0) continue;
+        f = Math.min(1, f) * 0.86;   // 아주 먼 데도 희미한 윤곽은 남는다
+        const th = BAY[(y & 3) * 4 + (x & 3)] / 16;
+        const i = (y * BW + x) * 4;
+        if (f > th + 0.06) { const c = (x + y) % 7 ? C.fog : C.fogD; const m = Math.min(1, f * 0.95); px[i] = px[i] * (1 - m) + c[0] * m; px[i + 1] = px[i + 1] * (1 - m) + c[1] * m; px[i + 2] = px[i + 2] * (1 - m) + c[2] * m; }
+      }
+      b.putImageData(img, 0, 0);
+    }
+
+    function drawHand() {
+      const [x, y] = hand.map(Math.round);
+      const H = (c, xx, yy, w, h) => { b.fillStyle = c; b.fillRect(x + xx, y + yy, w, h); };
+      H(C.ink, -1, -1, 7, 8); H('#e0b48a', 0, 0, 5, 6);
+      if (down) { H('#e0b48a', 0, -1, 5, 1); H(C.red, 2, -2, 1, 4); } else { H('#e0b48a', 1, -3, 1, 3); H('#e0b48a', 3, -3, 1, 3); }
+      H(C.ink, -1, 6, 7, 3);
+    }
+
+    function hud() {
+      g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(20, 16, 430, 112);
+      g.font = font(18); g.fillStyle = '#f0b358'; g.fillText(`갈림길 ${Math.min(n + 1, total)} / ${total}   ·   헤맨 횟수 ${wrong}`, 36, 44);
+      g.font = font(15);
+      const chips = [
+        [munjeon, '붉은 실이 밝다 — 문전신', '실이 흐리다 — 문전신께 정성이 모자랐다'],
+        [jowang, `조왕의 불씨 ${fires} / 2 (Space)`, '불씨가 없다 — 조왕할망께 정성이 모자랐다'],
+        [needle, '옷깃 바늘 — 큰부인 (오른쪽 아래)', '바늘이 없다 — 큰부인과 마음을 나누지 못했다']
+      ];
+      chips.forEach(([ok, a, z], i) => { g.fillStyle = ok ? '#ece4d0' : '#625352'; g.fillText((ok ? '● ' : '○ ') + (ok ? a : z), 36, 70 + i * 22); });
+      // 아는 것 (화면 아래)
+      g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(20, 612, 860, 44);
+      g.fillStyle = '#c8c1c4'; g.font = font(15);
+      g.fillText('재가 날려 가는 쪽이 저승  ·  산 사람 발자국은 이승을 향한다  ·  우는 넋이 붙은 길은 피하라', 36, 640);
+      // 옷깃 바늘 (집 쪽 = 지나온 쪽을 가리킨다)
+      if (needle) {
+        const cx = 1180, cy = 580, r = 46;
+        g.fillStyle = 'rgba(7,6,10,.85)'; g.beginPath(); g.arc(cx, cy, r + 10, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#7f6f68'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+        const [hx, hy] = head(), home = Math.atan2(172 - hy, 160 - hx) + (quiver > 0 ? Math.sin(t * 60) * 0.25 : Math.sin(t * 2) * 0.04);
+        g.strokeStyle = quiver > 0 ? '#f0b358' : '#c8c1c4'; g.lineWidth = 3; g.beginPath();
+        g.moveTo(cx - Math.cos(home) * 30, cy - Math.sin(home) * 30); g.lineTo(cx + Math.cos(home) * 36, cy + Math.sin(home) * 36); g.stroke();
+        g.fillStyle = '#b23a26'; g.beginPath(); g.arc(cx + Math.cos(home) * 36, cy + Math.sin(home) * 36, 5, 0, Math.PI * 2); g.fill();
+        g.font = font(13); g.fillStyle = '#c8c1c4'; g.textAlign = 'center'; g.fillText('집 쪽', cx, cy + r + 26); g.textAlign = 'left';
+      }
+      if (msgT > 0 && msg) {
+        g.font = font(19); const w = g.measureText(msg).width + 50;
+        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 144, w, 44);
+        g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 173); g.textAlign = 'left';
+      }
+    }
+  }
+};

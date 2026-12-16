@@ -147,6 +147,9 @@ async function trialMinigame(id) {
     data.scenes.__trial = { ...scene, win: '__trial_end', lose: '__trial_end' };
     return runScene('__trial');
   }
+  // 앞에서 한 일을 흉내 낼 때: &flags=munjeon_guide,jowang_blessed (저장은 여전히 안 됨)
+  const flags = new URLSearchParams(location.search).get('flags');
+  if (flags) for (const f of flags.split(',')) if (!state.flags.includes(f)) state.flags.push(f);
   data.scenes.__trial = { ...scene, lines: [], noRetry: false, results: Object.fromEntries(['great', 'good', 'fail'].map(g => [g, { next: '__trial_end' }])) };
   data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 플레이가 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };
   runScene('__trial');

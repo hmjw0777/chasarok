@@ -4159,7 +4159,7 @@
     },
     "mg_road": {
       "type": "minigame",
-      "game": "forks",
+      "game": "thread",
       "chapter": "2장 · 저승길",
       "bg": "bg_underworld_road",
       "noRetry": true,
