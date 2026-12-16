@@ -54,7 +54,9 @@ export const flowers = {
       desc: '염라대왕: “어느 꽃부터 놓겠느냐.” 연못에서 나온 삼형제의 뼈 앞에 섰다.',
       how: [
         '손에 든 꽃 세 송이 중 하나를 집어(클릭, 또는 ← →) 돗자리의 뼈 위에 놓는다(클릭, 또는 Space).',
-        '맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 순서가 어긋나면 꽃의 힘이 흩어지고 처음부터 다시 놓는다.',
+        s.params?.maxMistakes
+          ? `맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 순서가 어긋나면 처음부터 다시 놓는다 — 단, ${s.params.maxMistakes}번 어긋나면 몸이 버티지 못한다.`
+          : '맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 순서가 어긋나면 꽃의 힘이 흩어지고 처음부터 다시 놓는다.',
         '서천꽃밭에서 본 참새를 떠올려라.'
       ],
       keys: [['클릭', '꽃 집기 · 놓기'], ['← →', '꽃 고르기'], ['Space', '놓기']],
@@ -444,7 +446,12 @@ function place(ctx) {
           line = { who: '', text: '삼형제의 몸이 한 번 떨리더니 멎었다… ' + (anim.f.id === 'breath' ? '숨이 깃들 몸이 없어 흩어졌다.' : '살이 붙을 뼈가 모이지 않았다.') }; }
         if (anim.t > 2.7) {
           mistakes++; vis = 0; anim = null; tray = tray.map(t => ({ ...t, used: false })); sel = 0;
-          line = { who: '염라대왕', text: '서두르지 마라. 순서가 어긋나면 혼이 깃들 자리가 없다. 다시 놓아라.' };
+          // maxMistakes: 결말에서는 두 번 어긋나면 끝 (장면 params 에서 정한다, 없으면 몇 번이든 다시)
+          const maxM = ctx.p.maxMistakes ? ctx.p.maxMistakes + (ctx.easy ? 1 : 0) : 0; // '쉽게'면 한 번 더
+          if (maxM && mistakes >= maxM) { result = 'fail'; ctx.sfx('fail'); line = { who: '염라대왕', text: '……두 번이다. 몸이 더는 버티지 못한다.' }; }
+          else line = { who: '염라대왕', text: maxM && mistakes === maxM - 1
+            ? '서두르지 마라. 순서가 어긋나면 혼이 깃들 자리가 없다. 한 번만 더 놓아 보아라 — 또 어긋나면 몸이 버티지 못한다.'
+            : '서두르지 마라. 순서가 어긋나면 혼이 깃들 자리가 없다. 다시 놓아라.' };
         }
       }
     }

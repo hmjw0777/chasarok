@@ -305,10 +305,10 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 #title .foot { position: absolute; bottom: 16px; font-size: 13px; color: var(--ink-soft); }
 /* 엔딩 도감: 본 엔딩은 그림 카드, 못 본 엔딩은 회색 물음표 */
 #ending .gal-sheet { width: 1060px; position: relative; }
-.gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 22px; margin: 6px 0 4px; }
-.gallery .g { width: 310px; padding: 0; border: 3px solid var(--ink); border-radius: 6px; background: #f7f0de; overflow: hidden; font: inherit; color: inherit; text-align: center; }
-.gallery .g-pic { height: 174px; background-size: cover; background-position: center; border-bottom: 3px solid var(--ink); }
-.gallery .g h4 { margin: 0; padding: 9px 8px 10px; font-size: 18px; }
+.gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; margin: 6px 0 4px; }
+.gallery .g { width: 228px; padding: 0; border: 3px solid var(--ink); border-radius: 6px; background: #f7f0de; overflow: hidden; font: inherit; color: inherit; text-align: center; }
+.gallery .g-pic { height: 132px; background-size: cover; background-position: center; border-bottom: 3px solid var(--ink); }
+.gallery .g h4 { margin: 0; padding: 8px 6px 9px; font-size: 16px; }
 .gallery .g.open { cursor: pointer; transition: transform .15s, box-shadow .15s; }
 .gallery .g.open:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(20,16,12,.35); }
 .gallery .g.locked { border-color: #8d857a; background: #8a847a; }

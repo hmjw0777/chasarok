@@ -23,7 +23,9 @@ function run(policy) {
     if (t === 'battle' || t === 'trial') { if (t === 'trial' && sc.sharp && Math.random() < policy.sharp) st.apply(sc.sharp.effects); id = sc.win; continue; }
     if (t === 'prep') { id = sc.next; continue; }
     if (t === 'minigame') { if (id === 'mg_house') st.apply({ clue: 'C04' }); // 은그릇은 찾거나 건너뛰면 얻는다
-      const r = Math.random(); const g = r < policy.mg[0] ? 'great' : r < policy.mg[0] + policy.mg[1] ? 'good' : 'fail'; const res = sc.results[g] || sc.results.good; st.apply(res.effects); id = res.next || sc.next; continue; }
+      const r = Math.random(); let g = r < policy.mg[0] ? 'great' : r < policy.mg[0] + policy.mg[1] ? 'good' : 'fail';
+      if (sc.params?.maxMistakes && g === 'fail' && Math.random() > policy.flowerFail) g = 'good'; // 꽃 놓기는 두 번 틀려야 실패
+      const res = sc.results[g] || sc.results.good; st.apply(res.effects); id = res.next || sc.next; continue; }
     if (t === 'hub') {
       const h = (S.hubs[id] ||= { ap: sc.ap, visited: [] });
       const locs = sc.locations.filter(l => st.test(l.if) && !l.free && !h.visited.includes(l.id));
@@ -42,9 +44,9 @@ function run(policy) {
 }
 const karmaOf = c => { const b = c.success || c; return (b.effects?.karma || 0); };
 const policies = {
-  '무작위(처음 하는 사람)': { mg: [0.25, 0.5], sharp: 0.2, hub: pick, choose: pick },
-  '착하게 고르기(업보 + 쪽)': { mg: [0.25, 0.5], sharp: 0.2, hub: pick, choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
-  '착하게 + 서천꽃 우선': { mg: [0.25, 0.5], sharp: 0.2, hub: (ls, id) => id === 'ch2_under_hub' && ls.find(l => l.id === 'flower') || pick(ls), choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
+  '무작위(처음 하는 사람)': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: pick, choose: pick },
+  '착하게 고르기(업보 + 쪽)': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: pick, choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
+  '착하게 + 서천꽃 우선': { mg: [0.25, 0.5], sharp: 0.2, flowerFail: 0.1, hub: (ls, id) => id === 'ch2_under_hub' && ls.find(l => l.id === 'flower') || pick(ls), choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
 };
 const N = 20000;
 for (const [name, pol] of Object.entries(policies)) {
