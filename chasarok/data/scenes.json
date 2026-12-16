@@ -96,7 +96,7 @@
             "flag": "origin_warrior",
             "heal": "full"
           },
-          "next": "prologue_drill"
+          "next": "prologue_lesson"
         },
         {
           "text": "서당에서 글을 배웠다. 문서 한 장에서 거짓을 읽어 낸다. (힘 4 · 지혜 7 · 정성 4)",
@@ -109,7 +109,7 @@
             "flag": "origin_scholar",
             "heal": "full"
           },
-          "next": "prologue_drill"
+          "next": "prologue_lesson"
         },
         {
           "text": "심방(무당) 집안에서 났다. 굿판 소리를 들으며 신들의 이름을 익혔다. (힘 4 · 지혜 4 · 정성 7)",
@@ -125,7 +125,7 @@
               "ward": 1
             }
           },
-          "next": "prologue_drill"
+          "next": "prologue_lesson"
         },
         {
           "text": "(저승을 엿본 자) 꿈에서 저승 문을 본 적이 있다. 그 뒤로 귀신의 기척을 느낀다. (힘 5 · 지혜 6 · 정성 6)",
@@ -144,7 +144,7 @@
               "ward": 1
             }
           },
-          "next": "prologue_drill"
+          "next": "prologue_lesson"
         }
       ]
     },
@@ -4620,6 +4620,150 @@
           "next": "battle_side"
         }
       ]
+    },
+    "prologue_lesson": {
+      "chapter": "서(序) · 관아 형방",
+      "bg": "bg_gwanah",
+      "lines": [
+        {
+          "text": "명을 받은 그날 저녁, 강림은 관아 형방에 들렀다. 수사에 쓸 것을 챙겨 가기 위해서였다."
+        },
+        {
+          "speaker": "형방 서리",
+          "text": "강림이, 사또 명이 떨어졌다며? 창고에서 쓸 만한 걸 꺼내 가게. 다만 저 자물쇠가 영 말을 안 듣네."
+        },
+        {
+          "text": "(이제부터 자주 만날 ‘주사위 판정’이다.)"
+        },
+        {
+          "text": "(선택지 끝에 ‘주사위를 굴려 성공 시도 · 힘 9’ 같은 꼬리표가 붙어 있으면 주사위를 굴린다. 그 능력치에 주사위(1~10)를 더해 목표 수 이상이 나오면 성공이다.)"
+        },
+        {
+          "text": "(같은 일도 방법이 여럿이다. 출신에 맞는 능력으로 풀수록 쉽다. 실패해도 이야기는 끝나지 않는다 — 얻는 것이 적거나 다른 길로 이어질 뿐이다. 성공하면 수련치도 조금 쌓인다.)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "자물쇠를 힘으로 비틀어 연다",
+          "check": {
+            "stat": "str",
+            "dc": 9
+          },
+          "success": {
+            "next": "prologue_lesson_ok",
+            "effects": {
+              "items": {
+                "ward": 1
+              }
+            }
+          },
+          "fail": {
+            "next": "prologue_lesson_fail"
+          }
+        },
+        {
+          "text": "열쇠 꾸러미에서 맞는 열쇠를 하나하나 짚어 본다",
+          "check": {
+            "stat": "wis",
+            "dc": 9
+          },
+          "success": {
+            "next": "prologue_lesson_ok",
+            "effects": {
+              "items": {
+                "ward": 1
+              }
+            }
+          },
+          "fail": {
+            "next": "prologue_lesson_fail"
+          }
+        },
+        {
+          "text": "“한 잔 사겠습니다.” 서리에게 열어 달라 청한다",
+          "check": {
+            "stat": "sin",
+            "dc": 9
+          },
+          "success": {
+            "next": "prologue_lesson_ok",
+            "effects": {
+              "items": {
+                "ward": 1
+              }
+            }
+          },
+          "fail": {
+            "next": "prologue_lesson_fail"
+          }
+        },
+        {
+          "text": "(2회차) 아는 이야기다. 창고는 건너뛰고 새벽 대련으로 간다",
+          "if": {
+            "cycle": 1
+          },
+          "next": "prologue_drill"
+        }
+      ]
+    },
+    "prologue_lesson_ok": {
+      "chapter": "서(序) · 관아 형방",
+      "lines": [
+        {
+          "text": "철컥. 녹슨 자물쇠가 풀리고 창고 문이 열렸다."
+        },
+        {
+          "speaker": "형방 서리",
+          "text": "오, 제법일세. 옜네, 지난 굿 때 심방이 두고 간 부적이야. 잡귀가 붙으면 한 번은 막아 줄 걸세."
+        },
+        {
+          "text": "(판정에 성공했다. 부적을 얻었다.)"
+        }
+      ],
+      "next": "prologue_lesson_2"
+    },
+    "prologue_lesson_fail": {
+      "chapter": "서(序) · 관아 형방",
+      "lines": [
+        {
+          "text": "자물쇠는 꿈쩍도 하지 않았다."
+        },
+        {
+          "speaker": "형방 서리",
+          "text": "허허, 비키게. 이건 요령이야. …자, 열렸네. 대신 쓸 만한 건 벌써 다른 사령들이 챙겨 갔구먼."
+        },
+        {
+          "text": "(판정에 실패했다. 문은 열렸지만 얻은 것이 없다. 실패해도 이야기는 이렇게 이어진다.)"
+        }
+      ],
+      "next": "prologue_lesson_2"
+    },
+    "prologue_lesson_2": {
+      "chapter": "서(序) · 관아 형방",
+      "lines": [
+        {
+          "speaker": "형방 서리",
+          "text": "그리고 이 수첩. 들은 말, 본 물건은 빠짐없이 여기 적게. 나중에 대질할 때 이게 칼이 되네."
+        },
+        {
+          "text": "(찾은 단서는 단서 수첩에 쌓인다. 화면 위 ‘단서 수첩’ 단추로 언제든 열어 볼 수 있다. 마지막 대질 심문에서 이 단서를 증거로 내민다.)"
+        },
+        {
+          "speaker": "형방 서리",
+          "text": "몸으로 부딪혀야 할 일도 있을 걸세. 뒤를 밟거나, 남의 집을 뒤지거나."
+        },
+        {
+          "text": "(‘미니게임’ 꼬리표가 붙은 선택지는 직접 손으로 하는 놀이로 이어진다. 시작 전에 예시 영상이 돌고, 하다가 Esc 를 누르면 하는 법을 다시 볼 수 있다. 어려우면 ‘쉽게 하기’를 켜거나 건너뛸 수 있다.)"
+        },
+        {
+          "text": "(‘전투’ 꼬리표는 싸움이다. 내일 새벽, 선임 사령과의 대련에서 익힌다.)"
+        },
+        {
+          "speaker": "형방 서리",
+          "text": "사흘이라… 몸조심하게, 강림이."
+        }
+      ],
+      "next": "prologue_drill"
     }
   }
 }
