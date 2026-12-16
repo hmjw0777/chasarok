@@ -221,7 +221,7 @@
   },
   "trial": {
     "hintMinWis": 7,
-    "hintFlag": "memory_trial"
+    "hintFlag": "memory_trial", "reasonDc": 9
   },
   "portraits": {
     "강림": "char_gangrim",
