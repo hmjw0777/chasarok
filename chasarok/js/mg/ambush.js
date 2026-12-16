@@ -30,6 +30,86 @@ export const ambush = {
     grade: '첫 줄에 묶으면 대성공 · 세 줄 안에 묶으면 성공'
   }),
 
+  // 예시 영상: 각도를 맞추고 힘을 모아 던진다 → 한 번 빗나가고(점선) → 고쳐 던져 묶는다
+  demo: {
+    flags: [],
+    max: 28,
+    async script(api) {
+      const D = api.D;
+      // 한 각도에서 맞는 힘의 구간들 [시작, 끝]
+      const runsAt = a => {
+        const runs = []; let st = null;
+        for (let p = 0.2; p <= 1.0001; p += 0.005) {
+          const h = D.simulate(a, p, D.wind).hit;
+          if (h && st == null) st = p;
+          if (!h && st != null) { runs.push([st, p - 0.005]); st = null; }
+        }
+        if (st != null) runs.push([st, 1]);
+        return runs;
+      };
+      const widest = a => runsAt(a).sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0] || null;
+      // 지금 각도에서 가깝고, 힘 구간이 넉넉한 각도
+      const pickAngle = from => {
+        let best = null;
+        for (let a = 14; a <= 76; a += 2) {
+          const r = widest(a); if (!r) continue;
+          const score = (r[1] - r[0]) * 100 - Math.abs(a - from) * 0.4;
+          if (!best || score > best.score) best = { a, score };
+        }
+        return best ? best.a : from;
+      };
+      const aimTo = async target => {
+        const k = target > D.ang ? 'up' : 'down';
+        if (Math.abs(target - D.ang) < 0.6) return;
+        api.hold(k);
+        await api.until(() => k === 'up' ? D.ang >= target : D.ang <= target, 4);
+        api.release(k);
+      };
+      const chargeTo = async target => {
+        api.hold('space');
+        await api.until(() => D.pow >= target, 3);
+        api.release('space');   // keyup → 던진다
+      };
+
+      api.say('가마꾼이 교대하는 틈에 오랏줄을 던진다');
+      await api.wait(1.6);
+
+      // 첫 줄: 각도는 맞지만 힘이 모자라 빗나간다
+      const a1 = pickAngle(D.ang);
+      api.say('↑ ↓ 를 누르고 있으면 던질 각도가 바뀐다');
+      await aimTo(a1);
+      await api.wait(0.6);
+      const r1 = widest(D.ang);
+      let p1 = r1 ? r1[0] - 0.12 : 0.45;
+      for (let i = 0; i < 20 && (D.simulate(D.ang, p1, D.wind).hit || D.simulate(D.ang, p1 + 0.012, D.wind).hit); i++) p1 -= 0.03;
+      p1 = Math.max(0.2, p1);
+      api.say('Space 를 누르고 있으면 힘이 차오르고, 떼면 던진다');
+      await chargeTo(p1);
+      const s1 = D.shot;
+      await api.until(() => D.shot !== s1, 5);
+      api.say(`${s1?.res?.what || '길바닥'}에 걸렸다. 지난 길은 점선으로 남는다`);
+      await api.wait(1.4);
+      api.say(D.wind ? '위쪽 화살표는 바람. 바람이 줄을 민다' : '위쪽은 바람. 지금은 잔잔하다');
+      await api.until(() => !D.shot, 3);
+      await api.wait(1.0);
+
+      // 둘째 줄: 바뀐 바람에 맞춰 고쳐 던진다
+      const a2 = pickAngle(D.ang);
+      api.say('점선과 바람을 보고 각도 · 힘을 고친다');
+      await aimTo(a2);
+      await api.wait(0.4);
+      let r2 = widest(D.ang);
+      for (let i = 0; i < 6 && !r2; i++) { await api.tap(i % 2 ? 'up' : 'down', 0.05 * (i + 1)); r2 = widest(D.ang); }
+      const p2 = r2 ? r2[0] + Math.min(0.03, (r2[1] - r2[0]) / 2) : 0.6;
+      api.say('힘을 알맞게 모았다가 떼라');
+      await chargeTo(p2);
+      const s2 = D.shot;
+      await api.until(() => !s2?.res || s2.t >= s2.res.path.length, 5);
+      api.say(s2?.res?.hit ? '묶었다! 교대가 끝나기 전에 가마를 묶어라' : '빗나가도 줄은 세 번. 점선을 보고 고쳐라');
+      await api.wait(1.8);
+    }
+  },
+
   play(ctx) {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
@@ -96,7 +176,7 @@ export const ambush = {
       if (k === 'space') { charging = true; pow = 0; }
     });
     const keyUp = e => { if (e.code === 'Space' && charging && !shot && !ending) throwRope(); };
-    window.addEventListener('keyup', keyUp);
+    ctx.listen(window, 'keyup', keyUp);
     function throwRope() {
       charging = false;
       const p = Math.max(0.15, pow);
@@ -124,9 +204,15 @@ export const ambush = {
       get shot() { return shot; }, simulate, fire(a, p) { ang = a; pow = p; throwRope(); }, solvable, remake() { makeRound(); }
     });
 
+    // 처음 따라 하기
+    ctx.tip('↑ ↓ 로 던질 각도를 정하라', { at: () => [HAND[0] * S + 40, HAND[1] * S - 30], until: () => ang !== 45 || shots < 3 });
+    ctx.tip('Space 를 누르고 있다가 떼라', { at: [250, 618], until: () => shots < 3 || !!ending });
+    ctx.tip('바람을 보라. 줄이 옆으로 밀린다', { at: [660, 52], until: () => ghosts.length > 0 || !!ending, min: 1.5 });
+    ctx.tip('점선을 보고 고쳐 던져라', { at: null, until: () => shots < 2 || !!ending });
+
     return ctx.loop(dt => {
       t += dt; msgT -= dt;
-      if (ending) { ending.t -= dt; draw(); if (ending.t <= 0) { window.removeEventListener('keyup', keyUp); return ending.res; } return; }
+      if (ending) { ending.t -= dt; draw(); if (ending.t <= 0) return ending.res; return; }
       timeLeft -= dt;
       if (timeLeft <= 0) { ending = { t: 2.4, res: 'fail' }; ctx.sfx('alert'); say('가마꾼 교대가 끝났다. 행렬이 다시 움직인다…', 2.6); draw(); return; }
       if (!shot) {

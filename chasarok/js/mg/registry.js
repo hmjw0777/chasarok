@@ -57,6 +57,53 @@ export const registry = {
     grade: '여백의 숨은 글씨까지 읽으면 대성공 · 삼형제의 장을 찾으면 성공'
   }),
 
+  // 예시 영상: 길목으로 올라가 맞는 서가 앞에 서고, 귀졸이 깨면 Shift, 펼쳐서 문양 고르고, 여백을 비춘다
+  demo: {
+    flags: [],
+    max: 28,
+    async script(api) {
+      const D = api.D;
+      D.guard.t = 99;                                    // 귀졸은 보여 줄 때만 깨운다
+      const tg = D.shelves.find(s => s.target);
+      const tx = Math.min(tg.x + SW / 2, 268), ty = tg.y + 8;   // 맨 아래 오른쪽 서가는 귀졸 책상 때문에 왼쪽 끝에 선다
+      api.say('촛불이 닿는 서가만 표지가 보인다');
+      await api.wait(1.2);
+      if (D.me.y > ty) {                                  // 가운데 길목(x 160)을 따라 그 줄까지 올라간다
+        api.hold('up'); await api.until(() => D.me.y <= ty, 6); api.release('up');
+      }
+      api.say('아는 것: 과양 고을, 열여덟 해 전');
+      const dir = tx > D.me.x ? 'right' : 'left';
+      api.hold(dir); await api.until(() => Math.abs(D.me.x - tx) < 1.5, 6); api.release(dir);
+      api.say('‘과양 고을 · 15~20년 전’ — 이 서가다');
+      await api.wait(1.6);
+      D.guard.t = 0;
+      await api.until(() => D.guard.st === 'stir', 1);
+      api.say('귀졸이 “흠…” — Shift 로 촛불을 가린다');
+      api.hold('shift');
+      await api.until(() => D.guard.st === 'doze', 5);
+      api.release('shift');
+      D.guard.t = 99;
+      api.say('다시 잠들었다. 서가 앞에서 Space');
+      await api.wait(0.7);
+      await api.tap('space');
+      await api.until(() => D.mode === 'crest', 1);
+      api.say('은그릇 밑에서 본 문양과 같은 것을 고른다');
+      await api.wait(1.3);
+      const k = D.crestOrder.indexOf(0);                  // CRESTS[0] 이 버무왕 집안
+      if (k >= 3) { await api.tap('down'); await api.wait(0.35); }
+      for (let i = 0; i < k % 3; i++) { await api.tap('right'); await api.wait(0.35); }
+      await api.wait(0.4);
+      await api.tap('space');
+      api.say('찾았다! 삼형제의 장이다');
+      await api.until(() => D.mode === 'margin', 5);
+      api.say('여백에 촛불을 대면 숨은 글씨가 떠오른다');
+      await api.glide(1160, 70, 0.6);
+      for (let i = 0; i < 4 && D.book.rev < 0.85; i++) await api.glide(1160, i % 2 ? 70 : 610, 2.6);
+      await api.until(() => D.book.rev >= 0.85, 3);
+      api.say('아들 셋의 정체가 드러났다');
+    }
+  },
+
   play(ctx) {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
@@ -66,8 +113,9 @@ export const registry = {
     const lut = paletteLUT();
     const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
 
-    const knowYear = ctx.has({ clue: 'C13' }), vagueYear = !knowYear && ctx.has({ clue: 'C07' });
-    const knowMark = ctx.has({ clue: 'C04' });
+    // 예시 영상은 단서를 다 아는 셈 치고 보여 준다
+    const knowYear = ctx.demo || ctx.has({ clue: 'C13' }), vagueYear = !knowYear && ctx.has({ clue: 'C07' });
+    const knowMark = ctx.demo || ctx.has({ clue: 'C04' });
     const T = (80 + ctx.stat('wis') * 1.5) * (ctx.easy ? 1.3 : 1);   // 초 한 자루
     const checked = ctx.persist.checked ||= [];
     const order = ctx.persist.order ||= shuffle([...PLACES.keys()]);
@@ -99,6 +147,7 @@ export const registry = {
     function crestAt(x, y) { for (let k = 0; k < 6; k++) { const [cx, cy] = crestPos(k); if (x > cx - 2 && x < cx + 32 && y > cy - 2 && y < cy + 32) return k; } return -1; }
 
     function openShelf(s) {
+      opened = true;
       if (!checked.includes(s.pi)) checked.push(s.pi);
       if (!s.target) { burnt += 5; ctx.sfx('bad'); say(`${s.place} · ${s.years} — 여기가 아니다. (초가 더 탔다)`, 2); return; }
       ctx.sfx('brush'); mode = 'crest'; sel = 0;
@@ -132,6 +181,16 @@ export const registry = {
       me, shelves, T, crestOrder, get sel() { return sel; }, setSel(v) { sel = v; }, pickCrest, openShelf, setCand(x, y) { cand = [x, y]; }, setBurnt(v) { burnt = v; }
     });
 
+    // ---- 처음 따라 하기 말풍선 ----
+    // 걷기 · 펼치기 말풍선은 귀졸이 처음 깨면 비켜 주고(Shift 말풍선이 먼저), 아직 못 했으면 그 뒤에 다시 뜬다
+    let moved = false, opened = false, warned = false, marginTip = false;
+    const tipWalk = esc => ctx.tip('방향키로 걸어 서가를 비춰라', { at: () => [me.x * S, (me.y - 24) * S], until: () => moved || (esc && guard.st !== 'doze'), min: 0 });
+    const tipFacts = esc => ctx.tip('아는 것과 맞는 서가 앞에서 Space', { at: [230, 556], until: () => opened || mode !== 'walk' || (esc && guard.st !== 'doze'), min: 0 });
+    const tipGuard = () => ctx.tip('귀졸이 깬다! Shift 를 누르고 있어라', {
+      at: () => mode === 'walk' ? [1170, 520] : [640, 622], until: () => covered || guard.st === 'doze', min: 0.3
+    });
+    tipWalk(true); tipFacts(true);
+
     return ctx.loop(dt => {
       t += dt; msgT -= dt;
       if (ending) { ending.t -= dt; draw(); return ending.t <= 0 ? ending.res : undefined; }
@@ -141,7 +200,10 @@ export const registry = {
       // 귀졸: 졸다가 “흠…” 하고 고개를 든다
       guard.t -= dt;
       if (guard.t <= 0) {
-        if (guard.st === 'doze') { guard.st = 'stir'; guard.t = 1.4 * ctx.ease; ctx.sfx('heart'); }
+        if (guard.st === 'doze') {
+          guard.st = 'stir'; guard.t = 1.4 * ctx.ease; ctx.sfx('heart');
+          if (!warned) { warned = true; tipGuard(); if (!moved) tipWalk(false); if (!opened && mode === 'walk') tipFacts(false); }
+        }
         else if (guard.st === 'stir') { guard.st = 'look'; guard.t = 2.2; }
         else { guard.st = 'doze'; guard.t = 8 + Math.random() * 5; }
       }
@@ -157,12 +219,14 @@ export const registry = {
         let dx = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), dy = (k.has('down') ? 1 : 0) - (k.has('up') ? 1 : 0);
         if (dx && dy) { dx *= 0.707; dy *= 0.707; }
         if (dx) me.face = dx > 0 ? 'r' : 'l';
-        if (dx || dy) me.anim += dt * 7;
+        if (dx || dy) { me.anim += dt * 7; moved = true; }
         const nx = Math.max(6, Math.min(314, me.x + dx * sp * dt)); if (!blocked(nx, me.y)) me.x = nx;
         const ny = Math.max(24, Math.min(166, me.y + dy * sp * dt)); if (!blocked(me.x, ny)) me.y = ny;
       } else if (mode === 'entry') {
         book.t -= dt;
-        if (book.t <= 0) { mode = 'margin'; book = { rev: 0, cells: new Float32Array(6 * 14) }; cand = [200, 80]; say('과양생이 집안의 장… 아들 셋 자리가 비어 있다. 여백에 촛불을 대 보라.', 3.2); }
+        if (book.t <= 0) { mode = 'margin'; book = { rev: 0, cells: new Float32Array(6 * 14) }; cand = [200, 80]; say('과양생이 집안의 장… 아들 셋 자리가 비어 있다. 여백에 촛불을 대 보라.', 3.2);
+          if (!marginTip) { marginTip = true; ctx.tip('마우스로 촛불을 여백에 대라', { at: [1160, 340], until: () => book.rev > 0.15 }); }
+        }
       } else if (mode === 'margin') {
         const k = ctx.keys, sp = 70;
         cand[0] = Math.max(170, Math.min(306, cand[0] + ((k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0)) * sp * dt));

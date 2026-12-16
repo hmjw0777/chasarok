@@ -6,6 +6,10 @@ import { runScene, playLines } from './story.js';
 import { sfx } from './fx.js';
 import { GAMES } from './mg/index.js';
 
+// 예시 영상에서 가짜 포인터로 누를 때 setPointerCapture 가 오류를 내지 않게
+const _spc = Element.prototype.setPointerCapture;
+Element.prototype.setPointerCapture = function (id) { try { _spc.call(this, id); } catch { /* 가짜 포인터 */ } };
+
 export const GRADE_NAME = { great: '대성공', good: '성공', fail: '실패' };
 const RANK = { fail: 0, good: 1, great: 2 };
 
@@ -64,8 +68,14 @@ function introCard(id, scene, game, panel) {
   const m = meta();
   const cleared = (RANK[m.mg?.[id]] ?? -1) >= RANK.good;
   return new Promise(resolve => {
+    const hasDemo = !!game.demo;
     panel.innerHTML = `
-      <div class="mg-card sheet">
+      <div class="mg-card sheet${hasDemo ? ' wide' : ''}">
+        ${hasDemo ? `<div class="mg-demo-col">
+          <div class="mg-demo"><div class="mg-demo-stage"></div><div class="mg-demo-key" hidden></div><div class="mg-demo-tag">예시 · 저절로 움직인다</div></div>
+          <div class="mg-demo-cap"></div>
+        </div>` : ''}
+        <div class="mg-card-text">
         <h2>${esc(scene.title || info.title)}</h2>
         <p class="mg-desc">${esc(info.desc || '')}</p>
         <ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
@@ -76,12 +86,14 @@ function introCard(id, scene, game, panel) {
           <button class="btn btn-red" type="button" data-a="play">시작 (Space)</button>
           <button class="btn" type="button" data-a="skip">${cleared ? '건너뛰기 (지난 회차에 성공함)' : '건너뛰기 (성공으로 처리, 대성공 보상 없음)'}</button>
         </div>
+        </div>
       </div>`;
     show(panel);
+    const demo = hasDemo ? runDemo(game, scene, panel.querySelector('.mg-demo')) : null;
     const cb = panel.querySelector('.mg-easy input');
     cb.onchange = () => { const mm = meta(); mm.mgEasy = cb.checked; saveMeta(mm); };
-    const done = v => { window.removeEventListener('keydown', onKey); resolve(v); };
-    const onKey = e => { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); done('play'); } };
+    const done = v => { window.removeEventListener('keydown', onKey); demo?.stop(); resolve(v); };
+    const onKey = e => { if (e.isTrusted === false) return; if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); done('play'); } };
     window.addEventListener('keydown', onKey);
     panel.querySelectorAll('.mg-btns button').forEach(b => (b.onclick = () => done(b.dataset.a)));
   });
@@ -112,6 +124,139 @@ const KEYMAP = {
   Space: 'space', ShiftLeft: 'shift', ShiftRight: 'shift', KeyJ: 'j', Enter: 'enter'
 };
 
+// 게임 하나 돌릴 ctx (본 게임과 예시 영상이 같이 쓴다)
+function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
+  const tips = [];
+  let tipEl = null;
+  let frameNow = -1;
+  const ctx = {
+    root, scene, persist, retried, easy, demo: !!demo,
+    p: scene.params || {},
+    ease: easy ? 1.5 : 1,                 // 판정 폭·여유 시간에 곱한다
+    stat: s => state.stats[s] || 0,
+    has: demo ? cond => (cond && cond.flag ? flags.includes(cond.flag) : test(cond)) : cond => test(cond),
+    give: demo ? () => {} : eff => { toastAll(apply(eff)); renderTop(); save(); },
+    sfx: demo ? () => {} : sfx,
+    keys: new Set(),                      // 지금 눌려 있는 키 (left/right/up/down/space/shift/j)
+    paused: false, dead: false, elapsed: 0,
+    handlers: [], cleanups: [],
+    // 자동 시험용: window.__mgDebugOn 이 켜져 있을 때만 게임 속 상태를 밖에서 볼 수 있게 한다 (예시 영상은 늘 받는다)
+    expose(obj) { if (demo) ctx.debug = obj; else if (window.__mgDebugOn) window.__mgDebug = obj; },
+    onKey(fn) { this.handlers.push(fn); },
+    // window 등에 붙이는 리스너: 게임이 끝나면(또는 예시 영상을 멈추면) 저절로 뗀다
+    listen(target, type, fn) { target.addEventListener(type, fn); this.cleanups.push(() => target.removeEventListener(type, fn)); },
+    // 처음 따라 하기: 화면의 한 곳을 가리키는 말풍선. until() 이 참이 되면 다음 것으로 넘어간다. 다시 할 때 · 예시 영상에서는 띄우지 않는다
+    tip(text, { at = null, until = () => false, min = 0.8 } = {}) {
+      if (demo || retried) return;
+      tips.push({ text, at, until, min, t: 0 });
+    },
+    // 프레임 반복: fn(dt) 이 undefined 가 아닌 값을 돌려주면 끝
+    loop(fn) {
+      return new Promise(res => {
+        let last = performance.now();
+        const tick = now => {
+          if (ctx.dead || (sid != null && sid !== session.id)) return res(undefined);
+          const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // 첫 프레임 시각이 시작 시각보다 이를 수 있어 음수를 막는다
+          last = now;
+          if (!ctx.paused) {
+            // 여러 loop 가 함께 돌아도(예시 영상의 기다림 등) 한 프레임에 한 번만 센다
+            const first = now !== frameNow; frameNow = now;
+            if (first) ctx.elapsed += dt;
+            const r = fn(dt);
+            if (first) tipTick(dt);
+            if (r !== undefined) { clearTip(); return res(r); }
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    wait(ms) { // 멈춘 동안은 흐르지 않는 기다림
+      return this.loop((() => { let t = 0; return dt => ((t += dt * 1000) >= ms ? true : undefined); })());
+    }
+  };
+  function clearTip() { tipEl?.remove(); tipEl = null; }
+  function tipTick(dt) {
+    const tp = tips[0];
+    if (!tp) return;
+    tp.t += dt;
+    let ok = false;
+    try { ok = tp.t >= tp.min && tp.until(); } catch { ok = true; }
+    if (ok) { tips.shift(); clearTip(); return; }
+    if (!tipEl) { tipEl = el('div', 'mg-tip', `<div class="mg-tip-box">${esc(tp.text)}</div><div class="mg-tip-arrow"></div>`); root.appendChild(tipEl); }
+    const at = typeof tp.at === 'function' ? tp.at() : tp.at;
+    if (at) {
+      const below = at[1] < 170;          // 위쪽 가까이를 가리키면 말풍선을 아래에 둔다
+      tipEl.classList.toggle('below', below); tipEl.classList.remove('free');
+      tipEl.style.left = (Math.max(150, Math.min(1130, at[0])) / 1280 * 100) + '%';
+      tipEl.style.top = (at[1] / 674 * 100) + '%';
+      tipEl.querySelector('.mg-tip-arrow').style.left = `calc(50% + ${at[0] - Math.max(150, Math.min(1130, at[0]))}px)`;
+    } else { tipEl.classList.add('free'); tipEl.style.left = '50%'; tipEl.style.top = '20%'; }
+  }
+  ctx.dispose = () => { ctx.dead = true; clearTip(); ctx.cleanups.splice(0).forEach(f => f()); };
+  return ctx;
+}
+
+// ---------- 예시 영상: 진짜 게임을 작게 띄우고, 게임마다 적어 둔 손놀림대로 저절로 둔다 ----------
+// game.demo = { flags: [...], max: 초, script: async (api) => { ... } }
+// api.D (게임 속 상태) · api.wait(초) · api.until(fn, 초) · api.move(x, y) · api.glide(x, y, 초) · api.down() · api.up() · api.click(x, y)
+// api.hold(key) · api.release(key) · api.tap(key, 초) · api.say(글) — 좌표는 화면 1280 × 674 기준
+function runDemo(game, scene, box) {
+  const stage = box.querySelector('.mg-demo-stage'), keyEl = box.querySelector('.mg-demo-key');
+  const cap = box.parentElement.querySelector('.mg-demo-cap');
+  const KEYNAME = { space: 'Space', up: '↑', down: '↓', left: '←', right: '→', shift: 'Shift', enter: 'Enter' };
+  const CODE = { space: 'Space', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', shift: 'ShiftLeft', enter: 'Enter' };
+  let stopped = false, ctx = null, run = 0;
+  const STOP = {};
+  async function once() {
+    const my = ++run;
+    stage.innerHTML = '';
+    const root = el('div', 'mg-root mg-' + scene.game);
+    stage.appendChild(root);
+    ctx = makeCtx({ root, scene, persist: {}, retried: false, easy: false, sid: null, demo: true, flags: game.demo.flags || [] });
+    if (window.__mgDebugOn) window.__demoCtx = ctx;
+    const c = ctx;
+    const alive = () => { if (stopped || c.dead || my !== run) throw STOP; };
+    let px = 640, py = 400;
+    const cv = () => root.querySelector('canvas');
+    const fire = (type, x, y) => {
+      const canvas = cv(); if (!canvas) return;
+      const r = canvas.getBoundingClientRect();
+      const ev = new PointerEvent(type, { clientX: r.left + x / 1280 * r.width, clientY: r.top + y / 674 * r.height, pointerId: 1, bubbles: true, button: 0, buttons: type === 'pointerup' ? 0 : 1 });
+      (type === 'pointerup' ? window : canvas).dispatchEvent(ev);
+      if (type === 'pointerup') canvas.dispatchEvent(new PointerEvent('pointerup', ev));
+    };
+    const held = new Set();
+    const showKeys = () => { keyEl.hidden = !held.size; keyEl.innerHTML = [...held].map(k => `<kbd>${KEYNAME[k] || k}</kbd>`).join(' '); };
+    const api = {
+      get D() { return c.debug; },
+      wait: s => c.loop((() => { let t = 0; return dt => { return (t += dt) >= s ? true : undefined; }; })()).then(() => alive()),
+      async until(fn, s = 8) { let t = 0; await c.loop(dt => { t += dt; let ok = false; try { ok = fn(); } catch { ok = false; } return ok || t >= s ? true : undefined; }); alive(); },
+      move(x, y) { px = x; py = y; fire('pointermove', x, y); },
+      async glide(x, y, s = 0.6) {
+        const x0 = px, y0 = py; let t = 0;
+        await c.loop(dt => { t = Math.min(s, t + dt); const k = t / s, e = k * k * (3 - 2 * k); api.move(x0 + (x - x0) * e, y0 + (y - y0) * e); return t >= s ? true : undefined; });
+        alive();
+      },
+      down() { fire('pointerdown', px, py); },
+      up() { fire('pointerup', px, py); },
+      async click(x, y) { if (x != null) await api.glide(x, y, 0.5); api.down(); await api.wait(0.12); api.up(); },
+      hold(k) { if (!c.keys.has(k)) { c.keys.add(k); c.handlers.forEach(h => h(k, {})); } held.add(k); showKeys(); },
+      release(k) { c.keys.delete(k); held.delete(k); showKeys(); window.dispatchEvent(new KeyboardEvent('keyup', { code: CODE[k] || k })); },
+      async tap(k, s = 0.15) { api.hold(k); await api.wait(s); api.release(k); },
+      say(text) { cap.innerHTML = `<span>▶</span> ${esc(text)}`; cap.classList.remove('cap-pop'); void cap.offsetWidth; cap.classList.add('cap-pop'); }
+    };
+    const played = Promise.resolve(game.play(c)).catch(() => {});
+    const scripted = (async () => { await api.until(() => c.debug, 3); await game.demo.script(api); })().catch(e => { if (e !== STOP) console.warn('예시 영상', e); });
+    const limit = api.wait(game.demo.max || 18).catch(() => {});
+    await Promise.race([played, limit, scripted.then(() => api.wait(2.2)).catch(() => {})]);
+    held.clear(); showKeys();
+    c.dispose();
+  }
+  (async () => { while (!stopped) { await once(); if (!stopped) await new Promise(r => setTimeout(r, 500)); } })();
+  return { stop() { stopped = true; ctx?.dispose(); stage.innerHTML = ''; } };
+}
+
 function playOnce(game, scene, panel, persist, retried) {
   const sid = session.id;
   panel.innerHTML = '';
@@ -123,42 +268,7 @@ function playOnce(game, scene, panel, persist, retried) {
   show(panel);
 
   const easy = !!meta().mgEasy;
-  const ctx = {
-    root, scene, persist, retried, easy,
-    p: scene.params || {},
-    ease: easy ? 1.5 : 1,                 // 판정 폭·여유 시간에 곱한다
-    stat: s => state.stats[s] || 0,
-    has: cond => test(cond),
-    give: eff => { toastAll(apply(eff)); renderTop(); save(); },
-    sfx,
-    keys: new Set(),                      // 지금 눌려 있는 키 (left/right/up/down/space/shift/j)
-    paused: false, dead: false, elapsed: 0,
-    handlers: [],
-    // 자동 시험용: window.__mgDebugOn 이 켜져 있을 때만 게임 속 상태를 밖에서 볼 수 있게 한다
-    expose(obj) { if (window.__mgDebugOn) window.__mgDebug = obj; },
-    onKey(fn) { this.handlers.push(fn); },
-    // 프레임 반복: fn(dt) 이 undefined 가 아닌 값을 돌려주면 끝
-    loop(fn) {
-      return new Promise(res => {
-        let last = performance.now();
-        const tick = now => {
-          if (ctx.dead || sid !== session.id) return res(undefined);
-          const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // 첫 프레임 시각이 시작 시각보다 이를 수 있어 음수를 막는다
-          last = now;
-          if (!ctx.paused) {
-            ctx.elapsed += dt;
-            const r = fn(dt);
-            if (r !== undefined) return res(r);
-          }
-          requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-    },
-    wait(ms) { // 멈춘 동안은 흐르지 않는 기다림
-      return this.loop((() => { let t = 0; return dt => ((t += dt * 1000) >= ms ? true : undefined); })());
-    }
-  };
+  const ctx = makeCtx({ root, scene, persist, retried, easy, sid, demo: false });
   const down = e => {
     if (e.key === 'Escape') { ctx.paused = !ctx.paused; pauseBox.hidden = !ctx.paused; return; }
     const k = KEYMAP[e.code] || (e.key >= '1' && e.key <= '9' ? e.key : null);
@@ -174,7 +284,7 @@ function playOnce(game, scene, panel, persist, retried) {
   window.addEventListener('blur', blur);
 
   return Promise.resolve(game.play(ctx)).then(res => {
-    ctx.dead = true;
+    ctx.dispose();
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', blur);

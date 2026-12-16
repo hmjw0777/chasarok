@@ -433,6 +433,31 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-grade { font-size: 15px; color: var(--red); margin: 0 0 10px; }
 .mg-easy { display: block; font-size: 15px; margin-bottom: 14px; color: var(--ink-soft); }
 .mg-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+/* 안내 카드: 왼쪽에 예시 영상, 오른쪽에 글 */
+.mg-card.wide { width: 1200px; display: grid; grid-template-columns: 600px 1fr; gap: 26px; align-items: start; padding: 22px 26px; }
+.mg-card.wide h2 { font-size: 38px; margin-bottom: 6px; }
+.mg-card.wide .mg-desc { font-size: 17px; }
+.mg-card.wide .mg-how { font-size: 15.5px; line-height: 1.55; }
+.mg-card.wide .mg-btns { justify-content: flex-start; }
+.mg-demo { position: relative; width: 600px; height: 316px; overflow: hidden; border: 3px solid var(--ink); border-radius: 4px; background: #07060a; pointer-events: none; }
+.mg-demo-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 674px; transform: scale(0.46875); transform-origin: 0 0; }
+.mg-demo-stage .mg-esc { display: none; }
+.mg-demo-tag { position: absolute; left: 8px; top: 6px; z-index: 9; font-size: 12px; color: #ece4d0; background: rgba(107,31,36,.85); padding: 2px 8px; border-radius: 3px; }
+.mg-demo-key { position: absolute; right: 10px; top: 8px; z-index: 9; }
+.mg-demo-key kbd { display: inline-block; padding: 3px 10px; border: 2px solid #f0b358; border-bottom-width: 4px; border-radius: 4px; background: #2a2016; color: #f0b358; font-family: inherit; font-weight: 700; font-size: 16px; }
+.mg-demo-cap { margin-top: 10px; min-height: 52px; font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.mg-demo-cap span { color: var(--red); }
+.mg-demo-cap.cap-pop { animation: capPop .35s ease-out; }
+@keyframes capPop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* 처음 따라 하기: 화면의 한 곳을 가리키는 말풍선 */
+.mg-tip { position: absolute; z-index: 7; transform: translate(-50%, calc(-100% - 22px)); pointer-events: none; }
+.mg-tip.below { transform: translate(-50%, 22px); }
+.mg-tip.free { transform: translate(-50%, 0); }
+.mg-tip-box { background: #ece4d0; color: #1c1a28; border: 3px solid #b23a26; border-radius: 6px; padding: 8px 16px; font-size: 20px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.mg-tip-arrow { position: absolute; left: 50%; bottom: -16px; width: 0; height: 0; margin-left: -10px; border: 10px solid transparent; border-top: 12px solid #b23a26; animation: tipBob .7s ease-in-out infinite alternate; }
+.mg-tip.below .mg-tip-arrow { bottom: auto; top: -22px; border-top-color: transparent; border-bottom: 12px solid #b23a26; }
+.mg-tip.free .mg-tip-arrow { display: none; }
+@keyframes tipBob { from { translate: 0 0; } to { translate: 0 5px; } }
 .mg-result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 460px; text-align: center; z-index: 6; }
 .mg-grade-big { font-family: var(--font-brush); font-size: 84px; line-height: 1; margin-bottom: 8px; }
 .mg-grade-big.great { color: var(--gold); } .mg-grade-big.good { color: var(--indigo); } .mg-grade-big.fail { color: var(--red); }

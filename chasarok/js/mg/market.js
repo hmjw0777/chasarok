@@ -117,6 +117,51 @@ export const market = {
     grade: '말을 두 번 이상 엿듣고 한 번에 짚으면 대성공 · 끝까지 놓치지 않고 짚으면 성공'
   }),
 
+  // 예시 영상: 눈으로 쫓기 → 엿듣기 → 천막 뒤 → (마지막 구간으로 건너뛰어) 바람 · 짚기
+  demo: {
+    flags: [],
+    max: 28,
+    async script(api) {
+      const D = api.D;
+      let gx = 560, gy = 420;
+      const aim = (x, y, k) => { gx += (x - gx) * k; gy += (y - gy) * k; api.move(gx, gy); };
+      const onHer = (k = 0.3) => aim(D.ok.x * S, (D.ok.y - 10) * S, k);
+      const follow = (cond, s) => api.until(() => { onHer(); return cond(); }, s);
+      // 앞길은 줄이고 걸음은 조금 빠르게 (영상 길이 때문)
+      Object.assign(D.ok, { x: 70, y: 50, sp: 28 }); D.ok.path.splice(0, 2);
+      api.move(gx, gy);
+      api.say('마우스가 강림의 눈이다. 옥단 위에 올려 두라');
+      await api.until(() => { onHer(0.08); return false; }, 1.8);
+      api.say('눈을 떼면 오른쪽 위 ‘놓침’이 차오른다');
+      await follow(() => D.talk, 6);
+      api.say('장사꾼과 말할 때 계속 보고 있으면 말이 들린다');
+      await follow(() => D.talk && D.talk.rev >= LINES[D.talk.i].length, 5);
+      if (D.talk) D.talk.t = Math.min(D.talk.t, 1);
+      await follow(() => !D.talk, 2);
+      api.say('다 들으면 왼쪽 위 ‘엿들은 말’ 칸이 찬다');
+      await follow(() => D.hidden(), 6);
+      api.say('천막 뒤로 숨었다 — 나올 자리를 지켜보라');
+      const ex = D.ok.path[0] || [112, 77];
+      await api.glide((ex[0] + 8) * S, (ex[1] - 10) * S, 0.6); gx = (ex[0] + 8) * S; gy = (ex[1] - 10) * S;
+      await api.until(() => !D.hidden(), 5);
+      api.say('나왔다. 다시 눈을 올려 두라');
+      await follow(() => false, 1.2);
+      // 마지막 구간으로 건너뛴다
+      D.skipTo(2);
+      api.say('밤이 되면 닮은 차림의 여인들이 섞인다');
+      await follow(() => false, 2);
+      D.ok.path = [['wind']];
+      api.say('마지막엔 바람에 등롱이 꺼진다');
+      await api.until(() => D.pickSt?.open, 5);
+      api.say('갈옷 · 붉은 댕기 · 물허벅 — 진짜 옥단을 클릭하라');
+      await api.wait(0.9);
+      await api.click(D.ok.x * S, (D.ok.y - 14) * S);
+      if (D.pickSt?.open) { await api.wait(0.6); await api.click(D.ok.x * S, (D.ok.y - 15) * S); }
+      api.say('찾았다! 두 번 엿듣고 한 번에 짚으면 대성공');
+      await api.wait(2.5);
+    }
+  },
+
   play(ctx) {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
@@ -133,7 +178,7 @@ export const market = {
     const heard = ctx.persist.heard ||= [false, false, false];
     let pi = ctx.persist.phase || 0, P;
     let ok, people, merchants, lamps, loss, t, msg = '', msgT = 0, talk = null, wind = null, pickSt = null, ending = null;
-    let gaze = null, hintHide = false, heartT = 0, lampOn = 0, amb = 1;
+    let gaze = null, hintHide = false, heartT = 0, lampOn = 0, amb = 1, onT = 0, tipTalk = false, tipPick = false;
     const say = (s, d = 2.2) => { msg = s; msgT = d; };
 
     // ---- 무대 (가게 · 등롱 · 장사꾼) ----
@@ -208,6 +253,8 @@ export const market = {
     }
     loss = 0;
     startPhase(pi);
+    // 처음 따라 하기: 첫 말풍선은 바로, 나머지는 그 일이 처음 벌어질 때 띄운다
+    ctx.tip('옥단이다 — 마우스를 올려 두라', { at: () => [Math.max(40, ok.x) * S, (ok.y - 22) * S], until: () => onT > 1 });
 
     // ---- 옥단이 걷는 길 ----
     function stepOkdan(dt) {
@@ -215,7 +262,8 @@ export const market = {
       if (!head) return 'done';
       if (head[0] === 'talk') {
         if (!talk) { talk = { i: head[1], t: 5.5 * (ctx.easy ? 1.2 : 1), rev: heard[head[1]] ? LINES[head[1]].length : 0, mx: head[2], my: head[3] }; ok.face = head[2] >= ok.x ? 'r' : 'l';
-          if (pi === 0) say('옥단이 장사꾼과 말을 나눈다. 계속 보고 있으면 들린다.', 2.4); }
+          if (pi === 0) say('옥단이 장사꾼과 말을 나눈다. 계속 보고 있으면 들린다.', 2.4);
+          if (!tipTalk) { tipTalk = true; ctx.tip('눈을 떼지 말라 — 말이 들린다', { at: () => [ok.x * S, (ok.y - 22) * S], until: () => !talk || talk.rev >= LINES[talk.i].length, min: 0 }); } }
         talk.t -= dt;
         if (talk.t <= 0) {
           if (talk.rev >= LINES[talk.i].length && !heard[talk.i]) { heard[talk.i] = true; ctx.sfx('chime'); }
@@ -310,7 +358,8 @@ export const market = {
         wind.t += dt;
         amb = wind.t < 0.6 ? 0.38 - wind.t * 0.5 : wind.t < 3.4 ? 0.06 : 0.44;
         if (wind.t > 0.6 && !wind.shuf) { wind.shuf = true; shuffleInDark(); }
-        if (wind.t >= 3.4) { pickSt = { open: true, t: 7 * ctx.ease, tries: 0 }; ctx.sfx('alert'); say('등롱이 다시 켜졌다. 옥단은 누구인가? 클릭해 짚어라!', 7); }
+        if (wind.t >= 3.4) { pickSt = { open: true, t: 7 * ctx.ease, tries: 0 }; ctx.sfx('alert'); say('등롱이 다시 켜졌다. 옥단은 누구인가? 클릭해 짚어라!', 7);
+          if (!tipPick) { tipPick = true; ctx.tip('이 차림을 찾아 클릭하라', { at: [185, 562], until: () => !pickSt?.open, min: 0 }); } }
         draw(); return;
       }
 
@@ -320,7 +369,9 @@ export const market = {
 
       // 놓침: 보이면 눈이 닿아야, 가려지면 나올 자리 근처만 보고 있어도 된다
       const hid = hiddenAt(ok.x, ok.y);
-      if (hid && !hintHide && pi === 0) { hintHide = true; say('천막 뒤로 들어갔다. 어디서 나올지 지켜보라.', 2.4); }
+      if (hid && !hintHide && pi === 0) { hintHide = true; say('천막 뒤로 들어갔다. 어디서 나올지 지켜보라.', 2.4);
+        ctx.tip('여기로 나온다 — 지켜보라', { at: () => { const n = ok.path?.[0]; return n && typeof n[0] === 'number' ? [n[0] * S, (n[1] - 12) * S] : [ok.x * S, (ok.y - 12) * S]; }, until: () => !hiddenAt(ok.x, ok.y), min: 0 }); }
+      if (gazeOn(ok)) onT += dt;
       const on = gazeOn(ok), near = gaze && Math.hypot(gaze[0] - ok.x, gaze[1] - ok.y + 10) < R * 2.6;
       let gain = on && !hid ? -32 : hid ? (near ? 4 : 24) : 26;   // 눈을 떼면 약 4초 만에 놓친다
       if (pi === 0 && t < 3) gain = Math.min(gain, 0);

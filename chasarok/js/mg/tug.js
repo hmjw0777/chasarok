@@ -29,6 +29,60 @@ export const tug = {
     grade: '한 번도 빨간 칸까지 당기지 않고 끌어오면 대성공 · 끌어오면 성공'
   }),
 
+  demo: {
+    flags: [],
+    max: 28,
+    async script(api) {
+      const D = api.D;
+      let on = false;
+      const press = v => { if (v === on) return; on = v; v ? api.hold('space') : api.release('space'); };
+      const step = () => api.wait(1 / 30);
+      api.say('바늘이 금빛 칸에 있어야 염라가 끌려온다');
+      await api.until(() => D.start <= 1, 4);
+      api.say('Space 를 누르고 있으면 줄을 감는다');
+      await api.until(() => D.start <= 0, 2);
+      D.setMove('none', 'rest', 4.2);   // 예시: 첫 몸짓을 조금 늦춰 빨간 칸 보기를 다 보여 준다
+
+      // 욕심을 내면: 오래 감으면 빨간 칸
+      press(true);
+      await api.until(() => D.T >= 91, 3);
+      api.say('너무 오래 감으면 빨간 칸 — 올이 터진다');
+      await api.wait(0.25);
+      press(false);
+      await api.until(() => D.T <= 62, 3);
+      api.say('떼면 풀어 준다. 누르고 떼며 금빛에 두라');
+
+      // 좋은 손: 몸짓을 미리 보고 손을 쓴다
+      const CAP = { heave: '뒤로 젖힌다 — 놓아 준다', breathe: '숨을 고른다 — 감아 준다', twist: '몸을 비튼다 — 짧게 끊어 누른다' };
+      let seen = null, quiet = 0, lastCap = 0, tellT = 0, filler = 0, prev = performance.now();
+      for (;;) {
+        const now = performance.now(), dt = Math.min(0.1, (now - prev) / 1000); prev = now;
+        const [g0, g1] = D.gold, mid = (g0 + g1) / 2;
+        const m = D.phase === 'rest' ? 'none' : D.move;
+        let target = mid;
+        if (m === 'heave') target = D.phase === 'tell' ? g0 + 4 : mid - 3;     // 젖히기 전에 미리 늦춰 둔다
+        if (m === 'breathe') target = D.phase === 'tell' ? g1 - 4 : mid + 3;   // 숨 고르기 전에 미리 감아 둔다
+        if (m === 'twist' && D.phase === 'act') {
+          // 비틀기: 길게 누르지 않고 짧게 끊어 누른다
+          if (D.T < mid) { press(true); await api.wait(0.1); press(false); await api.wait(0.05); } else { press(false); await step(); }
+          continue;
+        }
+        if (D.T < target - 3) press(true); else if (D.T > target + 3) press(false);
+        // 자막: 예고가 보이면 바로 알려 준다
+        lastCap += dt;
+        tellT = D.phase === 'tell' ? tellT + dt : 0;   // 예고가 잠깐 바뀌는 순간(마지막 몸부림)에 자막이 깜빡이지 않게
+        if (D.phase === 'tell' && tellT > 0.15 && seen !== D.move) { seen = D.move; api.say(CAP[D.move]); lastCap = 0; quiet = 0; }
+        // 몸짓 사이 쉬는 동안: 바늘을 금빛에 두는 까닭을 번갈아 일러 준다
+        if (D.phase === 'rest') {
+          seen = null; quiet += dt;
+          if (quiet > 0.8 && lastCap > 2.5) { api.say(['금빛에 있는 동안 한 걸음씩 끌려온다', '쉴 때도 줄은 흔들린다. 늘 맞춰 눌러라'][filler++ % 2]); lastCap = -99; }
+        }
+        if (D.ending) { press(false); api.say('염라대왕을 끌어왔다!'); return; }
+        await step();
+      }
+    }
+  },
+
   play(ctx) {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
@@ -67,21 +121,31 @@ export const tug = {
     // 마우스 · 터치로도 누르고 있기
     const cv = g.canvas;
     const down = () => { holdPtr = true; }, up = () => { holdPtr = false; };
-    cv.addEventListener('pointerdown', down); window.addEventListener('pointerup', up);
-    const cleanup = () => { cv.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); };
+    ctx.listen(cv, 'pointerdown', down); ctx.listen(window, 'pointerup', up);
 
     ctx.expose({
       get T() { return T; }, get dist() { return dist; }, get slip() { return slip; }, get fray() { return fray; },
       get move() { return move; }, get phase() { return phase; }, get greedy() { return greedy; }, get iwonLeft() { return iwonLeft; },
+      get gold() { return GOLD; }, get start() { return start; }, get stage() { return stage; }, get ending() { return ending; },
       set T(v) { T = v; }, set dist(v) { dist = v; }, set fray(v) { fray = v; }, set slip(v) { slip = v; },
       setMove(m, p = 'act', d = 2) { move = m; phase = p; phT = d; }
     });
 
     const holding = () => ctx.keys.has('space') || holdPtr;
 
+    // 처음 따라 하기 (바늘 · 금빛 칸 · 염라의 몸)
+    let heldAcc = 0, goldAcc = 0, bodyTipShown = false, bodyTell = false;
+    const gaugeAt = v => 240 + 800 * v / 100;
+    ctx.tip('Space 를 누르고 있으면 줄을 감는다', { at: () => [gaugeAt(T), 584], until: () => heldAcc >= 0.5 });
+    ctx.tip('바늘을 금빛 칸에 붙들어 두라', { at: () => [gaugeAt((GOLD[0] + GOLD[1]) / 2), 584], until: () => goldAcc >= 1.2 });
+    ctx.tip('염라의 몸을 보라. 몸짓을 먼저 보인다', {
+      at: () => { bodyTipShown = true; return [(118 + dist * 1.5) * 4, (ROAD - 58) * 4]; },
+      until: () => bodyTell && phase !== 'tell', min: 1.5
+    });
+
     return ctx.loop(dt => {
       t += dt; msgT -= dt; lineT -= dt; iwonT -= dt;
-      if (ending) { ending.t -= dt; draw(); if (ending.t <= 0) { cleanup(); return ending.res; } return; }
+      if (ending) { ending.t -= dt; draw(); if (ending.t <= 0) return ending.res; return; }
       if (start > 0) { start -= dt; if (start <= 0) { say('줄을 지켜라!', 1.2); ctx.sfx('drum'); } draw(); return; }
 
       // 단계와 대사: 단계가 오를수록 금빛 칸이 좁아지고 몸짓이 빨라진다
@@ -130,6 +194,9 @@ export const tug = {
 
       // 판정
       const inGold = T >= GOLD[0] && T <= GOLD[1];
+      if (holding()) heldAcc += dt;
+      if (heldAcc >= 0.5 && inGold) goldAcc += dt;
+      if (bodyTipShown && phase === 'tell') bodyTell = true;
       if (inGold) dist -= 4.2 * pullK * (phase === 'act' && move === 'breathe' ? 2 : 1) * dt;
       if (T < GOLD[0]) { slip += (T < GOLD[0] - 10 ? 34 : 14) * dt; dist = Math.min(100, dist + 3 * dt); }   // 처지면 뒷걸음질
       else slip = Math.max(0, slip - 15 * dt);

@@ -44,6 +44,47 @@ export const house = {
     grade: '핵심 단서 3가지: 모두 찾으면 대성공 · 2가지 성공'
   }),
 
+  // 예시 영상: 엎드린 틈에 은그릇 → 보고 있을 땐 멈춤 → 소매 지켜보기 → 다시 엎드리면 문지방
+  demo: {
+    flags: [],
+    max: 28,
+    async script(api) {
+      const D = () => api.D, has = id => D().found.includes(id);
+      // 누른 채 좌우로 끌기 (done() 이 참이 되면 손을 뗀다)
+      const rub = async (x, y, dx, sec, done) => {
+        api.down();
+        for (let i = 0, d = 1; i < 30 && !done(); i++, d = -d) await api.glide(x + dx * d, y, sec);
+        api.up();
+      };
+      api.say('마우스가 강림의 손이다 — 처가 엎드려 곡한다');
+      await api.glide(412, 540, 0.8);
+      api.say('엎드려 곡할 때 — 은그릇을 눌러 끌어 기울인다');
+      await rub(412, 540, 56, 0.28, () => has('bowl') || D().wife !== 'bow');
+      if (has('bowl')) api.say('그릇 밑바닥에 문양이 한 점씩 드러났다');
+      await api.glide(800, 420, 0.7);
+      await api.until(() => D().wife === 'watch', 6);
+      api.say('처가 이쪽을 본다 — 손을 떼고 기다린다');
+      await api.until(() => D().glance || D().wipe > 0, 4);
+      if (D().glance && !(D().wipe > 0)) {
+        api.say('처가 힐끔 보는 곳에 무언가 숨겼다');
+        await api.until(() => D().wipe > 0, 5);
+      }
+      api.say('소매로 눈가를 훔칠 때 — 처 위에 손을 올린다');
+      await api.glide(640, 470, 0.3);
+      await api.until(() => has('sleeve'), 3);
+      if (has('sleeve')) api.say('눈물을 훔친 소매가 보송하다 — 거짓 곡이다');
+      await api.glide(1100, 440, 0.8);
+      await api.until(() => D().wife === 'sob', 8);
+      api.say('어깨를 들썩이면 곧 엎드린다 — 그때를 노린다');
+      await api.until(() => D().wife === 'bow', 3);
+      await api.glide(1200, 520, 0.3);
+      api.say('문지방 진흙은 좌우로 문질러 긁어낸다');
+      await rub(1200, 520, 60, 0.18, () => has('door') || D().wife !== 'bow');
+      if (has('door')) api.say('진흙 속에 연못 물풀 — 핵심 단서 셋을 찾았다');
+      await api.wait(3);
+    }
+  },
+
   play(ctx) {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
@@ -124,6 +165,12 @@ export const house = {
       get time() { return time; }, found, SPOTS, center,
       setHand(x, y) { hand = [x, y]; over = spotAt(x, y); }, grab(id) { const s = SPOTS.find(x => x.id === id); hold = { s, moved: 0 }; }, move(d) { if (hold) hold.moved += d; }, release
     });
+
+    // 처음 따라 하기
+    ctx.tip('처가 엎드릴 때 그릇을 눌러 끌어라', { at: [412, 512], until: () => !!hold || found.length > 0 });
+    ctx.tip('처가 이쪽을 볼 땐 손을 떼고 기다려라', { at: [WX * S, (FY - 66) * S], until: () => wife === 'sob' || (wife === 'watch' && wipe > 0) || found.includes('sleeve') });
+    ctx.tip('눈물을 훔칠 때 처 위에 손을 올려라', { at: [WX * S, (FY - 40) * S], until: () => watched > 0 || found.includes('sleeve') });
+    ctx.tip('문지방 진흙은 좌우로 문질러라', { at: [1200, 496], until: () => (prog.door || 0) > 0 || found.includes('door') });
 
     return ctx.loop(dt => {
       t += dt; msgT -= dt;
