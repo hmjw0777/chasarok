@@ -198,7 +198,7 @@ async function doAction(b, cmd, arg) {
     // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
     if (arg === 'rope') { sfx('whoosh'); await bfx.rope(meAt(), picAt(b, tgt)); }
     else if (arg === 'shout') await bfx.shout(meAt());
-    else if (arg === 'fire') { sfx('whoosh'); await bfx.fire(meAt(), picAt(b, tgt)); }
+    else if (arg === 'fire') { sfx('whoosh'); await Promise.all((ef.all ? alive(b) : [tgt]).map(e => bfx.fire(meAt(), picAt(b, e)))); }
     else if (arg === 'redseal') { sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
       if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
@@ -209,8 +209,12 @@ async function doAction(b, cmd, arg) {
       log(b, '사령의 일갈! 적들이 움츠러든다. (적 공격력 감소)');
       sfx('clang'); b.shakeAll = true;
     } else if (arg === 'fire') {
-      const mult = tgt.d.kind === 'ghost' ? ef.ghostMultiplier : 1;
-      hurt(b, tgt, formula(ef.damage) * mult * pw * powerRate, `조왕의 불씨${mult > 1 ? ' (귀신에게 2배)' : ''}`);
+      // 불길 하나가 적 전체를 덮는다 (피해 굴림은 한 번)
+      const base = formula(ef.damage) * pw * powerRate;
+      for (const e of (ef.all ? alive(b) : [tgt])) {
+        const mult = e.d.kind === 'ghost' ? ef.ghostMultiplier : 1;
+        hurt(b, e, base * mult, `조왕의 불씨${mult > 1 ? ' (귀신에게 2배)' : ''}`);
+      }
     } else if (arg === 'redseal') {
       if (tgt.boss) { log(b, '적패지를 펼쳤다! 붉은 글씨가 염라를 휘감는다.'); addCapture(b, tgt, ef.bossCapture * pw); }
       else { for (const e of alive(b)) { e.sealed = Math.max(e.sealed, ef.sealAll); pop(e, '봉인!', 'capture small'); } log(b, '적패지! 적 전체가 다음 행동을 하지 못한다.'); sfx('rope'); }

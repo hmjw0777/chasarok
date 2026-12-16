@@ -184,9 +184,10 @@
     },
     "fire": {
       "name": "조왕의 불씨",
-      "ki": 3,
-      "desc": "정성 × 3 + d6 피해. 귀신에게는 2배.",
+      "ki": 5,
+      "desc": "적 전체에 정성 × 3 + d6 피해. 귀신에게는 2배.",
       "effect": {
+        "all": true,
         "damage": "sin * 3 + d6",
         "ghostMultiplier": 2
       }
