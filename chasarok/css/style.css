@@ -441,6 +441,9 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-card.wide .mg-btns { justify-content: flex-start; }
 .mg-demo { position: relative; width: 600px; height: 316px; overflow: hidden; border: 3px solid var(--ink); border-radius: 4px; background: #07060a; pointer-events: none; }
 .mg-demo-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 674px; transform: scale(0.46875); transform-origin: 0 0; }
+.mg-pause-demo { width: 680px; text-align: center; }
+.mg-pause-demo .mg-demo-col { display: inline-block; text-align: left; margin-bottom: 4px; }
+.mg-esc.click { pointer-events: auto; cursor: pointer; text-decoration: underline; }
 .mg-demo-stage .mg-esc { display: none; }
 .mg-demo-tag { position: absolute; left: 8px; top: 6px; z-index: 9; font-size: 12px; color: #ece4d0; background: rgba(107,31,36,.85); padding: 2px 8px; border-radius: 3px; }
 .mg-demo-key { position: absolute; right: 10px; top: 8px; z-index: 9; }

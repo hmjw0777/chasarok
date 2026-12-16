@@ -131,6 +131,7 @@ export const market = {
       Object.assign(D.ok, { x: 70, y: 50, sp: 28 }); D.ok.path.splice(0, 2);
       api.move(gx, gy);
       api.say('마우스가 강림의 눈이다. 옥단 위에 올려 두라');
+      api.follow(2);
       await api.until(() => { onHer(0.08); return false; }, 1.8);
       api.say('눈을 떼면 오른쪽 위 ‘놓침’이 차오른다');
       await follow(() => D.talk, 6);
@@ -149,11 +150,13 @@ export const market = {
       // 마지막 구간으로 건너뛴다
       D.skipTo(2);
       api.say('밤이 되면 닮은 차림의 여인들이 섞인다');
+      api.follow(1.5);
       await follow(() => false, 2);
       D.ok.path = [['wind']];
       api.say('마지막엔 바람에 등롱이 꺼진다');
       await api.until(() => D.pickSt?.open, 5);
       api.say('갈옷 · 붉은 댕기 · 물허벅 — 진짜 옥단을 클릭하라');
+      api.follow(2);
       await api.wait(0.9);
       await api.click(D.ok.x * S, (D.ok.y - 14) * S);
       if (D.pickSt?.open) { await api.wait(0.6); await api.click(D.ok.x * S, (D.ok.y - 15) * S); }
@@ -460,7 +463,7 @@ export const market = {
         g.fillStyle = '#ece4d0'; g.font = font(18); g.fillText(`남은 시간 ${Math.ceil(pickSt.t)}초`, 1020, 634);
         if (pickSt.wrong) { const w = pickSt.wrong; g.strokeStyle = '#b23a26'; g.lineWidth = 3; g.strokeRect(w.x * S - 26, (w.y - 21) * S, 52, 88); }
       }
-      if (msgT > 0 && msg) {
+      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
         g.font = font(21); const w = g.measureText(msg).width + 50;
         const my = pickSt || ending ? 606 : 110;   // 고를 때는 줄 선 사람들을 가리지 않게 아래로
         g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, my, w, 46);

@@ -348,7 +348,7 @@ export const tug = {
 
       if (lineT > 0 && line) { g.font = font(19); const w = g.measureText(line).width + 40; g.fillStyle = 'rgba(107,31,36,.9)'; g.fillRect(1260 - w, 74, w, 40); g.fillStyle = '#ece4d0'; g.fillText(line, 1280 - w, 100); g.font = font(13); g.fillText('염라대왕', 1270 - w, 70); }
       if (start > 0) { g.fillStyle = '#ece4d0'; g.font = font(64); g.textAlign = 'center'; g.fillText(String(Math.ceil(start)), 640, 260); g.textAlign = 'left'; }
-      if (msgT > 0 && msg) {
+      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
         g.font = font(22); const w = g.measureText(msg).width + 50;
         g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 130, w, 46);
         g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 161); g.textAlign = 'left';

@@ -69,6 +69,7 @@ export const ambush = {
         api.hold('space');
         await api.until(() => D.pow >= target, 3);
         api.release('space');   // keyup → 던진다
+        api.wide();             // 줄이 날아가는 길을 다 보여 준다
       };
 
       api.say('가마꾼이 교대하는 틈에 오랏줄을 던진다');
@@ -77,6 +78,7 @@ export const ambush = {
       // 첫 줄: 각도는 맞지만 힘이 모자라 빗나간다
       const a1 = pickAngle(D.ang);
       api.say('↑ ↓ 를 누르고 있으면 던질 각도가 바뀐다');
+      api.focus([300, 360], 1.7);
       await aimTo(a1);
       await api.wait(0.6);
       const r1 = widest(D.ang);
@@ -84,9 +86,11 @@ export const ambush = {
       for (let i = 0; i < 20 && (D.simulate(D.ang, p1, D.wind).hit || D.simulate(D.ang, p1 + 0.012, D.wind).hit); i++) p1 -= 0.03;
       p1 = Math.max(0.2, p1);
       api.say('Space 를 누르고 있으면 힘이 차오르고, 떼면 던진다');
+      api.focus([360, 480], 1.5);
       await chargeTo(p1);
       const s1 = D.shot;
       await api.until(() => D.shot !== s1, 5);
+      api.wide();
       api.say(`${s1?.res?.what || '길바닥'}에 걸렸다. 지난 길은 점선으로 남는다`);
       await api.wait(1.4);
       api.say(D.wind ? '위쪽 화살표는 바람. 바람이 줄을 민다' : '위쪽은 바람. 지금은 잔잔하다');
@@ -302,7 +306,7 @@ export const ambush = {
       g.fillStyle = '#f0b358'; g.fillRect(80, 618, 340 * pow, 20);
       if (ghosts.length) { g.fillStyle = '#7f6f68'; g.font = font(13); g.fillText('점선 = 지난 줄', 330, 594); }
       if (!shot && !ending) { g.font = font(14); g.fillStyle = '#c8c1c4'; g.fillText(charging ? '떼면 던진다' : 'Space 를 누르고 있다가 떼기', 80, 652); }
-      if (msgT > 0 && msg) {
+      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
         g.font = font(20); const w = g.measureText(msg).width + 50;
         g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 120, w, 44);
         g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 149); g.textAlign = 'left';

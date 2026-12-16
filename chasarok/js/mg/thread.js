@@ -60,8 +60,10 @@ export const thread = {
       const D = api.D, P = (br, k) => [br.pts[Math.min(k, br.pts.length - 1)][0] * S, br.pts[Math.min(k, br.pts.length - 1)][1] * S];
       api.move(640, 200);
       api.say('강림은 붉은 실을 따라 저절로 걷는다. 갈림길에 오면 멈춘다.');
+      api.focus(() => [D.me.x * S, (D.me.y - 12) * S], 2.2);
       await api.until(() => D.mode === 'choose', 8);
       api.say('갈림길! 마우스를 가닥에 대면 그 자리 안개가 걷힌다.');
+      api.focus([F[0] * S, (F[1] - 22) * S], 2.1);
       await api.wait(1.2);
       const SAY = { feet: '발끝이 이쪽을 향한 산 사람 발자국 → 이승 가는 헛길', cry: '우는 넋이 붙은 길 → 헛길', home: '집 쪽으로 휘어 내려가는 길 → 헛길', ash: '재가 이쪽으로 날려 온다 → 저승 쪽이 아니다' };
       const brs = D.fork.branches, tr = brs.find(b => b.kind === 'true');
@@ -75,6 +77,7 @@ export const thread = {
       await api.wait(1.4);
       await api.click();
       api.say('고른 가닥을 따라 걷는다. 갈림길 다섯을 지나면 끝.');
+      api.focus(() => [D.me.x * S, (D.me.y - 12) * S], 2.2);
       await api.until(() => D.n >= 1, 8);
       await api.wait(1.5);
     }
@@ -336,14 +339,14 @@ export const thread = {
         g.fillStyle = '#b23a26'; g.beginPath(); g.arc(cx + Math.cos(home) * 36, cy + Math.sin(home) * 36, 5, 0, Math.PI * 2); g.fill();
         g.font = font(13); g.fillStyle = '#c8c1c4'; g.textAlign = 'center'; g.fillText('집 쪽', cx, cy + r + 26); g.textAlign = 'left';
       }
-      if (mode === 'choose' && !snap && !ending) {
+      if (mode === 'choose' && !snap && !ending && !ctx.demo) {
         const [x, y] = hand.map(v => v * S);
         const tip = hover ? '이 길로 간다 — 클릭' : '마우스를 대어 안개를 걷는다';
         g.font = font(16); const w = g.measureText(tip).width + 20, tx = Math.min(1260 - w, x + 28), ty = Math.max(50, y - 34);
         g.fillStyle = hover ? 'rgba(107,31,36,.92)' : 'rgba(7,6,10,.8)'; g.fillRect(tx, ty, w, 30);
         g.fillStyle = '#ece4d0'; g.fillText(tip, tx + 10, ty + 21);
       }
-      if (msgT > 0 && msg) {
+      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
         g.font = font(19); const w = g.measureText(msg).width + 50;
         g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, 144, w, 44);
         g.fillStyle = '#ece4d0'; g.textAlign = 'center'; g.fillText(msg, 640, 173); g.textAlign = 'left';

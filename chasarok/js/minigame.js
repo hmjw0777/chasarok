@@ -71,10 +71,7 @@ function introCard(id, scene, game, panel) {
     const hasDemo = !!game.demo;
     panel.innerHTML = `
       <div class="mg-card sheet${hasDemo ? ' wide' : ''}">
-        ${hasDemo ? `<div class="mg-demo-col">
-          <div class="mg-demo"><div class="mg-demo-stage"></div><div class="mg-demo-key" hidden></div><div class="mg-demo-tag">예시 · 저절로 움직인다</div></div>
-          <div class="mg-demo-cap"></div>
-        </div>` : ''}
+        ${hasDemo ? DEMO_HTML : ''}
         <div class="mg-card-text">
         <h2>${esc(scene.title || info.title)}</h2>
         <p class="mg-desc">${esc(info.desc || '')}</p>
@@ -197,6 +194,11 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
   return ctx;
 }
 
+const DEMO_HTML = `<div class="mg-demo-col">
+  <div class="mg-demo"><div class="mg-demo-stage"></div><div class="mg-demo-key" hidden></div><div class="mg-demo-tag">예시 · 저절로 움직인다</div></div>
+  <div class="mg-demo-cap"></div>
+</div>`;
+
 // ---------- 예시 영상: 진짜 게임을 작게 띄우고, 게임마다 적어 둔 손놀림대로 저절로 둔다 ----------
 // game.demo = { flags: [...], max: 초, script: async (api) => { ... } }
 // api.D (게임 속 상태) · api.wait(초) · api.until(fn, 초) · api.move(x, y) · api.glide(x, y, 초) · api.down() · api.up() · api.click(x, y)
@@ -208,6 +210,26 @@ function runDemo(game, scene, box) {
   const CODE = { space: 'Space', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', shift: 'ShiftLeft', enter: 'Enter' };
   let stopped = false, ctx = null, run = 0;
   const STOP = {};
+  // 카메라: 지금 일어나는 곳을 확대해 따라간다. 기본은 손(커서)을 따라가고, 대본이 focus/wide 로 바꾼다
+  const BOX_W = box.clientWidth || 600, BOX_H = box.clientHeight || 316, BASE = BOX_W / 1280;
+  const cam = { x: 640, y: 337, z: 1, tx: 640, ty: 337, tz: 1, mode: 'wide', target: null };
+  let camLast = 0, camOn = true;
+  const camTick = now => {
+    if (!camOn) return;
+    const dt = camLast ? Math.min(0.1, Math.max(0, (now - camLast) / 1000)) : 0; camLast = now;
+    if (cam.mode === 'follow') { cam.tx = curPX(); cam.ty = curPY(); }
+    else if (cam.mode === 'focus' && cam.target) { const p = typeof cam.target === 'function' ? (() => { try { return cam.target(); } catch { return null; } })() : cam.target; if (p) { cam.tx = p[0]; cam.ty = p[1]; } }
+    else if (cam.mode === 'wide') { cam.tx = 640; cam.ty = 337; }
+    const k = 1 - Math.exp(-dt * 3.5);
+    cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
+    const sc = BASE * cam.z;
+    const tx = Math.min(0, Math.max(BOX_W - 1280 * sc, BOX_W / 2 - cam.x * sc));
+    const ty = Math.min(0, Math.max(BOX_H - 674 * sc, BOX_H / 2 - cam.y * sc));
+    stage.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+    requestAnimationFrame(camTick);
+  };
+  let curPX = () => 640, curPY = () => 337;
+  requestAnimationFrame(camTick);
   async function once() {
     const my = ++run;
     stage.innerHTML = '';
@@ -218,6 +240,8 @@ function runDemo(game, scene, box) {
     const c = ctx;
     const alive = () => { if (stopped || c.dead || my !== run) throw STOP; };
     let px = 640, py = 400;
+    curPX = () => px; curPY = () => py;
+    Object.assign(cam, { mode: 'wide', tz: 1, target: null });
     const cv = () => root.querySelector('canvas');
     const fire = (type, x, y) => {
       const canvas = cv(); if (!canvas) return;
@@ -244,6 +268,10 @@ function runDemo(game, scene, box) {
       hold(k) { if (!c.keys.has(k)) { c.keys.add(k); c.handlers.forEach(h => h(k, {})); } held.add(k); showKeys(); },
       release(k) { c.keys.delete(k); held.delete(k); showKeys(); window.dispatchEvent(new KeyboardEvent('keyup', { code: CODE[k] || k })); },
       async tap(k, s = 0.15) { api.hold(k); await api.wait(s); api.release(k); },
+      // 카메라: follow(배율) 손을 따라감 · focus([x,y] 또는 () => [x,y], 배율) · wide() 전체
+      follow(z = 1.9) { cam.mode = 'follow'; cam.tz = z; },
+      focus(at, z = 1.9) { cam.mode = 'focus'; cam.target = at; cam.tz = z; },
+      wide() { cam.mode = 'wide'; cam.tz = 1; },
       say(text) { cap.innerHTML = `<span>▶</span> ${esc(text)}`; cap.classList.remove('cap-pop'); void cap.offsetWidth; cap.classList.add('cap-pop'); }
     };
     const played = Promise.resolve(game.play(c)).catch(() => {});
@@ -254,23 +282,32 @@ function runDemo(game, scene, box) {
     c.dispose();
   }
   (async () => { while (!stopped) { await once(); if (!stopped) await new Promise(r => setTimeout(r, 500)); } })();
-  return { stop() { stopped = true; ctx?.dispose(); stage.innerHTML = ''; } };
+  return { stop() { stopped = true; camOn = false; ctx?.dispose(); stage.innerHTML = ''; } };
 }
 
 function playOnce(game, scene, panel, persist, retried) {
   const sid = session.id;
   panel.innerHTML = '';
   const root = el('div', 'mg-root mg-' + scene.game);
-  const pauseBox = el('div', 'mg-pause', '<div class="sheet"><h2>잠시 멈춤</h2><p>Esc 를 누르면 이어서 한다.</p></div>');
+  const pauseBox = el('div', 'mg-pause', game.demo
+    ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>Esc 를 누르면 이어서 한다.</p></div>`
+    : '<div class="sheet"><h2>잠시 멈춤</h2><p>Esc 를 누르면 이어서 한다.</p></div>');
   pauseBox.hidden = true;
-  const escHint = el('div', 'mg-esc', 'Esc 멈춤');
+  const escHint = el('div', 'mg-esc', game.demo ? 'Esc 멈춤 · 하는 법 다시 보기' : 'Esc 멈춤');
+  let pauseDemo = null;
+  const setPaused = on => {
+    ctx.paused = on; pauseBox.hidden = !on;
+    if (on && game.demo) pauseDemo = runDemo(game, scene, pauseBox.querySelector('.mg-demo'));
+    else { pauseDemo?.stop(); pauseDemo = null; }
+  };
+  if (game.demo) { escHint.classList.add('click'); escHint.onclick = () => setPaused(!ctx.paused); }
   panel.append(root, pauseBox, escHint);
   show(panel);
 
   const easy = !!meta().mgEasy;
   const ctx = makeCtx({ root, scene, persist, retried, easy, sid, demo: false });
   const down = e => {
-    if (e.key === 'Escape') { ctx.paused = !ctx.paused; pauseBox.hidden = !ctx.paused; return; }
+    if (e.key === 'Escape') { setPaused(!ctx.paused); return; }
     const k = KEYMAP[e.code] || (e.key >= '1' && e.key <= '9' ? e.key : null);
     if (!k) return;
     if (['space', 'up', 'down', 'left', 'right'].includes(k)) e.preventDefault();
@@ -288,6 +325,7 @@ function playOnce(game, scene, panel, persist, retried) {
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', blur);
+    pauseDemo?.stop();
     escHint.remove();
     pauseBox.remove();
     return res || 'fail';

@@ -57,6 +57,7 @@ export const house = {
         api.up();
       };
       api.say('마우스가 강림의 손이다 — 처가 엎드려 곡한다');
+      api.follow(1.8);
       await api.glide(412, 540, 0.8);
       api.say('엎드려 곡할 때 — 은그릇을 눌러 끌어 기울인다');
       await rub(412, 540, 56, 0.28, () => has('bowl') || D().wife !== 'bow');
@@ -424,7 +425,7 @@ export const house = {
       // 손 밑 가까이 보기 (만지는 동안 · 드러난 뒤)
       const id = inset?.id || (hold && (hold.s.id === 'bowl' || hold.s.id === 'door') ? hold.s.id : null);
       if (id) closeUp(id, inset ? 1 : (prog[id] || 0));
-      if (msgT > 0 && msg) {
+      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
         // 오른쪽 아래 빈 마루에 (처 · 물건을 가리지 않게), 길면 두 줄로
         g.font = font(17);
         const lines = [''];

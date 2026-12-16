@@ -67,6 +67,7 @@ export const registry = {
       const tg = D.shelves.find(s => s.target);
       const tx = Math.min(tg.x + SW / 2, 268), ty = tg.y + 8;   // 맨 아래 오른쪽 서가는 귀졸 책상 때문에 왼쪽 끝에 선다
       api.say('촛불이 닿는 서가만 표지가 보인다');
+      api.focus(() => [D.me.x * S, (D.me.y - 16) * S], 2);
       await api.wait(1.2);
       if (D.me.y > ty) {                                  // 가운데 길목(x 160)을 따라 그 줄까지 올라간다
         api.hold('up'); await api.until(() => D.me.y <= ty, 6); api.release('up');
@@ -79,15 +80,18 @@ export const registry = {
       D.guard.t = 0;
       await api.until(() => D.guard.st === 'stir', 1);
       api.say('귀졸이 “흠…” — Shift 로 촛불을 가린다');
+      api.wide();
       api.hold('shift');
       await api.until(() => D.guard.st === 'doze', 5);
       api.release('shift');
       D.guard.t = 99;
       api.say('다시 잠들었다. 서가 앞에서 Space');
+      api.focus(() => [D.me.x * S, (D.me.y - 16) * S], 2);
       await api.wait(0.7);
       await api.tap('space');
       await api.until(() => D.mode === 'crest', 1);
       api.say('은그릇 밑에서 본 문양과 같은 것을 고른다');
+      api.wide();
       await api.wait(1.3);
       const k = D.crestOrder.indexOf(0);                  // CRESTS[0] 이 버무왕 집안
       if (k >= 3) { await api.tap('down'); await api.wait(0.35); }
@@ -97,6 +101,7 @@ export const registry = {
       api.say('찾았다! 삼형제의 장이다');
       await api.until(() => D.mode === 'margin', 5);
       api.say('여백에 촛불을 대면 숨은 글씨가 떠오른다');
+      api.follow(1.5);
       await api.glide(1160, 70, 0.6);
       for (let i = 0; i < 4 && D.book.rev < 0.85; i++) await api.glide(1160, i % 2 ? 70 : 610, 2.6);
       await api.until(() => D.book.rev >= 0.85, 3);
@@ -384,7 +389,7 @@ export const registry = {
         g.fillStyle = '#ece4d0'; g.font = font(15); lines.forEach((l, i) => g.fillText(l, x0 + 16, y0 + 50 + i * 22));
         if (knowMark) { g.fillStyle = '#c8c1c4'; g.fillRect(x0 + 352, y0 + 32, 60, 60); g.drawImage(markImg, x0 + 355, y0 + 35, 54, 54); }
       }
-      if (msgT > 0 && msg) {
+      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
         g.font = font(20); const w = g.measureText(msg).width + 50;
         const my = mode === 'walk' ? 96 : 588;   // 장을 펼쳤을 땐 글을 가리지 않게 아래로
         g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(640 - w / 2, my, w, 44);
