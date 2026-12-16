@@ -1,8 +1,8 @@
 // ⑪ 지붕 위 추격 (도트 · 가로 달리기): 「바닷가 지붕길, 붉은 종이를 쫓아」
 // 적패지를 문 까마귀를 해 지기 전에 쫓아 붙잡는다. 시간이 곧 결과다(해가 내려가는 막대).
 // 1) 달리기: 저절로 달린다. Space 로 틈 · 항아리를 넘고, ↓ 로 빨랫줄 · 낮게 나는 까마귀를 피한다.
-// 2) 갈림 지붕(두 번): 까마귀가 팽나무 뒤로 사라진다. "종이는 바람을 탄다" — 굴뚝 연기 · 빨래 · 갈매기가
-//    위로 오르면 ↑ 언덕 지붕, 눕고 처지면 ↓ 바닷가 담장. 틀린 길은 막혀서 시간을 잃는다.
+// 2) 갈림 지붕(두 번): 까마귀가 팽나무 뒤로 사라진다. "종이는 바람을 탄다" — 갈림목 굴뚝 연기가
+//    위 길로 흘러가면 ↑ 언덕 지붕, 아래 길로 흘러가면 ↓ 바닷가 담장. 틀린 길은 막혀서 시간을 잃는다.
 //    백정 단서(S1: 종이가 무겁게 바람을 타고 날았다)가 있으면 까마귀가 팽나무에 들기 전 기우는 쪽이 끝까지 보인다.
 // 3) 해녀 집 찾기: 바닷가 초가 세 채. 마우스를 대면 마당이 크게 보이고, 클릭해 그 지붕으로 건너뛴다.
 //    해녀 집 = 돌담에 테왁 · 망사리, 지붕에 까마귀 떼, 돌 던지는 아이.
@@ -29,7 +29,7 @@ export const roof = {
     desc: '적패지를 문 까마귀가 바닷가 초가지붕 위로 달아난다. 해 지기 전에 붙잡아라.',
     how: [
       '강림은 저절로 달린다. Space 로 지붕 틈 · 항아리를 뛰어넘고, ↓ 로 빨랫대 · 낮게 나는 까마귀를 피한다.',
-      '갈림 지붕의 팽나무 앞에서 강림이 멈춰 선다. 종이는 바람을 탄다 — 연기 · 빨래 · 갈매기가 오르면 ↑, 눕고 처지면 ↓ (길을 클릭해도 된다). 고르는 동안에도 해는 기운다.',
+      '갈림 지붕의 팽나무 앞에서 강림이 멈춰 선다. 종이는 바람을 탄다 — 굴뚝 연기가 위 길로 흘러가면 ↑, 아래 길로 흘러가면 ↓ (길을 클릭해도 된다). 고르는 동안에도 해는 기운다.',
       '바닷가에서 까마귀는 적패지를 해녀 집 지붕에 붙이려 한다. 초가 세 채 중 해녀 집을 클릭해 먼저 건너가라. 마우스를 대면 마당이 크게 보인다.',
       '해녀 집 지붕에 오르면 까마귀가 종이를 붙이려 내려온다. ← → 로 다니다 종이가 반짝일 때 Space 로 뛰어 낚아챈다.'
     ],
@@ -47,7 +47,7 @@ export const roof = {
       while (D.state === 'run' && Date.now() - t0 < 30000) {
         const n = D.next;
         if (D.fork && !D.fork.chosen) {
-          api.say(D.fork.wind === 'up' ? '연기와 빨래가 위로 오른다 — 종이도 위로. ↑' : '연기가 눕고 빨래가 처진다 — 종이도 아래로. ↓');
+          api.say(D.fork.wind === 'up' ? '굴뚝 연기가 위 길로 흘러간다 — 종이도 위로. ↑' : '굴뚝 연기가 아래 길로 흘러간다 — 종이도 아래로. ↓');
           api.focus([PX * S + 300, 300], 1.4);
           await api.wait(1.2);
           await api.tap(D.fork.wind === 'up' ? 'up' : 'down', 0.15);
@@ -275,34 +275,6 @@ export const roof = {
     function drawRun() {
       const camX = pos - PX;
       sky(camX);
-      // 갈림 지붕 앞의 바람 표시 (연기 · 빨래 · 갈매기)
-      for (const f of FORKS) {
-        const sx = f.x + 150 - camX;
-        if (sx < -160 || sx > 420) continue;
-        const up = f.wind === 'up', glow = hasS1 && Math.floor(clock * 3) % 2;
-        // 굴뚝 연기 (뒤 지붕)
-        R(sx, 72, 5, 10, C.stone); R(sx - 1, 71, 7, 2, C.stoneL);
-        for (let i = 0; i < 14; i++) {
-          const k = ((clock * 0.6 + i / 14) % 1);
-          const px = up ? sx + 2 + Math.sin(k * 6 + i) * 2 : sx + 4 + k * 40;
-          const py = up ? 70 - k * 46 : 70 + k * 6 - Math.sin(k * 3) * 3;
-          b.globalAlpha = 0.9 - k * 0.6; R(px - 2, py - 2, 4 + Math.floor(k * 4), 4, glow ? C.goldL : '#7a6e76'); R(px - 1, py - 1, 2 + Math.floor(k * 3), 2, glow ? C.goldL : '#a89ca2'); b.globalAlpha = 1;
-        }
-        // 빨랫줄 (뒤쪽)
-        // 먼 마당의 빨래 (작고 흐리게 — 지붕 위 빨랫줄 장애물과 다르다)
-        const lx = f.x + 66 - camX;
-        R(lx, 80, 1, 14, '#5e4438'); R(lx + 30, 80, 1, 14, '#5e4438'); R(lx, 81, 31, 1, '#2c2228');
-        for (let i = 0; i < 3; i++) {
-          const cx = lx + 4 + i * 9, w = Math.sin(clock * 9 + i) > 0 ? 1 : 0;
-          if (up) R(cx, 76 - w, 6, 5, glow ? C.goldL : (i % 2 ? '#c8c0b8' : '#8aa0b8'));
-          else R(cx + w, 82, 5, 9, glow ? C.goldL : (i % 2 ? '#c8c0b8' : '#8aa0b8'));
-        }
-        // 갈매기
-        for (let i = 0; i < 3; i++) {
-          const gx = sx - 70 + i * 22 + Math.sin(clock * 2 + i) * 4, gy = up ? 22 + i * 5 : 60 + (i % 2) * 3;
-          const wc = glow ? C.goldL : C.crowL, fl = Math.floor(clock * 6 + i) % 2; R(gx, gy - fl, 3, 1, wc); R(gx + 3, gy + 1, 2, 1, wc); R(gx + 5, gy - fl, 3, 1, wc); R(gx + 3, gy, 2, 1, C.paper);
-        }
-      }
       // 지붕길
       const lane = laneOf(pos);
       for (let wx = Math.floor(camX / 4) * 4 - 4; wx < camX + BW + 4; wx += 4) {
@@ -366,6 +338,20 @@ export const roof = {
         b.fillStyle = C.treeD; b.beginPath(); b.ellipse(sx, 38, 40, 30, 0, 0, 7); b.fill();
         b.fillStyle = C.tree; b.beginPath(); b.ellipse(sx - 6, 32, 32, 22, 0, 0, 7); b.fill();
         b.fillStyle = C.treeL; for (let i = 0; i < 14; i++) R(sx - 28 + (i * 13) % 52, 18 + (i * 7) % 28, 4, 3, C.treeL);
+      }
+      // 갈림목 굴뚝: 바람 따라 연기가 두 길 중 한 길로 흘러간다 (종이도 그 길로 갔다)
+      for (const f of FORKS) {
+        const cx = f.x - 10 - camX; if (cx < -240 || cx > BW + 20) continue;
+        const up = f.wind === 'up', glow = hasS1 && Math.floor(clock * 3) % 2;
+        R(cx - 3, Y.main - 12, 7, 12, C.stone); R(cx - 4, Y.main - 13, 9, 2, C.stoneL); R(cx - 2, Y.main - 9, 1, 8, C.stoneD);
+        const path = k => [cx + k * 230, Y.main - 14 + (up ? -36 * Math.sin(k * Math.PI / 2) : 40 * Math.pow(k, 1.3))];
+        for (let i = 0; i < 26; i++) {
+          const k = (clock * 0.35 + i / 26) % 1, [px, py] = path(k), r = 3 + Math.floor(k * 4);
+          b.globalAlpha = 0.95 - k * 0.55;
+          R(px - r, py - r + 1, r * 2, r * 2 - 2, glow ? C.gold : '#5e5258');
+          R(px - r + 1, py - r + 1, r * 2 - 2, r * 2 - 3, glow ? C.goldL : '#d8d0d4');
+        }
+        b.globalAlpha = 1;
       }
       const wxp = Math.round(pos), up = ((wxp % 76) + 76) % 76;
       runner(PX, groundAt(pos) - (laneOf(pos) === 'low' ? 0 : Math.round(3 * (1 - ((up - 38) / 38) ** 2))));
@@ -510,7 +496,7 @@ export const roof = {
         g.fillStyle = C.goldL; g.font = font(21); g.textAlign = 'center';
         g.fillText(st ? '갈림 지붕 — 종이는 어느 길로 갔나? (해는 계속 기운다)' : '갈림 지붕이 다가온다 — 팽나무 앞에서 멈춰 선다', mid, by + 32);
         g.fillStyle = C.paper; g.font = font(15);
-        g.fillText('종이는 바람을 탄다 — 오른쪽 하늘의 연기 · 빨래 · 갈매기가 오르면 ↑, 눕고 처지면 ↓', mid, by + 60);
+        g.fillText('종이는 바람을 탄다 — 굴뚝 연기가 흘러가는 길로 까마귀도 갔다', mid, by + 60);
         if (hasS1) { g.fillStyle = '#f3c98e'; g.fillText('백정: “이상하게 무겁게 날더이다, 바람 따라” — 종이가 기우는 쪽을 끝까지 보라', mid, by + 88); }
         g.textAlign = 'left';
       }
@@ -580,7 +566,7 @@ export const roof = {
           if (o.kind === 'crow' && !duck && Math.abs(dx) < 5) { hit = true; why = '까마귀가 얼굴을 쳤다! (↓ 로 숙여라)'; }
           if (o.kind === 'wall' && dx < 4 && dx > -2) {
             o.hit = true; blocked = 3.0 / ease; inv = 4; flash = 1; ctx.sfx('bad');
-            toast('막혔다! 종이는 저쪽 길로 갔다 — ' + (o.lane === 'up' ? '연기가 눕고 빨래가 처졌었다' : '연기와 빨래가 위로 올랐었다'), 2.8);
+            toast('막혔다! 종이는 저쪽 길로 갔다 — 굴뚝 연기가 ' + (o.lane === 'up' ? '아래 길로' : '위 길로') + ' 흘러갔었다', 2.8);
             continue;
           }
           if (hit && inv <= 0) { o.hit = true; hitKind = o.kind; stun = 1.2 / ease; inv = 1.2; flash = 0.7; ctx.sfx('hit'); toast(why, 1.4); }
