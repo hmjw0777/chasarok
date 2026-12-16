@@ -152,7 +152,9 @@ export const roof = {
     const kinds = ['haenyeo', 'laundry', 'fisher'].sort(() => Math.random() - 0.5);
     const HOUSES = kinds.map((k, i) => ({ k, cx: 128 + i * 72, wrong: false }));
     let hoverH = -1, leap = null, perchH = -1, houseT = 0, landed = false;
-    const GY = 90;                                         // 초가 지붕 위 발 높이
+    const GY = 90;
+    const VX = HX - PX, EDGE = 70;                         // 마을 화면의 왼쪽 끝 (달리던 카메라가 멈추는 자리) · 마지막 지붕 끝
+    let runCrow = [200, 36];                                         // 초가 지붕 위 발 높이
     const HC = () => HOUSES.find(h => h.k === 'haenyeo').cx;
     // 지붕 위 낚아채기
     let me = 160, crow = { x: -30, y: 30, phase: 'high', t: 0, lowY: 0, dir: 1, tx: 0 }, flock = [], flockT = 4, misses = 0;
@@ -187,7 +189,7 @@ export const roof = {
     function chooseHouse(i) {
       const h = HOUSES[i];
       void h;
-      leap = { i, t: 0, from: perchH < 0 ? [44, 104] : [HOUSES[perchH].cx, GY] };
+      leap = { i, t: 0, from: perchH < 0 ? [PX, Y.main] : [HOUSES[perchH].cx, GY] };
       ctx.sfx('whoosh');
     }
 
@@ -243,10 +245,6 @@ export const roof = {
       R(x0 + 2, top, x1 - x0 - 4, 2, C.thatchL); R(x0, top + 2, x1 - x0, 6, C.thatch); R(x0, top + 8, x1 - x0, 2, C.thatchD);
       for (let x = x0 + 5; x < x1 - 2; x += 9) R(x, top + 1, 1, 8, C.rope);
       R(x0, top + 5, x1 - x0, 1, C.rope);
-    }
-    function wallTop(x0, x1, top) {
-      R(x0, top, x1 - x0, BH - top, C.stoneD);
-      for (let x = x0; x < x1; x += 7) { R(x, top - 3, 6, 4, (x / 7) % 2 ? C.stoneL : C.stone); R(x + 1, top - 3, 3, 1, '#8a8082'); }
     }
     function crowSpr(x, y, flap, paper = false, glow = false) {
       x = Math.round(x); y = Math.round(y);
@@ -310,6 +308,7 @@ export const roof = {
       for (let wx = Math.floor(camX / 4) * 4 - 4; wx < camX + BW + 4; wx += 4) {
         const f = FORKS.find(z => wx >= z.x && wx <= z.x + z.len + 40);
         const sx = wx - camX;
+        if (wx >= VX + EDGE) continue;
         if (!f) { thatchCol(sx, Y.main); continue; }
         const into = wx - f.x, out = wx - f.x - f.len;
         const k = into < 36 ? into / 36 : out > 0 ? 1 - out / 40 : 1;
@@ -357,6 +356,8 @@ export const roof = {
           show = pos > fa.x + 60;
         }
       }
+      if (camX + BW > VX + EDGE) { b.save(); b.translate(Math.round(VX - camX), 0); village(); b.restore(); }
+      runCrow = [cx, cy];
       if (show) crowSpr(cx, cy, Math.floor(clock * 10) % 2, true);
       // 팽나무 (갈림길 앞, 앞쪽에 그려 까마귀를 가린다)
       for (const f of FORKS) {
@@ -392,16 +393,22 @@ export const roof = {
     function crowInHouse() {
       // 고르는 동안: 세 지붕 위를 돌다가 차츰 해녀 집 지붕으로 내려가 앉는다
       const hc = HC(), a = clock * 1.4;
-      if (houseT < 3.5) return [200 + Math.cos(a) * 80, 36 + Math.sin(a * 2) * 8, false];
+      if (houseT < 3.5) { const ring = [200 + Math.cos(a) * 80, 36 + Math.sin(a * 2) * 8], k = Math.min(1, houseT / 1.2);
+        return [runCrow[0] + (ring[0] - runCrow[0]) * k, runCrow[1] + (ring[1] - runCrow[1]) * k, false]; }
       const k = Math.min(1, (houseT - 3.5) / 5.5);
       if (k >= 1) return [hc + 8, GY - 8, true];
       return [200 + (hc + 8 - 200) * k + Math.cos(a) * 80 * (1 - k), 36 + (GY - 8 - 36) * k + Math.sin(a * 2) * 8 * (1 - k), false];
     }
     function drawHouses() {
-      sky(HX);
-      // 바닷가 마을: 강림은 높은 돌담 위, 앞에 초가 세 채
-      wallTop(0, 70, 104);
-      R(0, 140, BW, 28, '#6a5a48');
+      sky(VX);
+      // 달려온 지붕길의 마지막 지붕 (강림이 여기 멈춰 섰다)
+      for (let sx = -4; sx < EDGE; sx += 4) thatchCol(sx, Y.main);
+      village();
+      people();
+    }
+    // 바닷가 마을: 초가 세 채 (달리기 화면에선 오른쪽에서 다가온다)
+    function village() {
+      R(EDGE, 140, BW, 28, '#6a5a48');
       for (let i = 0; i < HOUSES.length; i++) {
         const h = HOUSES[i], x0 = h.cx - 30, x1 = h.cx + 30;
         const hov = state === 'house' && i === hoverH && !h.wrong && i !== perchH;
@@ -418,7 +425,7 @@ export const roof = {
           b.drawImage(kid, 0, 0, 12, 20, h.cx + 17, 126, 9, 15);
           const sk = (clock * 1.2) % 1; R(h.cx + 20 - sk * 14, 120 - Math.sin(sk * Math.PI) * 26, 2, 2, C.grey);
           // 지붕의 까마귀 떼 (강림이 올라서면 날아오른다)
-          if (state === 'house') for (let j = 0; j < 6; j++) { if (hasS3 && glowOn) R(x0 + 4 + j * 9, GY - 6, 9, 6, C.goldL); crowSpr(x0 + 8 + j * 9, GY - 4 + (j % 2), Math.floor(clock * 6 + j) % 4 === 0); }
+          if (state !== 'grab') for (let j = 0; j < 6; j++) { if (hasS3 && glowOn) R(x0 + 4 + j * 9, GY - 6, 9, 6, C.goldL); crowSpr(x0 + 8 + j * 9, GY - 4 + (j % 2), Math.floor(clock * 6 + j) % 4 === 0); }
         } else if (h.k === 'laundry') {
           R(h.cx + 10, 118, 1, 20, C.rope); R(h.cx + 28, 118, 1, 20, C.rope); R(h.cx + 10, 119, 19, 1, C.ink);
           R(h.cx + 12, 120, 6, 9, C.paper); R(h.cx + 20, 120, 6, 8, '#9ab0c8');
@@ -432,6 +439,8 @@ export const roof = {
         b.globalAlpha = 1;
         if (hov) { const c = C.goldL; R(x0 - 2, GY - 8, x1 - x0 + 4, 1, c); R(x0 - 2, 143, x1 - x0 + 4, 1, c); R(x0 - 2, GY - 8, 1, 62, c); R(x1 + 2, GY - 8, 1, 62, c); }
       }
+    }
+    function people() {
       // 떼까마귀
       for (const f of flock) swoopCrow(f.x, f.y, Math.floor(clock * 14 + f.x) % 2);
       // 적패지 까마귀
@@ -443,7 +452,7 @@ export const roof = {
         const x = fx + (h.cx - fx) * k, y = fy + (GY - fy) * k - Math.sin(k * Math.PI) * 26;
         b.drawImage(meFr.r[1], Math.round(x - 6), Math.round(y - 20));
       } else if (state === 'house') {
-        const [x, y] = perchH < 0 ? [44, 104] : [HOUSES[perchH].cx, GY];
+        const [x, y] = perchH < 0 ? [PX, Y.main] : [HOUSES[perchH].cx, GY];
         b.drawImage(meFr.r[Math.floor(clock * 2) % 2], x - 6, y - 20);
       } else {
         const fr = meFr[crow.x + 9 < me ? 'l' : 'r'];
@@ -553,8 +562,8 @@ export const roof = {
         if (blocked > 0) { blocked -= dt; if (blocked <= 0) { vy = 175; ctx.sfx('whoosh'); } }
         const fs = forkStop();
         if (fs && pos > fs.x - STOP) pos = fs.x - STOP;
-        const sp = fs || blocked > 0 ? 0 : stun > 0 ? 18 : V;
-        pos += sp * dt;
+        const sp = (fs || blocked > 0 ? 0 : stun > 0 ? 18 : V) * Math.max(0.45, Math.min(1, (HX - pos) / 50));   // 마지막 지붕 끝에 다다르면 걸음을 늦춘다
+        pos = Math.min(HX, pos + sp * dt);
 
         const lane = laneOf(pos);
         // 날아오는 까마귀
@@ -577,7 +586,7 @@ export const roof = {
           if (hit && inv <= 0) { o.hit = true; hitKind = o.kind; stun = 1.2 / ease; inv = 1.2; flash = 0.7; ctx.sfx('hit'); toast(why, 1.4); }
           else if (hit) o.hit = true;
         }
-        if (pos >= HX) { state = 'house'; houseT = 0; toast('강림: “까마귀가 바닷가 지붕으로 내려간다 — 해녀 집에 붙이려는구나!”', 3); ctx.sfx('tick'); }
+        if (pos >= HX) { pos = HX; state = 'house'; houseT = 0; toast('강림: “까마귀가 바닷가 지붕으로 내려간다 — 해녀 집에 붙이려는구나!”', 3); ctx.sfx('tick'); }
       } else if (state === 'house') {
         houseT += dt;
         if (!landed && houseT >= 9) { landed = true; ctx.sfx('bad'); toast('까마귀가 해녀 집 지붕에 내려앉았다 — 종이를 붙이기 전에!', 2.2); }
