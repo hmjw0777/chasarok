@@ -258,6 +258,14 @@ export const roof = {
         R(x + 7, y, 4, 6, C.red); R(x + 8, y + 1, 1, 4, C.paper);
       }
     }
+    function swoopCrow(x, y, flap) {
+      x = Math.round(x); y = Math.round(y);
+      for (let i = 0; i < 3; i++) R(x + 8 + i * 5, y + 1 + (i % 2) * 2, 3, 1, 'rgba(240,230,210,.7)');   // 날아드는 바람 줄
+      R(x - 4, y, 9, 3, C.crow); R(x - 7, y, 3, 3, C.crow); R(x - 9, y + 1, 2, 1, '#e0a030');            // 몸 · 머리 · 부리 (왼쪽)
+      R(x - 6, y, 1, 1, C.redL); R(x + 5, y + 1, 3, 1, C.crow);                                             // 눈 · 꼬리
+      if (flap) { R(x - 2, y - 5, 5, 5, C.crowL); R(x - 1, y - 6, 3, 1, C.crow); }                        // 날개 위로
+      else { R(x - 3, y + 2, 7, 4, C.crowL); R(x - 2, y + 6, 5, 1, C.crow); }                              // 날개 아래로
+    }
     function runner(x, groundY) {
       const fr = meFr.r[Math.floor(clock * 10) % 2];
       if (stun > 0 && hitKind !== 'line' && Math.floor(clock * 14) % 2) return;
@@ -326,7 +334,7 @@ export const roof = {
             R(cx + sw, gy - 27, 8, 13, col); R(cx + sw, gy - 27, 8, 1, C.ink); R(cx + sw + 1, gy - 15 + (i % 2), 6, 1, col);
           }
         }
-        if (o.kind === 'crow') crowSpr(sx - (o.fly || 0), gy - 15 + Math.sin(clock * 10 + o.x) * 1.5, Math.floor(clock * 12 + o.x) % 2);
+        if (o.kind === 'crow') swoopCrow(sx - (o.fly || 0), gy - 21 + Math.sin(clock * 10 + o.x) * 1, Math.floor(clock * 12 + o.x) % 2);
         if (o.kind === 'wall') { R(sx, gy - 34, 26, 34, C.treeD); R(sx - 8, gy - 48, 42, 20, C.tree); R(sx - 4, gy - 52, 34, 6, C.treeL); }
         b.globalAlpha = 1;
       }
@@ -425,7 +433,7 @@ export const roof = {
         if (hov) { const c = C.goldL; R(x0 - 2, GY - 8, x1 - x0 + 4, 1, c); R(x0 - 2, 143, x1 - x0 + 4, 1, c); R(x0 - 2, GY - 8, 1, 62, c); R(x1 + 2, GY - 8, 1, 62, c); }
       }
       // 떼까마귀
-      for (const f of flock) crowSpr(f.x, f.y, Math.floor(clock * 14 + f.x) % 2);
+      for (const f of flock) swoopCrow(f.x, f.y, Math.floor(clock * 14 + f.x) % 2);
       // 적패지 까마귀
       if (state === 'house') { const [x, y, sit] = crowInHouse(); crowSpr(x, y, sit ? Math.floor(clock * 3) % 4 === 0 : Math.floor(clock * 10) % 2, true, sit && Math.floor(clock * 4) % 2); }
       else crowSpr(crow.x, crow.y, Math.floor(clock * (crow.phase === 'low' ? 6 : 12)) % 2, true, catchable() && Math.floor(clock * 8) % 2);
@@ -619,10 +627,10 @@ export const roof = {
         }
         // 떼까마귀가 가로질러 온다 → ↓
         flockT -= dt;
-        if (flockT <= 0) { flock.push({ x: 336, y: GY - 13, hit: false }); flockT = 2.8 + Math.random() * 2; }
+        if (flockT <= 0) { flock.push({ x: 336, y: GY - 21, hit: false }); flockT = 2.8 + Math.random() * 2; }
         for (const f of flock) {
           f.x -= 120 * dt;
-          if (!f.hit && Math.abs(f.x - me) < 6 && !duck && jy < 10 && inv <= 0) { f.hit = true; stun = 0.8 / ease; inv = 1; flash = 0.6; ctx.sfx('hit'); toast('떼까마귀가 덮쳤다! (↓ 로 숙여라)', 1.3); }
+          if (!f.hit && Math.abs(f.x - me) < 6 && !duck && inv <= 0) { f.hit = true; stun = 0.8 / ease; inv = 1; flash = 0.6; ctx.sfx('hit'); toast('떼까마귀가 덮쳤다! (↓ 로 숙여라)', 1.3); }
         }
         flock = flock.filter(f => f.x > -20);
       }
