@@ -129,9 +129,9 @@ export const roof = {
     })();
 
     // ---- 상태 ----
-    let state = 'run', t = 0, pos = 0, jy = 0, vy = 0, stun = 0, inv = 0, duck = false, clock = 0;
+    let state = 'run', t = 0, pos = 0, jy = 0, vy = 0, stun = 0, inv = 0, duck = false, clock = 0, blocked = 0;
     let say = '', sayT = 0, big = '', bigT = 0, flash = 0, result = null, endT = 0;
-    let firstJump = false, firstDuck = false, forkTipped = false;
+    let firstJump = false, firstDuck = false;
     const toast = (s, d = 1.8) => { say = s; sayT = d; };
     const shout = (s, d = 1.2) => { big = s; bigT = d; };
     const laneOf = x => { const f = inFork(x); return f ? (f.chosen || 'up') : 'main'; };
@@ -184,7 +184,7 @@ export const roof = {
       ctx.sfx('whoosh');
     }
 
-    ctx.tip('Space 로 틈 · 항아리를 넘고, ↓ 로 빨랫줄 · 까마귀를 피하라', { at: [PX * S + 40, Y.main * S - 120], until: () => firstJump && firstDuck, min: 1 });
+    ctx.tip('Space 로 틈 · 항아리를 넘고, ↓ 로 빨랫줄 · 까마귀를 피하라', { at: [PX * S + 40, Y.main * S - 120], until: () => (firstJump && firstDuck) || state !== 'run', min: 1 });
 
     const view = () => ({
       get state() { return state; }, get t() { return t; }, get pos() { return pos; },
@@ -201,9 +201,9 @@ export const roof = {
     const handAt = () => [me, Y.main - 18 - jy];
     function catchable() {
       if (state !== 'grab' || crow.phase !== 'low') return false;
-      // 지금 뛰면 0.35초 뒤 손 높이(꼭대기 근처)가 종이에 닿는가
-      const fx = crow.x + crow.dir * 34 * 0.35, py = crow.y + 5;
-      return Math.abs(fx - me) < 7 * ease && Math.abs(py - (Y.main - 18 - 24)) < 8 * ease;
+      // 지금 뛰면 0.2초 뒤 손이 종이 높이를 지날 때 종이가 머리 위에 있는가
+      const fx = crow.x + 9 + crow.dir * 24 * 0.2;
+      return jy === 0 && Math.abs(fx - me) < 11 * ease;
     }
 
     // ---- 그리기 ----
@@ -268,11 +268,11 @@ export const roof = {
         const up = f.wind === 'up', glow = hasS1 && Math.floor(clock * 3) % 2;
         // 굴뚝 연기 (뒤 지붕)
         R(sx, 72, 5, 10, C.stone); R(sx - 1, 71, 7, 2, C.stoneL);
-        for (let i = 0; i < 9; i++) {
-          const k = ((clock * 0.8 + i / 9) % 1);
+        for (let i = 0; i < 14; i++) {
+          const k = ((clock * 0.6 + i / 14) % 1);
           const px = up ? sx + 2 + Math.sin(k * 6 + i) * 2 : sx + 4 + k * 40;
           const py = up ? 70 - k * 46 : 70 + k * 6 - Math.sin(k * 3) * 3;
-          b.globalAlpha = 1 - k; R(px - 1, py - 1, 3 + Math.floor(k * 3), 3, glow ? C.goldL : C.smoke); b.globalAlpha = 1;
+          b.globalAlpha = 0.9 - k * 0.6; R(px - 2, py - 2, 4 + Math.floor(k * 4), 4, glow ? C.goldL : '#7a6e76'); R(px - 1, py - 1, 2 + Math.floor(k * 3), 2, glow ? C.goldL : '#a89ca2'); b.globalAlpha = 1;
         }
         // 빨랫줄 (뒤쪽)
         const lx = f.x - 80 - camX;
@@ -285,7 +285,7 @@ export const roof = {
         // 갈매기
         for (let i = 0; i < 3; i++) {
           const gx = sx + 40 + i * 22 + Math.sin(clock * 2 + i) * 4, gy = up ? 18 + i * 5 : 60 + (i % 2) * 3;
-          R(gx, gy, 2, 1, C.paper); R(gx + 2, gy + 1, 1, 1, C.paper); R(gx + 3, gy, 2, 1, C.paper);
+          const wc = glow ? C.goldL : C.crowL, fl = Math.floor(clock * 6 + i) % 2; R(gx, gy - fl, 3, 1, wc); R(gx + 3, gy + 1, 2, 1, wc); R(gx + 5, gy - fl, 3, 1, wc); R(gx + 3, gy, 2, 1, C.paper);
         }
       }
       // 지붕길
@@ -417,7 +417,9 @@ export const roof = {
       sky(HX + 400);
       // 해녀 집 지붕 (가까이)
       thatch(-10, 330, Y.main, BH);
-      // 아래 마당의 아이 · 테왁 (멀리)
+      // 해녀 집 지붕: 처마 끝의 테왁 · 망사리, 지붕 양 끝에 앉은 까마귀 떼
+      for (const x of [22, 296]) { R(x, Y.main + 12, 7, 7, C.orange); R(x + 1, Y.main + 13, 5, 1, C.paper); R(x + 1, Y.main + 19, 5, 7, C.net); }
+      for (let j = 0; j < 4; j++) { crowSpr(6 + j * 9, Y.main - 3 + (j % 2), Math.floor(clock * 5 + j) % 5 === 0); crowSpr(286 + j * 9, Y.main - 3 + (j % 2), Math.floor(clock * 4 + j) % 5 === 0); }
       // 떼까마귀
       for (const f of flock) crowSpr(f.x, f.y, Math.floor(clock * 14 + f.x) % 2);
       crowSpr(crow.x, crow.y, Math.floor(clock * (crow.phase === 'low' ? 6 : 12)) % 2, true, catchable() && Math.floor(clock * 8) % 2);
@@ -447,12 +449,13 @@ export const roof = {
       // 갈림 지붕 안내
       const f = forkAhead();
       if (state === 'run' && f && pos > f.x - 220) {
-        g.fillStyle = 'rgba(7,6,10,.82)'; g.fillRect(330, 92, 620, 104);
+        const by = 540;
+        g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(300, by, 680, hasS1 ? 112 : 88);
         g.fillStyle = C.goldL; g.font = font(24); g.textAlign = 'center';
-        g.fillText(f.chosen ? (f.chosen === 'up' ? '↑ 언덕 지붕' : '↓ 바닷가 담장') : '갈림 지붕! ↑ 언덕 지붕  /  ↓ 바닷가 담장', 640, 128);
+        g.fillText(f.chosen ? (f.chosen === 'up' ? '↑ 언덕 지붕' : '↓ 바닷가 담장') : '갈림 지붕! ↑ 언덕 지붕  /  ↓ 바닷가 담장', 640, by + 34);
         g.fillStyle = C.paper; g.font = font(16);
-        g.fillText('종이는 바람을 탄다 — 연기 · 빨래 · 갈매기가 오르면 ↑, 눕고 처지면 ↓', 640, 160);
-        if (hasS1) { g.fillStyle = '#f3c98e'; g.fillText('백정: “이상하게 무겁게 날더이다, 바람 따라” — 종이가 기우는 쪽을 끝까지 보라', 640, 184); }
+        g.fillText('종이는 바람을 탄다 — 연기 · 빨래 · 갈매기가 오르면 ↑, 눕고 처지면 ↓', 640, by + 64);
+        if (hasS1) { g.fillStyle = '#f3c98e'; g.fillText('백정: “이상하게 무겁게 날더이다, 바람 따라” — 종이가 기우는 쪽을 끝까지 보라', 640, by + 92); }
         g.textAlign = 'left';
       }
       if (state === 'house') {
@@ -465,7 +468,7 @@ export const roof = {
         // 돋보기: 마우스를 댄 집의 마당
         if (hoverH >= 0) {
           const h = HOUSES[hoverH];
-          const mx = 860, my = 120, mw = 380, mh = 338;
+          const mx = h.cx > 230 ? 40 : 860, my = 140, mw = 380, mh = 338;   // 오른쪽 집을 볼 땐 왼쪽에 띄워 가리지 않는다
           g.fillStyle = 'rgba(7,6,10,.88)'; g.fillRect(mx - 10, my - 34, mw + 20, mh + 46);
           g.drawImage(buf, h.cx - 36, 80, 72, 64, mx, my, mw, mh);
           g.strokeStyle = C.goldL; g.lineWidth = 2; g.strokeRect(mx, my, mw, mh);
@@ -496,15 +499,13 @@ export const roof = {
       if (duck) firstDuck = true;
 
       if (state === 'run') {
-        const sp = stun > 0 ? 18 : V;
+        // 막다른 팽나무: 멈춰 서 있다가 기어올라 넘는다
+        if (blocked > 0) { blocked -= dt; if (blocked <= 0) { vy = 175; ctx.sfx('whoosh'); } }
+        const sp = blocked > 0 ? 0 : stun > 0 ? 18 : V;
         pos += sp * dt;
         const lane = laneOf(pos);
         // 갈림 안내 · 고르지 않으면 위 길
         const f = forkAhead();
-        if (f && pos > f.x - 200 && !forkTipped && !ctx.demo) {
-          forkTipped = true;
-          ctx.tip('연기 · 빨래 · 갈매기를 보라 — 오르면 ↑, 눕고 처지면 ↓', { at: [(f.x - 150 - (pos - PX)) * S, 60 * S], until: () => f.chosen || pos > f.x, min: 1 });
-        }
         for (const z of FORKS) if (!z.chosen && pos >= z.x) { z.chosen = 'up'; toast('고르지 못해 언덕 지붕으로 올랐다', 1.4); }
         // 날아오는 까마귀
         for (const o of obs) if (o.kind === 'crow' && o.x - pos < 120 && o.x - pos > -20) o.fly = (o.fly || 0) + 24 * dt;
@@ -518,8 +519,8 @@ export const roof = {
           if (o.kind === 'jar' && jy < 7 && Math.abs(dx) < 4) { hit = true; why = '항아리에 걸렸다!'; }
           if (o.kind === 'line' && !duck && Math.abs(dx) < 5) { hit = true; why = '빨랫줄에 걸렸다! (↓ 로 숙여라)'; }
           if (o.kind === 'crow' && !duck && Math.abs(dx) < 5) { hit = true; why = '까마귀가 얼굴을 쳤다! (↓ 로 숙여라)'; }
-          if (o.kind === 'wall' && Math.abs(dx) < 6) {
-            o.hit = true; stun = 3.2 / ease; inv = 3.4; flash = 1; ctx.sfx('bad');
+          if (o.kind === 'wall' && dx < 4 && dx > -2) {
+            o.hit = true; blocked = 3.0 / ease; inv = 4; flash = 1; ctx.sfx('bad');
             toast('막혔다! 종이는 저쪽 길로 갔다 — ' + (o.lane === 'up' ? '연기가 눕고 빨래가 처졌었다' : '연기와 빨래가 위로 올랐었다'), 2.8);
             continue;
           }
@@ -550,19 +551,19 @@ export const roof = {
         if (crow.phase === 'high') {
           crow.x += crow.dir * 60 * dt; crow.y = 26 + Math.sin(clock * 3) * 4;
           if (crow.x < 30) crow.dir = 1; if (crow.x > 290) crow.dir = -1;
-          if (crow.t <= 0) { crow.phase = 'dive'; crow.t = 0.5; crow.lowY = Y.main - 46 + Math.random() * 6; }
+          if (crow.t <= 0) { crow.phase = 'dive'; crow.t = 0.5; crow.lowY = Y.main - 38 + Math.random() * 4; }   // 낮게 = 강림 머리 바로 위
         } else if (crow.phase === 'dive') {
           crow.x += crow.dir * 50 * dt; crow.y += (crow.lowY - crow.y) * Math.min(1, dt * 8);
           if (crow.t <= 0) { crow.phase = 'low'; crow.t = (1.5 + Math.random() * 0.5) * (ctx.easy ? 1.3 : 1); }
         } else if (crow.phase === 'low') {
-          crow.x += crow.dir * 34 * dt; crow.y = crow.lowY + Math.sin(clock * 6) * 1.5;
+          crow.x += crow.dir * 24 * dt; crow.y = crow.lowY + Math.sin(clock * 6) * 1.5;
           if (crow.x < 16 || crow.x > 304) crow.dir *= -1;
           if (crow.t <= 0) { crow.phase = 'high'; crow.t = 1.0 + Math.random() * 0.8; }
         }
         // 손이 종이에 닿았나
         if (jy > 0) {
           const [hx, hy] = handAt();
-          if (Math.abs(hx - crow.x - 9) < 6 * ease && Math.abs(hy - crow.y - 3) < 6 * ease) {
+          if (Math.abs(hx - crow.x - 9) < 9 * ease && Math.abs(hy - crow.y - 3) < 7 * ease) {
             result = t <= T_GREAT ? 'great' : 'good'; ctx.sfx('victory'); shout('낚아챘다!', 1.8);
             toast(result === 'great' ? '새댁의 열이 오르기 전에 적패지를 되찾았다!' : '해가 지기 전에 적패지를 되찾았다.', 2.4);
           }
