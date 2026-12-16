@@ -109,6 +109,9 @@ function showGallery() {
 }
 
 async function boot() {
+  // 휴대폰 세로 안내: 닫으면 이 기기에서는 다시 띄우지 않는다
+  if (localStorage.getItem('chasarok_rotate_off')) document.body.classList.add('rh-off');
+  $('#rotate-hint .rh-skip').onclick = () => { document.body.classList.add('rh-off'); localStorage.setItem('chasarok_rotate_off', '1'); };
   fitStage();
   window.addEventListener('resize', fitStage);
   try {

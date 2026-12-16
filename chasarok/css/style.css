@@ -667,3 +667,18 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 
 /* 도트 미니게임: 키울 때 흐려지지 않게 */
 .mg-stealth .mg-canvas, .mg-market .mg-canvas { image-rendering: pixelated; }
+
+/* 휴대폰 세로 화면 안내: 세로이고 폭이 좁을 때만. '세로로 그냥 보기'를 누르면 그 뒤로는 띄우지 않는다 */
+#rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 900px) {
+  body:not(.rh-off) #rotate-hint {
+    display: flex; position: fixed; inset: 0; z-index: 1000; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 32px; text-align: center; background: #0e0c0a; color: var(--paper);
+  }
+}
+.rh-phone { width: 46px; height: 78px; border: 4px solid var(--paper); border-radius: 9px; margin-bottom: 26px; position: relative; animation: rhTurn 2.4s ease-in-out infinite; }
+.rh-phone::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: var(--paper); }
+@keyframes rhTurn { 0%, 20% { rotate: 0deg; } 50%, 75% { rotate: -90deg; } 100% { rotate: 0deg; } }
+.rh-title { font-family: var(--font-brush); font-size: 40px; margin: 0; }
+.rh-sub { font-size: 16px; line-height: 1.6; margin: 0 0 22px; color: #cfc4ad; }
+#rotate-hint .rh-skip { font-size: 15px; padding: 8px 16px; }
