@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["chasarok/server.js"],
       "port": 5173
+    },
+    {
+      "name": "presentation",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5180"],
+      "port": 5180
     }
   ]
 }

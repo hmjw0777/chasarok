@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차사록 — 강림, 저승을 수사하다 · 발표자료</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23a8382a'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle' fill='%23efe6d2'%3E差%3C/text%3E%3C/svg%3E">
+<meta name="description" content="제주 무속 신화 〈차사본풀이〉를 바탕으로 한 웹 수사 RPG 《차사록》의 기획·제작 과정 발표자료">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe6d2; --paper2:#e6dbc2; --ink:#1f1b16; --ink2:#4a4237; --mute:#7a6f5e;
+  --red:#a8382a; --red2:#8c2c20; --indigo:#2b3a55; --gold:#b8893a; --night:#15120e;
+  --brush:'Nanum Brush Script','Nanum Myeongjo',serif; --body:'Nanum Myeongjo','Batang',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0b08;overflow:hidden;font-family:var(--body);color:var(--ink)}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none;overflow:hidden;background:var(--paper)}
+
+/* ---- 슬라이드 공통 ---- */
+.slide{position:absolute;inset:0;display:none;padding:56px 72px 64px;background:
+  radial-gradient(1200px 600px at 85% -10%,rgba(168,56,42,.07),transparent 60%),
+  radial-gradient(900px 500px at -5% 105%,rgba(43,58,85,.09),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(80,60,30,.025) 0 2px,transparent 2px 5px),var(--paper)}
+.slide.active{display:block}
+.slide.dark{background:radial-gradient(1000px 520px at 50% 0%,#2b241b,transparent 70%),var(--night);color:#efe6d2}
+.slide.dark .kicker{color:#d9a74a}
+.slide.dark h2{color:#f4ecd8}
+.slide.dark .mute,.slide.dark p{color:#cfc4ac}
+.slide.dark .card{background:rgba(239,230,210,.08);border-color:rgba(239,230,210,.22);color:#efe6d2}
+.slide.dark .card h4{color:#f4ecd8}
+.slide.dark .card p,.slide.dark .card li{color:#d6ccb6}
+.slide.dark b{color:#f1c36b}
+
+.kicker{font-size:17px;letter-spacing:.28em;color:var(--red);font-weight:700;margin-bottom:10px}
+h2{font-family:var(--brush);font-weight:400;font-size:64px;line-height:1.08;margin-bottom:20px}
+h2 small{font-family:var(--body);font-size:22px;color:var(--mute);margin-left:14px;font-weight:400}
+h3{font-size:26px;margin-bottom:8px}
+p{font-size:22px;line-height:1.65;color:var(--ink2)}
+b{color:var(--red2)}
+ul{list-style:none}
+li{font-size:21px;line-height:1.6;color:var(--ink2);padding-left:22px;position:relative;margin:6px 0}
+li::before{content:"";position:absolute;left:2px;top:.72em;width:9px;height:9px;background:var(--red);transform:rotate(45deg)}
+.mute{color:var(--mute)}
+.small{font-size:17px}
+.center{text-align:center}
+
+.row{display:flex;gap:28px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.card{background:rgba(255,252,242,.66);border:1.5px solid rgba(60,45,25,.28);border-radius:6px;padding:18px 20px;box-shadow:0 2px 0 rgba(60,45,25,.06)}
+.card h4{font-size:22px;margin-bottom:6px;color:var(--ink)}
+.card p,.card li{font-size:18px;line-height:1.55}
+.card li{margin:4px 0;padding-left:18px}
+.card li::before{width:7px;height:7px;top:.65em}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:16px;font-weight:700;background:var(--red);color:#fff;margin-right:8px;vertical-align:middle}
+.pill.blue{background:var(--indigo)}.pill.gold{background:var(--gold)}.pill.ink{background:var(--ink)}
+.num{font-family:var(--brush);font-size:86px;line-height:1;color:var(--red)}
+.numlabel{font-size:20px;color:var(--ink2);margin-top:4px}
+
+/* 이미지 */
+.shot{border:3px solid #2a241b;border-radius:6px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.28);background:#000;cursor:zoom-in;display:block;width:100%}
+.shot img{display:block;width:100%;height:auto}
+.cap{font-size:16px;color:var(--mute);margin-top:8px;text-align:center}
+.dark .cap{color:#a89d86}
+.fit{object-fit:cover}
+
+/* 표지 */
+.cover{padding:0}
+.cover .bgimg{position:absolute;inset:0;background:url(../chasarok/assets/bg/bg_title.png) center/cover;opacity:.95}
+.cover .veil{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(20,16,10,.78),rgba(20,16,10,.1) 75%)}
+.cover .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f4ecd8}
+.cover h1{font-family:var(--brush);font-weight:400;font-size:200px;line-height:1;letter-spacing:14px;text-shadow:0 6px 24px rgba(0,0,0,.55)}
+.cover .sub{font-size:34px;letter-spacing:.2em;margin-top:6px;color:#f1c36b}
+.cover .line{font-size:22px;color:#e6dcc4;margin-top:34px;line-height:1.8}
+.seal{position:absolute;right:72px;bottom:60px;width:86px;height:86px;border:4px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:var(--brush);font-size:58px;transform:rotate(-6deg);background:rgba(239,230,210,.92);border-radius:6px}
+.seal.sm{width:56px;height:56px;font-size:36px;border-width:3px}
+
+/* 타임라인 / 단계 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{position:relative;padding-top:6px}
+.step .n{position:absolute;top:-14px;left:14px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.step.card{padding-top:26px}
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .node{flex:1;text-align:center;background:var(--ink);color:#efe6d2;padding:16px 8px;font-size:20px;font-weight:700;position:relative;margin-right:18px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%)}
+.flow .node small{display:block;font-weight:400;font-size:14px;color:#cfc4ac;margin-top:4px}
+.flow .node.r{background:var(--red)}.flow .node.b{background:var(--indigo)}.flow .node.g{background:#6a5326}
+.flow .node:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+
+table{border-collapse:collapse;width:100%}
+th,td{border:1.5px solid rgba(60,45,25,.3);padding:10px 14px;font-size:19px;line-height:1.5;text-align:left;vertical-align:top}
+th{background:rgba(60,45,25,.1);font-size:18px}
+.dark th{background:rgba(239,230,210,.1)}.dark td,.dark th{border-color:rgba(239,230,210,.25);color:#e6dcc4}
+
+.mono{font-family:Consolas,'D2Coding',monospace;font-size:16px;line-height:1.55;background:#1b1712;color:#e8dfc9;padding:16px 20px;border-radius:6px;white-space:pre;overflow:hidden}
+.mono .k{color:#e0a14b}.mono .s{color:#9ec58a}.mono .c{color:#8a7f69}
+
+.bar{height:14px;border-radius:7px;background:rgba(60,45,25,.2);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--red)}
+blockquote{border-left:6px solid var(--red);padding:6px 0 6px 20px;font-size:24px;line-height:1.6;color:var(--ink);background:rgba(168,56,42,.06)}
+.dark blockquote{color:#f4ecd8;background:rgba(241,195,107,.07);border-color:#d9a74a}
+
+.portrait{height:100%;display:flex;flex-direction:column;align-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
+.pgrid figure{background:rgba(255,252,242,.7);border:1.5px solid rgba(60,45,25,.25);border-radius:6px;padding:6px;text-align:center}
+.pgrid img{width:100%;height:150px;object-fit:contain;object-position:center top;display:block}
+.pgrid figcaption{font-size:14px;color:var(--ink2);margin-top:4px}
+.bggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bggrid figure{position:relative;border-radius:5px;overflow:hidden;border:2px solid #2a241b}
+.bggrid img{width:100%;height:116px;object-fit:cover;display:block}
+.bggrid figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#f4ecd8;font-size:14px;padding:14px 8px 4px}
+.mgg{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 14px}
+.mgg figure{position:relative}
+.mgg .shot{border-width:2px}
+.mgg figcaption{font-size:15px;margin-top:5px;color:var(--ink2);text-align:center}
+.endg{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.endg figure{background:rgba(255,252,242,.7);border:1.5px solid rgba(60,45,25,.28);border-radius:6px;overflow:hidden}
+.endg img{width:100%;height:230px;object-fit:cover;display:block}
+.endg figcaption{padding:12px 14px 16px}
+.endg figcaption b{display:block;font-size:20px;margin-bottom:6px;color:var(--ink)}
+.endg figcaption span{font-size:17px;line-height:1.5;color:var(--ink2);display:block}
+.dark .mgg figcaption{color:#d6ccb6}
+.dark h2 small{color:#a89d86}
+.tall .card{min-height:190px}.tall .card p{font-size:21px}.tall .card h4{font-size:25px}
+
+/* 슬라이드 등장 애니메이션 */
+.slide.active .rise{animation:rise .65s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .rise:nth-child(2){animation-delay:.08s}.slide.active .rise:nth-child(3){animation-delay:.16s}
+.slide.active .rise:nth-child(4){animation-delay:.24s}.slide.active .rise:nth-child(5){animation-delay:.32s}
+.slide.active .rise:nth-child(6){animation-delay:.4s}.slide.active .rise:nth-child(n+7){animation-delay:.48s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.slide.active h2{animation:ink .8s ease both}
+@keyframes ink{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.slide.active .rise,.slide.active h2{animation:none}}
+
+/* 컨트롤 */
+#progress{position:absolute;left:0;top:0;height:5px;background:var(--red);width:0;z-index:20;transition:width .35s}
+#counter{position:absolute;right:26px;bottom:18px;font-size:15px;color:var(--mute);z-index:20;letter-spacing:.08em}
+#counter.light{color:#bdb299}
+#brand{position:absolute;left:72px;bottom:18px;font-size:15px;color:var(--mute);z-index:20;letter-spacing:.14em}
+#brand.light{color:#bdb299}
+.nav{position:fixed;top:0;bottom:0;width:18%;z-index:30;cursor:pointer;background:transparent;border:0}
+.nav.prev{left:0}.nav.next{right:0}
+#help{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:40;color:#bdb299;font-size:13px;background:rgba(0,0,0,.55);padding:5px 14px;border-radius:99px;opacity:.9;transition:opacity .6s;pointer-events:none;font-family:var(--body)}
+#help.off{opacity:0}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;display:none;place-items:center;cursor:zoom-out}
+#lightbox.on{display:grid}
+#lightbox img{max-width:96vw;max-height:94vh;box-shadow:0 0 40px #000}
+#overview{position:fixed;inset:0;background:rgba(13,11,8,.96);z-index:50;display:none;overflow:auto;padding:30px}
+#overview.on{display:block}
+#overview .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;max-width:1500px;margin:0 auto}
+#overview button{background:#231d15;color:#efe6d2;border:1.5px solid #4b3f2e;border-radius:6px;padding:12px 14px;text-align:left;font-family:var(--body);font-size:15px;cursor:pointer;line-height:1.4}
+#overview button:hover,#overview button.cur{border-color:#d9a74a;background:#2e261a}
+#overview button em{display:block;font-style:normal;color:#d9a74a;font-size:13px;margin-bottom:3px}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important;width:1280px;height:auto;overflow:visible}
+  .slide{display:block!important;position:relative;height:720px;page-break-after:always;break-after:page}
+  .nav,#help,#progress,#counter,#brand,#overview,#lightbox{display:none!important}
+  .rise,h2{animation:none!important}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<div id="progress"></div>
+<div id="brand">차사록 差使錄</div>
+<div id="counter"></div>
+
+<!-- 1. 표지 -->
+<section class="slide cover" data-title="표지">
+  <div class="bgimg"></div><div class="veil"></div>
+  <div class="in">
+    <div class="rise" style="font-size:20px;letter-spacing:.4em;color:#e6dcc4;margin-bottom:6px">제주 콘텐츠 AI 부트캠프 3기 · 개인 프로젝트</div>
+    <h1 class="rise">차사록</h1>
+    <div class="sub rise">강림, 저승을 수사하다</div>
+    <div class="line rise">제주 무속 신화 〈차사본풀이〉를 바탕으로 한<br>웹 수사 RPG의 기획에서 제작까지</div>
+  </div>
+  <div class="seal">差</div>
+</section>
+
+<!-- 2. 한눈에 -->
+<section class="slide" data-title="한눈에 보기">
+  <div class="kicker rise">AT A GLANCE</div>
+  <h2 class="rise">차사록을 한눈에</h2>
+  <p class="rise" style="max-width:1000px">사또의 명을 받은 사령 <b>강림</b>이 과양 고을의 기이한 연쇄 죽음을 수사하다, 이승의 법으로는 풀 수 없는 진실을 밝히려고 <b>저승의 염라대왕을 잡으러 가는</b> 이야기. 설치 없이 링크 하나로 브라우저에서 바로 플레이합니다.</p>
+  <div class="grid g6 rise" style="margin-top:34px">
+    <div class="card center"><div class="num">155</div><div class="numlabel">장면</div></div>
+    <div class="card center"><div class="num">18</div><div class="numlabel">단서</div></div>
+    <div class="card center"><div class="num">5</div><div class="numlabel">엔딩<br><span class="small mute">본편 4 + 외전 1</span></div></div>
+    <div class="card center"><div class="num">11</div><div class="numlabel">미니게임<br><span class="small mute">+ 대질 심문</span></div></div>
+    <div class="card center"><div class="num">8</div><div class="numlabel">전투 장면</div></div>
+    <div class="card center"><div class="num">48</div><div class="numlabel">일러스트</div></div>
+  </div>
+  <div class="grid g3 rise" style="margin-top:22px">
+    <div class="card"><h4>장르</h4><p>선택지 분기 + 능력치 판정 + 턴제 전투 + 수사 퍼즐</p></div>
+    <div class="card"><h4>분량</h4><p>본편 한 회차 약 35~45분, 외전 약 10분. 엔딩을 모으는 다회차 구조</p></div>
+    <div class="card"><h4>기술</h4><p>순수 HTML · CSS · JavaScript 약 8,200줄. 이야기는 JSON 데이터로 분리</p></div>
+  </div>
+</section>
+
+<!-- 3. 원천 설화 -->
+<section class="slide" data-title="원천 설화 〈차사본풀이〉">
+  <div class="kicker rise">SOURCE STORY</div>
+  <h2 class="rise">원천 설화 〈차사본풀이〉</h2>
+  <p class="rise" style="margin-bottom:26px">제주 무속 신화에서 <b>강림도령이 저승차사의 시초</b>가 된 내력을 노래하는 본풀이. 억울한 죽음에서 시작해 진실이 밝혀지기까지, 추리극의 뼈대가 이미 들어 있습니다.</p>
+  <div class="steps rise">
+    <div class="card step"><span class="n">1</span><h4>삼형제의 수행</h4><p>동경국 버무왕의 막내 삼형제가 단명할 팔자를 피하려 절에서 수행한다.</p></div>
+    <div class="card step"><span class="n">2</span><h4>과양 땅의 하룻밤</h4><p>돌아가던 길에 과양생이 집에 묵다, 재물을 탐낸 과양생이 처에게 죽어 연못에 버려진다.</p></div>
+    <div class="card step"><span class="n">3</span><h4>꽃 · 구슬 · 환생</h4><p>연못에 꽃 세 송이가 피고, 불태운 꽃이 구슬이 되어 과양생이 처의 아들 삼형제로 태어난다.</p></div>
+    <div class="card step"><span class="n">4</span><h4>같은 날의 죽음</h4><p>급제한 아들 삼형제가 같은 날 죽고, 처는 소지(訴紙)를 끝없이 올린다.</p></div>
+    <div class="card step"><span class="n">5</span><h4>염라를 잡아 오라</h4><p>풀지 못한 원님이 사령 강림에게 염라대왕을 잡아 오라고 명한다.</p></div>
+    <div class="card step"><span class="n">6</span><h4>저승길</h4><p>큰부인의 정성과 조왕할망 · 문전신, 이원사자의 도움으로 저승에 닿는다.</p></div>
+    <div class="card step"><span class="n">7</span><h4>염라의 포박</h4><p>행차를 덮쳐 염라대왕을 사로잡고, 이승에서 연못을 뒤져 진실을 밝힌다.</p></div>
+    <div class="card step"><span class="n">8</span><h4>저승차사 강림</h4><p>강림의 능력을 높이 산 염라가 그를 저승차사로 데려간다.</p></div>
+  </div>
+</section>
+
+<!-- 4. 기획 의도 -->
+<section class="slide" data-title="기획 의도">
+  <div class="kicker rise">DESIGN INTENT</div>
+  <h2 class="rise">왜 〈차사본풀이〉인가</h2>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card rise" style="min-height:300px"><span class="pill">1</span><h3 style="display:inline">새로운 소재</h3>
+      <p style="margin-top:12px">설문대할망처럼 잘 알려진 소재 대신, 아직 게임으로 많이 다뤄지지 않은 본풀이를 골라 새로운 느낌을 주고 싶었습니다.</p></div>
+    <div class="card rise" style="min-height:300px"><span class="pill blue">2</span><h3 style="display:inline">추리극의 구조</h3>
+      <p style="margin-top:12px"><b>억울한 죽음 → 이상한 단서(꽃, 구슬, 같은 날의 죽음) → 저승행 → 진실 규명.</b> 수사 게임으로 옮기기에 알맞은 흐름이 이미 있습니다.</p></div>
+    <div class="card rise" style="min-height:300px"><span class="pill gold">3</span><h3 style="display:inline">강림이 되어 보는 경험</h3>
+      <p style="margin-top:12px">단서를 모으고, 증거를 들이밀고, 업보를 쌓아 가는 동안 제주 사람들이 왜 강림을 <b>저승차사의 시초</b>로 모시는지 자연스럽게 알게 합니다.</p></div>
+  </div>
+  <blockquote class="rise" style="margin-top:30px">"설화를 소개하는 게임이 아니라, 설화 속 사람이 되어 보게 하는 게임."</blockquote>
+</section>
+
+<!-- 5. 각색 -->
+<section class="slide" data-title="설화에서 게임으로">
+  <div class="kicker rise">ADAPTATION</div>
+  <h2 class="rise">설화에서 게임으로 바꾼 것</h2>
+  <table class="rise" style="margin-top:8px">
+    <tr><th style="width:18%">구분</th><th style="width:36%">원전</th><th>차사록</th></tr>
+    <tr><td><b>진실을 밝히는 이</b></td><td>염라대왕이 연못을 뒤져 진실을 밝힌다.</td><td><b>강림(플레이어)</b>이 단서를 모아 추리한다. 염라는 이승에서 손댈 수 없는 증거(연못 바닥, 저승 명부)를 열어 주는 존재.</td></tr>
+    <tr><td><b>시점</b></td><td>강림 이야기만 따라간다.</td><td>앞에 <b>〈옛이야기〉</b>를 두어, 버무왕의 맏이가 되어 그날 밤을 겪게 한다. 플레이어가 범인을 짐작한 채 수사한다.</td></tr>
+    <tr><td><b>연애</b></td><td>—</td><td>넣지 않는다. 큰부인은 저승길을 준비해 주는 조력자로만 나온다.</td></tr>
+    <tr><td><b>잔혹한 장면</b></td><td>살해 방법과 처벌이 묘사된다.</td><td>직접 보여 주지 않고 <b>수묵 번짐 연출과 암시</b>로 처리한다.</td></tr>
+    <tr><td><b>결말</b></td><td>삼형제가 되살아나고 강림은 차사가 된다.</td><td>업보와 진실 규명도에 따라 <b>엔딩 4종</b> + 외전으로 갈라진다.</td></tr>
+  </table>
+</section>
+
+<!-- 6. 게임 구조 -->
+<section class="slide" data-title="게임 구조">
+  <div class="kicker rise">STRUCTURE</div>
+  <h2 class="rise">이야기의 흐름</h2>
+  <div class="flow rise" style="margin:12px 0 26px">
+    <div class="node b">옛이야기<small>삼형제의 그날 밤</small></div>
+    <div class="node">서장<small>소지 · 대련 · 준비</small></div>
+    <div class="node r">1장<small>과양 고을 수사</small></div>
+    <div class="node">2장<small>저승길 · 명부전</small></div>
+    <div class="node r">3장<small>염라대왕 포박</small></div>
+    <div class="node">4장<small>대질 심문</small></div>
+    <div class="node g">결말<small>엔딩 4종</small></div>
+  </div>
+  <div class="grid g3 rise">
+    <div class="card"><h4>1장 · 수사 허브</h4><p>수사 장소 5곳 중 <b>행동력 4</b>만큼만 고른다. 모든 곳을 볼 수는 없다. 뒷골목에서는 왈패 전투가 기다린다.</p></div>
+    <div class="card"><h4>2장 · 저승</h4><p>큰부인과 신령의 도움을 얻고, 행기못과 저승 마을을 수사한다. 명부전에서 <b>결정적 단서</b>를 찾는다.</p></div>
+    <div class="card"><h4>3~4장 · 결전과 심문</h4><p>염라를 사로잡는 보스전, 이승으로 돌아와 과양생이 처와의 <b>대질 심문</b>, 마지막 판결 선택.</p></div>
+  </div>
+  <p class="rise mute" style="margin-top:20px;font-size:19px">외전 「까마귀의 적패지」는 엔딩을 하나 보면 타이틀에서 열린다. 저승차사가 된 강림으로 하는 짧은 수사.</p>
+</section>
+
+<!-- 7. 화면: 이야기 -->
+<section class="slide dark" data-title="이야기 화면">
+  <div class="kicker rise">STORY SCREEN</div>
+  <h2 class="rise">수묵 일러스트 위에서 읽는 이야기</h2>
+  <div class="row" style="align-items:flex-start;margin-top:8px">
+    <div style="flex:1.6" class="rise"><a class="shot"><img src="img/shot_story_house.jpg" alt="과양생이의 집 장면"></a><div class="cap">1장 · 과양생이의 집 (게임 화면 캡처)</div></div>
+    <div style="flex:1" class="rise">
+      <ul>
+        <li>위에는 장면 <b>일러스트</b>, 아래는 대사창과 선택지.</li>
+        <li>선택지에는 <b>꼬리표</b>가 붙는다. 주사위 판정, 미니게임, 전투, 심문을 미리 알 수 있다.</li>
+        <li>이미 본 장면은 <b>빨리 넘기기</b>, 숫자 키로 선택.</li>
+        <li>제주말 말투를 일부 인물(주모, 하녀)에 살려 넣었다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 수사 -->
+<section class="slide" data-title="수사와 단서">
+  <div class="kicker rise">INVESTIGATION</div>
+  <h2 class="rise">수사: 어디를 볼 것인가</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1.25" class="rise"><a class="shot"><img src="img/shot_hub_ch1.jpg" alt="1장 수사 허브"></a><div class="cap">1장 수사 허브 (게임 화면 캡처)</div></div>
+    <div style="flex:1" class="rise">
+      <ul>
+        <li><b>행동력이 한정</b>되어 있어 장소를 골라야 한다.</li>
+        <li>단서는 <b>필수</b>(자동 획득)와 <b>선택</b>(판정 · 미니게임으로 획득)으로 나뉜다.</li>
+        <li>선택 단서가 많을수록 심문에서 쓸 증거가 늘고, 진 엔딩에 가까워진다.</li>
+        <li>단서는 본편 15개 + 외전 3개. 언제든 <b>단서 수첩</b>을 열어 확인한다.</li>
+      </ul>
+      <div class="card" style="margin-top:14px"><h4>단서 예시</h4><p>과양생이 처의 소지 · 출처를 알 수 없는 은그릇 · 가벼운 관 · 울던 꽃 · 구슬 세 알 · 저승 명부의 기록 · 연못 바닥의 뼈</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. 능력치·판정 -->
+<section class="slide" data-title="능력치 · 판정 · 업보">
+  <div class="kicker rise">STATS · CHECKS · KARMA</div>
+  <h2 class="rise">능력치, 주사위, 그리고 업보</h2>
+  <div class="grid g3 rise" style="margin-top:6px">
+    <div class="card"><h4><span class="pill">力</span>힘</h4><p>전투 공격력, 무덤 살피기 같은 힘 판정</p></div>
+    <div class="card"><h4><span class="pill blue">智</span>지혜</h4><p>수사 · 관찰 판정, 설득 성공률, 심문 힌트</p></div>
+    <div class="card"><h4><span class="pill gold">誠</span>정성</h4><p>신령의 도움, 의례 판정, 부적의 효과</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card rise">
+      <h4>판정 공식</h4>
+      <div class="mono" style="margin:8px 0">d10 + 능력치  ≥  난이도
+
+쉬움 9~10 · 보통 11 · 어려움 12~13</div>
+      <p>결과는 도장이 찍히는 짧은 주사위 연출로 보여 준다. 출신(무관 · 서당 · 심방 집안)에 따라 시작 능력치가 다르다.</p>
+    </div>
+    <div class="card rise">
+      <h4>업보(業) −10 ~ +10</h4>
+      <p>선택마다 변하고 <b>엔딩을 가른다.</b> 다그치면 −, 달래면 +. 떡을 나눌지 속일지, 명부를 고칠지까지 모두 업보와 이어진다.</p>
+      <div class="bar" style="margin-top:14px"><i style="width:68%"></i></div>
+      <div class="small mute" style="display:flex;justify-content:space-between"><span>−10 악행</span><span>0</span><span>+10 선행</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. 전투 -->
+<section class="slide dark" data-title="턴제 커맨드 전투">
+  <div class="kicker rise">BATTLE</div>
+  <h2 class="rise">턴제 커맨드 전투</h2>
+  <div class="row" style="align-items:flex-start;margin-top:4px">
+    <div style="flex:1.55" class="rise"><a class="shot"><img src="img/shot_battle_boss.jpg" alt="염라대왕 보스전"></a><div class="cap">3장 · 염라대왕 (게임 화면 캡처)</div></div>
+    <div style="flex:1" class="rise">
+      <ul>
+        <li>공격 · 기술 · 방어 · 부적 · <b>설득</b> 다섯 커맨드.</li>
+        <li><b>적의 다음 행동을 미리 보여 준다.</b> 매 턴 판단할 거리가 생긴다.</li>
+        <li>설득에 성공하면 싸움이 끝나고 업보가 오른다.</li>
+        <li>보스 염라대왕은 쓰러뜨릴 수 없다. <b>위엄을 깎아 포박 게이지를 채우면</b> 이긴다.</li>
+        <li>3장에서 고른 접근(정면 · 매복 · 사연 아뢰기)에 따라 시작 조건이 달라진다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11. 준비 -->
+<section class="slide" data-title="출전 준비">
+  <div class="kicker rise">PREPARATION</div>
+  <h2 class="rise">출전 준비: 수련과 장터</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1.2" class="rise"><a class="shot"><img src="img/shot_prep.jpg" alt="출전 준비 화면"></a><div class="cap">출전 준비 화면 (게임 화면 캡처)</div></div>
+    <div style="flex:1" class="rise">
+      <p style="font-size:20px">첫 플레이 피드백에서 "전투가 너무 어렵다"는 반응이 나와 만든 시스템입니다.</p>
+      <ul style="margin-top:10px">
+        <li><b>수련치</b>: 전투 승리와 판정 성공으로 얻어 능력치와 기술을 올린다.</li>
+        <li><b>엽전</b>: 부적과 장비(철편 · 누비 전복 · 붉은 팥 주머니 · 쇠고리)를 산다.</li>
+        <li>준비 화면은 서장 끝, 저승 출발 전, 보스 직전 세 번 열린다.</li>
+        <li>서장의 <b>관아 마당 대련</b>이 전투 규칙을 한 단계씩 가르친다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 미니게임 기준 -->
+<section class="slide" data-title="미니게임 설계 기준">
+  <div class="kicker rise">MINIGAME DESIGN</div>
+  <h2 class="rise">억지로 끼우지 않는다: 미니게임 4기준</h2>
+  <p class="rise" style="margin-bottom:18px">아래 네 질문 중 <b>세 가지 이상</b>을 만족해야 넣습니다.</p>
+  <div class="grid g4 rise">
+    <div class="card"><div class="num" style="font-size:54px">①</div><h4>그 순간의 행동</h4><p>강림이 이 장면에서 실제로 하는 일인가?</p></div>
+    <div class="card"><div class="num" style="font-size:54px">②</div><h4>판단</h4><p>손재주만이 아니라 '무엇을, 언제'를 고르는가?</p></div>
+    <div class="card"><div class="num" style="font-size:54px">③</div><h4>이야기</h4><p>하는 도중에 사실이나 감정이 드러나는가?</p></div>
+    <div class="card"><div class="num" style="font-size:54px">④</div><h4>결과</h4><p>결과가 뒤의 대사 · 단서 · 전투로 이어지는가?</p></div>
+  </div>
+  <div class="grid g2 rise" style="margin-top:24px">
+    <div class="card"><h4><span class="pill ink">탈락</span>오랏줄 조이기 (매번)</h4><p>기술을 쓸 때마다 나오는 연타 게임은 금방 귀찮아져서 뺐다. 대신 <b>결전 장면에 한 번만</b> 나오는 줄다리기로 바꿨다.</p></div>
+    <div class="card"><h4><span class="pill">낮춤</span>서천꽃 짝 맞추기</h4><p>시험처럼 느껴져서 가벼운 상호작용으로 낮췄다. 결말의 <b>꽃 놓기</b>만 남겼다.</p></div>
+  </div>
+</section>
+
+<!-- 13. 미니게임 갤러리 -->
+<section class="slide dark" data-title="미니게임 갤러리">
+  <div class="kicker rise">MINIGAMES</div>
+  <h2 class="rise" style="margin-bottom:12px">손을 쓰는 순간들 <small>도트 미니게임 (게임 화면 캡처, 클릭하면 확대)</small></h2>
+  <div class="mgg rise">
+    <figure><a class="shot"><img src="img/play_mg_bell.jpg" alt=""></a><figcaption>① 새벽 종 · 옛이야기</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_house.jpg" alt=""></a><figcaption>② 처의 눈길 읽기 · 1장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_maid.jpg" alt=""></a><figcaption>③ 장터 인파 추적 · 1장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_yut.jpg" alt=""></a><figcaption>④ 주막 윷판 · 1장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_road.jpg" alt=""></a><figcaption>⑤ 붉은 실 따라 저승길 · 2장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_registry.jpg" alt=""></a><figcaption>⑥ 촛불 명부전 · 2장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_ambush.jpg" alt=""></a><figcaption>⑧ 행차 매복 · 3장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_tug.jpg" alt=""></a><figcaption>⑨ 마지막 포박 · 3장</figcaption></figure>
+    <figure><a class="shot"><img src="img/play_mg_chase.jpg" alt=""></a><figcaption>⑪ 지붕 위 추격 · 외전</figcaption></figure>
+  </div>
+  <p class="rise" style="margin-top:26px;font-size:20px">모두 <b>도트</b>로 직접 그렸고, 게임마다 하는 일이 다르다. 규칙은 시작 전 <b>예시 영상</b>과 화면 안내로 보여 준다. 마음에 안 들면 언제든 <b>건너뛰기</b>(성공 처리)가 가능하고, '쉽게' 설정도 있다.</p>
+</section>
+
+<!-- 14. 명부전 -->
+<section class="slide dark" data-title="본보기: 촛불 명부전">
+  <div class="kicker rise">MODEL MINIGAME ⑥</div>
+  <h2 class="rise">촛불로 읽는 명부전 <small>우리 미니게임의 본보기</small></h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1.3" class="rise"><a class="shot"><img src="img/play_mg_registry.jpg" alt="촛불 명부전 플레이"></a><div class="cap">초 한 자루로 서가를 좁혀 가는 장면</div></div>
+    <div style="flex:1" class="rise">
+      <p style="font-size:20px;margin-bottom:8px">끝없는 명부전 서고, 손에는 짧은 초 한 자루뿐.</p>
+      <ul>
+        <li><b>앞에서 모은 단서가 정확히 쓰인다.</b> 빛나는 정답 표시는 없다.</li>
+        <li>이야기의 <b>반전이 플레이어의 손으로 드러난다.</b> 여백을 비추면 숨은 글씨가 떠오른다.</li>
+        <li>줄어드는 초가 <b>시간 노릇</b>을 한다.</li>
+        <li>규칙은 글이 아니라 <b>화면이 보여 준다.</b> (아는 것 목록, 지금 할 일 띠)</li>
+      </ul>
+      <div class="card" style="margin-top:12px"><p>잘 만든 미니게임의 기준이 되어, 이후 대질 심문도 같은 원칙으로 다시 만들었다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. 포박 -->
+<section class="slide dark" data-title="마지막 포박">
+  <div class="kicker rise">MINIGAME ⑨'</div>
+  <h2 class="rise">마지막 포박: 오랏줄의 팽팽함 지키기</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1.3" class="rise"><a class="shot"><img src="img/play_mg_tug.jpg" alt="마지막 포박"></a><div class="cap">낚시 릴처럼 줄을 감고 푸는 결전 장면</div></div>
+    <div style="flex:1" class="rise">
+      <ul>
+        <li><b>Space 하나</b>로 감기 / 풀기. 아래 바늘이 <b>금빛 칸</b>에 있을 때만 염라가 끌려온다.</li>
+        <li>너무 느슨하면 줄이 처져 팔을 빼내고, 너무 팽팽하면 올이 터진다.</li>
+        <li>염라의 몸짓(젖히기 · 숨 고르기 · 비틀기)이 도트 몸으로 미리 보인다.</li>
+        <li>매복 대성공, 조왕할망의 도움, 이원사자와의 인연, 힘 수치가 판에 반영된다.</li>
+        <li>대성공 조건은 "빨간 칸에 0.3초 넘게 머물지 않기", 곧 <b>사심 없는 손.</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16. 매복 -->
+<section class="slide dark" data-title="행차 매복">
+  <div class="kicker rise">MINIGAME ⑧</div>
+  <h2 class="rise">행차 매복: 포트리스식 오랏줄 던지기</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1.3" class="rise"><a class="shot"><img src="img/play_mg_ambush.jpg" alt="행차 매복"></a><div class="cap">각도 · 힘 · 바람을 읽고 던진다</div></div>
+    <div style="flex:1" class="rise">
+      <ul>
+        <li>각도, 힘, <b>바람</b>을 조절해 가마를 향해 오랏줄을 던진다. 판마다 장애물이 바뀐다.</li>
+        <li>이야기의 <b>'가마꾼 교대 틈'</b>과 맞아떨어지는 규칙.</li>
+        <li>처음에는 '행렬 읽기'로 만들었다가, 가마 가려내기가 직관적이지 않아 지금 방식으로 <b>갈아엎었다.</b></li>
+        <li>과녁과 날아갈 길을 점선으로 보여 줘서 규칙을 글로 외우지 않아도 된다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17. 심문 -->
+<section class="slide dark" data-title="대질 심문">
+  <div class="kicker rise">CLIMAX · TRIAL</div>
+  <h2 class="rise">대질 심문: 공초지 위에 증거 대기</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1.55" class="rise"><a class="shot"><img src="img/shot_trial_main.jpg" alt="대질 심문"></a><div class="cap">4장 · 과양생이 처의 진술에 증거 카드를 끌어다 댄다</div></div>
+    <div style="flex:1" class="rise">
+      <ul>
+        <li>처의 <b>진술 문장 전체</b>에 증거 카드를 끌어다 댄다. (구절을 골라야 했던 첫 방식은 어렵다는 소감이 나와 바꿨다.)</li>
+        <li>맞으면 거짓 부분에 줄이 그어지고 처가 말을 바꾼다.</li>
+        <li>셋째 물음 끝에 <b>붉은 실로 증거 넷을 이어</b> 진실을 엮으면 자백.</li>
+        <li>신뢰도는 <b>향 세 대.</b> 틀리면 한 대가 탄다.</li>
+        <li>막히면 3단계 힌트, 증거가 없으면 지혜 주사위로 추리해 넘어간다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18. 엔딩 -->
+<section class="slide" data-title="엔딩 5종">
+  <div class="kicker rise">ENDINGS</div>
+  <h2 class="rise">업보와 진실이 가르는 엔딩 다섯</h2>
+  <div class="endg rise">
+    <figure><img src="../chasarok/assets/ending/end_true.png" loading="lazy" alt=""><figcaption><b>진(眞) 저승차사 강림</b><span>심문 성공 · 업보 4 이상 · 선택 단서 다수. 삼형제가 되살아난다.</span></figcaption></figure>
+    <figure><img src="../chasarok/assets/ending/end_normal.png" loading="lazy" alt=""><figcaption><b>정(正) 이승의 사령</b><span>심문 성공 · 업보 보통. 진실은 밝혀지나 강림은 이승에 남는다.</span></figcaption></figure>
+    <figure><img src="../chasarok/assets/ending/end_dark.png" loading="lazy" alt=""><figcaption><b>흑(黑) 명부를 고친 자</b><span>명부 조작. 저승의 질서를 어지럽힌 대가를 치른다.</span></figcaption></figure>
+    <figure><img src="../chasarok/assets/ending/end_fail.png" loading="lazy" alt=""><figcaption><b>패(敗) 미제 사건</b><span>심문 실패. 사건은 묻히고 강림은 쫓겨난다.</span></figcaption></figure>
+    <figure><img src="../chasarok/assets/ending/end_side.png" loading="lazy" alt=""><figcaption><b>외전 까마귀의 적패지</b><span>죽음에 순서가 없어진 까닭을 푸는 이야기.</span></figcaption></figure>
+  </div>
+  <p class="rise mute" style="margin-top:20px;font-size:19px">흑 엔딩의 '명부 조작'은 강림의 어머니 수명을 늘리는 선택으로, 원전의 까마귀가 적패지를 잃어버린 이야기와 이어진다.</p>
+</section>
+
+<!-- 19. 다회차 -->
+<section class="slide" data-title="다회차 구조">
+  <div class="kicker rise">REPLAY</div>
+  <h2 class="rise">다시 하고 싶게 만드는 장치</h2>
+  <div class="grid g2" style="margin-top:6px">
+    <div class="card rise"><h4>엔딩별 보상</h4>
+      <ul><li>패 → 심문 힌트</li><li>정 → 수련치 +5</li><li>흑 → 새 출신 '저승을 엿본 자'</li><li>진 → 엽전 +20 · 부적 +1</li></ul></div>
+    <div class="card rise"><h4>'전생의 기억' (2회차부터)</h4>
+      <ul><li>1장에 새 수사 장소 '과양생이(남편)'와 단서 추가</li><li>은그릇을 바로 확인, 이원사자 특별 대화</li><li>진 엔딩 추가 대사</li><li>본 장면 빨리 넘기기, 옛이야기 건너뛰기</li></ul></div>
+  </div>
+  <div class="grid g3 rise" style="margin-top:20px">
+    <div class="card"><h4>엔딩 도감</h4><p>못 본 엔딩은 회색 "?"로 가려진다. 그림 카드를 눌러 다시 볼 수 있다.</p></div>
+    <div class="card"><h4>이어하기</h4><p>장면마다 자동 저장. 심문에서 지면 '심문 다시 하기'가 열린다.</p></div>
+    <div class="card"><h4>외전</h4><p>엔딩을 하나 보면 열리는 저승차사 강림의 짧은 수사.</p></div>
+  </div>
+</section>
+
+<!-- 20. 아트 -->
+<section class="slide" data-title="AI 협업 아트">
+  <div class="kicker rise">ART WITH AI</div>
+  <h2 class="rise">민화 · 수묵풍을 AI와 함께</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1" class="rise">
+      <div class="grid g2" style="gap:12px">
+        <div class="card"><h4>Claude</h4><p>시나리오, 게임 코드, 데이터, 이미지 프롬프트</p></div>
+        <div class="card"><h4>ChatGPT · Gemini</h4><p>프롬프트로 일러스트 생성</p></div>
+        <div class="card"><h4>나</h4><p>결과물 고르기, 통일감 점검, 정리</p></div>
+        <div class="card"><h4>도트 미니게임</h4><p>화풍이 일정해야 해서 AI 대신 <b>코드로 직접 그림</b></p></div>
+      </div>
+      <p class="mono" style="margin-top:16px;font-size:14px;line-height:1.5;white-space:pre-wrap">공통 스타일 프롬프트
+Korean folk painting (minhwa) mixed with
+ink-wash (sumukhwa) style, Joseon-era Jeju
+Island, muted earthy palette with accents of
+vermilion red and indigo, visible brush
+strokes, hanji paper texture, soft ink
+bleeding edges, no text, no watermark</p>
+    </div>
+    <div style="flex:1.1" class="rise">
+      <div class="bggrid" style="grid-template-columns:repeat(2,1fr)">
+        <figure><img src="../chasarok/assets/bg/bg_pond.png" loading="lazy" alt=""><figcaption>주천강 연못</figcaption></figure>
+        <figure><img src="../chasarok/assets/bg/bg_underworld_road.png" loading="lazy" alt=""><figcaption>저승길</figcaption></figure>
+        <figure><img src="../chasarok/assets/bg/bg_gwayang_house.png" loading="lazy" alt=""><figcaption>과양생이의 집</figcaption></figure>
+        <figure><img src="../chasarok/assets/bg/bg_trial.png" loading="lazy" alt=""><figcaption>대질 관아</figcaption></figure>
+      </div>
+      <ul style="margin-top:12px"><li>통일감: 첫 그림을 <b>레퍼런스</b>로 고정하고 같은 대화창에서 이어 생성.</li><li>여러 장을 <b>묶음 그림</b>으로 받아 잘라 쓰면 화풍이 맞는다.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 21. 인물 -->
+<section class="slide" data-title="인물 갤러리">
+  <div class="kicker rise">CHARACTERS</div>
+  <h2 class="rise">이야기를 끌고 가는 사람들</h2>
+  <div class="pgrid rise" style="margin-top:6px">
+    <figure><img src="../chasarok/assets/char/char_gangrim.png" loading="lazy" alt=""><figcaption>강림</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_wonnim.png" loading="lazy" alt=""><figcaption>김치 원님</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_gwayang_wife.png" loading="lazy" alt=""><figcaption>과양생이 처</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_yeomra.png" loading="lazy" alt=""><figcaption>염라대왕</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_iwon.png" loading="lazy" alt=""><figcaption>이원사자</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_bigwife.png" loading="lazy" alt=""><figcaption>큰부인</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_jowang.png" loading="lazy" alt=""><figcaption>조왕할망</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_maid.png" loading="lazy" alt=""><figcaption>하녀 옥단</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_jumo.png" loading="lazy" alt=""><figcaption>주모</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_beomu.png" loading="lazy" alt=""><figcaption>버무왕</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_brother.png" loading="lazy" alt=""><figcaption>삼형제(맏이)</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_monk.png" loading="lazy" alt=""><figcaption>대사</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_clerk.png" loading="lazy" alt=""><figcaption>명부전 서기</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_flowerkeeper.png" loading="lazy" alt=""><figcaption>꽃감관</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_husband.png" loading="lazy" alt=""><figcaption>과양생이</figcaption></figure>
+    <figure><img src="../chasarok/assets/char/char_senior.png" loading="lazy" alt=""><figcaption>선임 사령</figcaption></figure>
+    <figure><img src="../chasarok/assets/enemy/enemy_guard.png" loading="lazy" alt=""><figcaption>호위 귀졸</figcaption></figure>
+    <figure><img src="../chasarok/assets/enemy/enemy_crow.png" loading="lazy" alt=""><figcaption>까마귀</figcaption></figure>
+  </div>
+  <p class="rise mute" style="margin-top:14px;font-size:18px">초상은 배경을 지운 투명 PNG로 만들어 장면 배경 위에 겹친다.</p>
+</section>
+
+<!-- 22. 배경 -->
+<section class="slide dark" data-title="배경 갤러리">
+  <div class="kicker rise">BACKGROUNDS</div>
+  <h2 class="rise">장면마다 다른 공기</h2>
+  <div class="bggrid rise" style="margin-top:6px;gap:10px">
+    <figure><img src="../chasarok/assets/bg/bg_donggyeong.png" loading="lazy" alt=""><figcaption>동경국</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_temple.png" loading="lazy" alt=""><figcaption>동관음절</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_gwanah.png" loading="lazy" alt=""><figcaption>관아</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_grave.png" loading="lazy" alt=""><figcaption>세 아들의 무덤</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_tavern.png" loading="lazy" alt=""><figcaption>길목 주막</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_alley.png" loading="lazy" alt=""><figcaption>뒷골목</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_gangrim_home.png" loading="lazy" alt=""><figcaption>강림의 집</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_haenggi.png" loading="lazy" alt=""><figcaption>행기못</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_underworld_gate.png" loading="lazy" alt=""><figcaption>저승 문</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_procession.png" loading="lazy" alt=""><figcaption>염라 행차</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_flowerfield.png" loading="lazy" alt=""><figcaption>서천꽃밭</figcaption></figure>
+    <figure><img src="../chasarok/assets/bg/bg_title.png" loading="lazy" alt=""><figcaption>타이틀</figcaption></figure>
+  </div>
+  <p class="rise" style="margin-top:16px;font-size:19px">잔혹한 장면은 직접 그리지 않고, <b>먹이 번지는 연출</b>과 어두운 화면 전환으로 암시한다.</p>
+</section>
+
+<!-- 23. 기술 -->
+<section class="slide" data-title="기술 구조">
+  <div class="kicker rise">TECH</div>
+  <h2 class="rise">코드 고치지 않고 이야기 고치기</h2>
+  <div class="grid g2" style="margin-top:4px">
+    <div class="rise">
+      <div class="mono">chasarok/
+├─ index.html
+├─ css/style.css
+├─ js/
+│  ├─ main.js       <span class="c"># 시작 · 타이틀</span>
+│  ├─ state.js      <span class="c"># 능력치 · 업보 · 저장</span>
+│  ├─ story.js      <span class="c"># 장면 · 선택지 · 판정</span>
+│  ├─ battle.js     <span class="c"># 턴제 전투</span>
+│  ├─ investigate.js<span class="c"># 수사 허브 · 수첩</span>
+│  ├─ trial.js      <span class="c"># 대질 심문</span>
+│  └─ mg/*.js       <span class="c"># 미니게임 도트</span>
+├─ data/
+│  ├─ scenes.json   <span class="c"># 장면 155개</span>
+│  ├─ clues.json  enemies.json  endings.json
+└─ assets/ bg char enemy ending</div>
+    </div>
+    <div class="rise">
+      <div class="mono" style="font-size:14.5px">{
+  <span class="k">"id"</span>: <span class="s">"ch1_house"</span>,
+  <span class="k">"bg"</span>: <span class="s">"bg/gwayang_house.png"</span>,
+  <span class="k">"speaker"</span>: <span class="s">"강림"</span>,
+  <span class="k">"text"</span>: <span class="s">"대청마루에 은그릇이 놓여 있다."</span>,
+  <span class="k">"choices"</span>: [{
+    <span class="k">"text"</span>: <span class="s">"은그릇을 자세히 살핀다"</span>,
+    <span class="k">"check"</span>: { <span class="k">"stat"</span>: <span class="s">"wis"</span>, <span class="k">"dc"</span>: 11 },
+    <span class="k">"success"</span>: { <span class="k">"gainClue"</span>: <span class="s">"C04"</span> }
+  }]
+}</div>
+      <ul style="margin-top:14px">
+        <li>이야기는 <b>JSON 데이터</b>, 코드는 그것을 읽어 실행한다. (왼쪽 예시는 이해하기 쉽게 줄인 형식)</li>
+        <li>빌드 도구 없이 브라우저에서 바로 실행. 저장은 <b>localStorage</b>.</li>
+        <li>화면은 1280×720 기준으로 창 크기에 맞춰 늘고 준다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 24. 일정 -->
+<section class="slide" data-title="개발 과정">
+  <div class="kicker rise">PROCESS</div>
+  <h2 class="rise">7일 계획, 그리고 실제</h2>
+  <table class="rise" style="margin-top:4px">
+    <tr><th style="width:14%">시기</th><th style="width:30%">계획(제작플랜)</th><th>실제로 한 일</th></tr>
+    <tr><td><b>12/14</b></td><td>주제 선정, 기획서</td><td>〈차사본풀이〉 선정, 기획서와 제작플랜 작성</td></tr>
+    <tr><td><b>12/14~15</b></td><td>시나리오 → 엔진 → 수사 · 전투 → 끝까지 플레이</td><td>장면 데이터 작성, 설화에서 압축했던 부분을 복원해 <b>73장면 → 129장면 → 현재 155장면</b>, 전투 · 심문 구현, 자동 플레이 25회로 밸런스 조정, 첫 플레이 피드백 반영</td></tr>
+    <tr><td><b>12/15</b></td><td>아트 적용 · 다듬기</td><td>그림 적용, 엔딩 도감, 미니게임 설계와 도트 시제품 (<b>하루 26커밋</b>)</td></tr>
+    <tr><td><b>12/16</b></td><td>플레이테스트</td><td>미니게임을 도트 게임으로 재제작, 대사 다듬기, 심문 힌트 (<b>18커밋</b>), 이 발표자료</td></tr>
+  </table>
+  <p class="rise mute" style="margin-top:16px;font-size:19px">Git 커밋 44개가 곧 개발 일지. 미니게임은 "해 보고 → 소감 → 갈아엎기"를 여러 번 되풀이했다.</p>
+</section>
+
+<!-- 25. 배운 것 -->
+<section class="slide" data-title="시행착오와 배운 것">
+  <div class="kicker rise">LESSONS</div>
+  <h2 class="rise">만들면서 바뀐 생각들</h2>
+  <div class="grid g3">
+    <div class="card rise"><h4>난이도는 봇으로 잰다</h4><p>반응 속도가 다른 봇(즉시 · 0.2초 · 0.35초 늦게)과 '누르고만 있기' 봇을 돌려 걸리는 시간과 실패를 재고, 가만히 둬도 이기는 자리가 없는지 본다.</p></div>
+    <div class="card rise"><h4>규칙은 화면이 보여 준다</h4><p>글로 외우게 하지 않는다. 과녁 · 점선 길 · 지금 할 일 띠 · 저절로 채워지는 표로 보여 주고, 예시 영상을 붙였다.</p></div>
+    <div class="card rise"><h4>겹치는 재미는 바꾼다</h4><p>잠입이 셋(③⑥⑧)이라 겹쳤다. 인파 추적, 촛불 서가, 오랏줄 던지기로 '하는 것'을 서로 다르게 했다.</p></div>
+    <div class="card rise"><h4>가려지면 실패다</h4><p>인물이 가려지거나 글자가 잘리면 안 된다. 심문 화면은 인물을 양옆에 세우고 카드엔 이름만 쓰는 식으로 다시 짰다.</p></div>
+    <div class="card rise"><h4>멈춘 시계를 믿지 않는다</h4><p>시계를 멈춘 자동 확인만 믿다가 "시작하자마자 멈춤" 오류를 놓친 적이 있어, 실제 속도로도 반드시 돌려 본다.</p></div>
+    <div class="card rise"><h4>피드백이 설계를 바꾼다</h4><p>"전투가 어렵다" → 수련 · 장터, "구절 고르기가 어렵다" → 문장 전체에 증거 대기. 소감이 곧 다음 설계였다.</p></div>
+  </div>
+</section>
+
+<!-- 26. 존중 -->
+<section class="slide dark" data-title="존중과 책임">
+  <div class="kicker rise">RESPECT</div>
+  <h2 class="rise">신화를 가볍게 다루지 않기 위해</h2>
+  <div class="grid g2" style="margin-top:8px">
+    <div class="card rise"><h4>신명과 의례</h4><p>조왕할망, 문전신 같은 신령과 의례를 우스꽝스럽게 바꾸지 않는다. 정성 판정과 큰부인의 정성은 이야기의 중심 가치로 둔다.</p></div>
+    <div class="card rise"><h4>원전 출처 표기</h4><p>엔딩 크레딧에 원전 출처와 설명, 그림 생성 도구(ChatGPT · Gemini) 표기를 넣는다.</p></div>
+    <div class="card rise"><h4>잔혹함은 암시로</h4><p>살해 방법과 처벌은 직접 묘사하지 않고 수묵 번짐과 "그 밤 이후 아무도 보지 못했다"로 끊는다.</p></div>
+    <div class="card rise"><h4>판본의 다양성</h4><p>구연자마다 이름과 세부가 다르다는 점을 밝히고, 게임용 뼈대를 따로 정해 썼다.</p></div>
+  </div>
+  <p class="rise" style="margin-top:22px;font-size:19px">참고: 한국민족문화대백과사전, 한국민속대백과사전(국립민속박물관), 진성기 『제주도 무가 본풀이 사전』, 제주학연구센터 공개 자료</p>
+</section>
+
+<!-- 27. 설문 -->
+<section class="slide" data-title="플레이테스트 설문">
+  <div class="kicker rise">PLAYTEST SURVEY</div>
+  <h2 class="rise">다음 방향은 플레이어에게 묻는다</h2>
+  <p class="rise" style="margin-bottom:14px">플레이 직후 약 10분, <b>33문항</b>의 구글 폼 설문을 준비했습니다. 결과로 무엇을 바꿀지가 정해진 질문만 넣었습니다.</p>
+  <table class="rise">
+    <tr><th style="width:42%">확인할 가설</th><th>결과에 따라 바꿀 것</th></tr>
+    <tr><td>한 회차 35~45분이 길지 않은가</td><td>장면 · 미니게임 분량</td></tr>
+    <tr><td>전투가 지루하거나 너무 어렵지 않은가</td><td>전투 횟수와 난이도</td></tr>
+    <tr><td>미니게임이 몰입을 주는가, 건너뛰게 되는가</td><td>미니게임 취사선택</td></tr>
+    <tr><td>심문의 증거 제시가 이해되고 쾌감이 있는가</td><td>힌트와 정답 단서 수</td></tr>
+    <tr><td>글자 가독성, 일러스트 통일감, 신화를 존중하는 느낌</td><td>아트 마무리와 연출</td></tr>
+  </table>
+  <p class="rise mute" style="margin-top:12px;font-size:18px">설문과 함께 장면별 이탈, 전투 패배, 미니게임 건너뛰기를 로그로 남겨 맞춰 볼 계획입니다.</p>
+</section>
+
+<!-- 28. 앞으로 -->
+<section class="slide" data-title="앞으로의 계획">
+  <div class="kicker rise">NEXT</div>
+  <h2 class="rise">남은 일</h2>
+  <div class="grid g2 tall" style="margin-top:14px">
+    <div class="card rise"><h4><span class="pill">1</span>미니게임 다듬기</h4><p>해 본 소감대로 난이도와 반응을 맞추고, 남은 미니게임(① ② ④ ⑤ ⑪)도 '이 장면이 이야기에서 하는 일'부터 다시 점검한다.</p></div>
+    <div class="card rise"><h4><span class="pill blue">2</span>화면 전체 개편</h4><p>타이틀 · 상태 패 · 선택지 · 주사위 · 지도식 수사 허브 · 수첩 · 준비 · 전투 순으로 디자인을 새로 입힌다.</p></div>
+    <div class="card rise"><h4><span class="pill gold">3</span>그림 마무리</h4><p>전투 · 미니게임 · 화면 장식용 그림을 한꺼번에 적용하고 이미지를 압축한다. (현재 약 27MB)</p></div>
+    <div class="card rise"><h4><span class="pill ink">4</span>배포와 정리</h4><p>모바일 확인, 크레딧 확인, 시연 영상, 공개 여부 결정.</p></div>
+  </div>
+</section>
+
+<!-- 29. 마무리 -->
+<section class="slide cover" data-title="마무리">
+  <div class="bgimg" style="background-image:url(../chasarok/assets/bg/bg_underworld_road.png)"></div><div class="veil"></div>
+  <div class="in">
+    <div class="rise" style="font-size:22px;letter-spacing:.35em;color:#e6dcc4">THANK YOU</div>
+    <h1 class="rise" style="font-size:150px">감사합니다</h1>
+    <div class="line rise" style="margin-top:10px;font-size:26px">"염라를 잡아 오라." 그 한마디에서 시작된 이야기.</div>
+    <div class="rise" style="margin-top:36px;display:flex;gap:18px">
+      <a href="../chasarok/" target="_blank" style="background:#a8382a;color:#fff;text-decoration:none;font-size:24px;padding:14px 34px;border-radius:6px;border:2px solid #f1c36b">게임 플레이하기 ▶</a>
+      <a href="https://github.com/hmjw0777/chasarok" target="_blank" style="background:rgba(0,0,0,.4);color:#f4ecd8;text-decoration:none;font-size:24px;padding:14px 34px;border-radius:6px;border:2px solid #f4ecd8">GitHub 저장소</a>
+    </div>
+    <div class="rise" style="margin-top:22px;font-size:18px;color:#d6ccb6">Q &amp; A</div>
+  </div>
+</section>
+
+<button class="nav prev" aria-label="이전"></button>
+<button class="nav next" aria-label="다음"></button>
+</div>
+</div>
+
+<div id="help">← → 이동 · F 전체화면 · G 목차 · 이미지를 누르면 확대</div>
+<div id="lightbox"><img alt=""></div>
+<div id="overview"><div class="items"></div></div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...stage.querySelectorAll('.slide')];
+  const prog=document.getElementById('progress'), counter=document.getElementById('counter'), brand=document.getElementById('brand');
+  const lb=document.getElementById('lightbox'), lbimg=lb.querySelector('img');
+  const ov=document.getElementById('overview'), ovItems=ov.querySelector('.items');
+  let cur=0;
+
+  function fit(){
+    const s=Math.min(innerWidth/1280, innerHeight/720);
+    stage.style.transform='scale('+s+')';
+  }
+  addEventListener('resize',fit); fit();
+
+  function preload(i){
+    for(const j of [i+1,i+2]){ const sl=slides[j]; if(!sl) continue;
+      sl.querySelectorAll('img[loading="lazy"]').forEach(im=>{ im.loading='eager'; }); }
+  }
+  function go(n,push){
+    n=Math.max(0,Math.min(slides.length-1,n));
+    slides[cur].classList.remove('active');
+    cur=n; slides[cur].classList.add('active');
+    const dark=slides[cur].classList.contains('dark')||slides[cur].classList.contains('cover');
+    counter.classList.toggle('light',dark); brand.classList.toggle('light',dark);
+    counter.textContent=(cur+1)+' / '+slides.length;
+    prog.style.width=((cur+1)/slides.length*100)+'%';
+    brand.style.display = cur===0 ? 'none' : '';
+    preload(cur);
+    if(push!==false) history.replaceState(null,'','#'+(cur+1));
+    document.title=(cur===0?'':slides[cur].dataset.title+' · ')+'차사록 발표자료';
+  }
+  const next=()=>go(cur+1), prev=()=>go(cur-1);
+  document.querySelector('.nav.next').onclick=next;
+  document.querySelector('.nav.prev').onclick=prev;
+
+  addEventListener('keydown',e=>{
+    if(lb.classList.contains('on')){ lb.classList.remove('on'); return; }
+    if(ov.classList.contains('on')){ if(e.key==='Escape'||e.key==='g'||e.key==='G') ov.classList.remove('on'); return; }
+    switch(e.key){
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': e.preventDefault(); prev(); break;
+      case 'Home': go(0); break;
+      case 'End': go(slides.length-1); break;
+      case 'f': case 'F': document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(); break;
+      case 'g': case 'G': ov.classList.add('on'); break;
+    }
+  });
+  let tx=null;
+  addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',e=>{ if(tx==null) return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) (dx<0?next:prev)(); tx=null; });
+
+  // 이미지 확대
+  stage.addEventListener('click',e=>{
+    const a=e.target.closest('.shot'); if(!a) return;
+    const im=a.querySelector('img'); lbimg.src=im.src; lb.classList.add('on'); e.stopPropagation();
+  },true);
+  lb.onclick=()=>lb.classList.remove('on');
+
+  // 목차
+  slides.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML='<em>'+(i+1)+'</em>'+s.dataset.title;
+    b.onclick=()=>{ ov.classList.remove('on'); go(i); };
+    ovItems.appendChild(b);
+  });
+  ov.addEventListener('click',e=>{ if(e.target===ov||e.target===ovItems) ov.classList.remove('on'); });
+  new MutationObserver(()=>{ [...ovItems.children].forEach((b,i)=>b.classList.toggle('cur',i===cur)); }).observe(ov,{attributes:true});
+
+  const h=parseInt(location.hash.slice(1),10);
+  go(isNaN(h)?0:h-1,false);
+  addEventListener('hashchange',()=>{ const k=parseInt(location.hash.slice(1),10); if(!isNaN(k)&&k-1!==cur) go(k-1,false); });
+  setTimeout(()=>document.getElementById('help').classList.add('off'),5000);
+})();
+</script>
+</body>
+</html>

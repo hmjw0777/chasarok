@@ -9,3 +9,6 @@ desktop.ini
 .DS_Store
 node_modules/
 chasarok/_tmp/
+
+# 브라우저 자동화 임시 폴더
+.playwright-mcp/
