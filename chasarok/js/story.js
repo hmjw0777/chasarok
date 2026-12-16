@@ -99,8 +99,17 @@ export function sceneKind(next) {
   }
   return null;
 }
+// 판정 목표 수: 귀띔(ease) 같은 조건이 맞으면 낮아진다. ease: [{ flag, by, why }]
+export function checkDc(ch) {
+  const on = [].concat(ch.ease || []).filter(e => test(e.if || { flag: e.flag }));
+  return { dc: ch.dc - on.reduce((a, e) => a + (e.by ?? 2), 0), why: on.map(e => e.why || '귀띔') };
+}
 export function choiceTag(c) {
-  if (c.check) return { tag: `주사위를 굴려 성공 시도 · ${data.config.statNames[c.check.stat]} ${c.check.dc}`, tagKind: 'dice' };
+  if (c.check) {
+    const { dc, why } = checkDc(c.check);
+    const n = data.config.statNames[c.check.stat];
+    return { tag: `주사위를 굴려 성공 시도 · ${n} ${dc < c.check.dc ? `${c.check.dc} → ${dc}, ${why.join(' · ')}` : dc}`, tagKind: 'dice' };
+  }
   const k = sceneKind(c.next);
   return k ? { tag: k.text, tagKind: k.kind } : {};
 }
@@ -110,8 +119,9 @@ export async function resolveChoice(c) {
   if (c.check) {
     const statValue = state.stats[c.check.stat];
     const roll = rollDie(data.config.check.die);
-    const success = roll + statValue >= c.check.dc;
-    await showRoll({ title: c.text, statName: data.config.statNames[c.check.stat], statValue, roll, dc: c.check.dc, success });
+    const { dc, why } = checkDc(c.check);
+    const success = roll + statValue >= dc;
+    await showRoll({ title: c.text + (why.length ? ` (${why.join(' · ')})` : ''), statName: data.config.statNames[c.check.stat], statValue, roll, dc, success });
     branch = success ? c.success : (c.fail || c.success);
     if (success) toastAll(apply({ xp: data.config.growth?.checkSuccessXp || 0 }));
   }

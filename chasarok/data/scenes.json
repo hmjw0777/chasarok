@@ -209,7 +209,7 @@
         {
           "id": "yut",
           "name": "주막 윷판",
-          "desc": "주막 마당에서 노인 둘이 윷판을 벌였다. 끼어들면 고을 소문도 들을 수 있다.",
+          "desc": "주막 마당에서 노인 둘이 윷판을 벌였다. 노인 말을 잡으면 약이 올라 고을 소문을 흘린다.",
           "next": "mg_yut",
           "free": true,
           "limit": 2
@@ -310,7 +310,14 @@
           "text": "무덤 앞에 술 한 잔을 올리고 예를 갖춘 뒤 노인에게 묻는다",
           "check": {
             "stat": "sin",
-            "dc": 10
+            "dc": 10,
+            "ease": [
+              {
+                "flag": "gossip_grave",
+                "by": 2,
+                "why": "윷판 귀띔"
+              }
+            ]
           },
           "success": {
             "effects": {
@@ -435,7 +442,14 @@
           "text": "아이들에게 엿을 나눠 주며 넌지시 묻는다",
           "check": {
             "stat": "wis",
-            "dc": 10
+            "dc": 10,
+            "ease": [
+              {
+                "flag": "gossip_pond",
+                "by": 2,
+                "why": "윷판 귀띔"
+              }
+            ]
           },
           "success": {
             "effects": {
@@ -524,7 +538,14 @@
           "text": "막걸리 한 사발을 시키고 넌지시 말을 붙인다",
           "check": {
             "stat": "wis",
-            "dc": 11
+            "dc": 11,
+            "ease": [
+              {
+                "flag": "gossip_tavern",
+                "by": 2,
+                "why": "윷판 귀띔"
+              }
+            ]
           },
           "success": {
             "effects": {
@@ -619,7 +640,14 @@
           "text": "물허벅을 대신 들어 주며 천천히 달랜다",
           "check": {
             "stat": "sin",
-            "dc": 10
+            "dc": 10,
+            "ease": [
+              {
+                "flag": "gossip_maid",
+                "by": 2,
+                "why": "윷판 귀띔"
+              }
+            ]
           },
           "success": {
             "effects": {
@@ -2471,7 +2499,14 @@
           "text": "곰방대에 불을 붙여 주며 곁에 말없이 앉는다",
           "check": {
             "stat": "sin",
-            "dc": 11
+            "dc": 11,
+            "ease": [
+              {
+                "flag": "gossip_husband",
+                "by": 2,
+                "why": "윷판 귀띔"
+              }
+            ]
           },
           "success": {
             "effects": {
@@ -4128,7 +4163,7 @@
     },
     "mg_yut": {
       "type": "minigame",
-      "game": "yut",
+      "game": "yutpan",
       "chapter": "1장 · 길목 주막",
       "bg": "bg_tavern",
       "noRetry": true,
@@ -4139,7 +4174,7 @@
         }
       ],
       "gradeText": {
-        "great": "노인들이 혀를 차며 엽전을 내놓았다.",
+        "great": "노인들이 혀를 차며 엽전을 내놓았다. 진 노인이 한 마디 더 흘렸다.",
         "fail": "노인들이 껄껄 웃었다. 막걸리 한 사발 값을 치렀다."
       },
       "results": {
