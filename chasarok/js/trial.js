@@ -129,6 +129,7 @@ export async function runTrial(id, scene) {
   const byCard = (lines, c) => (lines || []).filter(l => !l.card || [].concat(l.card).includes(c));
   const loseTrust = async lines => {
     trust--; clean = false; burn = 1; drawIncense();
+    if (!$hintBtn.hidden) { $hintBtn.classList.remove('nudge'); void $hintBtn.offsetWidth; $hintBtn.classList.add('nudge'); }
     sfx('bad'); toast(`향 하나가 꺾였다 (남은 향 ${trust})`, true);
     panel.classList.add('shake'); setTimeout(() => panel.classList.remove('shake'), 400); react('과양생이 처', 'smug');
     await talk(lines);
@@ -144,9 +145,12 @@ export async function runTrial(id, scene) {
     const h = hintT, lv = h.level;
     const parts = [];
     if (h.kind === 'step') {
-      if (lv >= 1) { h.phEl?.classList.add('suspect'); parts.push(`수상한 구절: “${h.ph.text}”`); }
-      if (lv >= 2) parts.push(h.have ? (h.ph.hint || '이 구절을 무너뜨릴 증거가 수첩에 있다.') : '이 진술을 깰 증거를 지니고 있지 않다. 아래 ‘추리로 몰아붙인다’를 써라.');
-      if (lv >= 3) { glow(owns(h.ph.correct)); parts.push('빛나는 카드를 대 보라.'); }
+      if (lv >= 1) {
+        h.phEl?.classList.add('suspect');
+        parts.push(`수상한 구절: “${h.ph.text}”`);
+        parts.push(h.have ? (h.ph.hint || '이 구절을 무너뜨릴 증거가 수첩에 있다.') : '이 진술을 깰 증거를 지니고 있지 않다. 아래 ‘추리로 몰아붙인다’를 써라.');
+      }
+      if (lv >= 2) { glow(owns(h.ph.correct)); parts.push('빛나는 카드를 대 보라.'); }
     } else {
       if (lv >= 1) parts.push(h.have ? (h.slot.hint || '이 자리에 이어질 증거가 수첩에 있다.') : '이 자리에 이을 증거를 지니고 있지 않다. ‘추리로 잇는다’를 써라.');
       if (lv >= 2) { glow(owns(h.slot.best.concat(h.slot.ok))); parts.push('빛나는 카드를 이어 보라.'); }
@@ -154,6 +158,7 @@ export async function runTrial(id, scene) {
     $hint.innerHTML = parts.map(t => `<div>${esc(t)}</div>`).join('');
     $hint.hidden = !parts.length;
     $hintBtn.hidden = lv >= h.max;
+    $hintBtn.classList.remove('nudge');
     $hintBtn.textContent = lv ? `힌트 더 보기 (${lv} / ${h.max})` : `힌트 (0 / ${h.max})`;
   };
   const setHint = t => {
@@ -202,7 +207,7 @@ export async function runTrial(id, scene) {
     const lies = step.phrases.filter(p => p.correct);
     const have = lies.find(p => owns(p.correct).length);
     const target = have || lies[0];
-    setHint({ kind: 'step', ph: target, phEl: phEls[step.phrases.indexOf(target)], have: !!have, max: have ? 3 : 2 });
+    setHint({ kind: 'step', ph: target, phEl: phEls[step.phrases.indexOf(target)], have: !!have, max: have ? 2 : 1 });
     const breakWith = async (ph, name) => {
       clearInterval(timer); onDrop = null; setHint(null);
       sfx('clang');
@@ -254,9 +259,15 @@ export async function runTrial(id, scene) {
             <div class="ks-ink">${i < at ? INK[s.ink] || '' : ''}</div>
             <div class="ks-ask">${i < at ? esc(s.tell) : esc(s.ask)}</div>
             ${i < at ? `<em class="ks-seal">${esc(s.used)}</em>` : ''}
-            ${i === at && !s.best.concat(s.ok).some(c => cards.includes(c)) ? `<button class="btn ks-reason" type="button">추리로 잇는다 <span class="check dice">${esc(reasonTag)}</span></button>` : ''}
           </div>`).join('');
-      const rb = $thread.querySelector('.ks-reason');
+      $do.textContent = at < th.slots.length ? `실의 ${at + 1}번째 자리: “${th.slots[at].ask}” 에 맞는 증거를 이어 놓는다.` : '';
+      let rb = null;
+      if (at < th.slots.length && !th.slots[at].best.concat(th.slots[at].ok).some(c => cards.includes(c))) {
+        rb = document.createElement('button');
+        rb.type = 'button'; rb.className = 'btn ks-reason ks-reason-step';
+        rb.innerHTML = `추리로 잇는다 <span class="check dice">${esc(reasonTag)}</span>`;
+        $do.appendChild(rb);
+      }
       if (rb) rb.onclick = async e => {
         e.stopPropagation();
         if (busy) return;
@@ -272,7 +283,6 @@ export async function runTrial(id, scene) {
         if (await loseTrust([{ speaker: '과양생이 처', text: '억지요! 그런 걸 누가 믿겠소!' }])) return resolve(false);
         busy = false;
       };
-      $do.textContent = at < th.slots.length ? `실의 ${at + 1}번째 자리: “${th.slots[at].ask}” 에 맞는 증거를 이어 놓는다.` : '';
       if (at < th.slots.length) { const sl = th.slots[at], hv = owns(sl.best.concat(sl.ok)).length > 0; setHint({ kind: 'slot', slot: sl, have: hv, max: hv ? 2 : 1 }); } else setHint(null);
     };
     render();

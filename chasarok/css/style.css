@@ -227,6 +227,8 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 @keyframes ksEmber { to { box-shadow: 0 0 14px 6px rgba(255,140,40,.9); } }
 @keyframes ksSmoke { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) translateX(4px); } }
 .ks-hintbtn { font-size: 14px; padding: 5px 12px; }
+.ks-hintbtn.nudge { animation: hintNudge .9s ease-in-out 4; background: #f3d98a; }
+@keyframes hintNudge { 0%, 100% { transform: scale(1); box-shadow: none; } 50% { transform: scale(1.15); box-shadow: 0 0 0 4px rgba(232,184,74,.7), 0 0 16px 4px rgba(232,184,74,.6); } }
 .ks-hint { width: 100%; background: rgba(44,62,92,.92); color: #f3ead6; padding: 8px 16px; border-radius: 4px; font-size: 16px; }
 .ks-paper { width: 100%; flex: 1; min-height: 0; overflow: auto; background: #f3ead6 repeating-linear-gradient(90deg, transparent 0 69px, rgba(168,56,42,.13) 69px 70px); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5); padding: 18px 28px; transition: min-height .3s; }
 .ks-paper.small { flex: 0 0 auto; max-height: 92px; padding: 8px 20px; }
