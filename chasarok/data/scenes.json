@@ -4619,7 +4619,7 @@
     },
     "mg_chase": {
       "type": "minigame",
-      "game": "chase",
+      "game": "roof",
       "chapter": "외전 · 바닷가 지붕",
       "bg": "bg_gwayang_house",
       "lines": [

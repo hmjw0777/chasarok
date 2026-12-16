@@ -14,5 +14,6 @@ import { house } from './house.js';
 import { thread } from './thread.js';
 import { temple } from './temple.js';
 import { yutpan } from './yutpan.js';
+import { roof } from './roof.js';
 
-export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase, market, house, thread, temple, yutpan };
+export const GAMES = { bell, search, stealth, yut, forks, registry, flowers, ambush, tug, chase, market, house, thread, temple, yutpan, roof };
