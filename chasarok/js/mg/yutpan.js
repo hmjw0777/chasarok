@@ -1,8 +1,8 @@
 // ④ 주막 윷놀이 (도트 · 주막 마당): 「주막 윷판, 노인들의 입」
-// - 짧은 판: 말 3개씩, 셋 다 먼저 내보내면 이긴다. 윷 · 모 · 잡기는 한 번 더. (말 2개는 업고 지름길로 가면 너무 빨리 끝나 잡을 일이 없었다)
+// - 짧은 판: 말 2개씩, 둘 다 먼저 내보내면 이긴다. 윷 · 모 · 잡기는 한 번 더.
 // - 던지기: Space 를 누르고 있으면 손목 표시가 오간다. 가운데일 때 떼면 '낙'(윷가락이 멍석 밖으로)이 줄어든다.
 // - 말 고르기: 말에 마우스를 대면 갈 길과 닿을 자리가 보인다. 클릭해 옮긴다. 모서리에 서면 지름길 · 바깥길을 고른다.
-// - 반전: 노인 말을 잡거나 윷 · 모를 던지면 노인이 놀라 소문을 흘린다 → '귀띔'. 1장 수사 장소의 주사위 목표 수가 2 내려간다.
+// - 반전: 노인 말을 잡거나 윷 · 모를 던지면 노인이 놀라 소문을 흘린다 → '귀띔' (한 판에 하나, 이기면 하나 더). 1장 수사 장소의 주사위 목표 수가 2 내려간다.
 //   이기면 진 노인이 한 마디 더 해 준다. (귀띔은 아직 가 보지 않은 곳부터)
 //   (잡기만으로는 말이 적어 열 판 중 한 판꼴로만 나와서, 윷 · 모에도 흘리게 했다)
 import { makeCanvas } from '../minigame.js';
@@ -65,7 +65,7 @@ export const yutpan = {
       '노인 말을 잡거나 윷 · 모를 던지면 노인이 놀라 소문을 흘린다. 그 귀띔으로 1장 수사 장소의 주사위 목표 수가 2 내려간다.'
     ],
     keys: [['Space', '누르고 있다가 떼서 던지기'], ['마우스', '말 고르기 · 옮기기']],
-    grade: '말 셋을 먼저 모두 내보내면 이긴다 (엽전 4냥 · 진 노인이 한 마디 더 한다)'
+    grade: '말 둘을 먼저 모두 내보내면 이긴다 (엽전 4냥 · 진 노인이 한 마디 더 한다)'
   }),
 
   // 예시 영상: 던지기 → 말 고르기 → 노인 말을 잡자 소문이 나온다
@@ -113,7 +113,7 @@ export const yutpan = {
     const brush = s => `${s}px "Nanum Brush Script", "Nanum Myeongjo", serif`;
     const R = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
 
-    const pieces = { me: ['home', 'home', 'home'], ai: ['home', 'home', 'home'] };
+    const pieces = { me: ['home', 'home'], ai: ['home', 'home'] };
     const TRAY = { me: [[156, 146], [165, 146], [174, 146]], ai: [[156, 16], [165, 16], [174, 16]] };
     const meFr = frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' });
     const old1 = frames({ robe: 'paper', head: 'towel', ribbon: 'none', carry: 'none' });
@@ -134,7 +134,9 @@ export const yutpan = {
 
     // ---- 귀띔 ----
     const hub = () => state.hubs?.ch1_hub || { visited: [] };
-    function nextRumor() {
+    // 한 판에 귀띔은 판 중에 하나, 이기면 하나 더 (두 판 해야 다 듣는다)
+    function nextRumor(win = false) {
+      if (!win && heard.length >= 1) return null;
       return RUMORS.find(r => !heard.includes(r) && !state.flags.includes(r.flag) && !hub().visited.includes(r.place) && (!r.if || test(r.if)))
         || (ctx.demo ? RUMORS[heard.length % RUMORS.length] : null);
     }
@@ -194,7 +196,7 @@ export const yutpan = {
         c = await new Promise(r => { released = r; });
         firstThrow = true;
       } else {
-        mode = 'ai'; await ctx.wait(ctx.demo ? 500 : 650);
+        mode = 'ai'; await ctx.wait(ctx.demo ? 500 : 420);
         c = 0.3 + Math.random() * 0.6;   // 노인도 가끔 낙을 낸다
       }
       result = rig.length ? rig.shift() : roll(c);
@@ -217,7 +219,8 @@ export const yutpan = {
       const seen = new Set(), out = [];
       pieces[side].forEach((n, i) => {
         if (n === 'FIN' || seen.has(n)) return; seen.add(n);
-        const idx = pieces[side].map((m, k) => (m === n ? k : -1)).filter(k => k >= 0);
+        let idx = pieces[side].map((m, k) => (m === n ? k : -1)).filter(k => k >= 0);
+        if (n === 'home') idx = idx.slice(0, 1);   // 판에는 한 번에 말 하나만 올린다
         const srcXY = n === 'home' ? TRAY[side][idx[0]] : NODE(n);
         for (const route of routesOf(n)) {
           const path = pathOf(n, steps, route), to = path[path.length - 1];
@@ -245,7 +248,7 @@ export const yutpan = {
       anim = { side, o, k: 0, t: 0, n: o.idx.length };
       await until(() => anim.k >= o.path.length);
       anim = null;
-      pieces[side] = pieces[side].map(n => (n === o.n ? o.to : n));
+      pieces[side] = pieces[side].map((n, i) => (o.idx.includes(i) ? o.to : n));
       if (side === 'me') firstMove = true;
       if (o.to === 'FIN') { ctx.sfx('success'); shout(side === 'me' ? '나간다!' : '노인 말이 나갔다', 1.3); return false; }
       if (pieces[other].includes(o.to)) {
@@ -256,7 +259,7 @@ export const yutpan = {
           caught = true;
           const r = nextRumor();
           if (r) tell(r, Math.random() < 0.5 ? 0 : 1);
-          else bubble = { text: '에잇, 잡혔구먼! …더 해 줄 얘기도 없어.', who: 0, t: 3.2 };
+          else bubble = { text: heard.length ? '에잇, 또 잡혔구먼! 이번 판엔 입 다물 거여.' : '에잇, 잡혔구먼! …더 해 줄 얘기도 없어.', who: 0, t: 3.2 };
           await ctx.wait(1400);
         } else {
           bubble = { text: GLOAT[Math.floor(Math.random() * GLOAT.length)], who: Math.random() < 0.5 ? 0 : 1, t: 3.6 };
@@ -284,8 +287,8 @@ export const yutpan = {
           if (only && !ctx.demo) { hover = opts[0]; await ctx.wait(450); o = opts[0]; }
           else o = await new Promise(r => { chooseRes = r; });
         } else {
-          mode = 'ai'; await ctx.wait(ctx.demo ? 350 : 500);
-          o = aiChoose(opts, steps); hover = o; await ctx.wait(350);
+          mode = 'ai'; await ctx.wait(ctx.demo ? 350 : 300);
+          o = aiChoose(opts, steps); hover = o; await ctx.wait(ctx.demo ? 350 : 450);
         }
         mode = 'anim'; opts = [];
         if (await move(side, o)) again = true;
@@ -378,7 +381,7 @@ export const yutpan = {
       const showOpts = mode === 'pick' ? opts.filter(o => o === hover || (hover && o.n === hover.n) || (sel && o.n === sel)) : hover && (mode === 'ai' || mode === 'anim') ? [hover] : [];
       const pulse = 0.5 + 0.5 * Math.sin(clock * 8);
       for (const o of showOpts) {
-        for (const id of o.path.slice(0, -1)) { if (id === 'FIN') continue; const [x, y] = NODE(id); R(x - 1, y - 1, 3, 3, turn === 'me' ? C.gold : C.cream); }
+        for (const id of o.path.slice(0, -1)) { if (id === 'FIN') continue; const [x, y] = NODE(id); R(x - 2, y - 2, 5, 5, C.ink); R(x - 1, y - 1, 3, 3, turn === 'me' ? C.gold : C.cream); }
         const [x, y] = o.dst, rr = 5 + Math.round(pulse);
         const col = o.capture ? C.red : turn === 'me' ? C.gold : C.cream;
         R(x - rr, y - rr, rr * 2 + 1, 1, col); R(x - rr, y + rr, rr * 2 + 1, 1, col); R(x - rr, y - rr, 1, rr * 2 + 1, col); R(x + rr, y - rr, 1, rr * 2 + 1, col);
@@ -451,7 +454,7 @@ export const yutpan = {
       g.fillText('출발 · 나가는 곳', NODE('o0')[0] * S - 10, (BY + BS + 14) * S - 2);
       g.textAlign = 'left';
       g.fillStyle = C.paper; g.font = font(14);
-      g.fillText('말 셋을 먼저 모두 내보내면 이긴다', 28, 662);
+      g.fillText('말 둘을 먼저 모두 내보내면 이긴다', 28, 662);
       // 손목 표시
       if (mode === 'aim' || (mode === 'throwing' && thrower === 'me' && throwT < 0.4)) {
         const x = 780, y = 560, w = 420, h = 26;
@@ -465,14 +468,15 @@ export const yutpan = {
         g.textAlign = 'right'; g.fillStyle = C.creamD; g.fillText('가운데일수록 낙이 준다', x + w, y + h + 20); g.textAlign = 'left';
       }
       // 고르는 수 설명 (마우스 아래)
-      if (mode === 'pick' && hover) {
+      const fork = sel || (mode === 'pick' && hover && opts.filter(z => z.n === hover.n).length > 1 ? hover.n : null);
+      if (mode === 'pick' && hover && !fork) {
         const [x, y] = [hover.dst[0] * S, hover.dst[1] * S];
         const lab = hover.to === 'FIN' ? '나간다!' : hover.capture ? '잡는다!' : hover.stack ? '업는다' : hover.route === 'short' ? '지름길' : hover.route === 'outer' ? '바깥길' : hover.n === 'home' ? '판에 올린다' : '여기로';
         g.font = font(16); const w = g.measureText(lab).width + 18;
         g.fillStyle = hover.capture ? 'rgba(178,58,38,.95)' : 'rgba(28,26,40,.9)'; g.fillRect(x - w / 2, y - 52, w, 28);
         g.fillStyle = C.paper; g.textAlign = 'center'; g.fillText(lab, x, y - 32); g.textAlign = 'left';
       }
-      if (mode === 'pick' && sel) for (const o of opts.filter(z => z.n === sel)) {
+      if (mode === 'pick' && fork) for (const o of opts.filter(z => z.n === fork)) {
         const [x, y] = [o.dst[0] * S, o.dst[1] * S], lab = o.to === 'FIN' ? '나간다' : o.route === 'short' ? '지름길' : '바깥길';
         g.font = font(14); g.fillStyle = 'rgba(28,26,40,.9)'; const w = g.measureText(lab).width + 14; g.fillRect(x - w / 2, y + 22, w, 24); g.fillStyle = C.goldL; g.textAlign = 'center'; g.fillText(lab, x, y + 39); g.textAlign = 'left';
       }
@@ -516,7 +520,8 @@ export const yutpan = {
         if (await playTurn('me')) { winner = 'me'; break; }
         if (ctx.dead) return;
         if (!catchTip && !caught && !ctx.demo && !heard.length && pieces.ai.some(n => n !== 'home' && n !== 'FIN')) {
-          ctx.tip('노인 말을 잡으면 노인이 약이 올라 소문을 흘린다 (윷 · 모에도)', { at: () => { const n = pieces.ai.find(x => x !== 'home' && x !== 'FIN'); return n ? [NODE(n)[0] * S, NODE(n)[1] * S - 16] : [400, 300]; }, until: () => caught || winner, min: 1.5 });
+          const t0 = clock;
+          ctx.tip('노인 말을 잡거나 윷 · 모를 던지면 노인이 소문을 흘린다', { at: [1100, 96], until: () => caught || winner || heard.length || clock - t0 > 7, min: 1.5 });
           catchTip = true; // 한 번만
         }
         if (await playTurn('ai')) { winner = 'ai'; break; }
@@ -525,7 +530,7 @@ export const yutpan = {
       mode = 'over';
       if (winner === 'me') {
         ctx.sfx('victory');
-        const r = nextRumor();
+        const r = nextRumor(true);
         await ctx.wait(700);
         if (r) { tell(r, 1); await ctx.wait(3600); } else await ctx.wait(1200);
       } else { bubble = { text: '허허, 이번엔 내가 이겼구먼. 윷은 손목이라니까.', who: 0, t: 3 }; await ctx.wait(2600); }
