@@ -442,6 +442,11 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 760px; z-index: 5; }
 .mg-card .mg-desc { font-size: 19px; margin: 0 0 10px; color: var(--ink-soft); }
 .mg-how { margin: 0 0 12px; padding-left: 22px; font-size: 17px; line-height: 1.65; }
+.mg-goal { font-size: 19px; font-weight: 700; line-height: 1.5; margin: 0 0 8px; color: var(--ink); }
+.mg-more { margin: 0 0 14px; font-size: 15px; color: var(--ink-soft); }
+.mg-more summary { cursor: pointer; width: fit-content; }
+.mg-more[open] summary { margin-bottom: 6px; }
+.mg-more .mg-how { font-size: 15px; line-height: 1.55; max-height: 190px; overflow-y: auto; margin: 0; }
 .mg-keys { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 16px; }
 .mg-keys kbd, .mb-inst kbd { display: inline-block; min-width: 26px; padding: 2px 8px; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 4px; background: #fffaf0; font-family: inherit; font-weight: 700; }
 .mg-grade { font-size: 15px; color: var(--red); margin: 0 0 10px; }
@@ -476,8 +481,18 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-tip.free .mg-tip-arrow { display: none; }
 @keyframes tipBob { from { translate: 0 0; } to { translate: 0 5px; } }
 .mg-result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 460px; text-align: center; z-index: 6; }
-.mg-grade-big { font-family: var(--font-brush); font-size: 84px; line-height: 1; margin-bottom: 8px; }
+/* 결과: 대성공 · 성공은 낙관처럼 도장이 찍히고, 실패는 글씨가 떨린다 */
+.mg-grade-big { display: inline-block; font-family: var(--font-brush); font-size: 84px; line-height: 1; margin-bottom: 14px; }
 .mg-grade-big.great { color: var(--gold); } .mg-grade-big.good { color: var(--indigo); } .mg-grade-big.fail { color: var(--red); }
+.mg-grade-big.great, .mg-grade-big.good { padding: 10px 22px 4px; border: 5px double currentColor; border-radius: 8px; rotate: -4deg; animation: mgStamp .42s cubic-bezier(.2,.9,.3,1.2) both; }
+.mg-grade-big.great { box-shadow: 0 0 0 3px rgba(176,138,62,.18), 0 0 26px rgba(176,138,62,.35); }
+.mg-grade-big.fail { animation: mgFail .5s ease-out both; }
+.mg-result.landed { animation: mgThud .22s ease-out; }
+.mg-result p, .mg-result .mg-btns { animation: mgFadeIn .3s .38s ease-out both; }
+@keyframes mgStamp { 0% { opacity: 0; transform: scale(2.3); } 70% { opacity: 1; transform: scale(.94); } 100% { transform: scale(1); } }
+@keyframes mgFail { 0% { opacity: 0; transform: translateY(-10px); } 30% { opacity: 1; transform: translateX(-10px); } 50% { transform: translateX(8px); } 70% { transform: translateX(-5px); } 100% { transform: none; } }
+@keyframes mgThud { 0% { translate: 0 0; } 40% { translate: 0 5px; } 100% { translate: 0 0; } }
+@keyframes mgFadeIn { from { opacity: 0; } }
 .mg-pause { position: absolute; inset: 0; z-index: 8; background: rgba(14,12,10,.6); display: flex; align-items: center; justify-content: center; }
 .mg-pause[hidden] { display: none; }
 .mg-esc { position: absolute; right: 14px; bottom: 10px; z-index: 7; color: rgba(239,230,210,.7); font-size: 14px; pointer-events: none; }

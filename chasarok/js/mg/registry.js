@@ -46,6 +46,7 @@ export function crest(seed, diff) {
 export const registry = {
   info: () => ({
     title: '장적 찾기',
+    goal: '초가 다 타기 전에, 아는 것과 맞는 서가에서 삼형제의 장을 찾아라.',
     desc: '끝없는 명부전 서고. 강림의 손에는 짧은 초 한 자루뿐이다.',
     how: [
       '방향키로 걷는다. 촛불이 닿는 서가만 표지(고을 · 연도)가 보인다. 초가 다 타면 끝이다.',

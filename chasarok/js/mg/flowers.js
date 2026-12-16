@@ -51,6 +51,7 @@ export const flowers = {
   info: s => (s.params?.mode === 'place'
     ? {
       title: '꽃 놓기',
+      goal: '세 송이 꽃을 알맞은 차례로 뼈 위에 놓아라.' + (s.params?.maxMistakes ? ` ${s.params.maxMistakes}번 어긋나면 끝난다.` : ''),
       desc: '염라대왕: “어느 꽃부터 놓겠느냐.” 연못에서 나온 삼형제의 뼈 앞에 섰다.',
       how: [
         '손에 든 꽃 세 송이 중 하나를 집어(클릭, 또는 ← →) 돗자리의 뼈 위에 놓는다(클릭, 또는 Space).',
@@ -64,6 +65,7 @@ export const flowers = {
     }
     : {
       title: '서천꽃밭',
+      goal: '꽃 세 송이를 하나씩 살펴, 꽃감관에게 쓰임을 배워라. 실패는 없다.',
       desc: '꽃감관이 물동이를 내려놓고 꽃 사이에 섰다.',
       how: [
         '← → 로 꽃밭을 걷다가 꽃 앞에서 Space (꽃을 클릭하면 걸어가 살펴본다).',

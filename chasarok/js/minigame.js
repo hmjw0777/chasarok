@@ -75,7 +75,9 @@ function introCard(id, scene, game, panel) {
         <div class="mg-card-text">
         <h2>${esc(scene.title || info.title)}</h2>
         <p class="mg-desc">${esc(info.desc || '')}</p>
-        <ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+        ${info.goal // 목표 한 줄만 보이고, 자세한 규칙은 접어 둔다 (해 보면서 배우기 · 예시 영상과 게임 속 말풍선이 보여 준다)
+          ? `<p class="mg-goal">${esc(info.goal)}</p><details class="mg-more"><summary>규칙 자세히</summary><ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul></details>`
+          : `<ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>`}
         <div class="mg-keys">${(info.keys || []).map(k => `<span><kbd>${esc(k[0])}</kbd> ${esc(k[1])}</span>`).join('')}</div>
         <p class="mg-grade">${esc(info.grade || '')}</p>
         <label class="mg-easy"><input type="checkbox" ${m.mgEasy ? 'checked' : ''}> 미니게임 쉽게 (판정이 넉넉해진다)</label>
@@ -107,6 +109,7 @@ function resultCard(panel, scene, game, grade, offerRetry) {
         : '<button class="btn btn-red" type="button" data-a="go">계속 (Space)</button>'}</div>`);
     panel.appendChild(box);
     sfx(grade === 'fail' ? 'fail' : 'success');
+    if (grade !== 'fail') setTimeout(() => { box.classList.add('landed'); sfx('drum'); }, 300); // 도장이 닿는 순간
     const done = v => { window.removeEventListener('keydown', onKey); box.remove(); resolve(v); };
     const onKey = e => { if (!offerRetry && (e.code === 'Space' || e.key === 'Enter')) { e.preventDefault(); done(false); } };
     setTimeout(() => window.addEventListener('keydown', onKey), 350);
