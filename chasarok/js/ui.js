@@ -435,4 +435,11 @@ export function initStatTips() {
 
 export function hideAllPanels() {
   ['#choices', '#dialog', '#hub', '#battle', '#trial', '#prep', '#minigame', '#notebook', '#dice', '#ending'].forEach(s => show($(s), false));
+  clearTouchPad();
+}
+// 휴대폰 미니게임 단추는 게임 화면 밖(body)에 붙어 있다. 게임 도중 타이틀로 나가거나 다른 장면으로 넘어가면
+//  게임의 마무리 코드가 돌지 않을 수 있으므로, 화면을 비울 때 여기서도 떼고 줄였던 게임 화면 크기를 되돌린다.
+export function clearTouchPad() {
+  document.querySelectorAll('.mg-pad').forEach(p => p.remove());
+  if (document.body.classList.contains('pad-on')) { document.body.classList.remove('pad-on'); fitStage(); }
 }

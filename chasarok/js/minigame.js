@@ -554,7 +554,12 @@ function playOnce(game, scene, panel, persist, retried) {
   window.addEventListener('keyup', up);
   window.addEventListener('blur', blur);
 
-  return Promise.resolve(game.play(ctx)).then(res => {
+  // 게임 도중 타이틀로 나가면(세션이 바뀌면) 게임 흐름이 입력을 기다리며 멈춘 채로 남을 수 있다(예: 윷 던지기 대기).
+  //  그래도 마무리(키 · 단추 정리)는 돌도록 세션이 바뀌는 것을 함께 기다린다.
+  let watch;
+  const gone = new Promise(r => { watch = setInterval(() => { if (sid !== session.id) r(undefined); }, 250); });
+  return Promise.race([Promise.resolve(game.play(ctx)), gone]).then(res => {
+    clearInterval(watch);
     ctx.dispose();
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
