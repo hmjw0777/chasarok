@@ -168,7 +168,9 @@ async function runEnding(scene) {
         <button class="btn btn-red" type="button" data-a="title">타이틀로</button>
       </div>
     </div>`;
-  setImage(o.querySelector('.end-pic'), end.image);
+  const pic = o.querySelector('.end-pic');
+  setImage(pic, end.image);
+  if (end.imagePos) pic.style.backgroundPosition = end.imagePos; // 가로로 긴 칸에서 그림의 어느 높이를 보일지
   show(o);
   sfx('gong');
   o.querySelector('[data-a=title]').onclick = () => { show(o, false); clearCheckpoint(); goTitle(); };
