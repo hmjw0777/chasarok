@@ -1373,3 +1373,6 @@ button.nb-item:hover p { color: rgba(239,230,210,.8); }
 .dice-result.ng span { position: relative; color: var(--ink); background: none; text-shadow: 0 0 6px rgba(245,238,222,.9); }
 .dice-result.ng span::before { content: ''; position: absolute; inset: 6px -6px; z-index: -1; background: var(--tex-brush) center / 100% 100% no-repeat; opacity: .28; }
 .dice-result.ng { isolation: isolate; }
+/* 심문: 대사가 나오는 동안은 증거 카드를 끌 수 없으니 카드 줄 · 안내 줄을 숨겨 대사와 겹치지 않게 */
+#trial .ks-tray, #trial .ks-info { transition: opacity .2s; }
+#trial.talking .ks-tray, #trial.talking .ks-info { opacity: 0; pointer-events: none; }

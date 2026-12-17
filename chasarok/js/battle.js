@@ -146,8 +146,9 @@ function hurt(b, e, raw, label) {
 function playerTurn(b) {
   return new Promise(resolve => {
     const cfg = data.config;
-    const box = $('#battle .b-cmds');
+    let box = $('#battle .b-cmds');
     const menu = (mode = 'main') => {
+      box = $('#battle .b-cmds'); // 대상을 바꾸면 render 가 판 전체를 새로 그리므로 매번 지금 있는 명령 칸을 다시 찾는다 (예전엔 사라진 칸에 그려 메뉴가 없어지고 전투가 멈췄다)
       box.innerHTML = '';
       box.className = 'b-cmds' + (mode === 'main' ? '' : ' sub');
       // desc: 손을 올리면 띠 위 안내 줄에 그 설명만 보인다 (설명을 한꺼번에 띄우면 적 꼬리표를 덮는다)
@@ -195,7 +196,10 @@ function playerTurn(b) {
       if (bt && !bt.disabled) { e.preventDefault(); bt.click(); }
     };
     window.addEventListener('keydown', onKey);
+    let over = false; // 명령을 고른 뒤(내 연출 · 적 차례)에는 적을 눌러도 이 차례의 메뉴를 다시 열지 않는다
     const act = async (cmd, arg) => {
+      if (over) return;
+      over = true;
       window.removeEventListener('keydown', onKey);
       box.innerHTML = '';
       const r = await doAction(b, cmd, arg);
@@ -205,7 +209,7 @@ function playerTurn(b) {
     const bindTargets = () => {
       $('#battle').querySelectorAll('.b-enemy').forEach((card, i) => {
         card.onclick = () => {
-          if (!alive(b).includes(b.enemies[i])) return;
+          if (over || !alive(b).includes(b.enemies[i])) return;
           b.target = i;
           render(b);
           bindTargets();

@@ -214,7 +214,7 @@ export async function runTrial(id, scene) {
       clearInterval(timer); onDrop = null; setHint(null);
       sfx('clang');
       const t = lineEl.querySelector('.ks-say');
-      phEls.forEach((el, i) => el.classList.toggle('struck', step.phrases[i] === ph)); t.classList.add('broken'); t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(name)}</em>`); react('과양생이 처', 'hit');
+      phEls.forEach((el, i) => el.classList.toggle('struck', step.phrases[i] === ph)); t.classList.add('broken'); t.classList.remove('ks-target'); // 무너뜨린 줄은 더 이상 대는 곳이 아니다 (예전엔 여기 대도 지금 진술로 판정돼 향이 꺾였다) t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(name)}</em>`); react('과양생이 처', 'hit');
       lineEl.classList.add('done');
     };
     if (!have) {
