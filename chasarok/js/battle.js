@@ -160,7 +160,7 @@ function playerTurn(b) {
       const lock = k => !!(step && step.only && !step.only.includes(k));
       if (step) box.appendChild(el('div', 'tutor', esc(step.text)));
       if (mode === 'main') {
-        add(CMD.attack, () => act('attack'), lock('attack'), 'btn btn-red');
+        add(CMD.attack, () => act('attack'), lock('attack'));
         add(CMD.skill, () => menu('skill'), lock('skill'));
         add(CMD.defend, () => act('defend'), lock('defend'));
         add(CMD.item, () => menu('item'), lock('item') || Object.values(state.items).every(n => !n));

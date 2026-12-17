@@ -1222,8 +1222,8 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
   background: none; box-shadow: none; color: #e6dcc4; text-shadow: 0 2px 6px #000, 0 0 2px #000; font-family: var(--font-body); }
 #title .menu .btn::before { content: ''; position: static; inset: auto; z-index: auto; flex: 0 0 22px; width: 22px; height: 22px; opacity: 0; transform: rotate(-6deg) scale(.6);
   background: url(../assets/ui/ui_seal_square.webp) center / 100% 100% no-repeat; transition: opacity .15s, transform .15s; }
-#title .menu .btn:hover:not(:disabled), #title .menu .btn:focus-visible { background: url(../assets/ui/ui_stroke_bold_b.webp) left center / 100% 100% no-repeat; color: #fff8ea; box-shadow: none; outline: none; }
-#title .menu .btn:hover:not(:disabled)::before, #title .menu .btn:focus-visible::before { opacity: 1; transform: rotate(-6deg); }
+#title .menu .btn:hover:not(:disabled), #title .menu:not(:hover) .btn:focus-visible { background: url(../assets/ui/ui_stroke_bold_b.webp) left center / 100% 100% no-repeat; color: #fff8ea; box-shadow: none; outline: none; }
+#title .menu .btn:hover:not(:disabled)::before, #title .menu:not(:hover) .btn:focus-visible::before { opacity: 1; transform: rotate(-6deg); }
 #title .menu .btn-red { font-family: var(--font-body); letter-spacing: 1px; filter: none; }
 #title .menu .btn:disabled { opacity: .35; }
 #title .menu .new-seal { position: static; margin-left: 4px; padding: 3px 9px; border-radius: 0; font-size: 12px; background: url(../assets/ui/ui_seal_square.webp) center / 100% 100% no-repeat; box-shadow: none; text-shadow: none; }
@@ -1234,4 +1234,6 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 #title.intro .t-ink { -webkit-mask-image: radial-gradient(circle at 30% 34%, transparent var(--r), #000 calc(var(--r) + 160px)); mask-image: radial-gradient(circle at 30% 34%, transparent var(--r), #000 calc(var(--r) + 160px)); }
 /* 어두운 바탕에서 먹 붓 자국은 묻힌다: 고른 줄은 금빛 번짐 + 도장으로 (도장 단추의 ::before 숨김도 풀기) */
 #title .menu .btn-red::before { display: block; }
-#title .menu .btn:hover:not(:disabled), #title .menu .btn:focus-visible { background: linear-gradient(90deg, rgba(232,199,122,.26) 0%, rgba(232,199,122,.1) 60%, rgba(232,199,122,0) 100%); }
+#title .menu .btn:hover:not(:disabled), #title .menu:not(:hover) .btn:focus-visible { background: linear-gradient(90deg, rgba(232,199,122,.26) 0%, rgba(232,199,122,.1) 60%, rgba(232,199,122,0) 100%); }
+/* 표시는 손을 올린 것에만: 처음 받은 초점(키로 시작했을 때)만으로 첫 메뉴가 늘 켜져 있지 않게, 키보드로 옮겨 다닐 때만 보인다 */
+#title .menu .btn:focus { outline: none; }

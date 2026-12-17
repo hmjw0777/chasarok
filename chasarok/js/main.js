@@ -50,7 +50,7 @@ function showTitle() {
       const m = meta(); if (!m.introSeen) { m.introSeen = true; saveMeta(m); }
       sfx('gong'); setTimeout(() => sfx('drum'), 200);
       t.classList.add('opening');
-      setTimeout(() => { t.className = 'screen ready opened'; t.querySelector('.t-press')?.remove(); t.querySelector('.menu .btn:not(:disabled)')?.focus({ preventScroll: true }); }, 620);
+      setTimeout(() => { t.className = 'screen ready opened'; t.querySelector('.t-press')?.remove(); }, 620);
     };
     const press = () => {
       if (t.hidden || t.classList.contains('opening')) return;
