@@ -1052,7 +1052,7 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-stick s { position: absolute; text-decoration: none; color: rgba(246,235,210,.45); font-size: calc(var(--stick, 110px) * .13); line-height: 1; }
 .mg-stick .u { left: 50%; top: 5%; transform: translateX(-50%); } .mg-stick .d { left: 50%; bottom: 5%; transform: translateX(-50%); }
 .mg-stick .l { left: 6%; top: 50%; transform: translateY(-50%); } .mg-stick .r { right: 6%; top: 50%; transform: translateY(-50%); }
-.mg-stick[data-dir="ArrowUp"] .u, .mg-stick[data-dir="ArrowDown"] .d, .mg-stick[data-dir="ArrowLeft"] .l, .mg-stick[data-dir="ArrowRight"] .r { color: #f3d99a; }
+.mg-stick[data-dir~="ArrowUp"] .u, .mg-stick[data-dir~="ArrowDown"] .d, .mg-stick[data-dir~="ArrowLeft"] .l, .mg-stick[data-dir~="ArrowRight"] .r { color: #f3d99a; }
 .mg-pad.side .mg-pad-l.stickwrap { width: var(--side); align-items: center; }
 #minigame.has-pad canvas { touch-action: none; }
 #minigame.has-pad .mg-esc { display: none; }

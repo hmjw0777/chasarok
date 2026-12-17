@@ -176,7 +176,7 @@ const MARKET_WORDS = [
   [/마우스가 강림의 눈이다\. 옥단 위에 올려 두라/g, '방향 패드로 강림의 눈을 옥단 위에 옮겨 두라'],
   [/진짜 옥단을 클릭하라/g, '진짜 옥단을 짚어라'], [/마우스로 옥단을 눈으로 쫓아라/g, '방향 패드로 옥단을 눈으로 쫓아라'],
   [/옥단이다 — 마우스를 올려 두라/g, '옥단이다 — 방향 패드로 눈을 올려 두라'], [/클릭해 짚어라!/g, '‘짚기’ 단추로 짚어라!'],
-  [/이 차림을 찾아 클릭하라/g, '이 차림을 찾아 짚어라'], [/방향키/g, '방향 패드']];
+  [/이 차림을 찾아 클릭하라/g, '이 차림을 찾아 짚어라']];
 // 휴대폰: 조작 표에서 화면에 단추가 없는 키는 빼고, WASD 같은 PC 전용 표기는 지운다
 const KEY_TOKENS = [[/Space/, 'Space'], [/\bJ\b/, 'KeyJ'], [/Enter/, 'Enter'], [/Shift/, 'ShiftLeft'], [/←/, 'ArrowLeft'], [/→/, 'ArrowRight'], [/↑/, 'ArrowUp'], [/↓/, 'ArrowDown']];
 function touchKeys(keys, gameName) {
@@ -186,7 +186,7 @@ function touchKeys(keys, gameName) {
   if (have.has('ArrowUp') && have.has('ArrowLeft')) for (const c of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) have.add(c);
   return keys.map(([k, v]) => [k.replace(/\s*\/\s*WASD/g, ''), v])
     .filter(([k]) => !/방향키/.test(k) || conf.left?.length === 4 || conf.stick)
-    .filter(([k]) => !conf.stick || !/마우스|클릭/.test(k))   // 패드 게임은 손가락 끌기 안내를 뺀다
+    .filter(([k]) => !conf.noDrag || !/마우스|클릭/.test(k))   // 끌기 대신 패드를 쓰는 게임은 손가락 끌기 안내를 뺀다
     .filter(([k]) => KEY_TOKENS.every(([re, code]) => !re.test(k) || have.has(code)));
 }
 function setGameWords(gameName) {
@@ -202,7 +202,7 @@ function setGameWords(gameName) {
     w.push([new RegExp(`\\[?\\b${k}\\b\\]?`, 'g'), btn(label)]);
   }
   for (const code of conf.left || []) { const sym = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[code]; w.push([new RegExp(sym, 'g'), ARROWS[code]]); }
-  w.push([/방향키/g, '방향 단추']);
+  w.push(conf.stick ? [/방향키|방향 단추/g, '방향 패드'] : [/방향키/g, '방향 단추']);
   gameWords = w;
 }
 export function touchText(t) {
@@ -236,14 +236,14 @@ const TOUCH = {
   temple: { right: [['KeyJ', '목탁'], ['Space', '종']] },
   chase: { left: ['ArrowDown'], right: [['Space', '뛰기']] },
   stealth: { left: ['ArrowLeft', 'ArrowRight'], right: [['Space', '걷기', '누르고 있는 동안 걷는다']] },
-  registry: { left: ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'], right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
+  registry: { stick: true, right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
   roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowUp', '위 길'], ['ArrowDown', '낮추기'], ['Space', '뛰기']] },
   thread: { right: [['Space', '불씨']] },
   tug: { right: [['Space', '감기', '누르고 있는 동안 감는다']] },
   yut: { right: [['Digit1', '말 1'], ['Digit2', '말 2'], ['Space', '던지기']] },
   yutpan: { right: [['Space', '던지기', '누른 채 힘 모으기']] },
   house: { right: [['Enter', '수색 마침']] },
-  market: { stick: true, right: [['Space', '짚기', '눈이 닿은 사람']] }   // 손가락으로 끌면 손이 옥단을 가린다 → 방향 패드
+  market: { stick: true, noDrag: true, right: [['Space', '짚기', '눈이 닿은 사람']] }   // 손가락으로 끌면 손이 옥단을 가린다 → 방향 패드
 };
 const KEYNAME = { Space: ' ', Enter: 'Enter', ShiftLeft: 'Shift', KeyJ: 'j', Digit1: '1', Digit2: '2' };
 let activePad = null;
@@ -266,18 +266,23 @@ function touchPad(gameName) {
   const pause = el('button', 'mg-pad-pause', '멈춤'); pause.type = 'button';
   pause.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); });
   pad.appendChild(pause);
-  if (conf.stick) {   // 방향 패드: 360도로 끌 수 있지만 보내는 입력은 상하좌우 넷 중 하나 (더 많이 기운 쪽)
+  if (conf.stick) {   // 방향 패드: 360도로 끌고, 입력은 8방향 (상하좌우 + 대각선은 두 키를 함께 누른 것으로 보낸다)
     const g = el('div', 'mg-pad-l stickwrap'), base = el('div', 'mg-stick', '<i></i><s class="u">▲</s><s class="d">▼</s><s class="l">◀</s><s class="r">▶</s>'), knob = base.querySelector('i');
-    let held = null, dir = null;
-    const setDir = d => { if (d === dir) return; if (dir) send('keyup', dir); dir = d; if (d) send('keydown', d); base.dataset.dir = d || ''; };
+    let held = null, dir = [];
+    const OCT = [['ArrowRight'], ['ArrowRight', 'ArrowDown'], ['ArrowDown'], ['ArrowDown', 'ArrowLeft'], ['ArrowLeft'], ['ArrowLeft', 'ArrowUp'], ['ArrowUp'], ['ArrowUp', 'ArrowRight']];
+    const setDir = d => {
+      for (const c of dir) if (!d.includes(c)) send('keyup', c);
+      for (const c of d) if (!dir.includes(c)) send('keydown', c);
+      dir = d; base.dataset.dir = d.join(' ');
+    };
     const track = e => {
       const r = base.getBoundingClientRect(), rad = r.width / 2;
       let dx = e.clientX - (r.left + rad), dy = e.clientY - (r.top + rad); const m = Math.hypot(dx, dy);
       if (m > rad * 0.62) { dx *= rad * 0.62 / m; dy *= rad * 0.62 / m; }
       knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      setDir(m < rad * 0.22 ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'));
+      setDir(m < rad * 0.22 ? [] : OCT[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]);
     };
-    const release = () => { if (held == null) return; held = null; knob.style.transform = ''; base.classList.remove('on'); setDir(null); };
+    const release = () => { if (held == null) return; held = null; knob.style.transform = ''; base.classList.remove('on'); setDir([]); };
     base.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (held != null) return; held = e.pointerId; try { base.setPointerCapture(e.pointerId); } catch { /* 무시 */ } base.classList.add('on'); track(e); });
     base.addEventListener('pointermove', e => { if (e.pointerId === held) track(e); });
     base.addEventListener('pointerup', release); base.addEventListener('pointercancel', release); base.addEventListener('lostpointercapture', release);

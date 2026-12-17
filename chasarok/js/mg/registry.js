@@ -175,7 +175,7 @@ export const registry = {
       if (mode === 'walk' && k === 'space') { const s = front(); if (s) openShelf(s); else say('서가 앞에 서서 펼쳐라.', 1.2); }
       else if (mode === 'crest') {
         if (k === 'left') sel = (sel + 5) % 6; else if (k === 'right') sel = (sel + 1) % 6;
-        else if (k === 'up' || k === 'down') sel = (sel + 3) % 6;
+        else if ((k === 'up' || k === 'down') && !ctx.keys.has('left') && !ctx.keys.has('right')) sel = (sel + 3) % 6;   // 휴대폰 패드를 대각선으로 기울이면 두 키가 함께 온다: 한 칸만
         else if (k === 'space') pickCrest();
       } else if (mode === 'margin' && k === 'space' && book.rev < 0.85) { finish('good', '여백까지는 읽지 못하고 장을 덮었다.'); }
     });

@@ -301,8 +301,9 @@ export const market = {
     function moveGaze(dt) {
       const k = ctx.keys, dx = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), dy = (k.has('down') ? 1 : 0) - (k.has('up') ? 1 : 0);
       if (!dx && !dy) return;
+      const n = dx && dy ? 0.707 : 1;   // 대각선도 같은 빠르기
       if (!gaze) gaze = center(ok);
-      gaze = [Math.max(0, Math.min(BW, gaze[0] + dx * GAZE_SP * dt)), Math.max(20, Math.min(BH, gaze[1] + dy * GAZE_SP * dt))];
+      gaze = [Math.max(0, Math.min(BW, gaze[0] + dx * n * GAZE_SP * dt)), Math.max(20, Math.min(BH, gaze[1] + dy * n * GAZE_SP * dt))];
     }
     cv.style.cursor = 'none';
 
