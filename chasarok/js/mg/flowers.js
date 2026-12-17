@@ -16,11 +16,14 @@ const C = {
 };
 const FLOWERS = [
   { id: 'bone', name: '뼈살이꽃', petal: '#f4efe2', edge: '#a89e8c', mist: '#f4efe2',
-    text: '흩어진 뼈를 제자리로 불러 모으는 꽃이오. 맨 먼저 놓아야 하오. 뼈가 없으면 살이 붙을 데가 없으니.' },
+    text: '흩어진 뼈를 제자리로 불러 모으는 꽃이오. 맨 먼저 놓아야 하오. 뼈가 없으면 살이 붙을 데가 없으니.',
+    use: '흩어진 뼈를 제자리로 불러 모은다', guess: '이름으로 보아 뼈를 살리는 꽃인가' },
   { id: 'flesh', name: '살살이꽃', petal: '#d9655a', edge: '#7a2a24', mist: '#ec8a7a',
-    text: '뼈 위에 살을 돋게 하는 꽃이오. 뼈살이꽃 다음에 놓소.' },
+    text: '뼈 위에 살을 돋게 하는 꽃이오. 뼈살이꽃 다음에 놓소.',
+    use: '뼈 위에 살을 돋게 한다', guess: '이름으로 보아 살을 살리는 꽃인가' },
   { id: 'breath', name: '숨살이꽃', petal: '#6d8fc7', edge: '#2e4678', mist: '#a8c4f0',
-    text: '마지막에 숨을 불어넣는 꽃이오. 먼저 놓으면 숨이 깃들 몸이 없어 흩어지고 마오.' }
+    text: '마지막에 숨을 불어넣는 꽃이오. 먼저 놓으면 숨이 깃들 몸이 없어 흩어지고 마오.',
+    use: '몸에 숨을 불어넣는다', guess: '이름으로 보아 숨을 살리는 꽃인가' }
 ];
 const FID = Object.fromEntries(FLOWERS.map(f => [f.id, f]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -326,7 +329,8 @@ function place(ctx) {
 
   let tray = shuffle([...FLOWERS]).map(f => ({ f, used: false }));
   let sel = 0, held = null, mouse = [0, 0], clock = 0, vis = 0, anim = null, mistakes = 0, result = null, endT = 0, shake = 0;
-  let line = { who: '염라대왕', text: knows ? '어느 꽃부터 놓겠느냐. 꽃밭에서 본 것이 있겠지.' : '꽃밭에 들르지 않았구나. 일러 주마. 뼈를 살리고, 살을 붙이고, 마지막에 숨을 불어넣는다.' };
+  let line = { who: '염라대왕', text: knows ? '어느 꽃부터 놓겠느냐. 꽃밭에서 본 것이 있겠지.' : '꽃밭에 들르지 않았구나. 꽃마다 쓰임이 다르다. 잘 보고 놓아라.' };
+  let keyPicked = false; // 화살표로 고르기 시작하면 고른 꽃의 쓰임을 보인다
   const trayX = i => 85 + i * 22, TRAY_Y = 108;
   const avail = () => tray.map((t, i) => i).filter(i => !tray[i].used);
 
@@ -341,7 +345,7 @@ function place(ctx) {
   ctx.onKey(k => {
     if (anim || result) return;
     const a = avail(); if (!a.length) return;
-    if (k === 'left' || k === 'right') { const j = a.indexOf(sel); sel = a[(Math.max(0, j) + (k === 'right' ? 1 : a.length - 1)) % a.length]; held = null; }
+    if (k === 'left' || k === 'right') { keyPicked = true; const j = a.indexOf(sel); sel = a[(Math.max(0, j) + (k === 'right' ? 1 : a.length - 1)) % a.length]; held = null; }
     if (k === 'space') put(held != null ? held : sel);
   });
   const trayAt = ([x, y]) => tray.findIndex((t, i) => !t.used && Math.abs(x - trayX(i)) < 10 && y > TRAY_Y - 22);
@@ -430,6 +434,15 @@ function place(ctx) {
     // 손의 꽃 이름
     g.font = font(15); g.textAlign = 'center';
     tray.forEach((t, i) => { if (!t.used) { g.fillStyle = i === sel || i === held ? C.goldL : C.paper; g.fillText(t.f.name, trayX(i) * SS, 668); } });
+    // 고르는 꽃의 쓰임: 마우스를 올리거나 집거나 화살표로 고를 때만 (꽃밭에서 배웠으면 꽃감관의 말, 아니면 이름으로 짐작)
+    const hov = trayAt(mouse);
+    const fi = anim || result ? -1 : held != null ? held : hov >= 0 ? hov : keyPicked ? sel : -1;
+    if (fi >= 0 && !tray[fi].used) {
+      const f = tray[fi].f, txt = knows ? `${f.name} — ${f.use} (꽃감관의 말)` : `${f.name} — ${f.guess}`;
+      g.font = font(16); const w = g.measureText(txt).width + 28, cx = trayX(1) * SS;
+      g.fillStyle = 'rgba(12,10,16,.82)'; g.fillRect(cx - w / 2, 596, w, 32);
+      g.fillStyle = C.goldL; g.fillText(txt, cx, 618);
+    }
     g.textAlign = 'left';
   }
 

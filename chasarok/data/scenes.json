@@ -4949,17 +4949,7 @@
         "fail": {
           "next": "ending_scatter"
         }
-      },
-      "boons": [
-        {
-          "if": {
-            "flag": "know_flowers"
-          },
-          "who": "꽃감관",
-          "line": "꽃밭에서 본 쓰임을 떠올리시오. 꽃은 한 철에 한 번 피오. 차례를 그르치면 다시 피지 않소.",
-          "effect": "서천꽃밭에서 꽃의 쓰임을 익혔다"
-        }
-      ]
+      }
     },
     "ch5_flowers_b": {
       "chapter": "결(結) · 몸과 혼",
