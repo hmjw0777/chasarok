@@ -114,7 +114,7 @@ export const market = {
       '천막 뒤로 들어가면 가려진다. 나올 자리를 지켜보라. 장사꾼과 말할 때 계속 보고 있으면 말이 들린다.',
       '옥단은 갈옷 · 붉은 댕기 · 물허벅. 닮은 여인이 섞인다. 바람에 등롱이 꺼졌다 켜지면, 옥단을 클릭해 짚어라.'
     ],
-    keys: [['마우스', '눈으로 쫓기'], ['클릭', '옥단 짚기 (마지막)']],
+    keys: [['마우스', '눈으로 쫓기'], ['클릭', '옥단 짚기 (마지막)'], ['방향키', '눈 옮기기'], ['Space', '눈이 닿은 사람 짚기']],
     grade: '말을 두 번 이상 엿듣고 한 번에 짚으면 대성공 · 끝까지 놓치지 않고 짚으면 성공'
   }),
 
@@ -290,9 +290,20 @@ export const market = {
 
     // ---- 마우스 ----
     const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width / S, (e.clientY - r.top) / r.height * cv.height / S]; };
-    cv.addEventListener('pointermove', e => { gaze = toBuf(e); });
-    cv.addEventListener('pointerleave', () => { gaze = null; });
-    cv.addEventListener('pointerdown', e => { gaze = toBuf(e); if (pickSt?.open) choose(gaze[0], gaze[1]); });
+    // 휴대폰: 손가락으로 끌면 손이 옥단을 가린다 → 왼쪽 패드(상하좌우)로 눈을 옮기고, 마지막엔 '짚기' 단추나 옥단을 눌러 짚는다
+    if (!ctx.touch) {
+      cv.addEventListener('pointermove', e => { gaze = toBuf(e); });
+      cv.addEventListener('pointerleave', () => { gaze = null; });
+    }
+    cv.addEventListener('pointerdown', e => { if (ctx.touch && !pickSt?.open) return; gaze = toBuf(e); if (pickSt?.open) choose(gaze[0], gaze[1]); });
+    ctx.onKey(k => { if (k === 'space' && pickSt?.open && gaze) choose(gaze[0], gaze[1]); });
+    const GAZE_SP = 92;   // 방향 키 · 패드로 눈을 옮기는 빠르기 (판 도트 / 초)
+    function moveGaze(dt) {
+      const k = ctx.keys, dx = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), dy = (k.has('down') ? 1 : 0) - (k.has('up') ? 1 : 0);
+      if (!dx && !dy) return;
+      if (!gaze) gaze = center(ok);
+      gaze = [Math.max(0, Math.min(BW, gaze[0] + dx * GAZE_SP * dt)), Math.max(20, Math.min(BH, gaze[1] + dy * GAZE_SP * dt))];
+    }
     cv.style.cursor = 'none';
 
     const center = w => [w.x, w.y - 10];
@@ -341,12 +352,14 @@ export const market = {
     ctx.expose({
       get ok() { return ok; }, get loss() { return loss; }, get phase() { return pi; }, get heard() { return heard; }, get talk() { return talk; },
       get pickSt() { return pickSt; }, get people() { return people; }, get wind() { return wind; }, R,
-      setGaze(x, y) { gaze = x == null ? null : [x, y]; }, follow() { gaze = center(ok); }, choose, setLoss(v) { loss = v; },
+      get gaze() { return gaze; }, setGaze(x, y) { gaze = x == null ? null : [x, y]; }, follow() { gaze = center(ok); }, choose, setLoss(v) { loss = v; },
       hidden: () => hiddenAt(ok.x, ok.y), skipTo(i) { startPhase(i); }
     });
 
+    if (ctx.touch && !gaze) gaze = [Math.max(16, center(ok)[0]), center(ok)[1]];   // 옥단이 화면 밖에서 들어와도 눈은 화면 안에
     return ctx.loop(dt => {
       t += dt; msgT -= dt;
+      moveGaze(dt);
       if (ending) {
         ending.t -= dt;
         if (ending.walk) { ok.wait = 0; ok.path = ok.path?.length ? ok.path : [[340, ok.y]]; ok.sp = 30; stepWalker(ok, dt); }

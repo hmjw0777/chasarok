@@ -1043,5 +1043,16 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-pad .mg-pad-l.dpad .ArrowDown { grid-column: 2; grid-row: 2; } .mg-pad .mg-pad-l.dpad .ArrowRight { grid-column: 3; grid-row: 2; }
 .mg-pad.side .mg-pad-l.dpad { grid-template-columns: var(--b); grid-template-rows: none; grid-auto-rows: var(--b); }
 .mg-pad.side .mg-pad-l.dpad .mg-pad-btn { grid-column: 1; grid-row: auto; }
+/* 방향 패드 (옥단 쫓기): 끄는 동안 손잡이가 따라오고, 지금 보내는 방향의 화살표가 밝아진다 */
+.mg-stick { position: relative; width: var(--stick, 110px); height: var(--stick, 110px); border-radius: 50%; pointer-events: auto; touch-action: none;
+  border: 2px solid rgba(232,199,122,.7); background: radial-gradient(circle, rgba(42,32,24,.85) 55%, rgba(20,15,11,.85)); }
+.mg-stick i { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; border-radius: 50%; transform: translate(-50%, -50%);
+  background: #3a2c20; border: 2px solid #e8c77a; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.mg-stick.on i { background: rgba(168,56,42,.95); }
+.mg-stick s { position: absolute; text-decoration: none; color: rgba(246,235,210,.45); font-size: calc(var(--stick, 110px) * .13); line-height: 1; }
+.mg-stick .u { left: 50%; top: 5%; transform: translateX(-50%); } .mg-stick .d { left: 50%; bottom: 5%; transform: translateX(-50%); }
+.mg-stick .l { left: 6%; top: 50%; transform: translateY(-50%); } .mg-stick .r { right: 6%; top: 50%; transform: translateY(-50%); }
+.mg-stick[data-dir="ArrowUp"] .u, .mg-stick[data-dir="ArrowDown"] .d, .mg-stick[data-dir="ArrowLeft"] .l, .mg-stick[data-dir="ArrowRight"] .r { color: #f3d99a; }
+.mg-pad.side .mg-pad-l.stickwrap { width: var(--side); align-items: center; }
 #minigame.has-pad canvas { touch-action: none; }
 #minigame.has-pad .mg-esc { display: none; }
