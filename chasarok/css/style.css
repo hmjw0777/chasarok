@@ -25,6 +25,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { position: fixed; inset: 0; width: 100%; overscroll-behavior: none; touch-action: pan-x pan-y; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 canvas { touch-action: none; }
+/* 모든 글자를 선택할 수 없게 한다 (아이폰 사파리는 body에만 걸면 안 듣는 경우가 있어 모든 요소에 건다) */
+*:not(input):not(textarea) { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+::selection { background: transparent; }
 body { font-family: var(--font-body); font-weight: 500; color: var(--ink); word-break: keep-all; overflow-wrap: break-word; }
 button { font-family: inherit; cursor: pointer; }
 [hidden] { display: none !important; }

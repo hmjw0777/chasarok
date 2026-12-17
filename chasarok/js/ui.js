@@ -47,7 +47,12 @@ export function lockZoom() {
   const stop = e => e.preventDefault();
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-  document.addEventListener('selectstart', e => { if (!e.target.closest?.('input, textarea')) e.preventDefault(); });
+  const editable = t => (t?.nodeType === 1 ? t : t?.parentElement)?.closest?.('input, textarea');
+  document.addEventListener('selectstart', e => { if (!editable(e.target)) e.preventDefault(); });
+  // 그래도 잡힌 선택은 손을 떼는 순간 지운다 (길게 누르기 · 두 번 누르기 · 끌기)
+  const clear = () => { const s = window.getSelection?.(); if (s && s.rangeCount && !editable(document.activeElement)) s.removeAllRanges(); };
+  ['pointerup', 'touchend', 'dblclick'].forEach(t => document.addEventListener(t, clear, true));
+  document.addEventListener('contextmenu', e => { if (!editable(e.target)) e.preventDefault(); });
   const refit = () => { fitStage(); setTimeout(fitStage, 250); setTimeout(fitStage, 700); };
   window.visualViewport?.addEventListener('resize', fitStage);
   window.addEventListener('orientationchange', refit);
