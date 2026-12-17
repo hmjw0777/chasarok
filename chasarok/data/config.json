@@ -98,7 +98,7 @@
         "flag": "memory_trial"
       }
     },
-    "normal": {
+    "scatter": {
       "name": "사령의 경험",
       "desc": "수련치 +5를 가지고 시작한다.",
       "start": {

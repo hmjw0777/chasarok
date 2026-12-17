@@ -7,6 +7,10 @@
 //   몸이 한 번 떨리고 멎은 뒤 뼈가 다시 흩어지고 꽃이 손으로 돌아온다. 한 번에 맞히면 대성공.
 import { makeCanvas } from '../minigame.js';
 import { frames, person } from './market.js';
+import { test } from '../state.js';
+
+// 결말 꽃 놓기의 기회: params.maxMistakes 번, 수사가 넉넉하면(params.moreIf) params.more 번 더
+const tries = (p, has = test) => (p?.maxMistakes ? p.maxMistakes + (p.moreIf && has(p.moreIf) ? (p.more || 1) : 0) : 0);
 
 const BW = 320, BH = 168, S = 4;
 const C = {
@@ -54,12 +58,14 @@ export const flowers = {
   info: s => (s.params?.mode === 'place'
     ? {
       title: '꽃 놓기',
-      goal: '세 송이 꽃을 알맞은 차례로 뼈 위에 놓아라.' + (s.params?.maxMistakes ? ` ${s.params.maxMistakes}번 어긋나면 끝난다.` : ''),
+      goal: '세 송이 꽃을 알맞은 차례로 뼈 위에 놓아라.' + (tries(s.params) === 1 ? ' 기회는 한 번뿐이다.' : tries(s.params) ? ` ${['', '한', '두', '세'][tries(s.params)] || tries(s.params)} 번 어긋나면 끝난다.` : ''),
       desc: '염라대왕: “어느 꽃부터 놓겠느냐.” 연못에서 나온 삼형제의 뼈 앞에 섰다.',
       how: [
         '손에 든 꽃 세 송이 중 하나를 집어(클릭, 또는 ← →) 돗자리의 뼈 위에 놓는다(클릭, 또는 Space).',
-        s.params?.maxMistakes
-          ? `맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 순서가 어긋나면 처음부터 다시 놓는다 — 단, ${s.params.maxMistakes}번 어긋나면 몸이 버티지 못한다.`
+        tries(s.params) === 1
+          ? '맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 기회는 한 번뿐 — 순서가 어긋나면 몸이 버티지 못한다.'
+          : tries(s.params)
+          ? `맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 순서가 어긋나면 처음부터 다시 놓는다 — 단, ${tries(s.params)}번 어긋나면 몸이 버티지 못한다.`
           : '맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 순서가 어긋나면 꽃의 힘이 흩어지고 처음부터 다시 놓는다.',
         '서천꽃밭에서 본 참새를 떠올려라.'
       ],
@@ -461,9 +467,9 @@ function place(ctx) {
           line = { who: '', text: '삼형제의 몸이 한 번 떨리더니 멎었다… ' + (anim.f.id === 'breath' ? '숨이 깃들 몸이 없어 흩어졌다.' : '살이 붙을 뼈가 모이지 않았다.') }; }
         if (anim.t > 2.7) {
           mistakes++; vis = 0; anim = null; tray = tray.map(t => ({ ...t, used: false })); sel = 0;
-          // maxMistakes: 결말에서는 두 번 어긋나면 끝 (장면 params 에서 정한다, 없으면 몇 번이든 다시)
-          const maxM = ctx.p.maxMistakes ? ctx.p.maxMistakes + (ctx.easy ? 1 : 0) : 0; // '쉽게'면 한 번 더
-          if (maxM && mistakes >= maxM) { result = 'fail'; ctx.sfx('fail'); line = { who: '염라대왕', text: '……두 번이다. 몸이 더는 버티지 못한다.' }; }
+          // 결말에서는 정해진 횟수만큼 어긋나면 끝 (장면 params 에서 정한다, 없으면 몇 번이든 다시)
+          const maxM = tries(ctx.p, ctx.has) ? tries(ctx.p, ctx.has) + (ctx.easy ? 1 : 0) : 0; // '쉽게'면 한 번 더
+          if (maxM && mistakes >= maxM) { result = 'fail'; ctx.sfx('fail'); line = { who: '염라대왕', text: '……여기까지다. 몸이 더는 버티지 못한다.' }; }
           else line = { who: '염라대왕', text: maxM && mistakes === maxM - 1
             ? '서두르지 마라. 순서가 어긋나면 혼이 깃들 자리가 없다. 한 번만 더 놓아 보아라 — 또 어긋나면 몸이 버티지 못한다.'
             : '서두르지 마라. 순서가 어긋나면 혼이 깃들 자리가 없다. 다시 놓아라.' };

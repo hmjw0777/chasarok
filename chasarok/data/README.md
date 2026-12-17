@@ -169,7 +169,7 @@
 ### 분기 (`type: "router"`)
 
 ```json
-{ "type": "router", "routes": [ { "if": { "flag": "tampered" }, "next": "ending_dark" }, { "next": "ending_normal" } ] }
+{ "type": "router", "routes": [ { "if": { "flag": "tampered" }, "next": "ending_dark" }, { "next": "ch5_flowers" } ] }
 ```
 - 위에서부터 조건을 검사해 처음 맞는 곳으로 간다. `if`가 없으면 기본값.
 

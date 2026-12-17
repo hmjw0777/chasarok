@@ -51,7 +51,9 @@ export function wasSeen(sceneId) { return meta().seen.includes(sceneId); }
 // 엔딩마다 다음 회차에 주는 보상 (config.rewards)
 export function activeRewards() {
   const m = meta();
-  return Object.entries(data.config.rewards || {}).filter(([id]) => m.endings.includes(id)).map(([id, r]) => ({ id, ...r }));
+  // 12-17 '보통' 결말은 '산'으로 합쳤다: 예전에 보통을 본 기록도 산의 보상을 받는다
+  const seen = m.endings.includes('normal') ? [...m.endings, 'scatter'] : m.endings;
+  return Object.entries(data.config.rewards || {}).filter(([id]) => seen.includes(id)).map(([id, r]) => ({ id, ...r }));
 }
 
 // ---------- 상태 ----------
