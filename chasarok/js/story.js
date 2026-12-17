@@ -148,7 +148,7 @@ export function choiceTag(c) {
   if (c.check) {
     const { dc, why } = checkDc(c.check);
     const n = data.config.statNames[c.check.stat];
-    return { tag: `주사위를 굴려 성공 시도 · ${n} ${dc < c.check.dc ? `${c.check.dc} → ${dc}, ${why.join(' · ')}` : dc}`, tagKind: 'dice' };
+    return { tag: `주사위 판정 · ${n} · 목표 ${dc < c.check.dc ? `${c.check.dc} → ${dc} (${why.join(' · ')})` : dc}`, tagKind: 'dice' };
   }
   const k = sceneKind(c.next);
   return k ? { tag: k.text, tagKind: k.kind } : {};

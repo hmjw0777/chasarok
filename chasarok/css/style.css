@@ -1327,3 +1327,49 @@ button.nb-item:hover p { color: rgba(239,230,210,.8); }
 .mg-demo-tag { font-family: var(--font-head); font-size: 13px; letter-spacing: 1px; background: var(--tex-seal) center / 100% 100% no-repeat; color: #fff3e6; padding: 2px 10px; border-radius: 0; }
 /* 처음 따라 하기 말풍선: 한지 + 주홍 실선 (가리키는 줄과 같은 색) */
 .mg-tip-box { background: #efe6d2 var(--tex-hanji) center / 320px; border-width: 2px; border-radius: 2px; box-shadow: inset 0 0 0 3px rgba(239,230,210,.9), inset 0 0 0 4px rgba(178,58,38,.35), 0 6px 18px rgba(0,0,0,.5); }
+
+/* ===== 12-17 선택지 · 주사위(도장) 개편 ===== */
+/* 선택지 꼬리표: 괄호 붉은 글 → 늘 다음 줄의 작은 표 */
+.choice .check { display: table; margin: 6px 0 0 34px; padding: 1px 9px 2px; font-size: 14px; font-weight: 600; white-space: normal;
+  color: #e8c77a; border: 1px solid rgba(232,199,122,.45); border-radius: 2px; background: rgba(0,0,0,.25); }
+.choice .check.dice { color: #f3b6a6; border-color: rgba(214,112,92,.6); }
+.choice .check.dice::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: 0; background: #c0392b; transform: rotate(45deg); }
+.choice .check.mg { color: #b8c8ec; border-color: rgba(150,175,230,.5); }
+.choice .check.battle, .choice .check.trial { color: #f3b6a6; border-color: rgba(214,112,92,.6); }
+.choice .check.free { color: #cfe3a8; border-color: rgba(190,215,140,.5); }
+.choice:hover .check { background: rgba(0,0,0,.4); }
+
+/* 판정 창 */
+#dice .sheet.dice-sheet { width: 560px; padding-bottom: 22px; }
+.dice-title { font-family: var(--font-head); font-size: 22px; line-height: 1.4; margin: 0 10px 14px; }
+.dice-row { display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 112px; }
+/* 주사위 = 먹 도장: 먹 덩어리 위 금빛 붓 숫자 */
+.dice-face { width: 104px; height: 104px; margin: 0; border: none; border-radius: 6px; flex: none;
+  background: #17130f var(--tex-ink) center / 220px; box-shadow: inset 0 0 0 2px rgba(232,199,122,.55), inset 0 0 0 6px #17130f, inset 0 0 0 7px rgba(232,199,122,.3), 0 4px 10px rgba(0,0,0,.35);
+  font-family: var(--font-brush); font-weight: 400; font-size: 60px; color: #e8c77a; transform: rotate(-3deg); }
+.dice-face.rolling { animation: diceRoll .16s infinite; color: rgba(232,199,122,.6); }
+@keyframes diceRoll { 0% { transform: rotate(-12deg) translateY(-4px); } 50% { transform: rotate(10deg) translateY(2px); } 100% { transform: rotate(-12deg) translateY(-4px); } }
+.dice-face:not(.rolling) { animation: diceLand .25s ease-out; }
+@keyframes diceLand { from { transform: rotate(-3deg) scale(1.25); } to { transform: rotate(-3deg) scale(1); } }
+.dice-sum { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px; text-align: left; }
+.dice-sum span { font-size: 17px; color: #5a4a36; }
+.dice-sum b { font-family: var(--font-brush); font-size: 54px; line-height: 1; font-weight: 400; color: var(--ink); }
+.dice-sum .dice-goal { font-family: var(--font-head); font-size: 18px; color: #7a2f22; border-top: 1px solid rgba(60,40,20,.35); padding-top: 3px; }
+/* 결과: 성공 = 주홍 도장, 실패 = 먹 번짐 */
+.dice-result { height: 88px; margin: 14px 0 6px; display: flex; align-items: center; justify-content: center; }
+.dice-result span { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-brush); font-size: 48px; line-height: 1; }
+.dice-result.ok span { width: 150px; height: 84px; color: #fff3e6; background: var(--tex-seal) center / 100% 100% no-repeat; transform: rotate(-5deg); text-shadow: 0 1px 2px rgba(80,10,0,.4); }
+.dice-result.ng span { width: 190px; height: 78px; color: #e9dfca; background: var(--tex-brush) center / 100% 100% no-repeat; transform: rotate(2deg); }
+.dice-result.ok, .dice-result.ng { color: inherit; animation: none; }
+.dice-result.ok[style*="visible"] span { animation: sealHit .32s cubic-bezier(.2,1.6,.4,1); }
+.dice-result.ng[style*="visible"] span { animation: inkHit .35s ease-out; }
+@keyframes sealHit { from { transform: rotate(-5deg) scale(2.2); opacity: 0; } to { transform: rotate(-5deg) scale(1); opacity: 1; } }
+@keyframes inkHit { from { transform: rotate(2deg) scaleX(.2); opacity: 0; } to { transform: rotate(2deg) scaleX(1); opacity: 1; } }
+.dice-calc { font-size: 14px; color: #6b5a44; margin: 0 0 12px; }
+/* 숫자는 붓 글씨(2가 ㄹ처럼 보임) 대신 궁서 */
+.dice-face { font-family: var(--font-head); font-size: 56px; }
+.dice-sum b { font-family: var(--font-head); font-size: 50px; }
+/* 실패: 옅은 먹 번짐 위 짙은 먹 글씨 */
+.dice-result.ng span { position: relative; color: var(--ink); background: none; text-shadow: 0 0 6px rgba(245,238,222,.9); }
+.dice-result.ng span::before { content: ''; position: absolute; inset: 6px -6px; z-index: -1; background: var(--tex-brush) center / 100% 100% no-repeat; opacity: .28; }
+.dice-result.ng { isolation: isolate; }

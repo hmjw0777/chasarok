@@ -265,7 +265,7 @@ export function choose(options) {
     options.forEach((o, idx) => {
       const b = o.locked
         ? el('button', 'choice locked', `<span class="num lock" aria-hidden="true"></span>${esc(o.label)}<span class="lock-why">${esc(o.locked)}</span>`)
-        : el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check ${o.tagKind || ''}">(${esc(o.tag)})</span>` : ''));
+        : el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check ${o.tagKind || ''}">${esc(o.tag)}</span>` : ''));
       b.type = 'button';
       if (o.locked) { b.disabled = true; b.title = '아직 고를 수 없다 — ' + o.locked; }
       else b.onclick = () => pick(idx);
@@ -352,11 +352,14 @@ export function toastAll(notes) {
 export function showRoll({ statName, statValue, roll, dc, success, title }) {
   const o = $('#dice');
   o.innerHTML = `
-    <div class="sheet">
-      <div>${esc(title || '판정')}</div>
-      <div class="dice-face rolling">?</div>
-      <div class="dice-calc" style="visibility:hidden">주사위 ${roll} + ${esc(statName)} ${statValue} = <b>${roll + statValue}</b> &nbsp;/&nbsp; 목표 ${dc}</div>
-      <div class="dice-result ${success ? 'ok' : 'ng'}" style="visibility:hidden">${success ? '성공' : '실패'}</div>
+    <div class="sheet dice-sheet">
+      <div class="dice-title">${esc(title || '판정')}</div>
+      <div class="dice-row">
+        <div class="dice-face rolling">?</div>
+        <div class="dice-sum" style="visibility:hidden"><span>+ ${esc(statName)} ${statValue}</span><b>${roll + statValue}</b><span class="dice-goal">목표 ${dc}</span></div>
+      </div>
+      <div class="dice-result ${success ? 'ok' : 'ng'}" style="visibility:hidden"><span>${success ? '성공' : '실패'}</span></div>
+      <div class="dice-calc" style="visibility:hidden">주사위 ${roll} + ${esc(statName)} ${statValue} = ${roll + statValue} · 목표 ${dc} ${success ? '이상' : '미만'}</div>
       <button class="btn" type="button" style="visibility:hidden">계속</button>
     </div>`;
   show(o);
@@ -369,7 +372,7 @@ export function showRoll({ statName, statValue, roll, dc, success, title }) {
       sfx(success ? 'success' : 'fail');
       face.classList.remove('rolling');
       face.textContent = roll;
-      o.querySelectorAll('.dice-calc, .dice-result, .btn').forEach(n => (n.style.visibility = 'visible'));
+      o.querySelectorAll('.dice-calc, .dice-sum, .dice-result, .btn').forEach(n => (n.style.visibility = 'visible'));
       o.querySelector('.btn').onclick = () => { show(o, false); resolve(); };
     }, 700);
   });
