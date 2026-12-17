@@ -171,7 +171,7 @@ export const house = {
     // 처음 따라 하기
     ctx.tip('처가 엎드릴 때 그릇을 눌러 끌어라', { at: [412, 512], until: () => !!hold || found.length > 0 });
     ctx.tip('처가 이쪽을 볼 땐 손을 떼고 기다려라', { at: [WX * S, (FY - 66) * S], until: () => wife === 'sob' || (wife === 'watch' && wipe > 0) || found.includes('sleeve') });
-    ctx.tip('눈물을 훔칠 때 처 위에 손을 올려라', { at: [WX * S, (FY - 40) * S], until: () => watched > 0 || found.includes('sleeve') });
+    ctx.tip('눈물을 훔칠 때 처 위에 손을 올려라', { at: [WX * S, (FY - 66) * S], until: () => watched > 0 || found.includes('sleeve') });
     ctx.tip('문지방 진흙은 좌우로 문질러라', { at: [1200, 496], until: () => (prog.door || 0) > 0 || found.includes('door') });
 
     return ctx.loop(dt => {

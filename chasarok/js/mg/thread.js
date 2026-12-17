@@ -103,7 +103,7 @@ export const thread = {
     let n = 0, wrong = 0, t = 0, ending = null, msg = '', msgT = 0;
     let fires = jowang ? 2 : 0, flare = 0;
     let hand = [230, 150], press = 0;
-    let fork = null, on = null, idx = 0, pos = 0, mode = 'walk', hover = null, snap = null, shake = 0, quiver = 0, warned = false, chosenOnce = false;
+    let fork = null, on = null, idx = 0, pos = 0, mode = 'walk', hover = null, snap = null, shake = 0, quiver = 0, warned = false, chosenOnce = false, armed = null;
     const WALK = 50;   // 강림이 걷는 빠르기 (도트/초)
     const me = { x: 160, y: 166, face: 'r', anim: 0, fr: frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' }) };
     const say = (s, d = 2.6) => { msg = s; msgT = d; };
@@ -135,14 +135,32 @@ export const thread = {
       }
       return { stem, branches, gust: n < 2 || ctx.easy };
     }
-    function startFork() { fork = makeFork(); on = fork.stem; idx = 0; pos = 0; mode = 'walk'; hover = null; snap = null; warned = false; me.x = fork.stem[0][0]; me.y = 164; }
+    function startFork() { armed = null; fork = makeFork(); on = fork.stem; idx = 0; pos = 0; mode = 'walk'; hover = null; snap = null; warned = false; me.x = fork.stem[0][0]; me.y = 164; }
     startFork();
     say('강림이 붉은 실을 따라 걷는다…', 2);
 
     // ---- 손 ----
     const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
+    // 휴대폰: 손가락으로 끌며 안개를 걷다가 손을 대는 순간 길이 골라지던 문제 → 끌기는 살피기만,
+    //  손을 뗀 가닥이 '고를 가닥'으로 표시되고, 그 가닥을 한 번 더 짧게 누르면 간다
+    let downAt = null;
     cv.addEventListener('pointermove', e => { hand = toBuf(e); });
-    cv.addEventListener('pointerdown', e => { hand = toBuf(e); click(); });
+    cv.addEventListener('pointerdown', e => {
+      hand = toBuf(e);
+      if (!ctx.touch) { click(); return; }
+      downAt = [e.clientX, e.clientY, performance.now()];
+    });
+    cv.addEventListener('pointerup', e => {
+      if (!ctx.touch || !downAt) return;
+      hand = toBuf(e);
+      const tap = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 12 && performance.now() - downAt[2] < 400;
+      downAt = null;
+      if (ending || snap || mode !== 'choose') return;
+      const br = pick();
+      if (!br) { armed = null; return; }
+      if (tap && br === armed) { armed = null; click(); return; }
+      armed = br; ctx.sfx('tick'); say('이 가닥으로 갈까? 한 번 더 누르면 간다.', 1.8);
+    });
     // 갈림목에서: 손이 가 있는 가닥을 고른다
     function pick() {
       if (Math.hypot(hand[0] - F[0], hand[1] - F[1]) < 6) return null;

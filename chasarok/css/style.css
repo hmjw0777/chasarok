@@ -503,12 +503,16 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-demo-cap.cap-pop { animation: capPop .35s ease-out; }
 @keyframes capPop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 /* 처음 따라 하기: 화면의 한 곳을 가리키는 말풍선 */
-.mg-tip { position: absolute; z-index: 7; transform: translate(-50%, calc(-100% - 22px)); pointer-events: none; }
-.mg-tip.below { transform: translate(-50%, 22px); }
+.mg-tip { --gap: 22px; position: absolute; z-index: 7; transform: translate(-50%, calc(-100% - var(--gap))); pointer-events: none; transition: opacity .6s; }
+.mg-tip.below { transform: translate(-50%, var(--gap)); }
+.mg-tip.dim { opacity: .62; }
+.mg-tip-stem { position: absolute; top: 100%; width: 3px; margin-left: -1.5px; height: calc(var(--gap) - 14px); background: rgba(178,58,38,.85); }
+.mg-tip.below .mg-tip-stem { top: auto; bottom: 100%; }
+.mg-tip.free .mg-tip-stem { display: none; }
 .mg-tip.free { transform: translate(-50%, 0); }
 .mg-tip-box { background: #ece4d0; color: #1c1a28; border: 3px solid #b23a26; border-radius: 6px; padding: 8px 16px; font-size: 20px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
-.mg-tip-arrow { position: absolute; left: 50%; bottom: -16px; width: 0; height: 0; margin-left: -10px; border: 10px solid transparent; border-top: 12px solid #b23a26; animation: tipBob .7s ease-in-out infinite alternate; }
-.mg-tip.below .mg-tip-arrow { bottom: auto; top: -22px; border-top-color: transparent; border-bottom: 12px solid #b23a26; }
+.mg-tip-arrow { position: absolute; left: 50%; top: calc(100% + var(--gap) - 16px); width: 0; height: 0; margin-left: -10px; border: 10px solid transparent; border-top: 12px solid #b23a26; animation: tipBob .7s ease-in-out infinite alternate; }
+.mg-tip.below .mg-tip-arrow { top: auto; bottom: calc(100% + var(--gap) - 16px); border-top-color: transparent; border-bottom: 12px solid #b23a26; }
 .mg-tip.free .mg-tip-arrow { display: none; }
 @keyframes tipBob { from { translate: 0 0; } to { translate: 0 5px; } }
 .mg-result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 460px; text-align: center; z-index: 6; }

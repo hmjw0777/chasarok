@@ -170,6 +170,13 @@ const FLOWER_WORDS = [
   [/꽃밭을 걸어 꽃 앞에서 Space/g, '꽃을 눌러 살펴보라'],
   [/꽃을 집어\(클릭 · ← →\) 뼈 위에 놓는다\(클릭 · Space\)/g, '꽃을 눌러 집고, 뼈를 눌러 놓는다'],
   [/꽃을 클릭해 집고 — ← → 로 골라도 된다/g, '꽃을 눌러 집는다']];
+// 지붕 추격: 휴대폰은 갈림길에서 길을 직접 누른다 (↑ 단추가 없다)
+const ROOF_WORDS = [
+  [/굴뚝 연기가 위 길로 흘러가면 ↑, 아래 길로 흘러가면 ↓ \(길을 클릭해도 된다\)/g, '굴뚝 연기가 흘러가는 쪽 길을 눌러 고른다'],
+  [/종이도 위로\. ↑/g, '종이도 위로. 위 길을 누른다'], [/종이도 아래로\. ↓/g, '종이도 아래로. 아래 길을 누른다'],
+  [/↑ 언덕 지붕/g, '▲ 언덕 지붕'], [/↓ 바닷가 담장/g, '▼ 바닷가 담장']];
+// 길찾기: 휴대폰은 끌어서 살피고, 같은 가닥을 한 번 더 눌러야 간다
+const THREAD_WORDS = [[/갈 가닥을 클릭한다/g, '갈 가닥을 누르고, 한 번 더 눌러 간다'], [/가닥 고르기/g, '가닥 고르기 (같은 가닥 두 번)'], [/갈 가닥 위를 클릭하라/g, '갈 가닥 위를 눌러라']];
 const MARKET_WORDS = [
   [/마우스가 강림의 눈이다\. 옥단 위에 눈을 올려 두고/g, '왼쪽 방향 패드로 강림의 눈을 옮긴다. 옥단 위에 눈을 올려 두고'],
   [/옥단을 클릭해 짚어라/g, '눈을 옥단 위에 두고 ‘짚기’ 단추로 짚어라 (옥단을 바로 눌러도 된다)'],
@@ -193,6 +200,8 @@ function setGameWords(gameName) {
   const conf = TOUCH[gameName] || {}, w = [];
   if (gameName === 'flowers') w.push(...FLOWER_WORDS);
   if (gameName === 'market') w.push(...MARKET_WORDS);
+  if (gameName === 'roof') w.push(...ROOF_WORDS);
+  if (gameName === 'thread') w.push(...THREAD_WORDS);
   const btn = l => `‘${l}’ 단추`;
   const keyRe = { Space: 'Space', KeyJ: 'J', Enter: 'Enter', ShiftLeft: 'Shift' };
   for (const [code, label] of conf.right || []) {
@@ -237,7 +246,7 @@ const TOUCH = {
   chase: { left: ['ArrowDown'], right: [['Space', '뛰기']] },
   stealth: { left: ['ArrowLeft', 'ArrowRight'], right: [['Space', '걷기', '누르고 있는 동안 걷는다']] },
   registry: { stick: true, right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
-  roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowUp', '위 길'], ['ArrowDown', '낮추기'], ['Space', '뛰기']] },
+  roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowDown', '낮추기'], ['Space', '뛰기']] },   // 갈림길은 길을 눌러 고른다 ('위 길' 단추는 뺐다)
   thread: { right: [['Space', '불씨']] },
   tug: { right: [['Space', '감기', '누르고 있는 동안 감는다']] },
   yut: { right: [['Digit1', '말 1'], ['Digit2', '말 2'], ['Space', '던지기']] },
@@ -251,6 +260,7 @@ function touchPad(gameName) {
   const conf = TOUCH[gameName] || {};   // 단추가 필요 없는 게임도 멈춤 단추는 둔다
   if (!isTouch()) return null;
   const pad = el('div', 'mg-pad');
+  noLoupe(pad);
   const send = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: KEYNAME[code] || code, bubbles: true }));
   const button = (code, label, sub, cls) => {
     const b = el('button', 'mg-pad-btn ' + cls, `<b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`);
@@ -346,9 +356,9 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
     // window 등에 붙이는 리스너: 게임이 끝나면(또는 예시 영상을 멈추면) 저절로 뗀다
     listen(target, type, fn) { target.addEventListener(type, fn); this.cleanups.push(() => target.removeEventListener(type, fn)); },
     // 처음 따라 하기: 화면의 한 곳을 가리키는 말풍선. until() 이 참이 되면 다음 것으로 넘어간다. 다시 할 때 · 예시 영상에서는 띄우지 않는다
-    tip(text, { at = null, until = () => false, min = 0.8 } = {}) {
+    tip(text, { at = null, until = () => false, min = 0.8, gap = 58 } = {}) {
       if (demo || retried) return;
-      tips.push({ text: touchText(text), at, until, min, t: 0 });
+      tips.push({ text: touchText(text), at, until, min, gap, t: 0 });
     },
     // 프레임 반복: fn(dt) 이 undefined 가 아닌 값을 돌려주면 끝
     loop(fn) {
@@ -402,16 +412,20 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
     let ok = false;
     try { ok = tp.t >= tp.min && tp.until(); } catch { ok = true; }
     if (ok) { tips.shift(); clearTip(); return; }
-    if (!tipEl) { tipEl = el('div', 'mg-tip', `<div class="mg-tip-box">${esc(tp.text)}</div><div class="mg-tip-arrow"></div>`); root.appendChild(tipEl); }
+    if (!tipEl) { tipEl = el('div', 'mg-tip', `<div class="mg-tip-box">${esc(tp.text)}</div><div class="mg-tip-stem"></div><div class="mg-tip-arrow"></div>`); root.appendChild(tipEl); }
+    // 말풍선이 가리키는 것을 가리지 않게: 말풍선은 대상에서 gap 만큼 떨어져 있고 가는 줄로 이어진다. 다 읽을 즈음엔 흐려진다
+    tipEl.style.setProperty('--gap', tp.gap + 'px');
+    tipEl.classList.toggle('dim', tp.t > 4);
     const at = typeof tp.at === 'function' ? tp.at() : tp.at;
     if (at) {
-      const below = at[1] < 170;          // 위쪽 가까이를 가리키면 말풍선을 아래에 둔다
+      const below = at[1] < 110 + tp.gap;   // 위쪽 가까이를 가리키면 말풍선을 아래에 둔다
       tipEl.classList.toggle('below', below); tipEl.classList.remove('free');
       // 말풍선이 화면 밖으로 잘리지 않게 실제 너비만큼 안쪽으로 당긴다 (휴대폰 글귀는 더 길다)
       const half = Math.max(150, (tipEl.offsetWidth || 300) / 2 + 8), cx = Math.max(half, Math.min(1280 - half, at[0]));
       tipEl.style.left = (cx / 1280 * 100) + '%';
       tipEl.style.top = (at[1] / 674 * 100) + '%';
-      tipEl.querySelector('.mg-tip-arrow').style.left = `calc(50% + ${Math.max(-half + 14, Math.min(half - 14, at[0] - cx))}px)`;
+      const ax = `calc(50% + ${Math.max(-half + 14, Math.min(half - 14, at[0] - cx))}px)`;
+      tipEl.querySelector('.mg-tip-arrow').style.left = ax; tipEl.querySelector('.mg-tip-stem').style.left = ax;
     } else { tipEl.classList.add('free'); tipEl.style.left = '50%'; tipEl.style.top = '20%'; }
   }
   ctx.dispose = () => { ctx.dead = true; clearTip(); ctx.cleanups.splice(0).forEach(f => f()); };
@@ -576,10 +590,14 @@ function playOnce(game, scene, panel, persist, retried) {
 }
 
 // 캔버스 하나를 만들어 붙인다 (무대 1280 × 674 기준)
+// 아이폰: 게임 화면을 꾹 누르면 글자 고르기용 돋보기(작은 확대 상자)가 뜬다 → 터치 시작의 기본 동작을 막는다.
+//  손가락 입력은 pointer 이벤트로 받으므로 게임 조작에는 영향이 없다.
+function noLoupe(node) { if (isTouch()) node.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); }
 export function makeCanvas(root, w = 1280, h = 674) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   c.className = 'mg-canvas';
+  noLoupe(c);
   root.appendChild(c);
   return c.getContext('2d');
 }
