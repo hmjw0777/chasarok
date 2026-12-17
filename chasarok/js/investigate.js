@@ -28,7 +28,7 @@ export async function runHub(id, scene) {
     b.disabled = visited || (!loc.free && h.ap <= 0);
     b.onclick = () => {
       if (loc.free) h.plays[loc.id] = plays + 1;
-      else { h.ap -= 1; h.visited.push(loc.id); }
+      else { h.ap -= 1; h.visited.push(loc.id); state.hubBack = { hub: id, loc: loc.id, scene: loc.next }; } // 들어가자마자는 행동력을 돌려받고 되돌아올 수 있다
       save();
       show(panel, false);
       runScene(loc.next);
@@ -73,4 +73,23 @@ export function openNotebook({ select = false, title } = {}) {
     o.appendChild(sheet);
     show(o);
   });
+}
+
+// ---------- 잘못 들어온 곳에서 되돌아가기 ----------
+// 장소에 들어선 첫 장면(단서 · 효과를 받기 전)에서만, 행동력을 돌려받고 수사 허브로 돌아간다.
+export function hubBackHere(id) { return state.hubBack?.scene === id ? state.hubBack : null; }
+export function takeHubBack() {
+  const hb = state.hubBack; if (!hb) return null;
+  const h = state.hubs[hb.hub];
+  if (h) { h.ap += 1; h.visited = h.visited.filter(v => v !== hb.loc); }
+  state.hubBack = null;
+  save();
+  return hb.hub;
+}
+// 다른 장면으로 넘어가면 되돌아가기는 사라진다. 다만 선택지 없이 바로 이어지는 첫 장면(대사만 있고 받는 것이 없는)은 다음 장면까지 따라간다
+export function passHubBack(id) {
+  const hb = state.hubBack; if (!hb || hb.scene === id) return;
+  const prev = data.scenes[hb.scene];
+  if (prev && !(prev.choices || []).length && !prev.onEnter && prev.next === id) hb.scene = id;
+  else state.hubBack = null;
 }

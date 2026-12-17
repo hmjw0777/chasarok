@@ -4,7 +4,7 @@ import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markS
 import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
 import { runMinigame } from './minigame.js';
-import { runHub } from './investigate.js';
+import { runHub, hubBackHere, takeHubBack, passHubBack } from './investigate.js';
 import { runTrial } from './trial.js';
 import { runBattle } from './battle.js';
 import { titleCard, sfx } from './fx.js';
@@ -29,6 +29,7 @@ export async function runScene(id, { transition = true } = {}) {
   const scene = data.scenes[id];
   if (!scene) { alert(`장면을 찾을 수 없습니다: ${id}`); return; }
   const my = ++running;
+  passHubBack(id);
   // 빨리 넘기기: 전 회차까지 포함해 이미 본 장면이면 대사를 빠르게 넘긴다
   fast.seenScene = wasSeen(id);
   markSeen(id);
@@ -80,8 +81,13 @@ async function runStory(scene) {
   }
   // 고르는 사람이 강림이 아닐 때 (서장의 맏이): 초상 · 이름표를 그 사람으로, 대화창에는 속말 한 줄
   if (scene.chooser) { setPortrait(scene.chooser); $('#speaker').textContent = scene.chooser; $('#text').classList.remove('narration'); $('#text').textContent = '(어떻게 할까……)'; }
-  const idx = await choose([...options.map(c => ({ label: c.text, ...choiceTag(c) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
-  return resolveChoice(options[idx]);
+  // 수사 허브에서 막 들어온 곳: 행동력을 돌려받고 되돌아가는 선택지 (이미 '돌아선다'가 있으면 그것이 행동력을 돌려준다)
+  const hb = hubBackHere(state.scene);
+  if (hb && !options.some(c => c.next === hb.hub)) options.push({ text: '여기는 나중에 살핀다. 되돌아간다', next: hb.hub, hubBack: true });
+  const idx = await choose([...options.map(c => ({ label: c.text, ...(c.next === hb?.hub && hb ? { tag: '행동력을 쓰지 않음', tagKind: 'free' } : choiceTag(c)) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
+  const picked = options[idx];
+  if (hb && picked.next === hb.hub) { hideDialog(); return runScene(takeHubBack()); }
+  return resolveChoice(picked);
 }
 
 // 잠긴 선택지의 안내: 장면 값 lockHint 가 있으면 그것을, 없으면 조건에서 만든다.

@@ -3,6 +3,7 @@
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session } from './ui.js';
 import { runScene, playLines } from './story.js';
+import { hubBackHere, takeHubBack } from './investigate.js';
 import { sfx } from './fx.js';
 import { GAMES } from './mg/index.js';
 
@@ -28,6 +29,7 @@ export async function runMinigame(id, scene) {
   let retried = false;
   const choice = await introCard(id, scene, game, panel);
   if (sid !== session.id) return;
+  if (choice === 'back') { show(panel, false); return runScene(takeHubBack()); }
   if (choice === 'play') { await boonCutins(scene, panel); if (sid !== session.id) return; } // 앞에서 받은 도움: 그 인물이 한마디 하고 시작
   if (choice === 'skip') { grade = 'good'; toastAll(apply(scene.skipEffects)); } // 게임 안에서 얻는 것 (예: 수색으로 찾는 단서)
   else {
@@ -85,6 +87,7 @@ function introCard(id, scene, game, panel) {
         <div class="mg-btns">
           <button class="btn btn-red" type="button" data-a="play">시작 (Space)</button>
           ${scene.noSkip ? '' : `<button class="btn" type="button" data-a="skip">${cleared ? '건너뛰기 (지난 회차에 성공함)' : '건너뛰기 (성공으로 처리, 대성공 보상 없음)'}</button>`}
+          ${hubBackHere(id) ? '<button class="btn" type="button" data-a="back">되돌아가기 (행동력을 쓰지 않음)</button>' : ''}
         </div>
         </div>
       </div>`;
