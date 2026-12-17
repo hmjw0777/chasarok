@@ -1003,22 +1003,39 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 #title.intro.skip .t-corner { animation-delay: 0s !important; }
 .confirm-box p { white-space: pre-line; }
 
-/* ---------- 미니게임 휴대폰 터치 단추 ---------- */
-.mg-pad { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 15; pointer-events: none; }
-.mg-pad-l, .mg-pad-r { position: absolute; bottom: 18px; display: flex; gap: 14px; align-items: flex-end; pointer-events: none; }
-.mg-pad-l { left: 22px; } .mg-pad-r { right: 22px; }
-.mg-pad-l.dpad { display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(2, 84px); gap: 6px; }
-.mg-pad-l.dpad .ArrowUp { grid-column: 2; grid-row: 1; } .mg-pad-l.dpad .ArrowLeft { grid-column: 1; grid-row: 2; }
-.mg-pad-l.dpad .ArrowDown { grid-column: 2; grid-row: 2; } .mg-pad-l.dpad .ArrowRight { grid-column: 3; grid-row: 2; }
-.mg-pad-btn { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px solid rgba(232,199,122,.75); color: #f6ebd2;
-  background: rgba(20,15,11,.38); font-family: var(--font-body); cursor: pointer; transition: transform .06s, background .06s; }
-.mg-pad-btn.arrow { width: 84px; height: 84px; border-radius: 14px; font-size: 30px; }
-.mg-pad-btn.act { min-width: 112px; height: 112px; border-radius: 50%; padding: 0 10px; }
-.mg-pad-btn.act b { font-size: 28px; font-weight: 800; }
-.mg-pad-btn small { font-size: 13px; opacity: .8; max-width: 120px; line-height: 1.2; text-align: center; }
-.mg-pad-btn.on { transform: scale(.93); background: rgba(168,56,42,.75); border-color: #f3d99a; }
+/* ---------- 미니게임 휴대폰 터치 단추 ----------
+   게임 화면(#stage) 밖에 고정해 둔다. --b 단추 크기, --sl/--sr/--st/--sb 게임 화면 바깥 여백 (js placePad) */
+.mg-pad { position: fixed; inset: 0; z-index: 60; pointer-events: none; --b: 64px; }
+.mg-pad-l, .mg-pad-r { position: absolute; display: flex; gap: 8px; pointer-events: none; align-items: center; }
+.mg-pad-btn { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
+  width: var(--b); height: var(--b); padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 2px solid rgba(232,199,122,.8); color: #f6ebd2; background: rgba(32,24,18,.85); font-family: var(--font-body); cursor: pointer; transition: transform .06s, background .06s; }
+.mg-pad-btn.arrow { border-radius: 12px; font-size: calc(var(--b) * .38); }
+.mg-pad-btn.act { border-radius: 50%; }
+.mg-pad-btn.act b { font-size: clamp(11px, calc(var(--b) * .22), 20px); font-weight: 800; line-height: 1.15; text-align: center; word-break: keep-all; }
+.mg-pad-btn small { display: none; font-size: 10px; opacity: .8; line-height: 1.15; text-align: center; }
+.mg-pad-btn.on { transform: scale(.92); background: rgba(168,56,42,.9); border-color: #f3d99a; }
+.mg-pad-pause { position: absolute; pointer-events: auto; touch-action: none; padding: 4px 10px; border-radius: 14px;
+  border: 1px solid rgba(232,199,122,.6); background: rgba(20,15,11,.75); color: #f6ebd2; font-family: var(--font-body); font-size: 13px; }
+/* 양옆 여백: 세로로 쌓는다 */
+.mg-pad.side .mg-pad-l, .mg-pad.side .mg-pad-r { flex-direction: column; justify-content: center; top: 48px; bottom: 8px; width: var(--side); }
+.mg-pad.side .mg-pad-l { left: 0; } .mg-pad.side .mg-pad-r { right: 0; }
+.mg-pad.side .mg-pad-pause { top: 8px; left: calc(var(--side) / 2); transform: translateX(-50%); }
+.mg-pad.side .mg-pad-l.dpad { display: grid; grid-template-columns: var(--b); width: var(--side); justify-content: center; align-content: center; }
+/* 아래 여백: 가로로 늘어놓는다 */
+.mg-pad.below .mg-pad-l, .mg-pad.below .mg-pad-r { bottom: calc((var(--sb) - var(--b)) / 2); }
+.mg-pad.below .mg-pad-l { left: calc(var(--sl) + 12px); } .mg-pad.below .mg-pad-r { right: calc(var(--sr) + 12px); }
+.mg-pad.below .mg-pad-pause { left: 50%; transform: translateX(-50%); bottom: calc((var(--sb) - 28px) / 2); }
+.mg-pad.below .mg-pad-btn small, .mg-pad.over .mg-pad-btn small { display: block; }
+/* 여백이 없으면 게임 화면 아래 모서리에 겹친다 */
+.mg-pad.over .mg-pad-btn { background: rgba(32,24,18,.5); }
+.mg-pad.over .mg-pad-l { left: calc(var(--sl) + 10px); bottom: calc(var(--sb) + 10px); }
+.mg-pad.over .mg-pad-r { right: calc(var(--sr) + 10px); bottom: calc(var(--sb) + 10px); }
+.mg-pad.over .mg-pad-pause { left: calc(var(--sl) + 8px); top: calc(var(--st) + 52px); }
+.mg-pad .mg-pad-l.dpad { display: grid; grid-template-columns: repeat(3, var(--b)); grid-template-rows: repeat(2, var(--b)); gap: 4px; }
+.mg-pad .mg-pad-l.dpad .ArrowUp { grid-column: 2; grid-row: 1; } .mg-pad .mg-pad-l.dpad .ArrowLeft { grid-column: 1; grid-row: 2; }
+.mg-pad .mg-pad-l.dpad .ArrowDown { grid-column: 2; grid-row: 2; } .mg-pad .mg-pad-l.dpad .ArrowRight { grid-column: 3; grid-row: 2; }
+.mg-pad.side .mg-pad-l.dpad { grid-template-columns: var(--b); grid-template-rows: none; grid-auto-rows: var(--b); }
+.mg-pad.side .mg-pad-l.dpad .mg-pad-btn { grid-column: 1; grid-row: auto; }
 #minigame.has-pad canvas { touch-action: none; }
 #minigame.has-pad .mg-esc { display: none; }
-.mg-pad-pause { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); pointer-events: auto; touch-action: none; padding: 6px 18px; border-radius: 16px;
-  border: 1px solid rgba(232,199,122,.6); background: rgba(20,15,11,.5); color: #f6ebd2; font-family: var(--font-body); font-size: 16px; }

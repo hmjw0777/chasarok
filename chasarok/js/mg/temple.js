@@ -313,7 +313,7 @@ export const temple = {
       // 쓰는 키
       g.font = font(15);
       const keyBox = (x, k, lab, on) => { g.fillStyle = on ? 'rgba(240,179,88,.95)' : 'rgba(236,228,208,.9)'; g.fillRect(x, 610, 74, 34); g.strokeStyle = '#1c1a28'; g.lineWidth = 2; g.strokeRect(x, 610, 74, 34); g.fillStyle = '#1c1a28'; g.textAlign = 'center'; g.fillText(k, x + 37, 633); g.textAlign = 'left'; g.fillStyle = C.paper; g.fillText(lab, x + 84, 633); };
-      keyBox(140, 'Space', '종', ctx.keys.has('space')); keyBox(300, 'J', '목탁', ctx.keys.has('j'));
+      if (!ctx.touch) { keyBox(140, 'Space', '종', ctx.keys.has('space')); keyBox(300, 'J', '목탁', ctx.keys.has('j')); }   // 휴대폰은 화면 밖 단추가 대신한다
       // 하늘 글자 (3년 차)
       if (y.words) {
         // 종각 오른쪽 빈 하늘에 한 줄로

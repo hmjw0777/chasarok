@@ -82,11 +82,11 @@ function introCard(id, scene, game, panel) {
         ${info.goal // 목표 한 줄만 보이고, 자세한 규칙은 접어 둔다 (해 보면서 배우기 · 예시 영상과 게임 속 말풍선이 보여 준다)
           ? `<p class="mg-goal">${esc(info.goal)}</p><details class="mg-more"><summary>규칙 자세히</summary><ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul></details>`
           : `<ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>`}
-        <div class="mg-keys">${(info.keys || []).map(k => `<span><kbd>${esc(k[0])}</kbd> ${esc(k[1])}</span>`).join('')}</div>
+        <div class="mg-keys">${touchKeys(info.keys || [], scene.game).map(k => `<span><kbd>${esc(k[0])}</kbd> ${esc(k[1])}</span>`).join('')}</div>
         <p class="mg-grade">${esc(info.grade || '')}</p>
         <label class="mg-easy"><input type="checkbox" ${m.mgEasy ? 'checked' : ''}> 미니게임 쉽게 (판정이 넉넉해진다)</label>
         <div class="mg-btns">
-          <button class="btn btn-red" type="button" data-a="play">시작 (Space)</button>
+          <button class="btn btn-red" type="button" data-a="play">${isTouch() ? '시작' : '시작 (Space)'}</button>
           ${scene.noSkip ? '' : cleared // 건너뛰기는 특전: 이 게임을 (어느 회차든) 성공한 뒤에만
             ? '<button class="btn" type="button" data-a="skip">건너뛰기 (성공한 게임 · 성공으로 처리, 대성공 보상 없음)</button>'
             : '<button class="btn mg-skip-locked" type="button" disabled>건너뛰기 · 한 번 성공한 게임만</button>'}
@@ -94,7 +94,7 @@ function introCard(id, scene, game, panel) {
         </div>
         </div>
       </div>`;
-    touchDom(panel);
+    setGameWords(scene.game); touchDom(panel);
     show(panel);
     const demo = hasDemo ? runDemo(game, scene, panel.querySelector('.mg-demo')) : null;
     const cb = panel.querySelector('.mg-easy input');
@@ -161,7 +161,47 @@ const TOUCH_WORDS = [[/마우스를 올려 두라/g, '손가락으로 짚어 두
   [/마우스를 대 보라/g, '손가락으로 짚어 보라'], [/마우스를 이리저리 대 보라/g, '손가락으로 이리저리 짚어 보라'], [/마우스를 댄/g, '손가락으로 짚은'], [/마우스를 누르고 있어도/g, '화면을 누르고 있어도'],
   [/마우스가/g, '손가락이'], [/마우스를/g, '손가락을'], [/마우스 대기/g, '손가락 대기'], [/마우스/g, '손가락'],
   [/클릭해/g, '눌러'], [/클릭하라/g, '눌러라'], [/클릭한다/g, '누른다'], [/클릭/g, '누르기']];
-export function touchText(t) { if (!isTouch() || typeof t !== 'string') return t; for (const [a, b] of TOUCH_WORDS) t = t.replace(a, b); return t; }
+// 게임마다 키 이름을 그 게임의 화면 단추 이름으로 바꾼다 (예: 종치기 'Space' → ‘종’ 단추)
+let gameWords = [];
+const FLOWER_WORDS = [
+  [/← → 로 꽃밭을 걷다가 꽃 앞에서 Space \(꽃을 클릭하면 걸어가 살펴본다\)\./g, '꽃을 누르면 강림이 걸어가 살펴본다.'],
+  [/← → 로 걷다 꽃 앞에서 Space \(꽃을 클릭해도 된다\)/g, '꽃을 눌러 살펴본다'],
+  [/← → 로 걸어 꽃 앞에서 Space — 꽃을 클릭해도 된다/g, '꽃을 눌러 살펴본다'],
+  [/꽃밭을 걸어 꽃 앞에서 Space/g, '꽃을 눌러 살펴보라'],
+  [/꽃을 집어\(클릭 · ← →\) 뼈 위에 놓는다\(클릭 · Space\)/g, '꽃을 눌러 집고, 뼈를 눌러 놓는다'],
+  [/꽃을 클릭해 집고 — ← → 로 골라도 된다/g, '꽃을 눌러 집는다']];
+// 휴대폰: 조작 표에서 화면에 단추가 없는 키는 빼고, WASD 같은 PC 전용 표기는 지운다
+const KEY_TOKENS = [[/Space/, 'Space'], [/\bJ\b/, 'KeyJ'], [/Enter/, 'Enter'], [/Shift/, 'ShiftLeft'], [/←/, 'ArrowLeft'], [/→/, 'ArrowRight'], [/↑/, 'ArrowUp'], [/↓/, 'ArrowDown']];
+function touchKeys(keys, gameName) {
+  if (!isTouch()) return keys;
+  const conf = TOUCH[gameName] || {}, have = new Set([...(conf.left || []), ...(conf.right || []).map(r => r[0])]);
+  if (have.has('ArrowUp') && have.has('ArrowLeft')) for (const c of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) have.add(c);
+  return keys.map(([k, v]) => [k.replace(/\s*\/\s*WASD/g, ''), v])
+    .filter(([k]) => !/방향키/.test(k) || conf.left?.length === 4)
+    .filter(([k]) => KEY_TOKENS.every(([re, code]) => !re.test(k) || have.has(code)));
+}
+function setGameWords(gameName) {
+  const conf = TOUCH[gameName] || {}, w = [];
+  if (gameName === 'flowers') w.push(...FLOWER_WORDS);
+  const btn = l => `‘${l}’ 단추`;
+  const keyRe = { Space: 'Space', KeyJ: 'J', Enter: 'Enter', ShiftLeft: 'Shift' };
+  for (const [code, label] of conf.right || []) {
+    if (ARROWS[code]) { const sym = { ArrowUp: '↑', ArrowDown: '↓' }[code]; if (sym) w.push([new RegExp(sym + '(?![^(]*\\))', 'g'), btn(label)]); continue; }
+    const k = keyRe[code]; if (!k) continue;
+    w.push([new RegExp(`\\[?${k}\\]?\\s?\\([^)]*\\)`, 'g'), btn(label)]);   // Space(종) · Space (누르고 있기)
+    w.push([new RegExp(`\\[?\\b${k}\\b\\]?`, 'g'), btn(label)]);
+  }
+  for (const code of conf.left || []) { const sym = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[code]; w.push([new RegExp(sym, 'g'), ARROWS[code]]); }
+  w.push([/방향키/g, '방향 단추']);
+  gameWords = w;
+}
+export function touchText(t) {
+  if (!isTouch() || typeof t !== 'string') return t;
+  for (const [a, b] of gameWords) t = t.replace(a, b);
+  t = t.replace(/단추 (로|를|을|가)(?=\s|$|[,.!])/g, '단추$1');
+  for (const [a, b] of TOUCH_WORDS) t = t.replace(a, b);
+  return t;
+}
 export function touchDom(root) {
   if (!isTouch() || !root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -195,6 +235,7 @@ const TOUCH = {
   house: { right: [['Enter', '수색 마침']] }
 };
 const KEYNAME = { Space: ' ', Enter: 'Enter', ShiftLeft: 'Shift', KeyJ: 'j', Digit1: '1', Digit2: '2' };
+let activePad = null;
 function touchPad(gameName) {
   const conf = TOUCH[gameName] || {};   // 단추가 필요 없는 게임도 멈춤 단추는 둔다
   if (!isTouch()) return null;
@@ -218,6 +259,27 @@ function touchPad(gameName) {
   if (conf.right) { const g = el('div', 'mg-pad-r'); for (const [c, l, sub] of conf.right) g.appendChild(button(c, l, sub, 'act')); pad.appendChild(g); }
   return pad;
 }
+// 단추는 게임 화면 밖의 검은 여백에 둔다 (게임 화면을 가리지 않게).
+//  양옆 여백이 넉넉하면(가로로 긴 휴대폰) 양옆 세로줄, 위아래 여백이 넉넉하면(태블릿) 아래 줄, 둘 다 좁으면 화면 아래 모서리에 겹쳐 둔다.
+function placePad() {
+  const pad = activePad; if (!pad) return;
+  const st = $('#stage').getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  const side = st.left, below = H - st.bottom;
+  const n = Math.max(pad.querySelectorAll('.mg-pad-l .mg-pad-btn').length, pad.querySelectorAll('.mg-pad-r .mg-pad-btn').length, 1);
+  let mode, size;
+  if (side >= 56) { mode = 'side'; size = Math.min(side - 10, 76, (H - 64) / n - 8); }
+  else if (below >= 70) { mode = 'below'; size = Math.min(below - 12, 84); }
+  else { mode = 'over'; size = Math.max(48, Math.min(72, st.height * 0.16)); }
+  pad.className = 'mg-pad ' + mode;
+  pad.style.setProperty('--b', Math.floor(size) + 'px');
+  pad.style.setProperty('--side', Math.floor(side) + 'px');
+  pad.style.setProperty('--sl', Math.floor(st.left) + 'px');
+  pad.style.setProperty('--sr', Math.floor(W - st.right) + 'px');
+  pad.style.setProperty('--st', Math.floor(st.top) + 'px');
+  pad.style.setProperty('--sb', Math.floor(H - st.bottom) + 'px');
+}
+window.addEventListener('resize', () => setTimeout(placePad, 60));
+window.visualViewport?.addEventListener('resize', () => setTimeout(placePad, 60));
 
 const KEYMAP = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
@@ -231,7 +293,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
   let tipEl = null;
   let frameNow = -1;
   const ctx = {
-    root, scene, persist, retried, easy, demo: !!demo,
+    root, scene, persist, retried, easy, demo: !!demo, touch: !demo && isTouch(),
     p: scene.params || {},
     ease: easy ? 1.5 : 1,                 // 판정 폭·여유 시간에 곱한다
     stat: s => state.stats[s] || 0,
@@ -332,6 +394,13 @@ function runDemo(game, scene, box) {
   const KEYNAME = { space: 'Space', up: '↑', down: '↓', left: '←', right: '→', shift: 'Shift', enter: 'Enter' };
   const CODE = { space: 'Space', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', shift: 'ShiftLeft', enter: 'Enter' };
   let stopped = false, ctx = null, run = 0;
+  // 휴대폰에서는 예시 화면에도 PC 키 대신 화면 단추 이름을 띄운다
+  const keyLabel = k => {
+    if (!isTouch()) return KEYNAME[k] || k;
+    const code = CODE[k] || k, conf = TOUCH[scene.game] || {};
+    const r = (conf.right || []).find(x => x[0] === code);
+    return r ? r[1] : (conf.left || []).includes(code) || ARROWS[code] ? ARROWS[code] || code : '누르기';
+  };
   const STOP = {};
   // 카메라: 지금 일어나는 곳을 확대해 따라간다. 기본은 손(커서)을 따라가고, 대본이 focus/wide 로 바꾼다
   const BOX_W = box.clientWidth || 600, BOX_H = box.clientHeight || 316, BASE = BOX_W / 1280;
@@ -374,7 +443,7 @@ function runDemo(game, scene, box) {
       if (type === 'pointerup') canvas.dispatchEvent(new PointerEvent('pointerup', ev));
     };
     const held = new Set();
-    const showKeys = () => { keyEl.hidden = !held.size; keyEl.innerHTML = [...held].map(k => `<kbd>${KEYNAME[k] || k}</kbd>`).join(' '); };
+    const showKeys = () => { keyEl.hidden = !held.size; keyEl.innerHTML = [...held].map(k => `<kbd>${esc(keyLabel(k))}</kbd>`).join(' '); };
     const api = {
       get D() { return c.debug; },
       wait: s => c.loop((() => { let t = 0; return dt => { return (t += dt) >= s ? true : undefined; }; })()).then(() => alive()),
@@ -427,8 +496,10 @@ function playOnce(game, scene, panel, persist, retried) {
   };
   if (game.demo) { escHint.classList.add('click'); escHint.onclick = () => setPaused(!ctx.paused); }
   panel.append(root, pauseBox, escHint);
+  setGameWords(scene.game);
   const pad = touchPad(scene.game);
-  if (pad) { panel.appendChild(pad); panel.classList.add('has-pad'); } else panel.classList.remove('has-pad');
+  activePad?.remove(); activePad = pad;
+  if (pad) { document.body.appendChild(pad); placePad(); panel.classList.add('has-pad'); } else panel.classList.remove('has-pad');
   show(panel);
 
   const easy = !!meta().mgEasy;
@@ -455,6 +526,7 @@ function playOnce(game, scene, panel, persist, retried) {
     pauseDemo?.stop();
     escHint.remove();
     pauseBox.remove();
+    if (activePad === pad) { pad?.remove(); activePad = null; }
     return res || 'fail';
   });
 }
