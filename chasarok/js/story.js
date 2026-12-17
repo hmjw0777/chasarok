@@ -160,7 +160,8 @@ async function runEnding(scene) {
       <div class="credits">
         원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
         참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
-        일러스트: AI 생성 (ChatGPT / Gemini) · 제작: 제주 콘텐츠 AI 부트캠프 3기
+        일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성<br>
+        글꼴: 나눔명조 · 나눔손글씨 붓 (네이버, SIL Open Font License) · 제작: 제주 콘텐츠 AI 부트캠프 3기
       </div>
       <div style="margin-top:16px">
         ${canRetry ? '<button class="btn" type="button" data-a="retry">심문 다시 하기</button>' : ''}
