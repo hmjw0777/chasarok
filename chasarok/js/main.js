@@ -20,7 +20,7 @@ function showTitle() {
     <div class="t-inner">
       <h1><span>차사록</span></h1>
       <div class="sub">강림, 저승을 수사하다</div>
-      ${intro ? '<button class="t-start" type="button" data-a="start" aria-label="시작"><span>시작</span></button>' : ''}
+      ${intro ? '<div class="t-press" role="button" aria-label="시작">아무 곳이나 눌러 시작</div>' : ''}
       <div class="menu">
         <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
@@ -33,24 +33,32 @@ function showTitle() {
     <div class="foot">제주 무속 신화 〈차사본풀이〉를 바탕으로 한 이야기 · 제주 콘텐츠 AI 부트캠프 3기</div>`;
   setImage(t.querySelector('.t-bg'), 'bg_title');
   if (intro) {
-    // 연출 중에 누르면 끝 장면(시작 도장)으로 건너뛴다
+    // 연출이 끝나면 '아무 곳이나 눌러 시작'이 깜빡인다. 연출 중에 누르면 그 끝으로 건너뛴다
     const k = meta().introSeen ? 0.5 : 1;
-    const timers = [setTimeout(() => sfx('brush'), 1150 * k), setTimeout(() => sfx('hit'), 2750 * k)];
-    t.onclick = e => { if (!e.target.closest('.t-start') && !t.classList.contains('skip')) { t.classList.add('skip'); timers.forEach(clearTimeout); } };
+    let ready = false;
+    const timers = [setTimeout(() => sfx('brush'), 1150 * k), setTimeout(() => { ready = true; }, 2700 * k)];
+    const begin = () => {
+      // 처음 누르는 순간 소리도 깨어난다
+      introDone = true;
+      t.onclick = null; window.removeEventListener('keydown', onKey);
+      const m = meta(); if (!m.introSeen) { m.introSeen = true; saveMeta(m); }
+      sfx('gong'); setTimeout(() => sfx('drum'), 200);
+      t.classList.add('opening');
+      setTimeout(() => { t.className = 'screen ready opened'; t.querySelector('.t-press')?.remove(); t.querySelector('.menu .btn:not(:disabled)')?.focus({ preventScroll: true }); }, 620);
+    };
+    const press = () => {
+      if (t.hidden || t.classList.contains('opening')) return;
+      if (ready) return begin();
+      t.classList.add('skip'); timers.forEach(clearTimeout);
+      setTimeout(() => { ready = true; }, 200);
+    };
+    const onKey = e => { if (t.hidden) { window.removeEventListener('keydown', onKey); return; } if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; e.preventDefault(); press(); };
+    t.onclick = e => { if (!e.target.closest('.sound-toggle')) press(); };
+    window.addEventListener('keydown', onKey);
   }
   t.querySelectorAll('button').forEach(b => {
     b.onclick = async () => {
       const a = b.dataset.a;
-      if (a === 'start') {
-        // 처음 누르는 순간 소리도 깨어난다
-        introDone = true;
-        t.onclick = null;
-        const m = meta(); if (!m.introSeen) { m.introSeen = true; saveMeta(m); }
-        sfx('gong'); setTimeout(() => sfx('drum'), 200);
-        t.classList.add('opening');
-        setTimeout(() => { t.className = 'screen ready opened'; b.remove(); t.querySelector('.menu .btn:not(:disabled)')?.focus({ preventScroll: true }); }, 520);
-        return;
-      }
       if (a === 'new') {
         if (hasSave() && !await askConfirm({ title: '새 이야기를 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '새로 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); newGame(); });
