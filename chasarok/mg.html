@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>차사록 · 미니게임 시험</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14100c; color: #f1e6cf; font-family: 'Noto Serif KR', serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #e8c77a; }
+  p { margin: 4px 0 12px; font-size: 14px; opacity: .8; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  a.g { display: block; padding: 12px 14px; border: 1px solid rgba(232,199,122,.5); border-radius: 10px; color: inherit; text-decoration: none; background: #221a13; }
+  a.g b { display: block; font-size: 16px; } a.g span { font-size: 12px; opacity: .7; }
+  a.g:active { background: #a8382a; }
+  .opt { margin: 0 0 12px; font-size: 14px; } .opt label { margin-right: 14px; }
+  #safe { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: #221a13; font-size: 13px; line-height: 1.6; }
+  #safe b { color: #e8c77a; }
+</style>
+</head>
+<body>
+<h1>미니게임 시험</h1>
+<p>눌러서 바로 시작한다. 저장되지 않으니 본 게임 진행에는 영향이 없다. 끝나면 뒤로 가기로 돌아온다.</p>
+<div class="opt">
+  <label><input type="checkbox" id="touch"> 휴대폰 단추 보기 (PC에서 시험할 때)</label>
+</div>
+<div id="safe"></div>
+<div class="list" id="list"></div>
+<script>
+  const GAMES = [
+    ['mg_bell', '새벽 종', '옛이야기 · 동관음절'],
+    ['mg_house', '대청 수색', '1장 · 과양생이의 집'],
+    ['mg_maid', '장터 인파 추적 (옥단)', '1장 · 장터'],
+    ['mg_yut', '주막 윷놀이', '1장 · 길목 주막'],
+    ['mg_road', '일흔여덟 갈래 길', '2장 · 저승길'],
+    ['mg_registry', '장적 찾기', '2장 · 명부전'],
+    ['mg_flower_learn', '서천꽃밭', '2장 · 서천꽃밭'],
+    ['mg_ambush', '행차 매복', '3장 · 염라대왕 행차'],
+    ['mg_tug', '마지막 포박 (줄다리기)', '3장 · 염라대왕'],
+    ['mg_flower_place', '꽃 놓기', '결 · 몸과 혼'],
+    ['mg_chase', '지붕 위 추격', '외전 · 바닷가 지붕']
+  ];
+  const list = document.getElementById('list'), touch = document.getElementById('touch');
+  const draw = () => {
+    list.innerHTML = GAMES.map(([id, name, where]) =>
+      `<a class="g" href="./?mg=${id}&flags=iwon_ally${touch.checked ? '&touch=1' : ''}"><b>${name}</b><span>${where}</span></a>`).join('');
+  };
+  touch.onchange = draw; draw();
+
+  // 카메라(안전 영역) 확인: 게임이 카메라 쪽을 어떻게 읽는지 그대로 보여 준다 (js/ui.js safeSides 와 같은 방법)
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+  document.body.appendChild(probe);
+  const safe = document.getElementById('safe');
+  const show = () => {
+    const cs = getComputedStyle(probe), l = parseFloat(cs.paddingLeft) || 0, r = parseFloat(cs.paddingRight) || 0;
+    const a = window.orientation ?? screen.orientation?.angle;
+    let side = '없음 (단추 자리 그대로)';
+    if (l || r) {
+      if (Math.abs(l - r) >= 2) side = l > r ? '왼쪽' : '오른쪽';
+      else side = a === 90 ? '왼쪽' : (a === 270 || a === -90) ? '오른쪽' : '알 수 없음';
+    }
+    safe.innerHTML = `<b>카메라 확인</b> · 화면 ${innerWidth}×${innerHeight} · 돌린 각도 ${a ?? '-'}<br>
+      안전 영역 왼쪽 ${l}px · 오른쪽 ${r}px<br>게임이 읽은 카메라 쪽: <b>${side}</b> — 실제 카메라와 같은 쪽인지 확인`;
+  };
+  show(); addEventListener('resize', () => setTimeout(show, 100)); addEventListener('orientationchange', () => setTimeout(show, 300));
+</script>
+</body>
+</html>
