@@ -97,7 +97,15 @@
 
   <script>
     // 배포한 새 판이 바로 보이게 (sw.js 설명 참고)
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      // 이 장치를 처음 받는 순간의 화면은 브라우저가 쥐고 있던 예전 파일일 수 있다(최대 10분).
+      // 장치가 막 자리 잡으면(열고 몇 초 안) 한 번만 다시 불러 새 판으로 바꾼다.
+      const t0 = Date.now(), hadCtrl = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadCtrl && Date.now() - t0 < 6000 && !sessionStorage.getItem('sw-reloaded')) { sessionStorage.setItem('sw-reloaded', '1'); location.reload(); }
+      });
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   </script>
   <script type="module" src="js/main.js"></script>
 </body>
