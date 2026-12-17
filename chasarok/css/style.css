@@ -1018,10 +1018,10 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-pad-pause { position: absolute; pointer-events: auto; touch-action: none; padding: 4px 10px; border-radius: 14px;
   border: 1px solid rgba(232,199,122,.6); background: rgba(20,15,11,.75); color: #f6ebd2; font-family: var(--font-body); font-size: 13px; }
 /* 양옆 여백: 세로로 쌓는다 */
-.mg-pad.side .mg-pad-l, .mg-pad.side .mg-pad-r { flex-direction: column; justify-content: center; top: 48px; bottom: 8px; width: var(--side); }
-.mg-pad.side .mg-pad-l { left: 0; } .mg-pad.side .mg-pad-r { right: 0; }
-.mg-pad.side .mg-pad-pause { top: 8px; left: calc(var(--side) / 2); transform: translateX(-50%); }
-.mg-pad.side .mg-pad-l.dpad { display: grid; grid-template-columns: var(--b); width: var(--side); justify-content: center; align-content: center; }
+.mg-pad.side .mg-pad-l, .mg-pad.side .mg-pad-r { flex-direction: column; justify-content: center; top: 48px; bottom: 8px; }
+.mg-pad.side .mg-pad-l { left: var(--il, 0px); width: var(--wl); } .mg-pad.side .mg-pad-r { right: var(--ir, 0px); width: var(--wr); }
+.mg-pad.side .mg-pad-pause { top: 8px; left: calc(var(--il, 0px) + var(--wl) / 2); transform: translateX(-50%); }
+.mg-pad.side .mg-pad-l.dpad { display: grid; grid-template-columns: var(--b); justify-content: center; align-content: center; }
 /* 아래 여백: 가로로 늘어놓는다 */
 .mg-pad.below .mg-pad-l, .mg-pad.below .mg-pad-r { bottom: calc((var(--sb) - var(--b)) / 2); }
 /* 아래 줄에서는 방향 단추 넷을 한 줄로 (◀ ▲ ▼ ▶) */
@@ -1053,6 +1053,6 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-stick .u { left: 50%; top: 5%; transform: translateX(-50%); } .mg-stick .d { left: 50%; bottom: 5%; transform: translateX(-50%); }
 .mg-stick .l { left: 6%; top: 50%; transform: translateY(-50%); } .mg-stick .r { right: 6%; top: 50%; transform: translateY(-50%); }
 .mg-stick[data-dir~="ArrowUp"] .u, .mg-stick[data-dir~="ArrowDown"] .d, .mg-stick[data-dir~="ArrowLeft"] .l, .mg-stick[data-dir~="ArrowRight"] .r { color: #f3d99a; }
-.mg-pad.side .mg-pad-l.stickwrap { width: var(--side); align-items: center; }
+.mg-pad.side .mg-pad-l.stickwrap { align-items: center; }
 #minigame.has-pad canvas { touch-action: none; }
 #minigame.has-pad .mg-esc { display: none; }

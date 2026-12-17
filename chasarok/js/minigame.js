@@ -1,7 +1,7 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
 // 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage, safeSides } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { hubBackHere, takeHubBack } from './investigate.js';
 import { sfx } from './fx.js';
@@ -196,7 +196,7 @@ function setGameWords(gameName) {
   const btn = l => `‘${l}’ 단추`;
   const keyRe = { Space: 'Space', KeyJ: 'J', Enter: 'Enter', ShiftLeft: 'Shift' };
   for (const [code, label] of conf.right || []) {
-    if (ARROWS[code]) { const sym = { ArrowUp: '↑', ArrowDown: '↓' }[code]; if (sym) w.push([new RegExp(sym + '(?![^(]*\\))', 'g'), btn(label)]); continue; }
+    if (ARROWS[code]) { const sym = { ArrowUp: '↑', ArrowDown: '↓' }[code]; if (sym) { w.push([new RegExp(sym + ' 로', 'g'), btn(label) + '로']); w.push([new RegExp(sym + '(?![^(]*\\))', 'g'), btn(label)]); } continue; }
     const k = keyRe[code]; if (!k) continue;
     w.push([new RegExp(`\\[?${k}\\]?\\s?\\([^)]*\\)`, 'g'), btn(label)]);   // Space(종) · Space (누르고 있기)
     w.push([new RegExp(`\\[?\\b${k}\\b\\]?`, 'g'), btn(label)]);
@@ -297,7 +297,8 @@ function touchPad(gameName) {
 function placePad() {
   const pad = activePad; if (!pad) return;
   const st = $('#stage').getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
-  const side = st.left, below = H - st.bottom;
+  const ins = safeSides(), wl = st.left - ins.l, wr = W - st.right - ins.r;   // 카메라 자리를 뺀 양옆 폭
+  const side = Math.min(wl, wr), below = H - st.bottom;
   const n = Math.max(pad.querySelectorAll('.mg-pad-l .mg-pad-btn').length, pad.querySelectorAll('.mg-pad-r .mg-pad-btn').length, 1);
   let mode, size;
   if (side >= 56) { mode = 'side'; size = Math.min(side - 10, 76, (H - 64) / n - 8); }
@@ -307,6 +308,8 @@ function placePad() {
   pad.style.setProperty('--stick', Math.floor(mode === 'side' ? Math.min(side - 8, 120) : mode === 'below' ? Math.min(below - 10, 130) : 120) + 'px');
   pad.style.setProperty('--b', Math.floor(size) + 'px');
   pad.style.setProperty('--side', Math.floor(side) + 'px');
+  pad.style.setProperty('--il', Math.floor(ins.l) + 'px'); pad.style.setProperty('--ir', Math.floor(ins.r) + 'px');
+  pad.style.setProperty('--wl', Math.floor(wl) + 'px'); pad.style.setProperty('--wr', Math.floor(wr) + 'px');
   pad.style.setProperty('--sl', Math.floor(st.left) + 'px');
   pad.style.setProperty('--sr', Math.floor(W - st.right) + 'px');
   pad.style.setProperty('--st', Math.floor(st.top) + 'px');

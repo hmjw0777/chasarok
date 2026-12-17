@@ -39,15 +39,33 @@ export function fitStage() {
   // 휴대폰은 돌린 직후 창 크기가 늦게 바뀐다: 지금 보이는 영역(visualViewport)과 창 크기 중 작은 쪽에 맞춘다
   const vv = window.visualViewport;
   const w = Math.min(window.innerWidth, vv ? vv.width : Infinity), h = Math.min(window.innerHeight, vv ? vv.height : Infinity);
-  let s = Math.min(w / 1280, h / 720), dy = 0;
+  let s = Math.min(w / 1280, h / 720), dx = 0, dy = 0;
   // 휴대폰 미니게임 단추가 떠 있으면, 단추가 게임을 가리지 않도록 양옆(70px씩)이나 아래(80px)에 자리를 낸다.
   //  이미 여백이 넉넉하면 크기는 그대로다. 아래에 자리를 낼 때는 게임 화면을 위로 붙인다.
+  //  아이폰 카메라(노치 · 다이내믹 아일랜드) 쪽은 그 폭만큼 더 비워 단추가 카메라 밑에 깔리지 않게 하고, 게임 화면을 반대쪽으로 민다.
   if (document.body.classList.contains('pad-on')) {
-    const sSide = Math.min((w - 140) / 1280, h / 720), sBelow = Math.min(w / 1280, (h - 80) / 720);
+    const { l, r } = safeSides(), nl = 70 + l, nr = 70 + r;
+    const sSide = Math.min((w - nl - nr) / 1280, h / 720), sBelow = Math.min((w - 2 * Math.max(l, r)) / 1280, (h - 80) / 720);
     if (sBelow > sSide && sBelow < s) dy = -(h - 720 * sBelow) / 2 + 4;
-    s = Math.max(sSide, sBelow);
+    else if (sSide >= sBelow) dx = (nl - nr) / 2;
+    s = Math.min(s, Math.max(sSide, sBelow));
   }
-  $('#stage').style.transform = `translate(-50%, calc(-50% + ${dy}px)) scale(${s})`;
+  $('#stage').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${s})`;
+}
+// 화면 양옆의 '안전 영역'(카메라 자리) 폭. 아이폰은 가로일 때 양옆을 똑같이 알려 주므로, 화면이 돌아간 방향으로 카메라 쪽만 고른다.
+//  시험용: window.__safeInsets = { l, r } 로 덮어쓸 수 있다.
+let insetProbe = null;
+export function safeSides() {
+  if (window.__safeInsets) return window.__safeInsets;
+  if (!insetProbe) { insetProbe = document.createElement('div'); insetProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)'; document.body.appendChild(insetProbe); }
+  const cs = getComputedStyle(insetProbe);
+  let l = parseFloat(cs.paddingLeft) || 0, r = parseFloat(cs.paddingRight) || 0;
+  if (l && r && Math.abs(l - r) < 2) {
+    const a = window.orientation ?? screen.orientation?.angle;   // 아이폰은 window.orientation 이 정확하다 (90: 왼쪽으로 돌림)
+    if (a === 90) r = 0;                     // 왼쪽으로 돌림: 카메라가 왼쪽
+    else if (a === 270 || a === -90) l = 0;  // 오른쪽으로 돌림: 카메라가 오른쪽
+  }
+  return { l, r };
 }
 // 휴대폰에서 손가락 두 개로 확대하는 것을 막는다 (아이폰 사파리는 확대 금지 설정을 무시해서 따로 막는다). 두 번 눌러 확대는 CSS touch-action이 막는다
 export function lockZoom() {
