@@ -1,6 +1,6 @@
 // 장면 실행기: story / hub / battle / trial / router / ending
 import { GAMES } from './mg/index.js';
-import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName } from './state.js';
+import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
 import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
 import { runMinigame } from './minigame.js';
@@ -146,6 +146,7 @@ async function runEnding(scene) {
   await playLines(scene.lines);
   hideDialog();
   const end = data.endings[scene.endingId] || { title: '끝', summary: '' };
+  const firstTime = !meta().endings.includes(scene.endingId);
   unlockEnding(scene.endingId);
   clearSave();
   const canRetry = scene.retryTrial && hasCheckpoint();
@@ -160,7 +161,7 @@ async function runEnding(scene) {
       <div class="end-panel">
         <p class="end-title">${esc(end.title)}</p>
         <p class="end-sum">${esc(end.summary)}</p>
-        <div class="end-note">엔딩 도감에 기록되었습니다.</div>
+        <div class="end-note">${firstTime ? '<b>새 결말</b> — 엔딩 도감에 기록되었습니다.' : '엔딩 도감에 이미 있는 결말입니다.'}</div>
         ${reward ? `<div class="end-reward">다음 회차 보상 해금: <b>${esc(reward.name)}</b> — ${esc(reward.desc)}</div>` : ''}
         <div class="credits">
           원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>

@@ -184,12 +184,45 @@ export function choose(options) {
 }
 
 // ---------- 알림 ----------
+// 알림은 4.5초 떠 있다가 사라지고, 지난 알림은 상단 '기록'에서 다시 본다 (state.log, 최근 60개, 저장에 함께 남는다)
+const LOG_MAX = 60;
+let unread = 0;
 export function toast(text, bad = false) {
   const isClue = text.startsWith('단서');
   const t = el('div', 'toast' + (bad ? ' bad' : '') + (isClue ? ' clue' : ''), esc(text));
   $('#toasts').appendChild(t);
-  setTimeout(() => t.remove(), 3100);
+  setTimeout(() => t.remove(), 4600);
+  if (state) {
+    (state.log ||= []).push({ t: text, bad: !!bad, ch: $('#chapter').textContent || '' });
+    if (state.log.length > LOG_MAX) state.log.splice(0, state.log.length - LOG_MAX);
+    if ($('#logpanel').hidden) { unread++; syncLogBadge(); } else renderLog();
+  }
 }
+function syncLogBadge() {
+  const b = $('#btn-log .badge');
+  b.textContent = unread > 9 ? '9+' : unread;
+  b.hidden = !unread;
+}
+function renderLog() {
+  const list = [...(state?.log || [])].reverse();
+  let lastCh = null;
+  const rows = list.map(n => {
+    const head = n.ch !== lastCh ? `<li class="log-ch">${esc(n.ch || '—')}</li>` : '';
+    lastCh = n.ch;
+    const kind = n.t.startsWith('단서') ? 'clue' : n.bad ? 'bad' : '';
+    return head + `<li class="log-row ${kind}">${esc(n.t)}</li>`;
+  }).join('');
+  $('#logpanel').innerHTML = `<div class="log-head">지난 알림 <small>최근 ${LOG_MAX}개까지</small></div>
+    <ul class="log-list">${rows || '<li class="log-empty">아직 받은 알림이 없다.</li>'}</ul>`;
+}
+export function toggleLog(on = $('#logpanel').hidden) {
+  const p = $('#logpanel');
+  if (on) { renderLog(); unread = 0; syncLogBadge(); }
+  show(p, on);
+  $('#btn-log').classList.toggle('on', on);
+}
+export function resetLogBadge() { unread = 0; syncLogBadge(); toggleLog(false); }
+
 export function toastAll(notes) {
   notes.forEach((n, i) => setTimeout(() => {
     toast(n.text, n.bad);
@@ -233,15 +266,46 @@ export function renderTop(chapter) {
   if (!state) return;
   const n = data.config.statNames;
   const k = state.karma, kt = karmaTier();
+  const stat = (key, label, val, cls = '', extra = '') => `<span class="stat ${cls}" data-k="${key}" tabindex="0">${label}<b>${val}</b>${extra}</span>`;
   $('#stats').innerHTML = `
-    <span class="stat">${n.str}<b>${state.stats.str}</b></span>
-    <span class="stat">${n.wis}<b>${state.stats.wis}</b></span>
-    <span class="stat">${n.sin}<b>${state.stats.sin}</b></span>
-    <span class="stat ${kt.id === 'high' ? 'karma-pos' : kt.id === 'low' ? 'karma-neg' : ''}" title="${esc(kt.desc || '')}">${esc(karmaName())}<b>${k > 0 ? '+' : ''}${k}</b><small class="karma-tier">${esc(kt.name)}</small></span>
-    <span class="stat">체력<b>${state.hp}/${maxHp()}</b></span>
-    <span class="stat">부적<b>${Object.values(state.items).reduce((a, b) => a + b, 0)}</b></span>
-    <span class="stat">수련<b>${state.xp || 0}</b></span>
-    <span class="stat">엽전<b>${state.coin || 0}</b></span>`;
+    <span class="st-group">${stat('str', n.str, state.stats.str)}${stat('wis', n.wis, state.stats.wis)}${stat('sin', n.sin, state.stats.sin)}</span>
+    <span class="st-group">${stat('karma', esc(karmaName()), (k > 0 ? '+' : '') + k, kt.id === 'high' ? 'karma-pos' : kt.id === 'low' ? 'karma-neg' : '', `<small class="karma-tier">${esc(kt.name)}</small>`)}</span>
+    <span class="st-group">${stat('hp', '체력', `${state.hp}/${maxHp()}`)}${stat('items', '부적', Object.values(state.items).reduce((a, b) => a + b, 0))}</span>
+    <span class="st-group">${stat('xp', '수련', state.xp || 0)}${stat('coin', '엽전', state.coin || 0)}</span>`;
+}
+
+// ---------- 상태 설명 (항목에 손을 올리면, 휴대폰은 누르면) ----------
+function statTip(key) {
+  const info = data.config.statInfo || {}, n = data.config.statNames;
+  const title = { karma: karmaName(), hp: '체력', items: '부적', xp: '수련', coin: '엽전' }[key] || n[key];
+  let body = esc(info[key] || ''), now = '';
+  if (key === 'karma') { const kt = karmaTier(); now = `지금 <b>${esc(kt.name)}</b> — ${esc(kt.desc || '')}`; }
+  if (key === 'hp') now = `최대 체력 ${maxHp()} (40 + 힘 × 4)`;
+  if (key === 'items') {
+    const it = data.config.items || {};
+    now = Object.keys(it).map(id => `${esc(it[id].name)} ${state.items[id] || 0}장`).join(' · ');
+  }
+  return `<b class="tip-title">${esc(title)}</b><p>${body}</p>${now ? `<p class="tip-now">${now}</p>` : ''}`;
+}
+export function initStatTips() {
+  const tip = $('#stat-tip'), stats = $('#stats');
+  let cur = null;
+  const open = s => {
+    cur = s;
+    tip.innerHTML = statTip(s.dataset.k);
+    show(tip);
+    const stage = $('#stage').getBoundingClientRect(), r = s.getBoundingClientRect(), k = stage.width / 1280;
+    const x = (r.left + r.width / 2 - stage.left) / k;
+    tip.style.left = Math.max(12, Math.min(1280 - tip.offsetWidth - 12, x - tip.offsetWidth / 2)) + 'px';
+  };
+  const close = () => { cur = null; show(tip, false); };
+  stats.addEventListener('pointerover', e => { const s = e.target.closest('.stat'); if (s && e.pointerType === 'mouse') open(s); });
+  stats.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') close(); });
+  stats.addEventListener('focusin', e => { const s = e.target.closest('.stat'); if (s) open(s); });
+  stats.addEventListener('focusout', close);
+  // 손가락: 누르면 열고, 같은 것을 다시 누르거나 다른 곳을 누르면 닫는다
+  stats.addEventListener('click', e => { const s = e.target.closest('.stat'); if (!s) return; if (cur === s && !tip.hidden) close(); else open(s); e.stopPropagation(); });
+  document.addEventListener('click', e => { if (!e.target.closest('#stats')) close(); });
 }
 
 export function hideAllPanels() {

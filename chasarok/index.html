@@ -20,11 +20,13 @@
       <div id="chapter"></div>
       <div id="stats"></div>
       <div class="top-buttons">
-        <button id="btn-skip" type="button" title="이미 본 장면의 대사를 빠르게 넘긴다">빨리 넘기기 끔</button>
-        <button id="btn-sound" type="button">소리 켬</button>
+        <button id="btn-skip" type="button" title="이미 본 장면의 대사를 빠르게 넘긴다">빨리 넘기기</button>
+        <button id="btn-sound" type="button" title="소리를 켜고 끈다">소리</button>
+        <button id="btn-log" type="button" title="지나간 알림을 다시 본다">기록<span class="badge" hidden></span></button>
         <button id="btn-notebook" type="button">단서 수첩</button>
         <button id="btn-title" type="button">타이틀</button>
       </div>
+      <div id="stat-tip" hidden></div>
     </header>
 
     <!-- 선택지 -->
@@ -64,8 +66,9 @@
     <!-- 타이틀 -->
     <section id="title" class="screen" hidden></section>
 
-    <!-- 알림 -->
+    <!-- 알림 · 지난 알림 -->
     <div id="toasts"></div>
+    <section id="logpanel" hidden></section>
 
     <!-- 화면 전환 -->
     <div id="fade"></div>

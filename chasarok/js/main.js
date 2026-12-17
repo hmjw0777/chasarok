@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
-import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, activeRewards, save, maxHp } from './state.js';
-import { $, el, esc, show, fitStage, setImage, hideAllPanels, session, setPortrait, fast } from './ui.js';
+import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
+import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips } from './ui.js';
 import { runScene, setTitleHandler, resetChapter } from './story.js';
 import { sound, setMuted, sfx } from './fx.js';
 import { openNotebook } from './investigate.js';
@@ -20,7 +20,7 @@ function showTitle() {
         <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
         ${meta().endings.some(e => e !== 'side') ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>' : ''}
-        <button class="btn" type="button" data-a="gallery">엔딩 도감</button>
+        <button class="btn" type="button" data-a="gallery">엔딩 도감${newEndings().length ? '<span class="new-seal">새 결말</span>' : ''}</button>
       </div>
       <button class="btn sound-toggle" type="button" data-a="sound">${sound.muted ? '소리 끔' : '소리 켬'}</button>
       ${meta().plays ? `<div class="cycle">${meta().plays + 1}회차 · 보상 ${activeRewards().length}개 적용</div>` : ''}
@@ -43,7 +43,7 @@ function showTitle() {
       } else if (a === 'sound') {
         setMuted(!sound.muted);
         b.textContent = sound.muted ? '소리 끔' : '소리 켬';
-        $('#btn-sound').textContent = b.textContent;
+        $('#btn-sound').classList.toggle('on', !sound.muted);
         sfx('brush');
       }
     };
@@ -63,6 +63,7 @@ function startSide() {
 
 function start(prepare) {
   session.id++;
+  resetLogBadge();
   resetChapter();
   prepare();
   show($('#title'), false);
@@ -70,21 +71,27 @@ function start(prepare) {
   runScene(state.scene, { transition: false });
 }
 
+// 도감에서 아직 펼쳐 보이지 않은 엔딩 (meta.shown 에 없는 것)
+function newEndings() {
+  const m = meta();
+  return m.endings.filter(id => data.endings[id] && !(m.shown || []).includes(id));
+}
+
 function showGallery() {
   const seen = gallery();
+  const fresh = newEndings();
   const o = $('#ending');
   const rw = data.config.rewards || {};
   const ids = Object.keys(data.endings);
   // 본 엔딩은 그림과 제목, 못 본 엔딩은 회색 바탕에 물음표만 (제목·조건·보상 모두 가려 스포일러를 막는다)
-  const items = ids.map(id => {
-    const e = data.endings[id];
-    return seen.includes(id)
-      ? `<button class="g open" type="button" data-id="${id}"><div class="g-pic"></div><h4>${esc(e.title)}</h4></button>`
-      : `<div class="g locked"><div class="g-pic">?</div><h4>???</h4></div>`;
-  }).join('');
+  // 새로 얻은 엔딩은 처음에 잠긴 모습으로 두었다가 하나씩 '쾅' 하고 펼친다
+  const openCard = (id, cls = '') => `<button class="g open ${cls}" type="button" data-id="${id}"><div class="g-pic"></div><h4>${esc(data.endings[id].title)}</h4></button>`;
+  const lockedCard = id => `<div class="g locked" data-id="${id}"><div class="g-pic">?</div><h4>???</h4></div>`;
+  const items = ids.map(id => seen.includes(id) && !fresh.includes(id) ? openCard(id) : lockedCard(id)).join('');
+  const shownCount = seen.filter(id => data.endings[id]).length - fresh.length;
   o.innerHTML = `
     <div class="sheet gal-sheet">
-      <h2>엔딩 도감 (${seen.filter(id => data.endings[id]).length} / ${ids.length})</h2>
+      <h2>엔딩 도감 <span class="gal-count">(<b>${shownCount}</b> / ${ids.length})</span></h2>
       <div class="gallery">${items}</div>
       <div class="nb-foot"><button class="btn g-close" type="button">닫기</button></div>
     </div>
@@ -104,8 +111,35 @@ function showGallery() {
     sfx('brush');
   };
   o.querySelectorAll('.g.open').forEach(card => { card.onclick = () => openView(card.dataset.id); });
-  o.querySelector('.g-close').onclick = () => show(o, false);
+  let closed = false;
+  o.querySelector('.g-close').onclick = () => { closed = true; show(o, false); if (fresh.length) showTitle(); };
   show(o);
+  if (fresh.length) revealNew(o, fresh, shownCount, openCard, openView, () => closed);
+}
+
+// 새 결말 펼치기: 잠긴 카드가 떨리다 → 번쩍 → 그림이 드러나고 '새 결말' 낙관이 쾅 찍힌다
+async function revealNew(o, fresh, count, openCard, openView, isClosed) {
+  const m = meta();
+  m.shown = [...new Set([...(m.shown || []), ...fresh])]; // 중간에 닫아도 다시 펼치지 않는다
+  saveMeta(m);
+  await wait(600);
+  for (const id of fresh) {
+    if (isClosed()) return;
+    const old = o.querySelector(`.g.locked[data-id="${id}"]`);
+    old.classList.add('shaking');
+    sfx('drum');
+    await wait(700);
+    const tmp = el('div'); tmp.innerHTML = openCard(id, 'revealed');
+    const card = tmp.firstElementChild;
+    card.insertAdjacentHTML('beforeend', '<span class="g-seal">새 결말</span>');
+    setImage(card.querySelector('.g-pic'), data.endings[id].image);
+    card.onclick = () => openView(id);
+    old.replaceWith(card);
+    sfx('hit'); setTimeout(() => sfx('chime'), 260);
+    o.querySelector('.gal-count b').textContent = ++count;
+    o.querySelector('.gal-sheet').classList.remove('thud'); void o.offsetWidth; o.querySelector('.gal-sheet').classList.add('thud');
+    await wait(1100);
+  }
 }
 
 async function boot() {
@@ -123,12 +157,16 @@ async function boot() {
   setTitleHandler(showTitle);
   $('#btn-notebook').onclick = () => openNotebook();
   const soundBtn = $('#btn-sound');
-  const syncSound = () => { soundBtn.textContent = sound.muted ? '소리 끔' : '소리 켬'; };
+  const syncSound = () => { soundBtn.classList.toggle('on', !sound.muted); };
   soundBtn.onclick = () => { setMuted(!sound.muted); syncSound(); sfx('brush'); };
   syncSound();
   $('#btn-title').onclick = () => showTitle();
   const skipBtn = $('#btn-skip');
-  skipBtn.onclick = () => { fast.on = !fast.on; skipBtn.textContent = fast.on ? '빨리 넘기기 켬' : '빨리 넘기기 끔'; skipBtn.classList.toggle('on', fast.on); };
+  skipBtn.onclick = () => { fast.on = !fast.on; skipBtn.classList.toggle('on', fast.on); };
+  $('#btn-log').onclick = e => { e.stopPropagation(); toggleLog(); sfx('brush'); };
+  document.addEventListener('click', e => { if (!e.target.closest('#logpanel, #btn-log')) toggleLog(false); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#logpanel').hidden) { toggleLog(false); e.stopImmediatePropagation(); } }, true);
+  initStatTips();
   const trial = new URLSearchParams(location.search).get('mg');
   if (trial) return trialMinigame(trial);
   showTitle();
