@@ -25,13 +25,19 @@
   },
   "fallen": {
     "title": "몰(沒) · 저승길에 쓰러진 사령",
-    "image": "end_fail",
+    "image": [
+      "end_fallen",
+      "end_fail"
+    ],
     "condition": "염라대왕 포박 전투에서 쓰러진 뒤 ‘받아들인다’를 고름",
     "summary": "강림은 염라대왕을 묶지 못하고 저승길에 쓰러진다. 과양 고을의 소지는 끝내 답을 얻지 못한다."
   },
   "scatter": {
     "title": "산(散) · 흩어진 세 송이",
-    "image": "end_normal",
+    "image": [
+      "end_scatter",
+      "end_normal"
+    ],
     "condition": "참 엔딩 길에서 꽃 놓는 순서를 두 번 어김",
     "summary": "진실은 밝혀졌으나 꽃의 차례가 어긋나 삼형제는 깨어나지 못한다. 세 넋은 염라대왕을 따라 저승으로 간다."
   },
