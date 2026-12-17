@@ -149,10 +149,14 @@ function playerTurn(b) {
     const box = $('#battle .b-cmds');
     const menu = (mode = 'main') => {
       box.innerHTML = '';
-      const add = (label, fn, disabled = false, cls = 'btn') => {
+      box.className = 'b-cmds' + (mode === 'main' ? '' : ' sub');
+      // desc: 손을 올리면 띠 위 안내 줄에 그 설명만 보인다 (설명을 한꺼번에 띄우면 적 꼬리표를 덮는다)
+      const add = (label, fn, disabled = false, cls = 'btn', desc = '') => {
         const btn = el('button', cls, label);
         btn.type = 'button'; btn.disabled = disabled; btn.onclick = fn;
+        if (desc) { btn.onmouseenter = btn.onfocus = () => { const h = box.querySelector('.hint'); if (h) h.textContent = desc; }; }
         box.appendChild(btn);
+        return btn;
       };
       const tgt = target(b);
       // 튜토리얼: 라운드마다 안내문을 띄우고, 정해진 명령만 누를 수 있게 한다
@@ -171,17 +175,17 @@ function playerTurn(b) {
         for (const sid of state.skills) {
           const s = cfg.skills[sid];
           const lvMark = '★'.repeat(state.skillLv?.[sid] || 1);
-          add(`${s.name} ${lvMark} (기력 ${skillKi(sid)})`, () => act('skill', sid), b.ki < skillKi(sid));
+          add(`<span>${esc(s.name)} <b>${lvMark}</b></span><small>기력 ${skillKi(sid)}</small>`, () => act('skill', sid), b.ki < skillKi(sid), 'btn', `${s.name}: ${s.desc}`);
         }
-        add('← 뒤로', () => menu('main'));
-        box.appendChild(el('div', 'hint', state.skills.map(s => `${cfg.skills[s].name}: ${cfg.skills[s].desc}`).join('<br>')));
+        add('← 뒤로', () => menu('main'), false, 'btn back');
+        box.appendChild(el('div', 'hint', '기술에 손을 올리면 설명이 보인다'));
       } else if (mode === 'item') {
         for (const [iid, n] of Object.entries(state.items)) {
           if (!n) continue;
-          add(`${cfg.items[iid].name} ×${n}`, () => act('item', iid));
+          add(`${esc(cfg.items[iid].name)}<small>${n}장</small>`, () => act('item', iid), false, 'btn', `${cfg.items[iid].name}: ${cfg.items[iid].desc}`);
         }
-        add('← 뒤로', () => menu('main'));
-        box.appendChild(el('div', 'hint', Object.keys(state.items).filter(i => state.items[i]).map(i => `${cfg.items[i].name}: ${cfg.items[i].desc}`).join('<br>')));
+        add('← 뒤로', () => menu('main'), false, 'btn back');
+        box.appendChild(el('div', 'hint', '부적에 손을 올리면 설명이 보인다'));
       }
     };
     // 숫자 키로 명령 고르기
