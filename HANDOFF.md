@@ -146,4 +146,4 @@
   - 외부 무료 음원은 공유마당 · 픽사베이가 막혀 있었고, 받을 수 있는 CC0 곡은 일본 · 중국풍이라 쓰지 않았다.
 - 2026-12-17 Suno 4곡(village · under · battle · title) 반영. 원본은 끝 4초가 페이드아웃이라, 페이드 앞에서 자르고 끝과 처음을 3초 겹쳐 반복 이음매를 없앴다(128kbps로 다시 저장).
   - 곡이 없는 분위기는 bgm.js FALLBACK으로 받은 곡을 대신 쓴다: 옛이야기 · 엔딩(슬픔) · 미니게임 → under, 심문 · 참 엔딩 → title.
-  - 남은 곡: tension · trial · dawn · sorrow (음악요청_AI.md ⑤~⑧). 받으면 assets/bgm/<이름>.mp3에 넣기만 하면 그 곡이 우선한다. 반복 이음매는 같은 방법으로 다듬는다.
+  - 2026-12-17 Suno v6.1 4곡(tension · trial · dawn · sorrow)도 같은 방법으로 반영. 이제 8곡 모두 파일이 있어 FALLBACK은 쓰이지 않는다(옛이야기 tale만 sorrow 곡을 쓴다).
