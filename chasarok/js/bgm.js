@@ -216,10 +216,33 @@ function stopCurrent(c) {
   if (c) { old.bus.gain.cancelScheduledValues(c.currentTime); old.bus.gain.setTargetAtTime(0.0001, c.currentTime, 0.45); }
   setTimeout(() => { try { old.bus.disconnect(); } catch { /* 이미 끊김 */ } }, 3500);
 }
+// ---------- 음원 파일 ----------
+// assets/bgm/<분위기>.mp3 가 있으면 그 파일을 끝없이 되풀이해 튼다. 없으면 아래 합성 연주로 대신한다.
+// 같은 곡을 여러 분위기에 쓰려면 SHARE에 적는다 (예: 옛이야기는 슬픈 엔딩 곡).
+const SHARE = { tale: 'sorrow' };
+const FILE_VOL = 0.55;
+const files = new Map();   // 이름 → Promise<AudioBuffer|null>
+function loadFile(c, name) {
+  const f = SHARE[name] || name;
+  if (!files.has(f)) files.set(f, fetch(`assets/bgm/${f}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
+    .then(b => (b ? new Promise((ok, no) => c.decodeAudioData(b, ok, no)) : null)).catch(() => null));
+  return files.get(f);
+}
 function start(name) {
   const c = audioCtx();
   stopCurrent(c);
   if (!c || !name || !MOODS[name]) return;
+  const bus = c.createGain(); bus.gain.value = 0.0001; bus.connect(c.destination);
+  const me = { name, bus, file: true }; cur = me;
+  loadFile(c, name).then(buf => {
+    if (cur !== me) return;
+    if (!buf) { cur = null; bus.disconnect(); return startSynth(c, name); }
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(bus); src.start();
+    bus.gain.setTargetAtTime(FILE_VOL, c.currentTime, 0.8);
+    me.stopDrone = () => src.stop(c.currentTime + 2.5);
+  });
+}
+function startSynth(c, name) {
   const m = MOODS[name], bus = c.createGain();
   bus.gain.value = 0.0001; bus.gain.setTargetAtTime(m.vol, c.currentTime + 0.2, 0.7); bus.connect(out(c));
   cur = { name, m, bus, t: c.currentTime + 0.3, slot: 0, cycleNo: 0, st: { pos: m.home }, motifs: null, prevF: 0 };
@@ -245,6 +268,7 @@ function tick() {
   const c = audioCtx();
   if (!c || c.state !== 'running') return;
   if (cur.t < c.currentTime - 0.2) cur.t = c.currentTime + 0.05;   // 탭이 잠들었다 깨면 밀린 소리를 한꺼번에 내지 않는다
+  if (cur.file) return;
   const { m, bus } = cur;
   while (cur.t < c.currentTime + 0.6) {
     const s = cur.slot, t = cur.t;
