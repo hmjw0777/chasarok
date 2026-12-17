@@ -166,6 +166,7 @@ export function test(cond) {
       case 'gear': ok = (state.gear || []).includes(v); break;
       case 'any': ok = v.some(test); break;
       case 'all': ok = v.every(test); break;
+      case 'not': ok = !test(v); break;                             // 조건을 뒤집는다
       default: console.warn('알 수 없는 조건:', k);
     }
     if (!ok) return false;
