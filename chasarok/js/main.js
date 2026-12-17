@@ -126,7 +126,7 @@ function showGallery() {
   // 본 엔딩은 그림과 제목, 못 본 엔딩은 회색 바탕에 물음표만 (제목·조건·보상 모두 가려 스포일러를 막는다)
   // 새로 얻은 엔딩은 처음에 잠긴 모습으로 두었다가 하나씩 '쾅' 하고 펼친다
   const openCard = (id, cls = '') => `<button class="g open ${cls}" type="button" data-id="${id}"><div class="g-pic"></div><h4>${esc(data.endings[id].title)}</h4></button>`;
-  const lockedCard = id => `<div class="g locked" data-id="${id}"><div class="g-pic">?</div><h4>???</h4></div>`;
+  const lockedCard = id => `<div class="g locked" data-id="${id}"><div class="g-pic">?</div><h4>아직 보지 못한 결말</h4></div>`;
   const items = ids.map(id => seen.includes(id) && !fresh.includes(id) ? openCard(id) : lockedCard(id)).join('');
   const shownCount = seen.filter(id => data.endings[id]).length - fresh.length;
   o.innerHTML = `

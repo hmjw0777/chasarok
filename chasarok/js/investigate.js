@@ -35,7 +35,7 @@ export async function runHub(id, scene) {
     };
     cards.appendChild(b);
   }
-  const exit = el('button', 'btn btn-red hub-exit', esc(scene.exitText || '떠난다'));
+  const exit = el('button', 'btn hub-exit', esc(scene.exitText || '떠난다'));
   exit.type = 'button';
   exit.onclick = () => { show(panel, false); runScene(scene.exit); };
   panel.append(head, cards, exit);
@@ -52,17 +52,17 @@ export function openNotebook({ select = false, title } = {}) {
   o.innerHTML = '';
   const sheet = el('div', 'sheet');
   sheet.appendChild(el('h2', '', esc(title || (select ? '어떤 증거를 내밀까?' : '단서 수첩'))));
-  sheet.appendChild(el('p', 'nb-sub', `모은 단서 ${owned.length}개 · 아직 찾지 못한 단서 ${unknown}개`));
+  sheet.appendChild(el('p', 'nb-sub', `모은 단서 <b>${owned.length}</b>개 · 아직 찾지 못한 단서 <b>${unknown}</b>개`));
   const list = el('div', 'nb-list');
   return new Promise(resolve => {
     const close = v => { show(o, false); resolve(v); };
     for (const [id, c] of owned) {
-      const item = el(select ? 'button' : 'div', 'nb-item',
+      const item = el(select ? 'button' : 'div', 'nb-item' + (c.kind === 'required' ? ' key' : ''),
         `<h4>${esc(c.name)}<span class="tag">${c.kind === 'required' ? '핵심' : c.kind === 'side' ? '외전' : ''}</span></h4><p>${esc(c.desc)}</p>`);
       if (select) { item.type = 'button'; item.onclick = () => close(id); }
       list.appendChild(item);
     }
-    if (!select) for (let i = 0; i < unknown; i++) list.appendChild(el('div', 'nb-item unknown', '<h4>???</h4><p>아직 찾지 못한 단서</p>'));
+    if (!select) for (let i = 0; i < unknown; i++) list.appendChild(el('div', 'nb-item unknown', '<h4>? ? ?</h4><p>아직 찾지 못한 단서</p>'));
     sheet.appendChild(list);
     const foot = el('div', 'nb-foot');
     const btn = el('button', 'btn', select ? '다시 생각한다' : '닫기');

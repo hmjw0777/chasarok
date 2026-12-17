@@ -334,7 +334,7 @@ export function toggleLog(on = $('#logpanel').hidden) {
   const p = $('#logpanel');
   if (on) { renderLog(); unread = 0; syncLogBadge(); }
   show(p, on);
-  if (!on) show($('#stat-tip'), false);
+  show($('#stat-tip'), false); // 열 때도 닫는다: '기록' 단추 설명 상자가 창 밑에 깔려 보이지 않게
   $('#btn-log').classList.toggle('on', on);
 }
 export function resetLogBadge() { unread = 0; syncLogBadge(); toggleLog(false); }
