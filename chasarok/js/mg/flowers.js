@@ -11,6 +11,8 @@ import { test } from '../state.js';
 
 // 결말 꽃 놓기의 기회: params.maxMistakes 번, 수사가 넉넉하면(params.moreIf) params.more 번 더
 const tries = (p, has = test) => (p?.maxMistakes ? p.maxMistakes + (p.moreIf && has(p.moreIf) ? (p.more || 1) : 0) : 0);
+// 손에 섞여 드는 다른 꽃(원전 서천꽃밭의 꽃): params.decoys 송이, 수사가 넉넉하면(params.moreIf) 섞이지 않는다
+const decoyCount = (p, has = test) => (p?.decoys && !(p.moreIf && has(p.moreIf)) ? p.decoys : 0);
 
 const BW = 320, BH = 168, S = 4;
 const C = {
@@ -28,6 +30,15 @@ const FLOWERS = [
   { id: 'breath', name: '숨살이꽃', petal: '#6d8fc7', edge: '#2e4678', mist: '#a8c4f0',
     text: '마지막에 숨을 불어넣는 꽃이오. 먼저 놓으면 숨이 깃들 몸이 없어 흩어지고 마오.',
     use: '몸에 숨을 불어넣는다', guess: '이름으로 보아 숨을 살리는 꽃인가' }
+];
+// 몸을 살리지 못하는 꽃 (〈이공본풀이〉 서천꽃밭의 꽃들). 놓으면 틀린 것으로 친다
+const DECOYS = [
+  { id: 'laugh', name: '웃음꽃', petal: '#f0c04a', edge: '#9a6a1a', mist: '#f8e08a', decoy: true,
+    use: '사람을 웃게 할 뿐, 몸을 살리지는 못한다', guess: '이름으로는 몸을 살릴 꽃 같지 않다',
+    fail: '웃음 같은 기운이 번졌다 사라질 뿐, 뼈는 꿈쩍도 않았다.' },
+  { id: 'ruin', name: '수레멸망악심꽃', petal: '#6a3458', edge: '#2a0a1a', mist: '#9a5a7a', decoy: true,
+    use: '사람을 멸하는 꽃이다. 결코 몸에 대지 마라', guess: '이름부터 불길하다',
+    fail: '꽃이 검게 시들며 독한 기운이 뼈를 덮었다.' }
 ];
 const FID = Object.fromEntries(FLOWERS.map(f => [f.id, f]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -58,7 +69,7 @@ export const flowers = {
   info: s => (s.params?.mode === 'place'
     ? {
       title: '꽃 놓기',
-      goal: '세 송이 꽃을 알맞은 차례로 뼈 위에 놓아라.' + (tries(s.params) === 1 ? ' 기회는 한 번뿐이다.' : tries(s.params) ? ` ${['', '한', '두', '세'][tries(s.params)] || tries(s.params)} 번 어긋나면 끝난다.` : ''),
+      goal: '세 송이 꽃을 알맞은 차례로 뼈 위에 놓아라.' + (decoyCount(s.params) ? ' 쓰지 말아야 할 꽃도 섞여 있다.' : '') + (tries(s.params) === 1 ? ' 기회는 한 번뿐이다.' : tries(s.params) ? ` ${['', '한', '두', '세'][tries(s.params)] || tries(s.params)} 번 어긋나면 끝난다.` : ''),
       desc: '염라대왕: “어느 꽃부터 놓겠느냐.” 연못에서 나온 삼형제의 뼈 앞에 섰다.',
       how: [
         '손에 든 꽃 세 송이 중 하나를 집어(클릭, 또는 ← →) 돗자리의 뼈 위에 놓는다(클릭, 또는 Space).',
@@ -333,11 +344,16 @@ function place(ctx) {
   const pale = lying.map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const x = d.getContext('2d'); x.drawImage(c, 0, 0); const im = x.getImageData(0, 0, d.width, d.height); for (let i = 0; i < im.data.length; i += 4) { const v = (im.data[i] + im.data[i + 1] + im.data[i + 2]) / 3; im.data[i] = v * 0.7 + 60; im.data[i + 1] = v * 0.72 + 62; im.data[i + 2] = v * 0.8 + 70; } x.putImageData(im, 0, 0); return d; });
   const scatter = PILES.map(() => MAN_BONES.map(() => [Math.random() * 16 - 8, Math.random() * 6 - 3]));
 
-  let tray = shuffle([...FLOWERS]).map(f => ({ f, used: false }));
+  const nDecoy = decoyCount(ctx.p, ctx.has);
+  const hideNames = nDecoy > 0 && !knows; // 섞인 꽃이 있는데 꽃밭에서 배우지 못했으면 이름도 모른다
+  let tray = shuffle([...FLOWERS, ...DECOYS.slice(0, nDecoy)]).map(f => ({ f, used: false }));
   let sel = 0, held = null, mouse = [0, 0], clock = 0, vis = 0, anim = null, mistakes = 0, result = null, endT = 0, shake = 0;
-  let line = { who: '염라대왕', text: knows ? '어느 꽃부터 놓겠느냐. 꽃밭에서 본 것이 있겠지.' : '꽃밭에 들르지 않았구나. 꽃마다 쓰임이 다르다. 잘 보고 놓아라.' };
+  let line = { who: '염라대왕', text: nDecoy
+    ? (knows ? '내 소매의 꽃이 여럿 섞여 있다. 꽃밭에서 본 것이 있다면 가려낼 수 있겠지.' : '내 소매의 꽃이 여럿 섞여 있다. 이름도 모르는 꽃들이니, 가려내는 것은 네 몫이다.')
+    : knows ? '어느 꽃부터 놓겠느냐. 꽃밭에서 본 것이 있겠지.' : '꽃밭에 들르지 않았구나. 꽃마다 쓰임이 다르다. 잘 보고 놓아라.' };
   let keyPicked = false; // 화살표로 고르기 시작하면 고른 꽃의 쓰임을 보인다
-  const trayX = i => 85 + i * 22, TRAY_Y = 108;
+  const trayX = i => MID - (tray.length - 1) * 11 + i * 22, TRAY_Y = 108;
+  const nameOf = f => (hideNames ? '이름 모를 꽃' : f.name);
   const avail = () => tray.map((t, i) => i).filter(i => !tray[i].used);
 
   function put(i) {
@@ -370,7 +386,7 @@ function place(ctx) {
 
   ctx.expose({
     mode: 'place',
-    get busy() { return !!anim; }, get step() { return vis; }, get mistakes() { return mistakes; }, get result() { return result; },
+    get busy() { return !!anim; }, get sel() { return sel; }, get step() { return vis; }, get mistakes() { return mistakes; }, get result() { return result; },
     get tray() { return tray.map((t, i) => ({ id: t.f.id, used: t.used, at: [trayX(i) * SS, (TRAY_Y - 8) * SS] })); },
     get matAt() { return [MID * SS, (GY - 8) * SS]; }
   });
@@ -423,7 +439,7 @@ function place(ctx) {
       if (!anim.ok && anim.t > 0.5 && anim.t < 1.8) PILES.forEach(px => mist(px, GY - 8, f.mist, (anim.t - 0.5) / 1.3, 'out'));
     }
     // 손에 든 꽃
-    if (tray.some(t => !t.used)) R(70, TRAY_Y - 21, 74, 25, 'rgba(12,10,16,.55)');
+    if (tray.some(t => !t.used)) R(trayX(0) - 15, TRAY_Y - 21, (tray.length - 1) * 22 + 30, 25, 'rgba(12,10,16,.55)');
     tray.forEach((t, i) => {
       if (t.used) return;
       if (held === i) return;
@@ -439,13 +455,13 @@ function place(ctx) {
     g.fillText('꽃을 집어(클릭 · ← →) 뼈 위에 놓는다(클릭 · Space) — 놓은 꽃 ' + vis + ' / 3', 40, 18 + h + 29);
     // 손의 꽃 이름
     g.font = font(15); g.textAlign = 'center';
-    tray.forEach((t, i) => { if (!t.used) { g.fillStyle = i === sel || i === held ? C.goldL : C.paper; g.fillText(t.f.name, trayX(i) * SS, 668); } });
+    tray.forEach((t, i) => { if (!t.used) { g.fillStyle = i === sel || i === held ? C.goldL : C.paper; g.fillText(nameOf(t.f), trayX(i) * SS, 668); } });
     // 고르는 꽃의 쓰임: 마우스를 올리거나 집거나 화살표로 고를 때만 (꽃밭에서 배웠으면 꽃감관의 말, 아니면 이름으로 짐작)
     const hov = trayAt(mouse);
     const fi = anim || result ? -1 : held != null ? held : hov >= 0 ? hov : keyPicked ? sel : -1;
     if (fi >= 0 && !tray[fi].used) {
-      const f = tray[fi].f, txt = knows ? `${f.name} — ${f.use} (꽃감관의 말)` : `${f.name} — ${f.guess}`;
-      g.font = font(16); const w = g.measureText(txt).width + 28, cx = trayX(1) * SS;
+      const f = tray[fi].f, txt = knows ? `${f.name} — ${f.use} (꽃감관의 말)` : hideNames ? '이름도 쓰임도 알 수 없는 꽃이다 — 꽃밭에서 보았더라면…' : `${f.name} — ${f.guess}`;
+      g.font = font(16); const w = g.measureText(txt).width + 28, cx = MID * SS;
       g.fillStyle = 'rgba(12,10,16,.82)'; g.fillRect(cx - w / 2, 596, w, 32);
       g.fillStyle = C.goldL; g.fillText(txt, cx, 618);
     }
@@ -464,7 +480,7 @@ function place(ctx) {
         if (vis === 3) { result = mistakes ? 'good' : 'great'; ctx.sfx('success'); }
       } else if (!anim.ok) {
         if (anim.t > 1.3 && !anim.shook) { anim.shook = true; shake = 0.5; ctx.sfx('bad');
-          line = { who: '', text: '삼형제의 몸이 한 번 떨리더니 멎었다… ' + (anim.f.id === 'breath' ? '숨이 깃들 몸이 없어 흩어졌다.' : '살이 붙을 뼈가 모이지 않았다.') }; }
+          line = { who: '', text: anim.f.decoy ? anim.f.fail : '삼형제의 몸이 한 번 떨리더니 멎었다… ' + (anim.f.id === 'breath' ? '숨이 깃들 몸이 없어 흩어졌다.' : '살이 붙을 뼈가 모이지 않았다.') }; }
         if (anim.t > 2.7) {
           mistakes++; vis = 0; anim = null; tray = tray.map(t => ({ ...t, used: false })); sel = 0;
           // 결말에서는 정해진 횟수만큼 어긋나면 끝 (장면 params 에서 정한다, 없으면 몇 번이든 다시)

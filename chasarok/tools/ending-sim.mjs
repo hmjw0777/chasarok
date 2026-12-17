@@ -25,8 +25,10 @@ function run(policy) {
     if (t === 'minigame') { if (id === 'mg_house') st.apply({ clue: 'C04' }); // 은그릇은 찾거나 건너뛰면 얻는다
       const r = Math.random(); let g = r < policy.mg[0] ? 'great' : r < policy.mg[0] + policy.mg[1] ? 'good' : 'fail';
       if (sc.params?.maxMistakes) { // 결말 꽃 놓기: 한 판마다 차례를 틀릴 확률, 기회는 한 번(수사가 넉넉하면 두 번)
-        const p = S.flags.includes('know_flowers') ? policy.flowerWrong[0] : policy.flowerWrong[1];
-        const tries = sc.params.maxMistakes + (sc.params.moreIf && st.test(sc.params.moreIf) ? (sc.params.more || 1) : 0);
+        const prep = sc.params.moreIf && st.test(sc.params.moreIf), know = S.flags.includes('know_flowers');
+        const decoy = sc.params.decoys && !prep; // 섞인 꽃: 꽃밭에서 못 배웠으면 이름도 모른 채 골라야 한다
+        const p = know ? policy.flowerWrong[0] : decoy ? policy.flowerWrong[2] : policy.flowerWrong[1];
+        const tries = sc.params.maxMistakes + (prep ? (sc.params.more || 1) : 0);
         let miss = 0; while (miss < tries && Math.random() < p) miss++;
         g = miss >= tries ? 'fail' : miss ? 'good' : 'great'; S.flowerTries = tries; }
       const res = sc.results[g] || sc.results.good; st.apply(res.effects); id = res.next || sc.next; continue; }
@@ -48,9 +50,9 @@ function run(policy) {
 }
 const karmaOf = c => { const b = c.success || c; return (b.effects?.karma || 0); };
 const policies = {
-  '무작위(처음 하는 사람)': { mg: [0.25, 0.5], sharp: 0.2, flowerWrong: [0.1, 0.3], hub: pick, choose: pick },
-  '착하게 고르기(인덕 + 쪽)': { mg: [0.25, 0.5], sharp: 0.2, flowerWrong: [0.1, 0.3], hub: pick, choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
-  '착하게 + 서천꽃 우선': { mg: [0.25, 0.5], sharp: 0.2, flowerWrong: [0.1, 0.3], hub: (ls, id) => id === 'ch2_under_hub' && ls.find(l => l.id === 'flower') || pick(ls), choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
+  '무작위(처음 하는 사람)': { mg: [0.25, 0.5], sharp: 0.2, flowerWrong: [0.1, 0.3, 0.8], hub: pick, choose: pick },
+  '착하게 고르기(인덕 + 쪽)': { mg: [0.25, 0.5], sharp: 0.2, flowerWrong: [0.1, 0.3, 0.8], hub: pick, choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
+  '착하게 + 서천꽃 우선': { mg: [0.25, 0.5], sharp: 0.2, flowerWrong: [0.1, 0.3, 0.8], hub: (ls, id) => id === 'ch2_under_hub' && ls.find(l => l.id === 'flower') || pick(ls), choose: cs => { const m = Math.max(...cs.map(karmaOf)); return pick(cs.filter(c => karmaOf(c) === m)); } },
 };
 const N = 20000;
 for (const [name, pol] of Object.entries(policies)) {
@@ -64,7 +66,7 @@ for (const [name, pol] of Object.entries(policies)) {
   for (const [e, n] of Object.entries(ends)) console.log(`  ${e}: ${(n / N * 100).toFixed(1)}%`);
   console.log(`  평균 인덕 ${(ks / N).toFixed(2)} · 평균 선택 단서 ${(cs / N).toFixed(2)}개`);
   console.log('  선택 단서 개수 분포: ' + Object.entries(hist).map(([k, v]) => `${k}개 ${(v / N * 100).toFixed(0)}%`).join(' · '));
-  console.log(`  꽃 놓기 기회 두 번(수사가 넉넉함): ${(two.n / N * 100).toFixed(0)}% · 꽃 놓기 틀릴 확률(꽃밭에서 배움 · 못 배움) ${pol.flowerWrong.join(' · ')}`);
+  console.log(`  꽃 놓기 기회 두 번(수사가 넉넉함): ${(two.n / N * 100).toFixed(0)}% · 꽃 놓기 틀릴 확률(꽃밭에서 배움 · 못 배움 · 못 배우고 꽃이 섞임) ${pol.flowerWrong.join(' · ')}`);
 }
 { const pol = policies['착하게 + 서천꽃 우선']; let seed = 0, n = 5000, visitFlower = 0; const tally = {};
   for (let i = 0; i < n; i++) { const { S, path } = run(pol); if (S.flags.includes('flower_seed')) seed++; if (path.includes('ch2_flower')) visitFlower++;
