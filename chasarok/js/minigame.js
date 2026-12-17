@@ -1,7 +1,7 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
 // 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { hubBackHere, takeHubBack } from './investigate.js';
 import { sfx } from './fx.js';
@@ -499,7 +499,7 @@ function playOnce(game, scene, panel, persist, retried) {
   setGameWords(scene.game);
   const pad = touchPad(scene.game);
   activePad?.remove(); activePad = pad;
-  if (pad) { document.body.appendChild(pad); placePad(); panel.classList.add('has-pad'); } else panel.classList.remove('has-pad');
+  if (pad) { document.body.appendChild(pad); document.body.classList.add('pad-on'); fitStage(); placePad(); panel.classList.add('has-pad'); } else panel.classList.remove('has-pad');
   show(panel);
 
   const easy = !!meta().mgEasy;
@@ -526,7 +526,7 @@ function playOnce(game, scene, panel, persist, retried) {
     pauseDemo?.stop();
     escHint.remove();
     pauseBox.remove();
-    if (activePad === pad) { pad?.remove(); activePad = null; }
+    if (activePad === pad) { pad?.remove(); activePad = null; if (document.body.classList.contains('pad-on')) { document.body.classList.remove('pad-on'); fitStage(); } }
     return res || 'fail';
   });
 }

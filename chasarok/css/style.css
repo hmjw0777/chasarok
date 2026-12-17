@@ -1024,6 +1024,12 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-pad.side .mg-pad-l.dpad { display: grid; grid-template-columns: var(--b); width: var(--side); justify-content: center; align-content: center; }
 /* 아래 여백: 가로로 늘어놓는다 */
 .mg-pad.below .mg-pad-l, .mg-pad.below .mg-pad-r { bottom: calc((var(--sb) - var(--b)) / 2); }
+/* 아래 줄에서는 방향 단추 넷을 한 줄로 (◀ ▲ ▼ ▶) */
+.mg-pad.below .mg-pad-l.dpad { grid-template-columns: repeat(4, var(--b)); grid-template-rows: var(--b); }
+.mg-pad.below .mg-pad-l.dpad .mg-pad-btn { grid-row: 1; }
+.mg-pad.below .mg-pad-l.dpad .ArrowLeft { grid-column: 1; } .mg-pad.below .mg-pad-l.dpad .ArrowUp { grid-column: 2; }
+.mg-pad.below .mg-pad-l.dpad .ArrowDown { grid-column: 3; } .mg-pad.below .mg-pad-l.dpad .ArrowRight { grid-column: 4; }
+.mg-pad.below .mg-pad-pause { font-size: 15px; padding: 6px 16px; }
 .mg-pad.below .mg-pad-l { left: calc(var(--sl) + 12px); } .mg-pad.below .mg-pad-r { right: calc(var(--sr) + 12px); }
 .mg-pad.below .mg-pad-pause { left: 50%; transform: translateX(-50%); bottom: calc((var(--sb) - 28px) / 2); }
 .mg-pad.below .mg-pad-btn small, .mg-pad.over .mg-pad-btn small { display: block; }

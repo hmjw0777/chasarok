@@ -39,8 +39,15 @@ export function fitStage() {
   // 휴대폰은 돌린 직후 창 크기가 늦게 바뀐다: 지금 보이는 영역(visualViewport)과 창 크기 중 작은 쪽에 맞춘다
   const vv = window.visualViewport;
   const w = Math.min(window.innerWidth, vv ? vv.width : Infinity), h = Math.min(window.innerHeight, vv ? vv.height : Infinity);
-  const s = Math.min(w / 1280, h / 720);
-  $('#stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+  let s = Math.min(w / 1280, h / 720), dy = 0;
+  // 휴대폰 미니게임 단추가 떠 있으면, 단추가 게임을 가리지 않도록 양옆(70px씩)이나 아래(80px)에 자리를 낸다.
+  //  이미 여백이 넉넉하면 크기는 그대로다. 아래에 자리를 낼 때는 게임 화면을 위로 붙인다.
+  if (document.body.classList.contains('pad-on')) {
+    const sSide = Math.min((w - 140) / 1280, h / 720), sBelow = Math.min(w / 1280, (h - 80) / 720);
+    if (sBelow > sSide && sBelow < s) dy = -(h - 720 * sBelow) / 2 + 4;
+    s = Math.max(sSide, sBelow);
+  }
+  $('#stage').style.transform = `translate(-50%, calc(-50% + ${dy}px)) scale(${s})`;
 }
 // 휴대폰에서 손가락 두 개로 확대하는 것을 막는다 (아이폰 사파리는 확대 금지 설정을 무시해서 따로 막는다). 두 번 눌러 확대는 CSS touch-action이 막는다
 export function lockZoom() {
