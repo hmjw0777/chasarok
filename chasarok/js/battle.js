@@ -63,11 +63,16 @@ function setup(scene) {
               playerPops: [], playerHit: null, shakeAll: false, round: 0, tutorial: scene.tutorial || null };
   for (const m of (scene.mods || []).filter(m => test(m.if))) {
     if (m.playerFirst) b.freeTurn = true;
+    if (m.shoutOpen) { b.shout = true; for (const e of enemies) e.weak = data.config.enemy.statusTurns; b.log.push('사령의 일갈로 기선을 잡았다! 적들이 움츠러들어 있다.'); } // 이야기에서 일갈로 시작한 싸움
     for (const e of enemies) {
       if (m.enemyHp) { e.hp = e.maxHp = Math.round(e.maxHp * (1 + m.enemyHp)); }
       if (e.boss && m.dignity) e.dignity = clamp(e.dignity + m.dignity, 0, e.d.dignity);
       if (e.boss && m.capture) e.capture = clamp(e.capture + m.capture, 0, e.d.captureMax);
     }
+  }
+  for (const e of enemies) if (e.boss) {
+    if (e.dignity <= 0) { e.dignity = 0; e.broken = true; }
+    b.log.push(`${e.d.name}의 위엄이 남아 있는 동안 포박은 절반만 먹힌다. 공격과 기술로 위엄부터 무너뜨려라.`);
   }
   return b;
 }
@@ -82,16 +87,25 @@ function target(b) {
   if (!list.includes(b.enemies[b.target])) b.target = b.enemies.indexOf(list[0]);
   return b.enemies[b.target];
 }
+// 보스의 위엄: 남아 있는 동안 포박이 덜 먹히고, 0이 되면 무너져 한 차례 멈추고 포박이 더 잘 먹힌다
 function captureBonus(e) {
   const bc = data.config.boss;
-  return e.dignity <= bc.lowDignityThreshold ? bc.lowDignityBonus : 1;
+  return e.dignity <= 0 ? bc.brokenBonus : bc.guardedRate;
 }
-function addCapture(b, e, amount) {
-  const v = Math.round(amount * captureBonus(e));
+function addCapture(b, e, amount, quiet = false) {
+  const v = Math.max(1, Math.round(amount * captureBonus(e)));
   e.capture = clamp(e.capture + v, 0, e.d.captureMax);
-  log(b, `포박 게이지 +${v}${captureBonus(e) > 1 ? ' (위엄이 꺾여 효과 증가!)' : ''}`);
+  if (!quiet) log(b, `포박 게이지 +${v}${e.dignity <= 0 ? ' (위엄이 무너져 효과 증가!)' : ' (위엄에 막혀 절반)'}`);
   pop(e, `포박 +${v}`, 'capture');
   sfx('rope');
+}
+function breakDignity(b, e) {
+  if (e.broken) return;
+  e.broken = true;
+  e.sealed = Math.max(e.sealed, data.config.boss.breakStun);
+  log(b, `${e.d.name}의 위엄이 무너졌다! 한 차례 몸을 가누지 못한다. 이제 포박이 잘 먹힌다.`);
+  pop(e, '위엄 붕괴!', 'capture');
+  sfx('gong'); b.shakeAll = true;
 }
 // 다음에 그릴 때 카드 위로 띄울 글자
 function pop(e, text, cls = '') { (e.pops ||= []).push({ text, cls }); }
@@ -101,10 +115,13 @@ function hurt(b, e, raw, label) {
   if (e.d.kind === 'ghost') raw *= 1 + gearSum('ghost'); // 붉은 팥 주머니
   let dmg = Math.max(1, Math.round(raw * (e.guard ? data.config.enemy.guardDamageRate : 1)));
   if (e.boss) {
+    const before = e.dignity, over = Math.max(0, dmg - before);
     e.dignity = clamp(e.dignity - dmg, 0, e.d.dignity);
-    log(b, `${label}! ${e.d.name}의 위엄 −${dmg}${e.guard ? ' (방어 중)' : ''}`);
-    pop(e, `위엄 −${dmg}`);
-    addCapture(b, e, data.config.boss.attackCapture);
+    if (before > 0) { log(b, `${label}! ${e.d.name}의 위엄 −${before - e.dignity}${e.guard ? ' (방어 중)' : ''}`); pop(e, `위엄 −${before - e.dignity}`); }
+    else log(b, `${label}! 무너진 ${e.d.name}을(를) 몰아붙인다.`);
+    if (e.dignity <= 0) breakDignity(b, e);
+    // 위엄이 무너진 뒤의 타격은 그대로 포박으로 이어진다
+    addCapture(b, e, data.config.boss.attackCapture + over * data.config.boss.overflowRate, true);
   } else {
     e.hp = Math.max(0, e.hp - dmg);
     log(b, `${label}! ${e.d.name}에게 ${dmg} 피해${e.guard ? ' (방어 중)' : ''}${e.hp <= 0 ? ' — 쓰러졌다!' : ''}`);
@@ -198,7 +215,7 @@ async function doAction(b, cmd, arg) {
     // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
     if (arg === 'rope') { sfx('whoosh'); await bfx.rope(meAt(), picAt(b, tgt)); }
     else if (arg === 'shout') await bfx.shout(meAt());
-    else if (arg === 'fire') { sfx('whoosh'); await Promise.all((ef.all ? alive(b) : [tgt]).map(e => bfx.fire(meAt(), picAt(b, e)))); }
+    else if (arg === 'fire') { sfx('chime'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다' }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
     else if (arg === 'redseal') { sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
       if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
@@ -295,7 +312,8 @@ async function enemyPhase(b) {
       sfx('bad');
     } else if (a.type === 'restore') {
       e.dignity = clamp(e.dignity + a.power, 0, e.d.dignity);
-      log(b, `${e.d.name}의 ${a.name}! 위엄 +${a.power}`);
+      if (e.broken) { e.broken = false; log(b, `${e.d.name}의 ${a.name}! 위엄 +${a.power} — 다시 무너뜨려야 포박이 잘 먹힌다.`); }
+      else log(b, `${e.d.name}의 ${a.name}! 위엄 +${a.power}`);
       pop(e, `위엄 +${a.power}`, 'small');
       sfx('gong');
     }
@@ -363,7 +381,7 @@ function render(b) {
     card.appendChild(pic);
     card.appendChild(el('h4', '', esc(e.d.name)));
     if (e.boss) {
-      card.appendChild(bar('gold', e.dignity, e.d.dignity, `위엄 ${e.dignity}`));
+      card.appendChild(bar('gold' + (e.dignity <= 0 ? ' broken' : ''), e.dignity, e.d.dignity, e.dignity > 0 ? `위엄 ${e.dignity} · 남아 있으면 포박 절반` : '위엄 무너짐 · 포박 1.5배'));
       card.appendChild(bar('blue', e.capture, e.d.captureMax, `포박 ${e.capture} / ${e.d.captureMax}`));
     } else {
       card.appendChild(bar('', e.hp, e.maxHp, `${e.hp} / ${e.maxHp}`));

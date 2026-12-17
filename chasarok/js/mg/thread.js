@@ -161,6 +161,7 @@ export const thread = {
       if (k !== 'space' || ending) return;
       if (fires <= 0) { say(jowang ? '불씨를 다 썼다.' : '불씨가 없다. (조왕할망께 정성을 들였다면…)', 1.6); return; }
       fires--; flare = 2.4; ctx.sfx('chime'); say('조왕의 불씨가 타오른다! 안개가 걷히고 넋이 달아난다.', 2.2);
+      ctx.cutin({ who: '조왕할망', tag: '불씨', line: fires ? '옳지, 아끼지 말라 했다. 잡것들은 부엌 불을 못 견디느니라.' : '마지막 불씨다. 이제부터는 네 눈으로 가거라.' });
       for (const br of fork.branches) if (br.wisp) br.wisp.flee = 1;
     });
 
@@ -212,7 +213,7 @@ export const thread = {
       } else {
         hover = pick();
         // 옷깃 바늘: 집 쪽으로 휘는 가닥에 손을 대면 떤다
-        if (needle && hover && hover.kind === 'home') { quiver = 0.3; if (!warned) { warned = true; say('옷깃 바늘이 파르르 떤다 — 그 길은 집 쪽이다.', 2.4); ctx.sfx('heart'); } }
+        if (needle && hover && hover.kind === 'home') { quiver = 0.3; if (!warned) { warned = true; say('옷깃 바늘이 파르르 떤다 — 그 길은 집 쪽이다.', 2.4); ctx.sfx('heart'); ctx.cutin({ who: '큰부인', tag: '옷깃 바늘', line: '그쪽은 집으로 돌아오는 길이오. 일을 다 마치기 전에는 돌아보지 마시오.' }); } }
       }
       // 강림은 실 끝에 선다
       const [hx, hy] = head(), dx = hx - me.x, dy = hy + 4 - me.y, dd = Math.hypot(dx, dy);

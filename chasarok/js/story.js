@@ -71,6 +71,8 @@ export async function runScene(id, { transition = true } = {}) {
 async function runStory(scene) {
   await playLines(scene.lines);
   const options = (scene.choices || []).filter(c => test(c.if));
+  // 조건이 모자라 못 고르는 선택지도 잠긴 채 보여 준다 (다음 회차에 무엇을 맞추면 열리는지 알 수 있게)
+  const locked = (scene.choices || []).filter(c => !test(c.if) && lockReason(c));
   if (!options.length) {
     hideDialog();
     if (scene.next) return runScene(scene.next);
@@ -78,8 +80,33 @@ async function runStory(scene) {
   }
   // 고르는 사람이 강림이 아닐 때 (서장의 맏이): 초상 · 이름표를 그 사람으로, 대화창에는 속말 한 줄
   if (scene.chooser) { setPortrait(scene.chooser); $('#speaker').textContent = scene.chooser; $('#text').classList.remove('narration'); $('#text').textContent = '(어떻게 할까……)'; }
-  const idx = await choose(options.map(c => ({ label: c.text, ...choiceTag(c) })));
+  const idx = await choose([...options.map(c => ({ label: c.text, ...choiceTag(c) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
   return resolveChoice(options[idx]);
+}
+
+// 잠긴 선택지의 안내: 장면 값 lockHint 가 있으면 그것을, 없으면 조건에서 만든다.
+// '하지 않았으면'(notFlag · not · karmaMax 등) 같은 조건으로 막힌 것은 잠금으로 보이지 않고 숨긴다 (갈림길의 다른 쪽이라서)
+const POSITIVE = ['flag', 'clue', 'karmaMin', 'skill', 'stat', 'clueCount', 'cycle', 'ending', 'coinMin', 'gear'];
+export function lockReason(c) {
+  const cond = c.if || {};
+  const failing = Object.entries(cond).filter(([k, v]) => !test({ [k]: v }));
+  if (!failing.length || !failing.every(([k]) => POSITIVE.includes(k))) return null;
+  if (c.lockHint) return c.lockHint;
+  const cfg = data.config;
+  return failing.map(([k, v]) => {
+    switch (k) {
+      case 'cycle': return `${v + 1}회차부터`;
+      case 'ending': return '어떤 결말을 본 뒤에 열린다';
+      case 'coinMin': return `엽전 ${v}냥 필요`;
+      case 'karmaMin': return `${karmaName()} +${v} 이상`;
+      case 'stat': return Object.entries(v).map(([st, n]) => `${cfg.statNames[st]} ${n} 이상`).join(' · ');
+      case 'skill': return `기술 '${cfg.skills[v]?.name || v}' 필요`;
+      case 'clue': return `단서 '${data.clues[v]?.name || v}' 필요`;
+      case 'clueCount': return `단서 ${v.min}개 이상`;
+      case 'gear': return `장비 '${cfg.gear?.[v]?.name || v}' 필요`;
+      default: return '앞에서 무언가를 해 두어야 열린다';
+    }
+  }).join(' · ');
 }
 
 // 선택지 꼬리표: 고르면 무엇이 시작되는지 미리 알려 준다 (주사위 · 미니게임 · 전투 · 심문)
@@ -167,7 +194,7 @@ async function runEnding(scene) {
           원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
           참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
           일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성<br>
-          글꼴: 나눔명조 · 나눔손글씨 붓 (네이버, SIL Open Font License) · 제작: 제주 콘텐츠 AI 부트캠프 3기
+          글꼴: 본명조 Noto Serif KR · 동해독도 (SIL Open Font License) · 제주명조 (제주특별자치도) · 조선궁서 (조선일보) · 제작: 제주 콘텐츠 AI 부트캠프 3기
         </div>
         <div class="end-btns">
           <button class="btn" type="button" data-a="pic">그림 보기</button>

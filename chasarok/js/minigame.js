@@ -187,7 +187,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
           if (ctx.dead || (sid != null && sid !== session.id)) return res(undefined);
           const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // 첫 프레임 시각이 시작 시각보다 이를 수 있어 음수를 막는다
           last = now;
-          if (!ctx.paused) {
+          if (!ctx.paused && !ctx.hold) {
             // 여러 loop 가 함께 돌아도(예시 영상의 기다림 등) 한 프레임에 한 번만 센다
             const first = now !== frameNow; frameNow = now;
             if (first) ctx.elapsed += dt;
@@ -198,6 +198,25 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
           requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
+      });
+    },
+    // 게임 도중 도움 컷인: 그 인물이 잠깐 들어와 한마디 한다. 그동안 게임은 멈춘다 (누르면 바로 넘어간다)
+    cutin({ who, line, tag = '도움', mark = '' }) {
+      if (demo || ctx.dead) return Promise.resolve();
+      const pic = data.config.portraits?.[who];
+      const box = el('div', 'mg-boon quick',
+        `<div class="boon-band"></div>
+         <div class="boon-fig">${pic ? '<div class="boon-pic"></div>' : `<div class="boon-mark">${esc(mark || who[0])}</div>`}</div>
+         <div class="boon-text"><div class="boon-who">${esc(who)}</div><span class="boon-tag">${esc(tag)}</span><p class="boon-line">${esc(line)}</p></div>`);
+      (root.parentNode || root).appendChild(box);
+      if (pic) setImage(box.querySelector('.boon-pic'), pic);
+      ctx.hold = true; ctx.keys.clear();
+      return new Promise(resolve => {
+        let over = false;
+        const done = () => { if (over) return; over = true; clearTimeout(t); window.removeEventListener('keydown', onKey, true); box.classList.add('out'); setTimeout(() => { box.remove(); ctx.hold = false; resolve(); }, 220); };
+        const onKey = e => { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); done(); } };
+        const t = setTimeout(done, 2200);
+        setTimeout(() => { if (!over) { window.addEventListener('keydown', onKey, true); box.onclick = done; } }, 350);
       });
     },
     wait(ms) { // 멈춘 동안은 흐르지 않는 기다림
@@ -343,7 +362,7 @@ function playOnce(game, scene, panel, persist, retried) {
     const k = KEYMAP[e.code] || (e.key >= '1' && e.key <= '9' ? e.key : null);
     if (!k) return;
     if (['space', 'up', 'down', 'left', 'right'].includes(k)) e.preventDefault();
-    if (ctx.paused) return;
+    if (ctx.paused || ctx.hold) return;
     if (!e.repeat) { ctx.keys.add(k); ctx.handlers.forEach(h => h(k, e)); }
   };
   const up = e => { const k = KEYMAP[e.code]; if (k) ctx.keys.delete(k); };

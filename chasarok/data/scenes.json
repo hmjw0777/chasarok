@@ -750,7 +750,14 @@
           "text": "오늘은 몸으로 좀 배우고 가시지."
         },
         {
-          "text": "(왈패는 사람이다. 지혜가 높다면 [설득]으로 싸움을 피할 수도 있다. ‘사령의 일갈’ 같은 기술을 쓰면 설득이 쉬워진다.)"
+          "speaker": "강림",
+          "text": "네 이놈들! 관아 사령 앞에서 몽둥이를 드느냐!"
+        },
+        {
+          "text": "골목이 울릴 만큼 큰 호통에 왈패들이 움찔 물러섰다. 강림은 호통 한 번에 상대의 기를 꺾는 요령을 깨달았다. (기술 ‘사령의 일갈’ 습득)"
+        },
+        {
+          "text": "(왈패는 사람이다. 전투에서 ‘사령의 일갈’을 쓰면 적이 움츠러들고 [설득]이 쉬워진다. 지혜가 높다면 싸우지 않고 물리칠 수도 있다.)"
         }
       ],
       "choices": [
@@ -758,7 +765,10 @@
           "text": "오랏줄을 풀어 쥔다",
           "next": "battle_01"
         }
-      ]
+      ],
+      "onEnter": {
+        "skill": "shout"
+      }
     },
     "battle_01": {
       "type": "battle",
@@ -775,7 +785,6 @@
       "chapter": "1장 · 뒷골목",
       "bg": "bg_alley",
       "onEnter": {
-        "skill": "shout",
         "flag": "husband_hired_thugs"
       },
       "lines": [
@@ -798,9 +807,6 @@
         {
           "speaker": "강림",
           "text": "자식을 잃은 아비가, 자식 죽음을 캐는 사람을 막는다라……."
-        },
-        {
-          "text": "강림은 호통 한 번에 상대의 기를 꺾는 요령을 익혔다. (기술 ‘사령의 일갈’ 습득)"
         }
       ],
       "next": "ch1_report"
@@ -1129,7 +1135,10 @@
           "effects": {
             "karma": 2,
             "skill": "redseal",
-            "flag": "iwon_ally",
+            "flag": [
+              "iwon_ally",
+              "cake_half"
+            ],
             "items": {
               "heal": 1
             }
@@ -1137,17 +1146,23 @@
           "next": "ch2_iwon_memory"
         },
         {
-          "text": "마지막 떡을 둘로 나눠 건넨다",
+          "text": "길에서 먹을 마지막 떡을 둘로 나눠 건넨다",
           "effects": {
             "karma": 2,
             "skill": "redseal",
-            "flag": "iwon_ally"
+            "flag": [
+              "iwon_ally",
+              "cake_half"
+            ]
           },
           "next": "ch2_iwon_share"
         },
         {
-          "text": "떡은 내 것이다. 모른 척 지나간다",
-          "next": "ch2_iwon_ignore"
+          "text": "떡은 길에서 먹을 내 몫이다. 모른 척 지나간다",
+          "next": "ch2_iwon_ignore",
+          "effects": {
+            "flag": "cake_whole"
+          }
         },
         {
           "text": "“염라대왕의 명으로 왔소.” 거짓말로 길을 묻는다",
@@ -1157,14 +1172,16 @@
           },
           "success": {
             "effects": {
-              "karma": -1
+              "karma": -1,
+              "flag": "cake_whole"
             },
             "next": "ch2_iwon_lie_ok"
           },
           "fail": {
             "effects": {
               "karma": -1,
-              "hp": -8
+              "hp": -8,
+              "flag": "cake_whole"
             },
             "next": "ch2_iwon_lie_fail"
           }
@@ -1270,6 +1287,16 @@
         {
           "text": "맞선다",
           "next": "battle_02"
+        },
+        {
+          "text": "사령의 일갈로 잡귀들의 기를 먼저 꺾고 맞선다",
+          "if": {
+            "skill": "shout"
+          },
+          "effects": {
+            "flag": "gate_shout"
+          },
+          "next": "battle_02"
         }
       ]
     },
@@ -1283,7 +1310,15 @@
         "ghost_c"
       ],
       "win": "mg_registry",
-      "lose": "retry"
+      "lose": "retry",
+      "mods": [
+        {
+          "if": {
+            "flag": "gate_shout"
+          },
+          "shoutOpen": true
+        }
+      ]
     },
     "ch2_registry": {
       "chapter": "2장 · 명부전",
@@ -1408,7 +1443,8 @@
           "if": {
             "flag": "iwon_ally"
           },
-          "next": "mg_ambush"
+          "next": "mg_ambush",
+          "lockHint": "저승길에서 이원사자와 손을 잡았다면"
         },
         {
           "text": "고갯마루 갈대숲에 숨어 오랏줄을 던질 틈을 노린다",
@@ -1513,7 +1549,7 @@
           "text": "나를 잡겠다고? 천지가 생긴 이래 그런 말을 한 산 자는 네가 처음이로구나."
         },
         {
-          "text": "(염라대왕은 쓰러뜨릴 수 없다. 공격으로 위엄을 깎은 뒤 오랏줄과 적패지로 포박 게이지를 채워라.)"
+          "text": "(염라대왕은 쓰러뜨릴 수 없다. 위엄이 남아 있으면 포박이 절반만 먹힌다. 공격과 기술로 위엄을 무너뜨린 뒤 오랏줄과 적패지로 포박 게이지를 채워라.)"
         }
       ],
       "choices": [
@@ -2942,7 +2978,10 @@
           "if": {
             "cycle": 1
           },
-          "next": "prologue_01"
+          "next": "prologue_01",
+          "effects": {
+            "xp": 1
+          }
         }
       ]
     },
@@ -3238,11 +3277,50 @@
       ],
       "choices": [
         {
-          "text": "남은 떡을 잘게 떼어 넋들에게 나눠 준다",
+          "text": "남은 떡을 통째로 잘게 떼어 넋들에게 나눠 준다",
+          "if": {
+            "flag": "cake_whole"
+          },
           "effects": {
             "karma": 1
           },
-          "next": "ch2_haenggi_kind"
+          "next": "ch2_haenggi_kind",
+          "lockHint": "떡을 통째로 지니고 왔다면"
+        },
+        {
+          "text": "남은 반 덩이마저 떼어 넋들에게 나눠 준다 (빈속으로 못을 건너야 한다)",
+          "if": {
+            "flag": "cake_half"
+          },
+          "effects": {
+            "karma": 1,
+            "hp": -10
+          },
+          "next": "ch2_haenggi_kind",
+          "lockHint": "떡 반 덩이를 남겨 왔다면"
+        },
+        {
+          "text": "남은 떡을 먹고 기운을 차려, 넋들 사이를 힘으로 뚫고 지나간다",
+          "if": {
+            "flag": "cake_whole"
+          },
+          "check": {
+            "stat": "str",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "heal": "full"
+            },
+            "next": "ch2_haenggi_push"
+          },
+          "fail": {
+            "effects": {
+              "heal": "full"
+            },
+            "next": "ch2_haenggi_fight"
+          },
+          "lockHint": "떡을 통째로 지니고 왔다면"
         },
         {
           "text": "“나는 억울한 넋을 위해 저승에 가는 길이오.” 정성으로 달랜다",
@@ -3259,6 +3337,16 @@
           "fail": {
             "next": "ch2_haenggi_fight"
           }
+        },
+        {
+          "text": "사령의 일갈로 넋들을 물린다",
+          "if": {
+            "skill": "shout"
+          },
+          "effects": {
+            "karma": -1
+          },
+          "next": "ch2_haenggi_shout"
         },
         {
           "text": "옷자락을 뿌리치고 못으로 뛰어든다",
@@ -3440,6 +3528,16 @@
           "fail": {
             "next": "ch2_clerk_fail"
           }
+        },
+        {
+          "text": "“저승 서기가 산 사람 엽전을 탐하느냐!” 사령의 일갈로 몰아세운다",
+          "if": {
+            "skill": "shout"
+          },
+          "effects": {
+            "karma": -1
+          },
+          "next": "ch2_clerk_ok"
         },
         {
           "text": "뇌물은 쓰지 않는다. 그냥 돌아선다",
@@ -3710,7 +3808,8 @@
           "if": {
             "flag": "wife_bond"
           },
-          "next": "ch5_farewell"
+          "next": "ch5_farewell",
+          "lockHint": "큰부인과 마음을 나누었다면"
         },
         {
           "text": "굳어 버린 제 몸 앞에서 원님께 마지막 절을 올린다",
@@ -4496,7 +4595,8 @@
       ],
       "gradeText": {
         "great": "노인들이 혀를 차며 엽전을 내놓았다. 진 노인이 한 마디 더 흘렸다.",
-        "fail": "노인들이 껄껄 웃었다. 사령 나리 손목이 아직 멀었다고."
+        "fail": "노인들이 껄껄 웃었다. 사령 나리 손목이 아직 멀었다고.",
+        "good": "한 판은 이기고 한 판은 졌다. 노인들이 엽전 몇 닢을 밀어 주었다."
       },
       "results": {
         "great": {
@@ -4512,6 +4612,15 @@
           "next": "ch1_hub"
         },
         "good": {
+          "effects": {
+            "coin": 2
+          },
+          "lines": [
+            {
+              "speaker": "노인",
+              "text": "허, 엎치락뒤치락했구먼. 비긴 셈 치고 막걸리 값은 내가 내리다."
+            }
+          ],
           "next": "ch1_hub"
         },
         "fail": {
@@ -5139,11 +5248,17 @@
           }
         },
         {
-          "text": "(2회차) 아는 이야기다. 창고는 건너뛰고 새벽 대련으로 간다",
+          "text": "(2회차) 아는 이야기다. 창고는 건너뛰고 새벽 대련으로 간다 (창고의 부적은 챙긴다)",
           "if": {
             "cycle": 1
           },
-          "next": "prologue_drill"
+          "next": "prologue_drill",
+          "effects": {
+            "items": {
+              "ward": 1
+            },
+            "xp": 1
+          }
         }
       ]
     },
@@ -5205,6 +5320,36 @@
         }
       ],
       "next": "prologue_drill"
+    },
+    "ch2_haenggi_push": {
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "lines": [
+        {
+          "text": "떡 한 덩이를 삼키자 온몸에 더운 기운이 돌았다. 강림은 매달리는 손들을 떼어 내며 못으로 걸어 들어갔다."
+        },
+        {
+          "text": "등 뒤에서 넋들의 울음이 멀어졌다. 그중 누군가 무언가를 말하려 했던 것 같지만, 돌아보지 않았다."
+        },
+        {
+          "text": "(체력을 모두 회복했다)"
+        }
+      ],
+      "next": "ch2_haenggi_cross"
+    },
+    "ch2_haenggi_shout": {
+      "chapter": "2장 · 행기못",
+      "bg": "bg_haenggi",
+      "lines": [
+        {
+          "speaker": "강림",
+          "text": "물러서라! 저승길을 막는 자는 사령이 용서치 않는다!"
+        },
+        {
+          "text": "호통이 못 위를 쩌렁쩌렁 울렸다. 넋들은 겁에 질려 흩어졌다. 길은 열렸지만, 흩어지는 얼굴들이 오래 눈에 밟혔다."
+        }
+      ],
+      "next": "ch2_haenggi_cross"
     }
   }
 }

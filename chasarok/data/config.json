@@ -149,13 +149,34 @@
   "karmaSystem": {
     "name": "인덕",
     "tiers": [
-      { "id": "high", "min": 4, "name": "두터움", "priceMul": 0.8, "checkEase": 1, "checkStats": ["sin", "wis"], "trialTrust": 1,
+      {
+        "id": "high",
+        "min": 4,
+        "name": "두터움",
+        "priceMul": 0.8,
+        "checkEase": 1,
+        "checkStats": [
+          "sin",
+          "wis"
+        ],
+        "trialTrust": 1,
         "desc": "장터 값 2할 할인 · 정성·지혜 판정 목표 −1 · 심문의 향 하나 더",
-        "up": "사람들이 강림을 믿기 시작했다." },
-      { "id": "mid", "name": "보통", "desc": "따로 붙는 것이 없다." },
-      { "id": "low", "max": -3, "name": "박함", "priceMul": 1.25, "coinMul": 1.5,
+        "up": "사람들이 강림을 믿기 시작했다."
+      },
+      {
+        "id": "mid",
+        "name": "보통",
+        "desc": "따로 붙는 것이 없다."
+      },
+      {
+        "id": "low",
+        "max": -3,
+        "name": "박함",
+        "priceMul": 1.25,
+        "coinMul": 1.5,
         "desc": "전투에서 엽전을 5할 더 거둔다 · 장터 값 2할 5푼 비쌈",
-        "down": "사람들이 강림을 보면 슬금슬금 피한다." }
+        "down": "사람들이 강림을 보면 슬금슬금 피한다."
+      }
     ]
   },
   "check": {
@@ -181,10 +202,12 @@
     "statusTurns": 2
   },
   "boss": {
-    "_설명": "보스(capture)는 HP 대신 위엄(dignity)과 포박(capture) 게이지를 쓴다. 공격·기술 피해는 위엄을 깎는다. 포박 수치는 위엄이 50 이하이면 lowDignityBonus배가 된다. 포박 게이지가 captureMax에 닿으면 승리.",
+    "_설명": "보스(capture)는 HP 대신 위엄(dignity)과 포박(capture) 게이지를 쓴다. 공격·기술 피해는 위엄을 깎는다. 위엄이 남아 있으면 포박 수치 ×guardedRate. 위엄이 0이 되면 무너져 breakStun번 행동을 못 하고, 그 뒤 포박 ×brokenBonus. 무너진 뒤 넘친 피해는 overflowRate만큼 포박으로 이어진다. 보스가 위엄을 회복하면 다시 무너뜨려야 한다. 포박 게이지가 captureMax에 닿으면 승리.",
     "attackCapture": 4,
-    "lowDignityThreshold": 50,
-    "lowDignityBonus": 1.5,
+    "guardedRate": 0.5,
+    "brokenBonus": 1.5,
+    "breakStun": 1,
+    "overflowRate": 0.4,
     "persuadeCapture": 15
   },
   "skills": {
@@ -246,7 +269,8 @@
   },
   "trial": {
     "hintMinWis": 7,
-    "hintFlag": "memory_trial", "reasonDc": 9
+    "hintFlag": "memory_trial",
+    "reasonDc": 9
   },
   "portraits": {
     "강림": "char_gangrim",

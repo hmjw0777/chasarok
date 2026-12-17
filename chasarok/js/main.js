@@ -1,48 +1,69 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
-import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips } from './ui.js';
+import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm } from './ui.js';
 import { runScene, setTitleHandler, resetChapter } from './story.js';
 import { sound, setMuted, sfx } from './fx.js';
 import { openNotebook } from './investigate.js';
 
+// 첫 실행 연출은 창을 연 뒤 한 번만 (타이틀로 돌아올 때는 바로 메뉴)
+let introDone = false;
 function showTitle() {
   session.id++; // 진행은 장면마다 이미 저장되어 있다
   hideAllPanels();
   setPortrait(null);
   show($('#topbar'), false);
   const t = $('#title');
+  const intro = !introDone;
+  t.className = 'screen' + (intro ? ' intro' + (meta().introSeen ? ' short' : '') : ' ready');
   t.innerHTML = `
-    <div class="t-bg img-box"></div>
+    <div class="t-bg img-box"></div><div class="t-ink"></div>
     <div class="t-inner">
-      <h1>차사록</h1>
+      <h1><span>차사록</span></h1>
       <div class="sub">강림, 저승을 수사하다</div>
+      ${intro ? '<button class="t-start" type="button" data-a="start" aria-label="시작"><span>시작</span></button>' : ''}
       <div class="menu">
         <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
         ${meta().endings.some(e => e !== 'side') ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>' : ''}
         <button class="btn" type="button" data-a="gallery">엔딩 도감${newEndings().length ? '<span class="new-seal">새 결말</span>' : ''}</button>
       </div>
-      <button class="btn sound-toggle" type="button" data-a="sound">${sound.muted ? '소리 끔' : '소리 켬'}</button>
       ${meta().plays ? `<div class="cycle">${meta().plays + 1}회차 · 보상 ${activeRewards().length}개 적용</div>` : ''}
-      <div class="foot">제주 무속 신화 〈차사본풀이〉를 바탕으로 한 이야기 · 제주 콘텐츠 AI 부트캠프 3기</div>
-    </div>`;
+    </div>
+    <button class="sound-toggle${sound.muted ? '' : ' on'}" type="button" data-a="sound">소리</button>
+    <div class="foot">제주 무속 신화 〈차사본풀이〉를 바탕으로 한 이야기 · 제주 콘텐츠 AI 부트캠프 3기</div>`;
   setImage(t.querySelector('.t-bg'), 'bg_title');
+  if (intro) {
+    // 연출 중에 누르면 끝 장면(시작 도장)으로 건너뛴다
+    const k = meta().introSeen ? 0.5 : 1;
+    const timers = [setTimeout(() => sfx('brush'), 1150 * k), setTimeout(() => sfx('hit'), 2750 * k)];
+    t.onclick = e => { if (!e.target.closest('.t-start') && !t.classList.contains('skip')) { t.classList.add('skip'); timers.forEach(clearTimeout); } };
+  }
   t.querySelectorAll('button').forEach(b => {
-    b.onclick = () => {
+    b.onclick = async () => {
       const a = b.dataset.a;
+      if (a === 'start') {
+        // 처음 누르는 순간 소리도 깨어난다
+        introDone = true;
+        t.onclick = null;
+        const m = meta(); if (!m.introSeen) { m.introSeen = true; saveMeta(m); }
+        sfx('gong'); setTimeout(() => sfx('drum'), 200);
+        t.classList.add('opening');
+        setTimeout(() => { t.className = 'screen ready opened'; b.remove(); t.querySelector('.menu .btn:not(:disabled)')?.focus({ preventScroll: true }); }, 520);
+        return;
+      }
       if (a === 'new') {
-        if (hasSave() && !confirm('저장된 진행이 사라집니다. 새로 시작할까요?')) return;
+        if (hasSave() && !await askConfirm({ title: '새 이야기를 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '새로 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); newGame(); });
       } else if (a === 'continue') {
         start(() => loadSave() || newGame());
       } else if (a === 'side') {
-        if (hasSave() && !confirm('저장된 진행이 사라집니다. 외전을 시작할까요?')) return;
+        if (hasSave() && !await askConfirm({ title: '외전을 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '외전 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); startSide(); });
       } else if (a === 'gallery') {
         showGallery();
       } else if (a === 'sound') {
         setMuted(!sound.muted);
-        b.textContent = sound.muted ? '소리 끔' : '소리 켬';
+        b.classList.toggle('on', !sound.muted);
         $('#btn-sound').classList.toggle('on', !sound.muted);
         sfx('brush');
       }
@@ -178,7 +199,7 @@ async function boot() {
 // 이 창에서는 이어하기 저장과 기록을 남기지 않는다 (지금 하던 이야기를 덮어쓰지 않게)
 async function trialMinigame(id) {
   const scene = data.scenes[id];
-  if (scene?.type !== 'minigame' && scene?.type !== 'trial') { showTitle(); return; }
+  if (!scene) { showTitle(); return; }
   const setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('chasarok')) return; return setItem.call(this, k, v); };
   newGame();
@@ -193,6 +214,10 @@ async function trialMinigame(id) {
   // 앞에서 한 일을 흉내 낼 때: &flags=munjeon_guide,jowang_blessed (저장은 여전히 안 됨)
   const flags = new URLSearchParams(location.search).get('flags');
   if (flags) for (const f of flags.split(',')) if (!state.flags.includes(f)) state.flags.push(f);
+  // 이야기 장면도 바로 열어 본다: &skills=shout
+  const skills = new URLSearchParams(location.search).get('skills');
+  if (skills) for (const k of skills.split(',')) if (!state.skills.includes(k)) { state.skills.push(k); state.skillLv[k] = 1; }
+  if (scene.type !== 'minigame') return runScene(id);
   data.scenes.__trial = { ...scene, lines: [], noRetry: false, results: Object.fromEntries(['great', 'good', 'fail'].map(g => [g, { next: '__trial_end' }])) };
   data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 플레이가 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };
   runScene('__trial');

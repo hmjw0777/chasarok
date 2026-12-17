@@ -210,7 +210,7 @@ export const tug = {
       if (T > GOLD[1] && T < RED && Math.random() < dt * 4) ctx.sfx('tick');
 
       // 이원사자가 한 번 잡아 준다
-      if (fray >= 100 && iwonLeft) { iwonLeft = false; fray = 40; kick = 0; jolt(55 - T, 0.4); iwonT = 2; say('이원사자가 뒤에서 줄 끝을 잡아 주었다!', 2.2); ctx.sfx('chime'); }
+      if (fray >= 100 && iwonLeft) { iwonLeft = false; fray = 40; kick = 0; jolt(55 - T, 0.4); iwonT = 2; say('이원사자가 뒤에서 줄 끝을 잡아 주었다!', 2.2); ctx.sfx('chime'); ctx.cutin({ who: '이원사자', tag: '구원', line: '놓지 마라, 강림! 뒤는 내가 잡았다. 딱 한 번이다, 떡값으로.' }); }
 
       if (dist <= 0) { ending = { t: 2.4, res: greedy ? 'good' : 'great' }; ctx.sfx('victory'); say(greedy ? '염라대왕을 끌어왔다!' : '욕심 없는 손으로, 염라대왕을 끌어왔다!', 2.6); }
       else if (fray >= 100) { ending = { t: 2.4, res: 'fail' }; ctx.sfx('fail'); say('오랏줄이 끊어졌다!', 2.6); }

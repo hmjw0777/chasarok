@@ -1,6 +1,6 @@
 // 출전 준비: 수련(수련치로 능력치·기술 강화) + 장터(엽전으로 부적·장비 구입)
 import { data, state, save, formula, maxHp, skillLv, skillKi, priceOf, karmaTier, karmaName } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, renderTop, toast } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, renderTop, toast } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx } from './fx.js';
 
@@ -20,29 +20,37 @@ export async function runPrep(id, scene) {
     save(); renderTop();
   };
 
+  const MARK = { heal: '回', ward: '退', whip: '鞭', vest: '衣', redbean: '豆', ironrope: '索', wife_robe: '襦' };
+  const btn = (label, cls, disabled, onclick) => {
+    const b = el('button', 'pp-btn ' + cls, label);
+    b.type = 'button'; b.disabled = disabled; b.onclick = onclick;
+    return b;
+  };
+
   const render = () => {
     panel.innerHTML = '';
-    const sheet = el('div', 'sheet prep-sheet');
-    sheet.appendChild(el('div', 'prep-head', `
-      <h2>출전 준비</h2>
-      <div class="purse"><span>수련치 <b>${state.xp}</b></span><span>엽전 <b>${state.coin}</b>냥</span></div>`));
+    const sheet = el('div', 'pp' + (scene.market ? '' : ' no-market'));
 
-    const cols = el('div', 'prep-cols' + (scene.market ? '' : ' single'));
+    // ----- 머리: 제목과 주머니 -----
+    sheet.appendChild(el('header', 'pp-head', `
+      <h2>출전 준비</h2><p>떠나기 전에 몸을 다듬고 행장을 꾸린다</p>
+      <div class="pp-purse"><span><i>修</i>수련치 <b>${state.xp}</b></span><span><i>錢</i>엽전 <b>${state.coin}</b>냥</span></div>`));
 
-    // ----- 수련 -----
-    const train = el('div', 'prep-col');
-    train.appendChild(el('h3', '', '수련 <small>수련치로 몸과 기술을 다듬는다</small>'));
+    // ----- 왼쪽: 강림과 호패(능력치) -----
+    const left = el('div', 'pp-left');
+    const fig = el('div', 'pp-fig');
+    setImage(fig, 'char_gangrim');
+    left.appendChild(fig);
+    const tag = el('div', 'pp-hopae');
+    tag.appendChild(el('div', 'pp-hopae-name', `강림 <small>체력 ${state.hp} / ${maxHp()}</small>`));
     for (const s of ['str', 'wis', 'sin']) {
       const v = state.stats[s];
       const cost = statCost(v);
       const maxed = v >= g.statMax;
-      const row = el('div', 'prep-row');
-      const effect = { str: `공격·체력 (최대 체력 ${maxHp()})`, wis: '수사·설득 판정, 심문 힌트(7 이상)', sin: '의례 판정, 불씨·부적 효과' }[s];
-      row.innerHTML = `<div><b>${cfg.statNames[s]} ${v}</b><small>${effect}</small></div>`;
-      const b = el('button', 'btn', maxed ? '최고' : `+1 (수련치 ${cost})`);
-      b.type = 'button';
-      b.disabled = maxed || state.xp < cost;
-      b.onclick = () => {
+      const effect = { str: '공격 · 최대 체력', wis: '수사 · 설득 · 심문 힌트(7↑)', sin: '의례 · 불씨 · 부적' }[s];
+      const row = el('div', 'pp-stat');
+      row.innerHTML = `<span class="pp-stat-k">${cfg.statNames[s]}</span><b>${v}</b><small>${effect}</small>`;
+      row.appendChild(btn(maxed ? '최고' : `+1<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
         spend('xp', cost);
         const before = maxHp();
         state.stats[s] += 1;
@@ -50,89 +58,82 @@ export async function runPrep(id, scene) {
         save(); renderTop(); sfx('clang');
         toast(`${cfg.statNames[s]} ${state.stats[s]}`);
         render();
-      };
-      row.appendChild(b);
-      train.appendChild(row);
+      }));
+      tag.appendChild(row);
     }
+    left.appendChild(tag);
+    sheet.appendChild(left);
+
+    // ----- 가운데: 기술 수련 -----
+    const mid = el('section', 'pp-col pp-skills');
+    mid.appendChild(el('h3', '', '기술 수련 <small>수련치로 등급을 올린다</small>'));
     for (const sid of state.skills) {
       const sk = cfg.skills[sid];
       const lv = skillLv(sid);
       const cost = skillCost(sid);
       const maxed = lv >= g.skillMaxLv || cost == null;
-      const row = el('div', 'prep-row');
-      const next = lv + 1 >= g.skillMaxLv ? ` → 3등급: 효과 +${Math.round(g.skillPowerPerLv * 200)}%, 기력 −${g.skillKiDiscountAtMax}` : ` → ${lv + 1}등급: 효과 +${Math.round(g.skillPowerPerLv * lv * 100)}%`;
-      row.innerHTML = `<div><b>${esc(sk.name)} ${'★'.repeat(lv)}${'☆'.repeat(g.skillMaxLv - lv)}</b><small>기력 ${skillKi(sid)} · ${esc(sk.desc)}${maxed ? '' : esc(next)}</small></div>`;
-      const b = el('button', 'btn', maxed ? '최고' : `강화 (수련치 ${cost})`);
-      b.type = 'button';
-      b.disabled = maxed || state.xp < cost;
-      b.onclick = () => {
+      const next = lv + 1 >= g.skillMaxLv ? `다음 3등급: 효과 +${Math.round(g.skillPowerPerLv * 200)}%, 기력 −${g.skillKiDiscountAtMax}` : `다음 ${lv + 1}등급: 효과 +${Math.round(g.skillPowerPerLv * lv * 100)}%`;
+      const card = el('div', 'pp-skill' + (maxed ? ' maxed' : ''));
+      card.innerHTML = `<div class="pp-skill-top"><b>${esc(sk.name)}</b><span class="pp-lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(g.skillMaxLv - lv)}</span><span class="pp-ki">기력 ${skillKi(sid)}</span></div>
+        <p>${esc(sk.desc)}</p>${maxed ? '' : `<p class="pp-next">${esc(next)}</p>`}`;
+      card.appendChild(btn(maxed ? '최고 등급' : `강화<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
         spend('xp', cost);
         state.skillLv[sid] = lv + 1;
         save(); sfx('clang');
         toast(`${sk.name} ${lv + 1}등급`);
         render();
-      };
-      row.appendChild(b);
-      train.appendChild(row);
+      }));
+      mid.appendChild(card);
     }
-    cols.appendChild(train);
+    if (!state.skills.length) mid.appendChild(el('p', 'pp-empty', '아직 익힌 기술이 없다.'));
+    sheet.appendChild(mid);
 
-    // ----- 장터 -----
+    // ----- 오른쪽: 장터 -----
     if (scene.market) {
-      const shop = el('div', 'prep-col');
+      const shop = el('section', 'pp-col pp-shop');
       shop.appendChild(el('h3', '', '장터 <small>엽전으로 부적과 장비를 산다</small>'));
       // 인덕에 따라 값이 달라진다 (두터우면 깎아 주고, 박하면 더 받는다)
       const kt = karmaTier();
-      if (kt.priceMul && kt.priceMul !== 1) shop.appendChild(el('p', 'prep-karma ' + kt.id, esc(kt.priceMul < 1
+      if (kt.priceMul && kt.priceMul !== 1) shop.appendChild(el('p', 'pp-karma ' + kt.id, esc(kt.priceMul < 1
         ? `${karmaName()} ${kt.name} — 장사꾼이 값을 깎아 준다.`
         : `${karmaName()} ${kt.name} — 장사꾼이 눈치를 보며 값을 더 부른다.`)));
+      const grid = el('div', 'pp-goods');
+      const good = ({ id, name, desc, kind, own, price, base, owned, buy }) => {
+        const card = el('div', 'pp-good' + (owned ? ' owned' : ''));
+        card.innerHTML = `<span class="pp-mark">${MARK[id] || name[0]}</span>
+          <div class="pp-good-body"><b>${esc(name)}</b><span class="pp-kind">${kind}${own ? ` · ${own}` : ''}</span><p>${esc(desc)}</p></div>`;
+        card.appendChild(btn(owned ? '갖춤' : `${price}냥${price !== base ? `<s>${base}</s>` : ''}`, 'buy', owned || state.coin < price, buy));
+        grid.appendChild(card);
+      };
       for (const { item, price: base } of cfg.market.items) {
-        const price = priceOf(base);
-        const it = cfg.items[item];
-        const row = el('div', 'prep-row');
-        row.innerHTML = `<div><b>${esc(it.name)}</b> <span class="own">가진 것 ${state.items[item] || 0}</span><small>${esc(it.desc)}</small></div>`;
-        const b = el('button', 'btn', `사기 (${price}냥)` + (price !== base ? ` <s>${base}</s>` : ''));
-        b.type = 'button';
-        b.disabled = state.coin < price;
-        b.onclick = () => {
+        const price = priceOf(base), it = cfg.items[item];
+        good({ id: item, name: it.name, desc: it.desc, kind: '부적', own: `${state.items[item] || 0}장`, price, base, buy: () => {
           spend('coin', price);
           state.items[item] = (state.items[item] || 0) + 1;
           save(); renderTop(); sfx('brush');
           render();
-        };
-        row.appendChild(b);
-        shop.appendChild(row);
+        } });
       }
       for (const gid of cfg.market.gear) {
-        const gr = cfg.gear[gid];
-        const owned = state.gear.includes(gid);
-        const gp = priceOf(gr.price);
-        const row = el('div', 'prep-row' + (owned ? ' owned' : ''));
-        row.innerHTML = `<div><b>${esc(gr.name)}</b> <span class="own">장비</span><small>${esc(gr.desc)}</small></div>`;
-        const b = el('button', 'btn', owned ? '갖춤' : `사기 (${gp}냥)` + (gp !== gr.price ? ` <s>${gr.price}</s>` : ''));
-        b.type = 'button';
-        b.disabled = owned || state.coin < gp;
-        b.onclick = () => {
-          spend('coin', gp);
+        const gr = cfg.gear[gid], owned = state.gear.includes(gid), price = priceOf(gr.price);
+        good({ id: gid, name: gr.name, desc: gr.desc, kind: '장비', price, base: gr.price, owned, buy: () => {
+          spend('coin', price);
           state.gear.push(gid);
           save(); sfx('clang');
           toast(`장비: ${gr.name}`);
           render();
-        };
-        row.appendChild(b);
-        shop.appendChild(row);
+        } });
       }
-      cols.appendChild(shop);
+      shop.appendChild(grid);
+      sheet.appendChild(shop);
     }
-    sheet.appendChild(cols);
 
-    const foot = el('div', 'prep-foot');
-    const gearNames = state.gear.map(x => cfg.gear[x].name).join(', ') || '없음';
-    foot.appendChild(el('div', 'prep-bag', `장비: ${esc(gearNames)} · 부적: ${Object.entries(state.items).filter(([, n]) => n).map(([k, n]) => `${esc(cfg.items[k].name)} ${n}`).join(', ') || '없음'}`));
-    const done = el('button', 'btn btn-red', '준비를 마친다');
-    done.type = 'button';
-    done.onclick = () => { sfx('brush'); show(panel, false); runScene(scene.next); };
-    foot.appendChild(done);
+    // ----- 아래: 행장과 출정 -----
+    const foot = el('footer', 'pp-foot');
+    const chips = [...state.gear.map(x => `<span class="pp-chip gear">${esc(cfg.gear[x].name)}</span>`),
+      ...Object.entries(state.items).filter(([, n]) => n).map(([k, n]) => `<span class="pp-chip">${esc(cfg.items[k].name)} ${n}</span>`)];
+    foot.appendChild(el('div', 'pp-bag', `<span class="pp-bag-k">행장</span>${chips.join('') || '<span class="pp-none">아무것도 챙기지 않았다</span>'}`));
+    foot.appendChild(btn('출정한다', 'go', false, () => { sfx('drum'); show(panel, false); runScene(scene.next); }));
     sheet.appendChild(foot);
     panel.appendChild(sheet);
     show(panel);

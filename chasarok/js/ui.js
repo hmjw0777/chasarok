@@ -165,21 +165,42 @@ export function choose(options) {
   const box = $('#choices');
   box.innerHTML = '';
   show(box);
+  const open = options.filter(o => !o.locked).length;
   return new Promise(resolve => {
-    // 숫자 키 1~9로도 고를 수 있다
+    // 숫자 키 1~9로도 고를 수 있다 (잠긴 선택지는 번호가 없다)
     const onKey = e => {
       const n = Number(e.key);
-      if (!n || n > options.length || box.hidden || !$('#dice').hidden || !$('#notebook').hidden) return;
+      if (!n || n > open || box.hidden || !$('#dice').hidden || !$('#notebook').hidden) return;
       pick(n - 1);
     };
     const pick = idx => { window.removeEventListener('keydown', onKey); sfx('brush'); show(box, false); resolve(idx); };
     options.forEach((o, idx) => {
-      const b = el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check ${o.tagKind || ''}">(${esc(o.tag)})</span>` : ''));
+      const b = o.locked
+        ? el('button', 'choice locked', `<span class="num lock" aria-hidden="true"></span>${esc(o.label)}<span class="lock-why">${esc(o.locked)}</span>`)
+        : el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check ${o.tagKind || ''}">(${esc(o.tag)})</span>` : ''));
       b.type = 'button';
-      b.onclick = () => pick(idx);
+      if (o.locked) { b.disabled = true; b.title = '아직 고를 수 없다 — ' + o.locked; }
+      else b.onclick = () => pick(idx);
       box.appendChild(b);
     });
     window.addEventListener('keydown', onKey);
+  });
+}
+
+// ---------- 게임 안 확인창 (브라우저 confirm 대신) ----------
+// 돌려주는 값: true(확인) / false(취소). Esc · 바깥 누르기 = 취소, Enter = 확인
+export function askConfirm({ title, body = '', ok = '확인', cancel = '그만두기', danger = false }) {
+  return new Promise(resolve => {
+    const o = el('div', 'confirm-ov', `<div class="confirm-box" role="dialog" aria-modal="true">
+      <div class="confirm-seal" aria-hidden="true">${danger ? '警' : '問'}</div>
+      <h3>${esc(title)}</h3>${body ? `<p>${esc(body)}</p>` : ''}
+      <div class="confirm-btns"><button type="button" class="btn" data-v="0">${esc(cancel)}</button><button type="button" class="btn ${danger ? 'btn-red' : ''}" data-v="1">${esc(ok)}</button></div></div>`);
+    const done = v => { window.removeEventListener('keydown', onKey, true); o.classList.add('out'); setTimeout(() => o.remove(), 160); sfx('brush'); resolve(v); };
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(false); } else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); done(true); } };
+    o.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v === '1'); else if (e.target === o) done(false); });
+    window.addEventListener('keydown', onKey, true);
+    $('#stage').appendChild(o);
+    o.querySelector('[data-v="0"]').focus();
   });
 }
 
@@ -299,6 +320,16 @@ export function initStatTips() {
     tip.style.left = Math.max(12, Math.min(1280 - tip.offsetWidth - 12, x - tip.offsetWidth / 2)) + 'px';
   };
   const close = () => { cur = null; show(tip, false); };
+  // 상단 단추: 손을 올리면 짧은 설명 (data-tip). 누르는 동작은 그대로
+  const btns = $('.top-buttons');
+  btns.addEventListener('pointerover', e => {
+    const b = e.target.closest('button[data-tip]'); if (!b || e.pointerType !== 'mouse') return;
+    cur = b; tip.innerHTML = `<b class="tip-title">${esc(b.firstChild.textContent.trim())}</b><p>${esc(b.dataset.tip)}</p>`; show(tip);
+    const stage = $('#stage').getBoundingClientRect(), r = b.getBoundingClientRect(), k = stage.width / 1280;
+    tip.style.left = Math.min(1280 - tip.offsetWidth - 12, (r.left + r.width / 2 - stage.left) / k - tip.offsetWidth / 2) + 'px';
+  });
+  btns.addEventListener('pointerleave', () => { if (cur?.dataset?.tip) close(); });
+  btns.addEventListener('click', () => close());
   stats.addEventListener('pointerover', e => { const s = e.target.closest('.stat'); if (s && e.pointerType === 'mouse') open(s); });
   stats.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') close(); });
   stats.addEventListener('focusin', e => { const s = e.target.closest('.stat'); if (s) open(s); });

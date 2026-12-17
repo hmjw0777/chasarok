@@ -210,7 +210,7 @@
     "image": ["enemy_yeomra", "char_yeomra"],
     "kind": "god",
     "boss": "capture",
-    "dignity": 80,
+    "dignity": 60,
     "captureMax": 100,
     "persuadeDC": 13,
     "pattern": [

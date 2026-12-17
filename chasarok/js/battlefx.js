@@ -2,7 +2,7 @@
 // config.json 의 fxTextures 에 적힌 그림(fx_slash, fx_splat, fx_talisman, fx_flame)은 assets/fx/ 에서 불러 쓰고,
 // 적혀 있지 않으면 붓 느낌으로 직접 그린다.
 // 연출 함수는 '맞는 순간'에 끝나는 Promise를 돌려준다. 그 뒤 사라지는 부분은 혼자 이어서 그린다.
-import { fast } from './ui.js';
+import { fast, setImage } from './ui.js';
 import { data } from './state.js';
 
 const W = 1280, H = 720;
@@ -202,63 +202,75 @@ export async function rope(from, to) {
   await sleep(90);
 }
 
-// 조왕의 불씨: 불덩이가 날아가 터지고 불꽃이 솟는다
-export async function fire(from, to) {
-  const start = { x: from.x + 30, y: from.y - 30 }, end = { x: to.x, y: to.y };
-  const pts = curve(start, end, -90, 40);
-  const trail = [];
-  add((c, t) => {
-    const p = ease(clamp01(t / 320));
-    if (t > 320 && !trail.length) return false;
-    const i = Math.min(pts.length - 1, Math.round(p * (pts.length - 1)));
-    const o = pts[i];
-    if (t <= 320) {
-      for (let k = 0; k < 3; k++) trail.push({ x: o.x + rnd(-6, 6), y: o.y + rnd(-6, 6), r: rnd(3, 7), t0: t });
-      const g = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, 26);
-      g.addColorStop(0, 'rgba(255,245,200,1)'); g.addColorStop(0.4, 'rgba(255,170,60,.95)'); g.addColorStop(1, 'rgba(200,60,20,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(o.x, o.y, 26, 0, 7); c.fill();
-    }
-    for (let k = trail.length - 1; k >= 0; k--) {
-      const s = trail[k], age = (t - s.t0) / 280;
-      if (age >= 1) { trail.splice(k, 1); continue; }
-      c.globalAlpha = 1 - age;
-      c.fillStyle = age < 0.4 ? '#ffcf6a' : '#d0552a';
-      c.beginPath(); c.arc(s.x, s.y - age * 14, s.r * (1 - age * 0.6), 0, 7); c.fill();
-    }
-    c.globalAlpha = 1;
+// ---------- 특수기 컷인 ----------
+// 화면이 어두워지고 비스듬한 띠 위로 강림이 들어오며 기술 이름이 붓글씨로 찍힌다.
+// tone: 띠 가장자리 색(불씨는 주황). 누르면 바로 넘어간다.
+export function skillCutin({ name, sub = '', pic = 'char_gangrim', tone = 'fire' }) {
+  const st = document.querySelector('#stage');
+  const box = document.createElement('div');
+  box.className = `sk-cut ${tone}`;
+  box.innerHTML = `<div class="sk-band"></div><div class="sk-pic"></div>
+    <div class="sk-name">${name}</div>${sub ? `<div class="sk-sub">${sub}</div>` : ''}`;
+  st.appendChild(box);
+  setImage(box.querySelector('.sk-pic'), pic);
+  return new Promise(resolve => {
+    let over = false;
+    const done = () => { if (over) return; over = true; box.classList.add('out'); setTimeout(() => { box.remove(); }, 240); resolve(); };
+    box.onclick = done;
+    setTimeout(done, fast.on ? 750 : 1350);
   });
-  await sleep(320);
-  glow(end.x, end.y, { r: to.w * 0.75, color: '255,150,50', life: 520, peak: 0.8 });
-  const im = tex.fx_flame;
-  const parts = Array.from({ length: 34 }, () => ({ x: end.x + rnd(-to.w * 0.25, to.w * 0.25), y: end.y + rnd(-10, to.h * 0.25),
-    vx: rnd(-30, 30), vy: rnd(-260, -120), r: rnd(6, 16), life: rnd(420, 720) }));
+}
+
+// 조왕의 불씨: 강림 발밑에서 불길이 번져 적들 발밑을 훑고, 불기둥이 치솟는다
+export async function wildfire(from, targets) {
+  const base = Math.max(...targets.map(t => t.y + t.h * 0.42), from.y);
+  const x0 = from.x + 40, x1 = W + 80, run = 620;
+  const flames = [];
+  let spawned = x0 - 140;
   add((c, t) => {
-    let any = false;
-    if (im) {
-      const p = clamp01(t / 600);
-      if (p < 1) {
-        any = true;
-        const s = to.w * (0.7 + 0.4 * ease(p));
-        c.globalAlpha = 1 - p * p;
-        c.drawImage(im, end.x - s / 2, end.y + to.h * 0.3 - s, s, s);
+    // 화면 전체가 붉게 달아오른다
+    const heat = t < run ? 0.2 * ease(t / run) : 0.2 * (1 - clamp01((t - run) / 450));
+    if (heat > 0) { c.fillStyle = `rgba(150,40,10,${heat})`; c.fillRect(0, 0, W, H); }
+    const p = clamp01(t / run), front = x0 + (x1 - x0) * ease(p);
+    // 불길의 앞머리까지 새 불꽃을 깐다
+    if (t < run + 80) {
+      while (spawned < front) {
+        spawned += 9;
+        for (let k = 0; k < 2; k++) flames.push({ x: spawned + rnd(-6, 6), y: base + rnd(-12, 14), r: rnd(10, 22), h: rnd(70, 170), t0: t, life: rnd(520, 820) });
       }
+      // 적 위치에서는 불기둥
+      for (const tg of targets) if (!tg.lit && front > tg.x - tg.w * 0.4) {
+        tg.lit = true;
+        for (let k = 0; k < 24; k++) flames.push({ x: tg.x + rnd(-tg.w * 0.42, tg.w * 0.42), y: base + rnd(-8, 10), r: rnd(18, 34), h: rnd(tg.h * 0.6, tg.h * 1.15), t0: t, life: rnd(600, 850) });
+      }
+      // 번지는 앞머리의 밝은 빛
+      const g = c.createRadialGradient(front, base, 0, front, base, 140);
+      g.addColorStop(0, 'rgba(255,240,190,.9)'); g.addColorStop(1, 'rgba(255,150,50,0)');
+      c.fillStyle = g; c.fillRect(front - 140, base - 140, 280, 280);
     }
-    for (const q of parts) {
-      const a = t / q.life;
+    let any = t < run + 80;
+    for (const f of flames) {
+      const a = (t - f.t0) / f.life;
       if (a >= 1) continue;
       any = true;
-      const x = q.x + q.vx * a, y = q.y + q.vy * a * (1 - a * 0.3);
-      c.globalAlpha = (1 - a) * 0.95;
-      c.fillStyle = a < 0.3 ? '#fff0b0' : a < 0.6 ? '#ffae45' : '#c4441f';
+      const rise = ease(clamp01(a * 1.6)), fade = a < 0.6 ? 1 : 1 - (a - 0.6) / 0.4;
+      const top = f.y - f.h * rise, w = f.r * (1 - a * 0.4), sway = Math.sin((t + f.x) / 90) * w * 0.5;
+      const g = c.createLinearGradient(0, top, 0, f.y);
+      g.addColorStop(0, `rgba(190,45,15,0)`); g.addColorStop(0.3, `rgba(230,95,30,${0.8 * fade})`); g.addColorStop(0.75, `rgba(255,170,60,${0.9 * fade})`); g.addColorStop(1, `rgba(255,230,160,${0.95 * fade})`);
+      c.fillStyle = g;
       c.beginPath();
-      c.moveTo(x, y - q.r * 1.6 * (1 - a * 0.5));
-      c.quadraticCurveTo(x + q.r, y, x, y + q.r * 0.6);
-      c.quadraticCurveTo(x - q.r, y, x, y - q.r * 1.6 * (1 - a * 0.5));
+      c.moveTo(f.x + sway, top);
+      c.quadraticCurveTo(f.x + w * 1.2, f.y - f.h * rise * 0.35, f.x, f.y + w * 0.3);
+      c.quadraticCurveTo(f.x - w * 1.2, f.y - f.h * rise * 0.35, f.x + sway, top);
       c.fill();
     }
     return any;
   });
-  await sleep(60);
+  // 불길이 마지막 적을 덮을 때가 '맞는 순간'
+  const last = Math.max(...targets.map(t => t.x + t.w * 0.4));
+  await sleep(run * Math.min(1, 0.25 + (last - x0) / (x1 - x0) * 0.6));
+  for (const tg of targets) glow(tg.x, tg.y, { r: tg.w * 0.8, color: '255,150,50', life: 600, peak: 0.7 });
+  await sleep(80);
 }
 
 // 부적 한 장 그리기 (그림이 없으면 종이와 붉은 획)
