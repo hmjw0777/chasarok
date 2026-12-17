@@ -3727,7 +3727,7 @@
       "lines": [
         {
           "speaker": "꽃감관",
-          "text": "이 꽃들은 염라대왕의 허락이 있어야만 이승으로 나가오. 억울하게 죽은 이를 살릴 때만."
+          "text": "그럼 하나만 일러 두지. 이 꽃들은 염라대왕의 허락이 있어야만 이승으로 나가오. 억울하게 죽은 이를 살릴 때만."
         },
         {
           "speaker": "꽃감관",
@@ -4764,7 +4764,14 @@
       ],
       "choices": [
         {
-          "text": "말없이 물동이를 받아 함께 물을 긷는다",
+          "text": "“한날한시에 죽은 삼형제의 일을 캐러 왔소.” 사정을 털어놓는다",
+          "effects": {
+            "flag": "know_flowers"
+          },
+          "next": "ch2_flower_tell"
+        },
+        {
+          "text": "“말보다 일손이 급해 보이오.” 대답 대신 물동이를 받아 든다",
           "check": {
             "stat": "str",
             "dc": 10
@@ -4789,7 +4796,7 @@
           }
         },
         {
-          "text": "꽃의 쓰임을 공손히 묻고 물러난다",
+          "text": "“그건 염라대왕께 직접 아뢸 일이오.” 말을 아끼고 물러난다",
           "effects": {
             "flag": "know_flowers"
           },
@@ -5350,6 +5357,51 @@
         }
       ],
       "next": "ch2_haenggi_cross"
+    },
+    "ch2_flower_tell": {
+      "chapter": "2장 · 서천꽃밭",
+      "bg": "bg_flowerfield",
+      "lines": [
+        {
+          "speaker": "꽃감관",
+          "text": "한날한시에 셋이라……. 그런 죽음이면 이 꽃들이 쓰일 날이 오겠구려."
+        },
+        {
+          "speaker": "꽃감관",
+          "text": "허나 꽃밭 일은 말보다 손이오. 해 지기 전에 고랑마다 물을 대야 하는데, 이 늙은 몸으로는 버겁소."
+        }
+      ],
+      "choices": [
+        {
+          "text": "물동이를 받아 함께 물을 긷는다",
+          "check": {
+            "stat": "str",
+            "dc": 10
+          },
+          "success": {
+            "effects": {
+              "flag": [
+                "know_flowers",
+                "flower_seed"
+              ],
+              "items": {
+                "heal": 1
+              }
+            },
+            "next": "ch2_flower_ok"
+          },
+          "fail": {
+            "effects": {
+              "flag": "know_flowers"
+            },
+            "next": "ch2_flower_fail"
+          }
+        },
+        {
+          "text": "“갈 길이 바쁘오.” 고개 숙여 인사하고 물러난다",
+          "next": "ch2_flower_ask"
+        }
+      ]
     }
   }
 }
