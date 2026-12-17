@@ -201,7 +201,7 @@ async function runEnding(scene) {
         <div class="credits">
           원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
           참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
-          일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성<br>
+          일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성 · 배경음악: AI 생성 (Suno)<br>
           글꼴: 본명조 Noto Serif KR · 동해독도 (SIL Open Font License) · 제주명조 (제주특별자치도) · 조선궁서 (조선일보) · 제작: 제주 콘텐츠 AI 부트캠프 3기
         </div>
         <div class="end-btns">
