@@ -316,6 +316,8 @@
     "end": "assets/ending/",
     "mg": "assets/mg/",
     "fx": "assets/fx/",
+    "battle": "assets/battle/",
+    "cutin": "assets/battle/",
     "ui": "assets/ui/",
     "map": "assets/ui/"
   },

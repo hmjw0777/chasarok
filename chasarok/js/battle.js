@@ -10,7 +10,18 @@ const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적
 // 연출용 위치: 적 카드(그림 칸)와 강림 패널
 const cardEl = (b, e) => $('#battle .b-enemies')?.children[b.enemies.indexOf(e)];
 const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, 0.5); };
-const meBox = () => $('#battle .b-player');
+const meBox = () => $('#battle .b-hero') || $('#battle .b-player');
+// 강림 자세: 공격 · 방어 · 대기 그림을 바꿔 낀다 (다시 그리기 전에도 바로 보이게)
+const POSE = { idle: 'battle_gangrim_idle', attack: 'battle_gangrim_attack', guard: 'battle_gangrim_guard' };
+const poseOf = b => b.pose || (b.defending ? 'guard' : 'idle');
+function pose(b, p) {
+  b.pose = p;
+  const h = $('#battle .b-hero');
+  if (!h) return;
+  const now = poseOf(b);
+  h.className = 'b-hero ' + now;
+  setImage(h, POSE[now]);
+}
 const meAt = () => bfx.spot(meBox(), 0.3);
 
 export async function runBattle(id, scene) {
@@ -173,7 +184,15 @@ function playerTurn(b) {
         box.appendChild(el('div', 'hint', Object.keys(state.items).filter(i => state.items[i]).map(i => `${cfg.items[i].name}: ${cfg.items[i].desc}`).join('<br>')));
       }
     };
+    // 숫자 키로 명령 고르기
+    const onKey = e => {
+      if (!/^[1-9]$/.test(e.key) || !box.isConnected || document.querySelector('.confirm-ov')) return;
+      const bt = [...box.querySelectorAll('button')][+e.key - 1];
+      if (bt && !bt.disabled) { e.preventDefault(); bt.click(); }
+    };
+    window.addEventListener('keydown', onKey);
     const act = async (cmd, arg) => {
+      window.removeEventListener('keydown', onKey);
       box.innerHTML = '';
       const r = await doAction(b, cmd, arg);
       resolve(r);
@@ -199,12 +218,15 @@ async function doAction(b, cmd, arg) {
   const cfg = data.config;
   const tgt = target(b);
   const powerRate = b.weak > 0 ? cfg.enemy.weakenRate : 1;
+  if (cmd === 'attack' || cmd === 'skill') pose(b, 'attack');
   if (cmd === 'attack') {
     sfx('brush');
     await bfx.slash(picAt(b, tgt));
     hurt(b, tgt, (formula(cfg.player.attack) + gearSum('atk')) * powerRate, '공격');
   } else if (cmd === 'defend') {
     b.defending = true;
+    pose(b, null);
+    sfx('clang');
     b.ki = Math.min(cfg.player.kiMax, b.ki + cfg.player.defendKi);
     log(b, `몸을 낮추어 방어한다. 기력 +${cfg.player.defendKi}`);
   } else if (cmd === 'skill') {
@@ -214,8 +236,8 @@ async function doAction(b, cmd, arg) {
     const pw = skillPower(arg); // 기술 등급 배율
     // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
     if (arg === 'rope') { sfx('whoosh'); await bfx.rope(meAt(), picAt(b, tgt)); }
-    else if (arg === 'shout') await bfx.shout(meAt());
-    else if (arg === 'fire') { sfx('chime'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다' }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
+    else if (arg === 'shout') { await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
+    else if (arg === 'fire') { sfx('chime'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
     else if (arg === 'redseal') { sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
       if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
@@ -269,6 +291,7 @@ async function doAction(b, cmd, arg) {
 // ---------- 적 차례 ----------
 async function enemyPhase(b) {
   const cfg = data.config;
+  pose(b, null);
   if (b.freeTurn) {
     b.freeTurn = false;
     for (const e of alive(b)) e.pat++;
@@ -296,6 +319,7 @@ async function enemyPhase(b) {
       state.hp = Math.max(0, state.hp - dmg);
       log(b, `${e.d.name}의 ${a.name}! 체력 −${dmg}${b.defending ? ' (방어)' : ''}`);
       b.playerPops.push({ text: `−${dmg}`, cls: 'player' });
+      if (b.defending) { b.playerPops.unshift({ text: '막았다!', cls: 'block small' }); b.blocked = true; }
       b.playerHit = a.type === 'heavy' && !b.defending ? 'heavy' : 'light';
     } else if (a.type === 'guard') {
       e.guard = true;
@@ -367,37 +391,44 @@ function lose(b, id, scene) {
 }
 
 // ---------- 그리기 ----------
+// 무대: 왼쪽에 강림 전신, 오른쪽에 적들이 배경 위에 선다. 아래 먹 띠에 강림 상태 · 기록 · 명령.
 function render(b) {
   const panel = $('#battle');
   const cfg = data.config;
   panel.innerHTML = '';
-  const row = el('div', 'b-enemies');
+  const hero = el('div', 'b-hero ' + poseOf(b) + (b.blocked ? ' blocked' : ''));
+  b.blocked = false;
+  setImage(hero, POSE[poseOf(b)]);
+  const row = el('div', 'b-enemies' + (b.enemies.length > 2 ? ' many' : ''));
   b.enemies.forEach((e, i) => {
     const dead = !e.boss && e.hp <= 0;
-    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : ''));
+    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : '') + (e.boss ? ' boss' : ''));
     e.hitAnim = false;
+    const head = el('div', 'b-head');
+    head.appendChild(el('h4', '', esc(e.d.name)));
+    if (e.boss) {
+      head.appendChild(bar('gold' + (e.dignity <= 0 ? ' broken' : ''), e.dignity, e.d.dignity, e.dignity > 0 ? `위엄 ${e.dignity} · 남아 있으면 포박 절반` : '위엄 무너짐 · 포박 1.5배'));
+      head.appendChild(bar('blue', e.capture, e.d.captureMax, `포박 ${e.capture} / ${e.d.captureMax}`));
+    } else {
+      head.appendChild(bar('', e.hp, e.maxHp, `${e.hp} / ${e.maxHp}`));
+    }
+    card.appendChild(head);
     const pic = el('div', 'pic');
     setImage(pic, e.d.image);
     card.appendChild(pic);
-    card.appendChild(el('h4', '', esc(e.d.name)));
-    if (e.boss) {
-      card.appendChild(bar('gold' + (e.dignity <= 0 ? ' broken' : ''), e.dignity, e.d.dignity, e.dignity > 0 ? `위엄 ${e.dignity} · 남아 있으면 포박 절반` : '위엄 무너짐 · 포박 1.5배'));
-      card.appendChild(bar('blue', e.capture, e.d.captureMax, `포박 ${e.capture} / ${e.d.captureMax}`));
-    } else {
-      card.appendChild(bar('', e.hp, e.maxHp, `${e.hp} / ${e.maxHp}`));
-    }
+    card.appendChild(el('div', 'b-mark', '<i>的</i>'));
     if (!dead) {
       const a = intentOf(e);
       const heavy = a.type === 'heavy';
       const sealedNow = e.sealed > 0 || b.freeTurn;
-      card.appendChild(el('div', 'intent' + (heavy && !sealedNow ? ' heavy' : ''),
-        sealedNow ? '묶여 있다 (다음 행동 불가)' : `${heavy ? '⚠ ' : ''}${esc(a.telegraph)}<br><small>다음: ${esc(a.name)}</small>`));
       const st = [];
       if (e.guard) st.push('방어 중');
       if (e.weak > 0) st.push('위축');
       if (e.buff > 0) st.push('공격력 상승');
       if (e.d.kind === 'ghost') st.push('귀신');
-      card.appendChild(el('div', 'status', st.join(' · ')));
+      card.appendChild(el('div', 'intent' + (heavy && !sealedNow ? ' heavy' : '') + (sealedNow ? ' sealed' : ''),
+        (sealedNow ? '묶여 있다 (다음 행동 불가)' : `${heavy ? '⚠ ' : ''}${esc(a.telegraph)}<small>다음: ${esc(a.name)}</small>`)
+        + (st.length ? `<em>${st.join(' · ')}</em>` : '')));
     }
     row.appendChild(card);
   });
@@ -405,32 +436,33 @@ function render(b) {
   const bottom = el('div', 'b-bottom');
   const p = el('div', 'b-player');
   p.innerHTML = `<h4>강림</h4>`;
-  p.appendChild(bar('', state.hp, maxHp(), `체력 ${state.hp} / ${maxHp()}`));
+  p.appendChild(bar('', state.hp, maxHp(), `${state.hp} / ${maxHp()}`));
+  const kiRow = el('div', 'ki-row', '<small>기력</small>');
   const ki = el('div', 'ki');
   for (let i = 0; i < cfg.player.kiMax; i++) ki.appendChild(el('i', i < b.ki ? 'on' : ''));
-  p.appendChild(el('div', '', '<small>기력</small>'));
-  p.appendChild(ki);
+  kiRow.appendChild(ki);
+  p.appendChild(kiRow);
   const st = [];
   if (b.defending) st.push('방어 중');
   if (b.weak > 0) st.push('공격력 감소');
   p.appendChild(el('div', 'status', st.join(' · ')));
 
   const right = el('div', 'b-right');
-  const lg = el('div', 'b-log', b.log.map(t => `<p>${esc(t)}</p>`).join(''));
+  const lg = el('div', 'b-log', b.log.slice(-2).map(t => `<p>${esc(t)}</p>`).join(''));
   const cmds = el('div', 'b-cmds');
   right.append(lg, cmds);
   bottom.append(p, right);
-  panel.append(row, bottom);
+  panel.append(hero, row, bottom);
   show(panel);
 
   // 연출: 쌓여 있던 피해 숫자, 흔들림, 번쩍임
   b.enemies.forEach((e, i) => {
     if (!e.pops?.length) return;
     const card = row.children[i];
-    e.pops.forEach((pp, j) => setTimeout(() => popAt(card, pp.text, pp.cls), j * 200));
+    e.pops.forEach((pp, j) => setTimeout(() => popAt(card.querySelector('.pic') || card, pp.text, pp.cls), j * 200));
     e.pops = [];
   });
-  b.playerPops.forEach((pp, j) => setTimeout(() => popAt(p, pp.text, pp.cls), j * 200));
+  b.playerPops.forEach((pp, j) => setTimeout(() => popAt(hero, pp.text, pp.cls), j * 200));
   b.playerPops = [];
   if (b.playerHit) {
     sfx('hit');
@@ -443,7 +475,7 @@ function render(b) {
 
 function bar(color, v, max, label) {
   const w = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
-  const d = el('div', 'bar' + (color ? ' ' + color : ''));
-  d.innerHTML = `<i style="width:${w}%"></i><span>${esc(label)}</span>`;
+  const d = el('div', 'meter');
+  d.innerHTML = `<div class="bar${color ? ' ' + color : ''}"><i style="width:${w}%"></i></div><span>${esc(label)}</span>`;
   return d;
 }

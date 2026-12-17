@@ -1119,3 +1119,90 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .confirm-btns .btn:first-child:not(:only-child) { background: none; color: var(--ink); box-shadow: none; text-decoration: underline; text-decoration-color: rgba(29,26,22,.45); text-underline-offset: 6px; }
 .confirm-btns .btn:first-child:not(:only-child)::before { display: none; }
 .confirm-btns .btn:first-child:not(:only-child):hover { color: var(--red); text-decoration-color: var(--red); box-shadow: none; }
+
+/* ---------- 12-17 전투 화면 개편 (Figma '전투 화면 시안 v1') ----------
+   카드 없이 배경 위 무대: 왼쪽 강림 전신(대기 · 공격 · 방어 그림), 오른쪽 적. 아래 먹 띠에 상태 · 기록 · 명령 */
+#battle { display: block; padding: 0; background: linear-gradient(180deg, rgba(14,11,8,.45) 0%, rgba(14,11,8,.06) 22%, rgba(14,11,8,.18) 60%, rgba(14,11,8,.5) 100%); }
+.b-hero { position: absolute; left: 30px; bottom: 74px; width: 430px; height: 530px; z-index: 1; pointer-events: none;
+  background-repeat: no-repeat; background-size: contain; background-position: bottom center; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+.b-hero::before { content: ''; position: absolute; left: 12%; right: 12%; bottom: -14px; height: 40px; z-index: -1; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.6), transparent 70%); }
+.b-hero.attack { left: 60px; }
+.b-hero.blocked { animation: heroBlock .5s ease-out; }
+@keyframes heroBlock { 0% { filter: drop-shadow(0 0 0 rgba(156,195,232,0)) brightness(1.6); transform: translateX(-10px); } 40% { filter: drop-shadow(0 0 26px rgba(156,195,232,.9)); } 100% { filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); transform: none; } }
+.pop.block { color: #cfe4f7; text-shadow: 0 0 8px #1d3550, 0 0 2px #000; }
+
+.b-enemies { position: absolute; left: 440px; right: 20px; top: 46px; bottom: 150px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; z-index: 2; }
+.b-enemy { flex: 0 1 260px; min-width: 0; display: flex; flex-direction: column; align-items: center; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; color: #f1e8d6; cursor: pointer; }
+.b-enemy.target { box-shadow: none; }
+.b-enemy .b-head { width: 190px; text-align: center; margin-bottom: 2px; }
+.b-enemy h4 { margin: 0 0 6px; font-family: var(--font-head); font-weight: 400; font-size: 24px; letter-spacing: 2px; color: #f1e8d6; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
+.b-enemy .pic { width: 100%; height: 300px; margin: 0; border-radius: 0; background-position: bottom center; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+.b-enemies.many .b-enemy .pic { height: 260px; }
+.b-enemy .b-mark { position: relative; width: 180px; height: 30px; margin-top: -18px; }
+.b-enemy .b-mark::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.55), transparent 70%); }
+.b-enemy .b-mark i { display: none; }
+.b-enemy.target .b-mark::before { background: none; border: 3px dashed rgba(214,74,50,.9); box-shadow: 0 0 12px rgba(214,74,50,.45); }
+.b-enemy.target .b-mark i { display: block; position: absolute; left: 50%; top: 8px; width: 36px; height: 36px; margin-left: -18px; transform: rotate(-6deg);
+  background: url(../assets/ui/ui_seal_square.webp) center / 100% 100% no-repeat; font: 400 20px/36px var(--font-head); font-style: normal; text-align: center; color: #fff3e6; }
+.b-enemy:not(.dead):not(.target):hover .b-mark::before { border: 2px dashed rgba(232,199,122,.6); background: none; }
+.b-enemy.dead { opacity: .28; filter: grayscale(1); }
+.b-enemy .intent { margin-top: 16px; min-height: 0; max-width: 240px; padding: 6px 12px 7px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.35;
+  background: rgba(20,16,12,.88); border: 1px solid rgba(232,199,122,.3); box-shadow: 0 4px 12px rgba(0,0,0,.5); color: #efe6d2; }
+.b-enemy .intent small { display: block; font-size: 12px; font-weight: 400; color: #bfae8c; }
+.b-enemy .intent em { display: block; font-style: normal; font-size: 11.5px; font-weight: 400; color: #9cc3e8; }
+.b-enemy .intent.heavy { color: #f0a090; border: 1.5px solid rgba(214,74,50,.9); font-weight: 700; }
+.b-enemy .intent.sealed { color: #9cc3e8; border-color: rgba(156,195,232,.6); }
+.b-enemy.lunge { animation-name: lungeLeft; }
+@keyframes lungeLeft { 0% { transform: translateY(-18px) scale(1.05) rotate(-2.5deg); } 40% { transform: translateX(-70px) scale(1.1); } 100% { transform: none; } }
+
+/* 막대: 가는 먹 홈 + 주홍 · 금 · 쪽빛, 글자는 아래 */
+#battle .meter { margin: 0 0 4px; }
+#battle .bar { height: 8px; margin: 0; border: 1px solid rgba(232,199,122,.4); border-radius: 0; background: rgba(14,11,8,.85); }
+#battle .bar > i { background: #b8402c; }
+#battle .bar.blue > i { background: #5d86b8; }
+#battle .bar.gold > i { background: #c99a3e; }
+#battle .meter > span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.2; color: #cbbf9f; text-align: center; text-shadow: 0 1px 3px #000; }
+
+/* 아래 먹 띠 */
+.b-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 3; margin: 0; display: grid; grid-template-columns: 380px 1fr; gap: 24px; padding: 30px 40px 14px 60px;
+  background: linear-gradient(180deg, rgba(14,11,8,0) 0%, rgba(14,11,8,.82) 30%, rgba(14,11,8,.96) 100%); }
+.b-player, .b-log, .b-cmds { background: none; border: 0; border-radius: 0; padding: 0; }
+.b-player { color: #f1e8d6; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-content: start; }
+.b-player h4 { grid-row: 1; margin: 0; font-family: var(--font-head); font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: 3px; color: #e8c77a; }
+.b-player .meter { align-self: center; display: flex; align-items: center; gap: 8px; }
+.b-player .meter .bar { flex: 1; height: 10px; }
+.b-player .meter > span { margin: 0; font-size: 12.5px; white-space: nowrap; }
+.b-player .ki-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.b-player .ki-row small { font-size: 13px; color: #bfae8c; }
+.ki { margin: 0; gap: 6px; }
+.ki i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(232,199,122,.45); background: none; }
+.ki i.on { border: 0; border-radius: 0; background: url(../assets/ui/ui_seal_square.webp) center / 100% 100% no-repeat; transform: rotate(-5deg); }
+.ki i.on:nth-child(even) { transform: rotate(5deg); }
+.b-player .status { grid-column: 1 / -1; margin-top: 6px; min-height: 16px; font-size: 12.5px; color: #9cc3e8; }
+.b-right { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.b-log { height: auto; min-height: 44px; font-size: 13.5px; line-height: 1.55; color: rgba(191,174,140,.85); }
+.b-log p:last-child { font-size: 15.5px; color: #f1e8d6; }
+.b-cmds { min-height: 0; gap: 10px; flex-wrap: nowrap; counter-reset: cmd; }
+.b-cmds .btn { position: relative; flex: 0 0 auto; min-width: 104px; padding: 8px 18px; font-family: var(--font-head); font-weight: 400; font-size: 20px; letter-spacing: 3px; counter-increment: cmd; }
+.b-cmds .btn::after { content: counter(cmd); position: absolute; left: 5px; top: 2px; font: 400 10px/1 var(--font-body, serif); letter-spacing: 0; color: rgba(232,199,122,.6); }
+.b-cmds .btn-red::after { color: rgba(255,243,230,.75); }
+.b-cmds .btn:disabled { opacity: .35; }
+/* 기술 · 부적 설명과 대상 안내는 띠 위에 떠 있는 먹 쪽지로 */
+.b-cmds .hint { position: absolute; right: 0; bottom: calc(100% + 40px); width: auto; max-width: 560px; padding: 0; font-size: 12.5px; line-height: 1.5; color: #bfae8c; text-align: right; text-shadow: 0 1px 3px #000; }
+.b-cmds .hint:not(:empty) { padding: 6px 10px; background: rgba(20,16,12,.82); }
+.b-cmds .tutor { position: absolute; left: 0; right: 0; bottom: calc(100% + 40px); width: auto; margin: 0; z-index: 4; }
+/* 컷인: 받은 그림(아래가 잘린 그림이라 바닥에 붙인다). 일갈은 넓은 그림이라 자리를 넓히고 띠를 먹 · 금빛으로 */
+.sk-pic { width: 520px; height: 700px; left: 40px; }
+.sk-cut.shout .sk-pic { left: -20px; width: 700px; filter: drop-shadow(0 0 18px rgba(232,199,122,.5)) contrast(1.05); }
+.sk-cut.shout .sk-band { border-color: #e8c77a; box-shadow: 0 0 40px rgba(232,199,122,.4), inset 0 0 60px rgba(0,0,0,.6); }
+.sk-cut.shout .sk-band::after { background: linear-gradient(90deg, transparent, rgba(255,240,200,.3) 50%, transparent); }
+.sk-cut.shout .sk-name { left: 660px; text-shadow: 0 0 22px rgba(232,199,122,.8), 0 0 4px #e8c77a, 3px 4px 0 #1d1a16; }
+.sk-cut.shout .sk-sub { left: 674px; color: #e8dcc2; }
+/* 대상 안내 · 설명은 띠 윗가장자리에 붙이고, 적은 그만큼 위로 */
+.b-enemies { bottom: 168px; }
+.b-cmds .hint, .b-cmds .tutor { bottom: calc(100% + 4px); }
+.sk-cut.shout .sk-name { left: 580px; font-size: 116px; } .sk-cut.shout .sk-sub { left: 594px; top: 310px; }
+/* 우두머리: 바탕이 있는 그림이라 가장자리를 먹처럼 흐리게, 막대 두 줄이라 머리를 넓게 */
+.b-enemy.boss { flex-basis: 380px; }
+.b-enemy.boss .b-head { width: 280px; }
+.b-enemy.boss .pic { height: 330px; -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 62%, transparent 100%); }
