@@ -76,6 +76,8 @@ async function runStory(scene) {
     if (scene.next) return runScene(scene.next);
     return;
   }
+  // 고르는 사람이 강림이 아닐 때 (서장의 맏이): 초상 · 이름표를 그 사람으로, 대화창에는 속말 한 줄
+  if (scene.chooser) { setPortrait(scene.chooser); $('#speaker').textContent = scene.chooser; $('#text').classList.remove('narration'); $('#text').textContent = '(어떻게 할까……)'; }
   const idx = await choose(options.map(c => ({ label: c.text, ...choiceTag(c) })));
   return resolveChoice(options[idx]);
 }
