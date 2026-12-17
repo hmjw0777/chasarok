@@ -1376,3 +1376,26 @@ button.nb-item:hover p { color: rgba(239,230,210,.8); }
 /* 심문: 대사가 나오는 동안은 증거 카드를 끌 수 없으니 카드 줄 · 안내 줄을 숨겨 대사와 겹치지 않게 */
 #trial .ks-tray, #trial .ks-info { transition: opacity .2s; }
 #trial.talking .ks-tray, #trial.talking .ks-info { opacity: 0; pointer-events: none; }
+
+/* ===== 12-17 엔딩 크레딧 (영화처럼 올라감) ===== */
+.end-full.rolling { cursor: default; }
+.end-full.rolling .end-bg { filter: brightness(.18) blur(2px); }
+.end-full.rolling .end-hint, .end-full.rolling .end-panel { display: none; }
+.credit-roll { position: absolute; inset: 0; overflow: hidden; z-index: 5; cursor: pointer; color: #efe6d2; text-align: center;
+  background: linear-gradient(#0e0c0a 0, rgba(14,12,10,0) 16%, rgba(14,12,10,0) 84%, #0e0c0a 100%); animation: crIn .8s ease-out both; }
+@keyframes crIn { from { opacity: 0; } }
+.credit-roll.out { opacity: 0; transition: opacity .7s; }
+.cr-col { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.cr-logo { width: 360px; height: 150px; margin: 0 auto; background: url(../assets/ui/ui_logo.webp) center / contain no-repeat; }
+.cr-sub { font-family: var(--font-head); color: #e8c77a; font-size: 22px; margin: 6px 0 120px; }
+.credit-roll section { margin: 0 0 64px; }
+.credit-roll h5 { font-family: var(--font-head); font-weight: 400; color: #e8c77a; font-size: 18px; letter-spacing: 2px; margin: 0 0 12px; }
+.credit-roll section p { font-size: 22px; line-height: 1.6; margin: 0; }
+.credit-roll section p small { font-size: 15px; color: rgba(239,230,210,.6); }
+.credit-roll section:last-child { margin: 110px 0 0; }
+.credit-roll section:last-child p { font-family: var(--font-head); font-size: 20px; color: rgba(239,230,210,.75); }
+.cr-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 1s; }
+.cr-end p { font-family: var(--font-head); font-size: 22px; color: #e8c77a; margin: 14px 0 0; }
+.credit-roll.at-end .cr-end { opacity: 1; }
+.cr-help { position: absolute; right: 22px; bottom: 16px; font-size: 14px; color: rgba(239,230,210,.5); }
+.credit-roll.fast .cr-help { color: #e8c77a; }

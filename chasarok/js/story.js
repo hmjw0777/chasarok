@@ -198,14 +198,10 @@ async function runEnding(scene) {
         <p class="end-sum">${esc(end.summary)}</p>
         <div class="end-note">${firstTime ? '<b>새 결말</b> — 엔딩 도감에 기록되었습니다.' : '엔딩 도감에 이미 있는 결말입니다.'}</div>
         ${reward ? `<div class="end-reward">다음 회차 보상 해금: <b>${esc(reward.name)}</b> — ${esc(reward.desc)}</div>` : ''}
-        <div class="credits">
-          원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
-          참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
-          일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성 · 배경음악: AI 생성 (Suno)<br>
-          글꼴: 본명조 Noto Serif KR · 동해독도 (SIL Open Font License) · 제주명조 (제주특별자치도) · 조선궁서 (조선일보) · 제작: 제주 콘텐츠 AI 부트캠프 3기
-        </div>
+        <div class="credits">기획 · 시나리오 · 개발 이현민 · 제주 콘텐츠 AI 부트캠프 3기 과제</div>
         <div class="end-btns">
           <button class="btn" type="button" data-a="pic">그림 보기</button>
+          <button class="btn" type="button" data-a="roll">크레딧</button>
           ${canRetry ? '<button class="btn" type="button" data-a="retry">심문 다시 하기</button>' : ''}
           <button class="btn btn-red" type="button" data-a="title">타이틀로</button>
         </div>
@@ -215,11 +211,60 @@ async function runEnding(scene) {
   setImage(o.querySelector('.end-bg'), end.image);
   show(o);
   sfx('gong');
-  let timer = setTimeout(() => reveal(), 4500);
-  function reveal() { clearTimeout(timer); full.classList.add('show-panel'); }
-  full.onclick = e => { if (!full.classList.contains('show-panel')) reveal(); else if (full.classList.contains('pic-only')) full.classList.remove('pic-only'); };
+  let timer = setTimeout(() => reveal(), 4500), rolled = false;
+  // 처음 본 결말이면 그림 다음에 크레딧이 영화처럼 올라간 뒤 요약 판이 나온다 (다시 본 결말은 '크레딧' 단추로)
+  async function reveal() {
+    clearTimeout(timer);
+    if (full.classList.contains('show-panel') || full.classList.contains('rolling')) return;
+    if (firstTime && !rolled) { rolled = true; await rollCredits(full); }
+    full.classList.add('show-panel');
+  }
+  full.onclick = e => { if (full.classList.contains('rolling')) return; if (!full.classList.contains('show-panel')) reveal(); else if (full.classList.contains('pic-only')) full.classList.remove('pic-only'); };
+  o.querySelector('[data-a=roll]').onclick = async e => { e.stopPropagation(); full.classList.remove('show-panel'); await rollCredits(full); full.classList.add('show-panel'); };
   o.querySelector('[data-a=pic]').onclick = e => { e.stopPropagation(); full.classList.add('pic-only'); };
   o.querySelector('[data-a=title]').onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); clearCheckpoint(); goTitle(); };
   const rb = o.querySelector('[data-a=retry]');
   if (rb) rb.onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); loadCheckpoint(); save(); runScene(state.scene); };
+}
+
+// ---------- 크레딧 (영화처럼 아래에서 위로) ----------
+const CREDITS = [
+  ['logo'],
+  ['기획 · 시나리오 · 개발', '이현민'],
+  ['원전', '제주 무속 신화 〈차사본풀이〉 (강림도령 이야기)', '<small>판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.</small>'],
+  ['참고 문헌', '한국민족문화대백과사전', '한국민속대백과사전', '진성기 『제주도 무가 본풀이 사전』'],
+  ['일러스트', 'AI 생성 (ChatGPT · Gemini)'],
+  ['도트 그림 · 효과음', '코드로 직접 그리고 합성'],
+  ['배경음악', 'AI 생성 (Suno)'],
+  ['글꼴', '본명조 Noto Serif KR · 동해독도 <small>(SIL Open Font License)</small>', '제주명조 <small>(제주특별자치도)</small>', '조선궁서 <small>(조선일보)</small>'],
+  ['개발 도움', 'Claude Code (Anthropic)'],
+  ['', '제주 콘텐츠 AI 부트캠프 3기 과제 · 2026'],
+];
+function rollCredits(host) {
+  return new Promise(done => {
+    host.classList.add('rolling');
+    const ov = document.createElement('div');
+    ov.className = 'credit-roll';
+    ov.innerHTML = `<div class="cr-col">${CREDITS.map(([h, ...ls]) => h === 'logo'
+      ? '<div class="cr-logo"></div><p class="cr-sub">강림, 저승을 수사하다</p>'
+      : `<section>${h ? `<h5>${h}</h5>` : ''}${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('')}</div>
+      <div class="cr-end"><div class="cr-logo"></div><p>플레이해 주셔서 고맙습니다</p></div>
+      <div class="cr-help">누르면 빠르게 · Esc 건너뛰기</div>`;
+    host.appendChild(ov);
+    const col = ov.querySelector('.cr-col');
+    const H = ov.clientHeight, ch = col.scrollHeight;
+    const anim = col.animate([{ transform: `translateY(${H}px)` }, { transform: `translateY(${-ch}px)` }], { duration: (H + ch) / 46 * 1000, easing: 'linear', fill: 'forwards' });
+    let ended = false;
+    const finish = () => {
+      if (ended) return; ended = true;
+      window.removeEventListener('keydown', onKey, true);
+      anim.cancel(); col.remove(); ov.querySelector('.cr-help').remove();
+      ov.classList.add('at-end');
+      setTimeout(() => { ov.classList.add('out'); setTimeout(() => { ov.remove(); host.classList.remove('rolling'); done(); }, 700); }, 2600);
+    };
+    const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); finish(); } };
+    window.addEventListener('keydown', onKey, true);
+    ov.onclick = e => { e.stopPropagation(); if (ended) return; anim.playbackRate = anim.playbackRate > 1 ? 1 : 5; ov.classList.toggle('fast', anim.playbackRate > 1); };
+    anim.onfinish = finish;
+  });
 }
