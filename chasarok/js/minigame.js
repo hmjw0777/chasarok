@@ -141,7 +141,7 @@ function resultCard(panel, scene, game, grade, offerRetry) {
       `<div class="mg-grade-big ${grade}">${GRADE_NAME[grade]}</div>
        <p>${esc(scene.gradeText?.[grade] || '')}</p>
        <div class="mg-btns">${offerRetry
-        ? '<button class="btn btn-red" type="button" data-a="retry">다시 한다 (최대 ‘성공’)</button><button class="btn" type="button" data-a="go">그대로 이야기를 잇는다</button>'
+        ? '<button class="btn btn-red" type="button" data-a="retry">다시 한다</button><button class="btn" type="button" data-a="go">그대로 이야기를 잇는다</button><p class="mg-retry-note">다시 하면 결과는 ‘성공’까지만 받는다</p>'
         : '<button class="btn btn-red" type="button" data-a="go">계속 (Space)</button>'}</div>`);
     panel.appendChild(box);
     sfx(grade === 'fail' ? 'fail' : 'success');
