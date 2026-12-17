@@ -8,6 +8,7 @@ import { runHub, hubBackHere, takeHubBack, passHubBack } from './investigate.js'
 import { runTrial } from './trial.js';
 import { runBattle } from './battle.js';
 import { titleCard, sfx } from './fx.js';
+import { bgm, moodOf } from './bgm.js';
 
 let goTitle = () => {};
 export function setTitleHandler(fn) { goTitle = fn; }
@@ -39,6 +40,7 @@ export async function runScene(id, { transition = true } = {}) {
     const notes = apply(scene.onEnter);
     save();
     if (scene.bg) setBg(scene.bg);
+    bgm(moodOf(scene, id));
     renderTop(scene.chapter);
     toastAll(notes);
   };

@@ -6,11 +6,15 @@ const $ = s => document.querySelector(s);
 let ctx = null;
 export const sound = { muted: localStorage.getItem(MUTE_KEY) === '1' };
 
+export const muteHooks = [];   // 배경음악이 소리 끄기 · 켜기를 듣는다
 export function setMuted(m) {
   sound.muted = m;
   localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+  muteHooks.forEach(h => { try { h(m); } catch { /* 무시 */ } });
 }
 
+export function audioCtx() { return ac(); }
+export function rawAudioCtx() { return ctx; }
 function ac() {
   if (sound.muted) return null;
   if (!ctx) {

@@ -3,6 +3,7 @@ import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckp
 import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp } from './ui.js';
 import { runScene, setTitleHandler, resetChapter } from './story.js';
 import { sound, setMuted, sfx } from './fx.js';
+import { bgm } from './bgm.js';
 import { openNotebook } from './investigate.js';
 
 // 첫 실행 연출은 창을 연 뒤 한 번만 (타이틀로 돌아올 때는 바로 메뉴)
@@ -12,6 +13,7 @@ function showTitle() {
   hideAllPanels();
   setPortrait(null);
   show($('#topbar'), false);
+  bgm('title');
   const t = $('#title');
   const intro = !introDone;
   t.className = 'screen' + (intro ? ' intro' + (meta().introSeen ? ' short' : '') : ' ready');
