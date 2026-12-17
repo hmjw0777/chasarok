@@ -92,8 +92,8 @@ export const roof = {
     const cv = g.canvas;
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
-    const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
-    const brush = s => `${s}px "Nanum Brush Script", "Nanum Myeongjo", serif`;
+    const font = s => `700 ${s}px "Gowun Batang", serif`;
+    const brush = s => `${s}px "East Sea Dokdo", "Song Myung", serif`;
     const R = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), w, h); };
     const ease = ctx.demo ? 1.8 : (ctx.ease || 1);
     const clue = id => ctx.demo || ctx.has({ clue: id });

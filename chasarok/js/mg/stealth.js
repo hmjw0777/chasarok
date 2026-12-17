@@ -565,7 +565,7 @@ export const stealth = {
     }
 
     function hud(d) {
-      const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
+      const font = s => `700 ${s}px "Gowun Batang", serif`;
       // 구역 · 엿들은 말
       g.fillStyle = 'rgba(7,6,10,.82)'; g.fillRect(24, 22, 330, 74);
       g.fillStyle = '#ece4d0'; g.font = font(20); g.fillText(`${zi + 1} / 3 · ${Z.name}`, 40, 52);

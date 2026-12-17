@@ -154,6 +154,8 @@ async function boot() {
     document.body.innerHTML = `<pre style="color:#efe6d2;padding:20px;font-size:16px">데이터를 불러오지 못했습니다.\n${esc(err.message)}\n\nindex.html을 더블클릭해서 열었다면, 로컬 서버(node server.js 또는 VS Code Live Server)로 열어 주세요.</pre>`;
     return;
   }
+  // 캔버스(미니게임)는 글꼴이 늦게 오면 기본 글꼴로 그리므로 미리 받아 둔다 (최대 2초만 기다림)
+  await Promise.race([Promise.all(['400 20px "Gowun Batang"', '700 20px "Gowun Batang"', '20px "Song Myung"', '20px "East Sea Dokdo"'].map(f => document.fonts.load(f, '차사록강림'))).catch(() => {}), wait(2000)]);
   setTitleHandler(showTitle);
   $('#btn-notebook').onclick = () => openNotebook();
   const soundBtn = $('#btn-sound');

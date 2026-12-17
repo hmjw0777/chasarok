@@ -95,7 +95,7 @@ export const house = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
-    const font = s => `700 ${s}px "Nanum Myeongjo", serif`;
+    const font = s => `700 ${s}px "Gowun Batang", serif`;
 
     const texts = Object.fromEntries((ctx.p.spots || []).map(s => [s.id, s]));
     const found = (ctx.persist.found ||= []);
