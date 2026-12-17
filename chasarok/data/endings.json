@@ -4,7 +4,7 @@
     "image": "end_true",
     "condition": "심문 성공 + 인덕 두터움(4 이상) + (선택 단서 6개 이상, 또는 서천꽃 씨앗 + 선택 단서 4개 이상) · 선택 단서 = C03~C08, C12~C15",
     "summary": "버무왕 삼형제가 되살아나고, 강림은 저승차사가 된다.",
-    "imagePos": "center 60%"
+    "imagePos": "center 35%"
   },
   "normal": {
     "title": "정(正) · 이승의 사령",
