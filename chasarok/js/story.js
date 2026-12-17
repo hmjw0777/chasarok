@@ -150,30 +150,38 @@ async function runEnding(scene) {
   if (!canRetry) clearCheckpoint();
   const reward = data.config.rewards?.[scene.endingId];
   const o = $('#ending');
+  // 1단계: 그림만 화면 가득 (잘리지 않게) → 누르거나 잠시 뒤 2단계: 그림이 어두워지고 제목 · 크레딧 · 단추
   o.innerHTML = `
-    <div class="sheet">
-      <div class="end-pic" style="height:220px;border-radius:4px;margin-bottom:12px"></div>
-      <p class="end-title">${esc(end.title)}</p>
-      <p class="end-sum">${esc(end.summary)}</p>
-      <div>엔딩 도감에 기록되었습니다.</div>
-      ${reward ? `<div class="end-reward">다음 회차 보상 해금: <b>${esc(reward.name)}</b> — ${esc(reward.desc)}</div>` : ''}
-      <div class="credits">
-        원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
-        참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
-        일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성<br>
-        글꼴: 나눔명조 · 나눔손글씨 붓 (네이버, SIL Open Font License) · 제작: 제주 콘텐츠 AI 부트캠프 3기
-      </div>
-      <div style="margin-top:16px">
-        ${canRetry ? '<button class="btn" type="button" data-a="retry">심문 다시 하기</button>' : ''}
-        <button class="btn btn-red" type="button" data-a="title">타이틀로</button>
+    <div class="end-full">
+      <div class="end-bg"></div>
+      <div class="end-hint">누르면 계속</div>
+      <div class="end-panel">
+        <p class="end-title">${esc(end.title)}</p>
+        <p class="end-sum">${esc(end.summary)}</p>
+        <div class="end-note">엔딩 도감에 기록되었습니다.</div>
+        ${reward ? `<div class="end-reward">다음 회차 보상 해금: <b>${esc(reward.name)}</b> — ${esc(reward.desc)}</div>` : ''}
+        <div class="credits">
+          원전: 제주 무속 신화 〈차사본풀이〉 (강림도령 이야기) · 판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.<br>
+          참고: 한국민족문화대백과사전, 한국민속대백과사전, 진성기 『제주도 무가 본풀이 사전』<br>
+          일러스트: AI 생성 (ChatGPT / Gemini) · 도트 그림 · 효과음: 코드로 직접 그리고 합성<br>
+          글꼴: 나눔명조 · 나눔손글씨 붓 (네이버, SIL Open Font License) · 제작: 제주 콘텐츠 AI 부트캠프 3기
+        </div>
+        <div class="end-btns">
+          <button class="btn" type="button" data-a="pic">그림 보기</button>
+          ${canRetry ? '<button class="btn" type="button" data-a="retry">심문 다시 하기</button>' : ''}
+          <button class="btn btn-red" type="button" data-a="title">타이틀로</button>
+        </div>
       </div>
     </div>`;
-  const pic = o.querySelector('.end-pic');
-  setImage(pic, end.image);
-  if (end.imagePos) pic.style.backgroundPosition = end.imagePos; // 가로로 긴 칸에서 그림의 어느 높이를 보일지
+  const full = o.querySelector('.end-full');
+  setImage(o.querySelector('.end-bg'), end.image);
   show(o);
   sfx('gong');
-  o.querySelector('[data-a=title]').onclick = () => { show(o, false); clearCheckpoint(); goTitle(); };
+  let timer = setTimeout(() => reveal(), 4500);
+  function reveal() { clearTimeout(timer); full.classList.add('show-panel'); }
+  full.onclick = e => { if (!full.classList.contains('show-panel')) reveal(); else if (full.classList.contains('pic-only')) full.classList.remove('pic-only'); };
+  o.querySelector('[data-a=pic]').onclick = e => { e.stopPropagation(); full.classList.add('pic-only'); };
+  o.querySelector('[data-a=title]').onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); clearCheckpoint(); goTitle(); };
   const rb = o.querySelector('[data-a=retry]');
-  if (rb) rb.onclick = () => { show(o, false); loadCheckpoint(); save(); runScene(state.scene); };
+  if (rb) rb.onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); loadCheckpoint(); save(); runScene(state.scene); };
 }
