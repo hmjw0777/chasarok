@@ -700,3 +700,22 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .rh-title { font-family: var(--font-brush); font-size: 40px; margin: 0; }
 .rh-sub { font-size: 16px; line-height: 1.6; margin: 0 0 22px; color: #cfc4ad; }
 #rotate-hint .rh-skip { font-size: 15px; padding: 8px 16px; }
+
+/* 미니게임 도움 컷인: 도움을 준 인물이 옆에서 들어와 한마디 */
+.mg-boon { position: absolute; inset: 0; z-index: 20; background: rgba(14,12,10,.88); cursor: pointer; overflow: hidden; animation: mgFadeIn .25s both; }
+.mg-boon.out { animation: boonOut .26s forwards; }
+@keyframes boonOut { to { opacity: 0; } }
+.boon-band { position: absolute; left: -5%; right: -5%; top: 230px; height: 260px; background: var(--paper); border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink);
+  transform: skewY(-4deg); box-shadow: 0 10px 40px rgba(0,0,0,.5); animation: boonBand .35s cubic-bezier(.2,.8,.2,1) both; transform-origin: left center; }
+@keyframes boonBand { from { transform: skewY(-4deg) scaleX(0); } }
+.boon-fig { position: absolute; left: 90px; bottom: 210px; width: 380px; height: 430px; animation: boonIn .45s .12s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes boonIn { from { opacity: 0; transform: translateX(-120px); } }
+.boon-pic { width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat; background-position: bottom center; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+.boon-mark { position: absolute; left: 70px; bottom: 30px; width: 240px; height: 240px; border-radius: 50%; background: var(--red); color: var(--paper);
+  display: flex; align-items: center; justify-content: center; font-family: var(--font-brush); font-size: 170px; line-height: 1; box-shadow: 0 6px 20px rgba(0,0,0,.45); transform: rotate(-6deg); }
+.boon-text { position: absolute; left: 520px; right: 90px; top: 262px; color: var(--ink); animation: boonText .4s .25s both; }
+@keyframes boonText { from { opacity: 0; transform: translateX(30px); } }
+.boon-who { display: inline-block; background: var(--ink); color: var(--paper); font-size: 20px; padding: 3px 14px; border-radius: 3px; margin-bottom: 10px; }
+.boon-line { font-size: 27px; line-height: 1.5; margin: 0 0 12px; }
+.boon-effect { font-size: 18px; margin: 0; color: var(--ink-soft); }
+.boon-effect span { display: inline-block; background: var(--gold); color: var(--ink); font-size: 14px; padding: 1px 8px; border-radius: 3px; margin-right: 8px; vertical-align: 2px; }

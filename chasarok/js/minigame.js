@@ -1,7 +1,7 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
-// 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
+// 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, toastAll, renderTop, session } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx } from './fx.js';
 import { GAMES } from './mg/index.js';
@@ -28,6 +28,7 @@ export async function runMinigame(id, scene) {
   let retried = false;
   const choice = await introCard(id, scene, game, panel);
   if (sid !== session.id) return;
+  if (choice === 'play') { await boonCutins(scene, panel); if (sid !== session.id) return; } // 앞에서 받은 도움: 그 인물이 한마디 하고 시작
   if (choice === 'skip') { grade = 'good'; toastAll(apply(scene.skipEffects)); } // 게임 안에서 얻는 것 (예: 수색으로 찾는 단서)
   else {
     while (true) {
@@ -96,6 +97,34 @@ function introCard(id, scene, game, panel) {
     window.addEventListener('keydown', onKey);
     panel.querySelectorAll('.mg-btns button').forEach(b => (b.onclick = () => done(b.dataset.a)));
   });
+}
+
+// ---------- 도움 컷인 ----------
+// 장면 값 boons: [{ if: {flag:...}, who: "이원사자", line: "그 인물 말투의 한마디", effect: "게임에서 달라지는 점", mark: "門"(초상이 없을 때) }]
+// 조건을 채운 도움마다 인물이 옆에서 들어와 한마디 하고, 받은 혜택을 한 줄로 알린다. 누르거나 잠시 뒤 다음으로.
+async function boonCutins(scene, panel) {
+  const list = (scene.boons || []).filter(b => test(b.if));
+  for (const b of list) {
+    const pic = data.config.portraits?.[b.who];
+    const box = el('div', 'mg-boon',
+      `<div class="boon-band"></div>
+       <div class="boon-fig">${pic ? '<div class="boon-pic"></div>' : `<div class="boon-mark">${esc(b.mark || b.who[0])}</div>`}</div>
+       <div class="boon-text">
+         <div class="boon-who">${esc(b.who)}</div>
+         <p class="boon-line">${esc(b.line)}</p>
+         ${b.effect ? `<p class="boon-effect"><span>도움</span>${esc(b.effect)}</p>` : ''}
+       </div>`);
+    panel.appendChild(box);
+    if (pic) setImage(box.querySelector('.boon-pic'), pic);
+    sfx('chime');
+    await new Promise(resolve => {
+      let over = false;
+      const done = () => { if (over) return; over = true; clearTimeout(t); window.removeEventListener('keydown', onKey); box.classList.add('out'); setTimeout(() => { box.remove(); resolve(); }, 260); };
+      const onKey = e => { if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); done(); } };
+      const t = setTimeout(done, 3600);
+      setTimeout(() => { window.addEventListener('keydown', onKey); box.onclick = done; }, 300); // 시작 단추를 누른 그 입력으로 바로 넘어가지 않게
+    });
+  }
 }
 
 // ---------- 결과 카드 ----------
