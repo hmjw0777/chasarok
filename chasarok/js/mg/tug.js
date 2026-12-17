@@ -90,7 +90,7 @@ export const tug = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
-    const font = s => `700 ${s}px "Gowun Batang", serif`;
+    const font = s => `700 ${s}px "Noto Serif KR", serif`;
 
     // ---- 앞에서 한 일 ----
     const blessed = ctx.has({ flag: 'jowang_blessed' });   // 조왕할망의 복: 금빛 칸이 넓다

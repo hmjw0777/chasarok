@@ -155,7 +155,7 @@ async function boot() {
     return;
   }
   // 캔버스(미니게임)는 글꼴이 늦게 오면 기본 글꼴로 그리므로 미리 받아 둔다 (최대 2초만 기다림)
-  await Promise.race([Promise.all(['400 20px "Gowun Batang"', '700 20px "Gowun Batang"', '20px "Song Myung"', '20px "East Sea Dokdo"'].map(f => document.fonts.load(f, '차사록강림'))).catch(() => {}), wait(2000)]);
+  await Promise.race([Promise.all(['500 20px "Noto Serif KR"', '700 20px "Noto Serif KR"', '20px "ChosunGs"', '20px "JejuMyeongjo"', '20px "East Sea Dokdo"'].map(f => document.fonts.load(f, '차사록강림'))).catch(() => {}), wait(2000)]);
   setTitleHandler(showTitle);
   $('#btn-notebook').onclick = () => openNotebook();
   const soundBtn = $('#btn-sound');

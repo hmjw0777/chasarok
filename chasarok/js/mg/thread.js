@@ -90,7 +90,7 @@ export const thread = {
     const cv = g.canvas; cv.style.cursor = 'none';
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
-    const font = s => `700 ${s}px "Gowun Batang", serif`;
+    const font = s => `700 ${s}px "Noto Serif KR", serif`;
 
     // ---- 앞에서 한 일 ----
     const munjeon = ctx.has({ flag: 'munjeon_guide' });

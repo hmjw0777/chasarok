@@ -65,8 +65,8 @@ export const temple = {
     g.imageSmoothingEnabled = false;
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
-    const font = s => `700 ${s}px "Gowun Batang", serif`;
-    const brush = s => `${s}px "East Sea Dokdo", "Song Myung", serif`;
+    const font = s => `700 ${s}px "Noto Serif KR", serif`;
+    const brush = s => `${s}px "East Sea Dokdo", "ChosunGs", serif`;
     const hitWin = 0.15 * ctx.ease, okWin = 0.3 * ctx.ease;
     // 예시 영상은 1년 차와 3년 차만 (짧게)
     const years = ctx.demo ? [YEARS[0], YEARS[2]] : YEARS;

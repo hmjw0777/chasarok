@@ -121,7 +121,7 @@ export const ambush = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
-    const font = s => `700 ${s}px "Gowun Batang", serif`;
+    const font = s => `700 ${s}px "Noto Serif KR", serif`;
     const hint = ctx.has(ctx.p.hintIf || { flag: 'iwon_ally' });
     const windK = 1 - Math.min(0.3, ctx.stat('str') * 0.03);        // 힘이 셀수록 바람을 덜 탄다
     const WINDOW = (hint ? 70 : 55) * (ctx.easy ? 1.3 : 1);          // 교대가 끝날 때까지

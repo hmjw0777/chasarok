@@ -420,7 +420,7 @@ export const market = {
     }
 
     function hud() {
-      const font = s => `700 ${s}px "Gowun Batang", serif`;
+      const font = s => `700 ${s}px "Noto Serif KR", serif`;
       // 강림의 눈: 둘레를 살짝 어둡게
       if (gaze && !pickSt) {
         const gx = gaze[0] * S, gy = gaze[1] * S, rr = R * S;

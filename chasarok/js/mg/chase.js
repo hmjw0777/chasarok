@@ -132,17 +132,17 @@ export const chase = {
       g.globalAlpha = 1;
       // HUD
       g.fillStyle = 'rgba(239,230,210,.92)'; g.fillRect(20, 20, 520, 52);
-      g.fillStyle = '#1d1a16'; g.font = '18px "Gowun Batang", serif'; g.fillText('까마귀와의 거리', 32, 52);
+      g.fillStyle = '#1d1a16'; g.font = '18px "Noto Serif KR", serif'; g.fillText('까마귀와의 거리', 32, 52);
       g.fillStyle = '#b9ad94'; g.fillRect(180, 34, 340, 22); g.fillStyle = '#a8382a'; g.fillRect(180, 34, 3.4 * Math.max(0, gap), 22);
       // 진행 막대: 해녀 집, 지붕
       g.fillStyle = 'rgba(239,230,210,.92)'; g.fillRect(740, 20, 520, 52);
       g.fillStyle = '#b9ad94'; g.fillRect(760, 38, 480, 14);
       g.fillStyle = '#2c3e5c'; g.fillRect(760, 38, 480 * Math.min(1, t / ROOF_T), 14);
       g.fillStyle = '#a8382a'; g.fillRect(760 + 480 * HOUSE_T / ROOF_T, 32, 3, 26);
-      g.fillStyle = '#1d1a16'; g.font = '14px "Gowun Batang", serif'; g.fillText('해녀 집', 760 + 480 * HOUSE_T / ROOF_T - 20, 70); g.fillText('지붕', 1214, 70);
-      if (route !== 'mid') { g.fillStyle = '#1d1a16'; g.font = '18px "Gowun Batang", serif'; g.fillText(route === 'high' ? '높은 길' : '낮은 길', 32, 100); }
-      if (choose) { g.fillStyle = 'rgba(20,16,12,.8)'; g.fillRect(390, 180, 500, 90); g.fillStyle = '#efe6d2'; g.font = 'bold 26px "Gowun Batang", serif'; g.textAlign = 'center'; g.fillText('↑ 높은 길   /   ↓ 낮은 길', 640, 236); g.textAlign = 'left'; }
-      if (msgT > 0) { g.fillStyle = 'rgba(20,16,12,.85)'; g.fillRect(340, 600, 600, 46); g.fillStyle = '#efe6d2'; g.textAlign = 'center'; g.font = '19px "Gowun Batang", serif'; g.fillText(msg, 640, 630); g.textAlign = 'left'; }
+      g.fillStyle = '#1d1a16'; g.font = '14px "Noto Serif KR", serif'; g.fillText('해녀 집', 760 + 480 * HOUSE_T / ROOF_T - 20, 70); g.fillText('지붕', 1214, 70);
+      if (route !== 'mid') { g.fillStyle = '#1d1a16'; g.font = '18px "Noto Serif KR", serif'; g.fillText(route === 'high' ? '높은 길' : '낮은 길', 32, 100); }
+      if (choose) { g.fillStyle = 'rgba(20,16,12,.8)'; g.fillRect(390, 180, 500, 90); g.fillStyle = '#efe6d2'; g.font = 'bold 26px "Noto Serif KR", serif'; g.textAlign = 'center'; g.fillText('↑ 높은 길   /   ↓ 낮은 길', 640, 236); g.textAlign = 'left'; }
+      if (msgT > 0) { g.fillStyle = 'rgba(20,16,12,.85)'; g.fillRect(340, 600, 600, 46); g.fillStyle = '#efe6d2'; g.textAlign = 'center'; g.font = '19px "Noto Serif KR", serif'; g.fillText(msg, 640, 630); g.textAlign = 'left'; }
     }
   }
 };

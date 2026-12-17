@@ -9,14 +9,18 @@
   --gold: #b08a3e;
   --shade: rgba(20, 16, 12, 0.72);
   /* 글꼴 역할 (12-17 작성자 결정): 먹 그림이 나오는 순간은 붓, 문서·기록 화면은 판본, 읽는 글은 바탕 */
-  --font-body: 'Gowun Batang', 'Nanum Myeongjo', 'Batang', serif;
-  --font-head: 'Song Myung', 'Gowun Batang', serif;
-  --font-brush: 'East Sea Dokdo', 'Song Myung', serif;
+  /* 글꼴 역할 (12-17 작성자 결정)
+     대사 · 선택지 · 단추 = 본명조(Noto Serif KR), 내레이션 = 제주명조,
+     이름표 · 화면 제목 · 엔딩 제목 · 장 제목 = 조선궁서(한자 있음), 로고 · 판정 결과 · 피해 숫자 = 동해독도 붓 */
+  --font-body: 'Noto Serif KR', 'Batang', serif;
+  --font-narr: 'JejuMyeongjo', 'Noto Serif KR', serif;
+  --font-head: 'ChosunGs', 'Noto Serif KR', serif;
+  --font-brush: 'East Sea Dokdo', 'ChosunGs', serif;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e0c0a; overflow: hidden; }
-body { font-family: var(--font-body); color: var(--ink); }
+body { font-family: var(--font-body); font-weight: 500; color: var(--ink); }
 button { font-family: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 
@@ -42,7 +46,9 @@ button { font-family: inherit; cursor: pointer; }
 
 #bg { transition: filter .4s; }
 #portrait {
-  position: absolute; right: 70px; bottom: 150px; width: 340px; height: 460px;
+  position: absolute; right: 80px; bottom: 0; width: 380px; height: 580px;
+  /* 그림 아래 끝이 대화 띠 속으로 스며들게 */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 97%); mask-image: linear-gradient(to bottom, #000 78%, transparent 97%);
   background-size: contain; background-repeat: no-repeat; background-position: bottom center;
   transition: opacity .25s;
 }
@@ -74,18 +80,18 @@ button { font-family: inherit; cursor: pointer; }
 
 /* 대화창 */
 #dialog {
-  position: absolute; left: 40px; right: 40px; bottom: 26px; height: 170px; z-index: 10;
-  background: rgba(239, 230, 210, .96); border: 3px solid var(--ink); border-radius: 6px;
-  padding: 18px 28px; box-shadow: 0 6px 20px rgba(0,0,0,.35); cursor: pointer;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 188px; z-index: 10;
+  padding: 62px 200px 0 190px; cursor: pointer;
+  background: linear-gradient(to bottom, rgba(14,11,8,0), rgba(14,11,8,.8) 30%, rgba(14,11,8,.93));
 }
 #speaker {
-  position: absolute; top: -22px; left: 24px; background: var(--ink); color: var(--paper);
-  padding: 4px 16px; font-weight: 800; font-size: 18px; border-radius: 3px;
+  position: absolute; top: 14px; left: 190px; color: #e8c77a;
+  font-family: var(--font-head); font-size: 34px; letter-spacing: 3px; text-shadow: 0 2px 6px #000;
 }
 #speaker:empty { display: none; }
-#text { font-size: 21px; line-height: 1.65; white-space: pre-wrap; }
-#text.narration { color: var(--ink-soft); }
-#dialog-next { position: absolute; right: 18px; bottom: 10px; font-size: 14px; color: var(--red); animation: blink 1s infinite; }
+#text { font-size: 23px; line-height: 1.65; font-weight: 600; color: #f1e8d6; white-space: pre-wrap; text-shadow: 0 1px 3px #000; }
+#text.narration { font-family: var(--font-narr); font-weight: 400; color: #d9cdb2; }
+#dialog-next { position: absolute; right: 200px; bottom: 22px; font-size: 14px; color: #e8c77a; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 
 /* 선택지 */
@@ -94,16 +100,16 @@ button { font-family: inherit; cursor: pointer; }
   width: 820px; display: flex; flex-direction: column; gap: 10px;
 }
 .choice {
-  text-align: left; font-size: 19px; padding: 12px 20px; line-height: 1.45;
-  background: rgba(239,230,210,.97); border: 2px solid var(--ink); border-radius: 4px;
-  box-shadow: 0 3px 10px rgba(0,0,0,.3);
+  text-align: left; font-size: 20px; padding: 12px 22px; line-height: 1.45; font-weight: 600;
+  background: rgba(20,16,12,.82); color: #f1e8d6; border: 1px solid rgba(232,199,122,.4); border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.4); transition: background .12s, border-color .12s, transform .12s;
 }
-.choice:hover { background: var(--ink); color: var(--paper); }
-.choice .check { color: var(--red); font-weight: 800; margin-left: 6px; }
-.choice:hover .check { color: #f3b8a8; }
+.choice:hover { background: rgba(48,36,22,.94); border-color: #e8c77a; transform: translateX(4px); }
+.choice .check { color: #f0a090; font-weight: 700; margin-left: 6px; }
+.choice:hover .check { color: #f6b8a8; }
 .choice .check { font-size: .86em; white-space: nowrap; }
-.choice .check.mg, .hub-card .kind-tag.mg { color: var(--indigo); }
-.choice .check.battle, .choice .check.trial, .hub-card .kind-tag.battle { color: #7f361b; }
+.choice .check.mg { color: #a9bde6; } .hub-card .kind-tag.mg { color: var(--indigo); }
+.choice .check.battle, .choice .check.trial { color: #f0a090; } .hub-card .kind-tag.battle { color: #7f361b; }
 .choice:hover .check.mg { color: #b8c8ec; }
 .hub-card .kind-tag { font-size: 13px; font-weight: 800; margin: 6px 0 0; }
 
@@ -444,8 +450,8 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 }
 
 /* 선택지 번호 */
-.choice .num { display: inline-block; min-width: 26px; margin-right: 8px; color: var(--ink-soft); font-weight: 800; }
-.choice:hover .num { color: var(--paper-dark); }
+.choice .num { display: inline-block; min-width: 26px; margin-right: 8px; color: #e8c77a; font-weight: 700; }
+.choice:hover .num { color: #f3d99a; }
 
 /* 회차·보상 */
 .end-reward { margin-top: 10px; padding: 8px 12px; background: #f6e9c7; border: 1px solid var(--gold); border-radius: 4px; font-size: 16px; }
@@ -782,5 +788,7 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .end-note b { color: #f3b25a; }
 
 /* ---------- 12-17 판본 글꼴(송명)을 쓰는 곳: 이름표 · 장 제목 · 단추 · 도감 제목 ---------- */
-#speaker, #chapter, .btn, .top-buttons button, .gallery .g h4 { font-family: var(--font-head); font-weight: 400; letter-spacing: .5px; }
-#speaker { font-size: 19px; }
+#chapter, .gallery .g h4, .gv-text h3, #ending .end-title, .tc-main { font-family: var(--font-head); font-weight: 400; letter-spacing: .5px; }
+#chapter { font-size: 17px; letter-spacing: 1px; }
+.btn, .top-buttons button { font-weight: 600; }
+.sheet h2 { font-size: 40px; }
