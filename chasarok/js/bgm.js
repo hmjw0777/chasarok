@@ -218,15 +218,26 @@ function stopCurrent(c) {
 }
 // ---------- 음원 파일 ----------
 // assets/bgm/<분위기>.mp3 가 있으면 그 파일을 끝없이 되풀이해 튼다. 없으면 아래 합성 연주로 대신한다.
-// 같은 곡을 여러 분위기에 쓰려면 SHARE에 적는다 (예: 옛이야기는 슬픈 엔딩 곡).
-const SHARE = { tale: 'sorrow' };
+// 그 분위기의 곡이 없으면 FALLBACK 순서대로 다른 곡을 찾는다. 하나도 없을 때만 합성 연주로 대신한다.
+//  (2026-12-17: Suno로 받은 곡은 village · under · battle · title 넷. 나머지는 받는 대로 assets/bgm/에 넣으면 그 곡이 우선한다)
+const FALLBACK = { tale: ['sorrow', 'under'], sorrow: ['under'], tension: ['under'], trial: ['title'], dawn: ['title'] };
 const FILE_VOL = 0.55;
 const files = new Map();   // 이름 → Promise<AudioBuffer|null>
-function loadFile(c, name) {
-  const f = SHARE[name] || name;
+function edges(buf) {
+  const d = buf.getChannelData(0), sr = buf.sampleRate, lim = Math.min(d.length >> 1, Math.floor(sr * 0.2)), th = 1e-4;
+  let i = 0, j = d.length - 1;
+  while (i < lim && Math.abs(d[i]) < th) i++;
+  while (d.length - 1 - j < lim && Math.abs(d[j]) < th) j--;
+  return [i / sr, (j + 1) / sr];
+}
+function loadOne(c, f) {
   if (!files.has(f)) files.set(f, fetch(`assets/bgm/${f}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
     .then(b => (b ? new Promise((ok, no) => c.decodeAudioData(b, ok, no)) : null)).catch(() => null));
   return files.get(f);
+}
+async function loadFile(c, name) {
+  for (const f of [name, ...(FALLBACK[name] || [])]) { const buf = await loadOne(c, f); if (buf) return buf; }
+  return null;
 }
 function start(name) {
   const c = audioCtx();
@@ -237,7 +248,10 @@ function start(name) {
   loadFile(c, name).then(buf => {
     if (cur !== me) return;
     if (!buf) { cur = null; bus.disconnect(); return startSynth(c, name); }
-    const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(bus); src.start();
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    // mp3는 앞뒤에 아주 짧은 무음이 붙는다: 소리가 있는 구간만 되풀이해 이음매가 끊기지 않게 한다
+    const [a, b] = edges(buf); src.loopStart = a; src.loopEnd = b;
+    src.connect(bus); src.start(c.currentTime, a);
     bus.gain.setTargetAtTime(FILE_VOL, c.currentTime, 0.8);
     me.stopDrone = () => src.stop(c.currentTime + 2.5);
   });
