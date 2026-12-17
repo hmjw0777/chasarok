@@ -406,7 +406,9 @@ function statTip(key) {
 export function initStatTips() {
   const tip = $('#stat-tip'), stats = $('#stats');
   let cur = null;
+  let openedAt = 0;
   const open = s => {
+    if (cur !== s || tip.hidden) openedAt = performance.now();
     cur = s; tip.style.top = '';
     tip.innerHTML = statTip(s.dataset.k);
     show(tip);
@@ -430,7 +432,8 @@ export function initStatTips() {
   stats.addEventListener('focusin', e => { const s = e.target.closest('.stat'); if (s) open(s); });
   stats.addEventListener('focusout', close);
   // 손가락: 누르면 열고, 같은 것을 다시 누르거나 다른 곳을 누르면 닫는다
-  stats.addEventListener('click', e => { const s = e.target.closest('.stat'); if (!s) return; if (cur === s && !tip.hidden) close(); else open(s); e.stopPropagation(); });
+  // (휴대폰에서 누르면 초점(focusin)이 먼저 열고 곧바로 click 이 오므로, 막 열린 것은 닫지 않는다)
+  stats.addEventListener('click', e => { const s = e.target.closest('.stat'); if (!s) return; if (cur === s && !tip.hidden && performance.now() - openedAt > 400) close(); else open(s); e.stopPropagation(); });
   document.addEventListener('click', e => { if (!e.target.closest('#stats, #logpanel .has-tip')) close(); });
   // 지난 알림의 단서: 손을 올리면(휴대폰은 누르면) 그 단서의 짧은 설명을 기록 창 왼쪽에 띄운다
   const log = $('#logpanel');
