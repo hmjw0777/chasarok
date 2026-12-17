@@ -1,7 +1,7 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
 // 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { hubBackHere, takeHubBack } from './investigate.js';
 import { sfx } from './fx.js';
@@ -152,10 +152,54 @@ function resultCard(panel, scene, game, grade, offerRetry) {
 }
 
 // ---------- 게임 한 판 ----------
+// ---------- 휴대폰 터치 단추 ----------
+// 키보드로 하는 미니게임에 화면 단추를 띄운다. 단추는 진짜 키를 누른 것과 같은 신호를 보내므로 게임 코드는 그대로 쓴다.
+// [키 코드, 글자] — 왼쪽 묶음(방향)과 오른쪽 묶음(동작). 캔버스를 누르고 끄는 게임(꽃 · 수색 · 장터 · 갈림길 등)은 따로 없다.
+const ARROWS = { ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶' };
+const TOUCH = {
+  ambush: { left: ['ArrowUp', 'ArrowDown'], right: [['Space', '던지기', '누른 채 힘 모으기']] },
+  bell: { right: [['KeyJ', '목탁'], ['Space', '종']] },
+  temple: { right: [['KeyJ', '목탁'], ['Space', '종']] },
+  chase: { left: ['ArrowDown'], right: [['Space', '뛰기']] },
+  stealth: { left: ['ArrowLeft', 'ArrowRight'], right: [['Space', '걷기', '누르고 있는 동안 걷는다']] },
+  registry: { left: ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'], right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
+  roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowUp', '위 길'], ['ArrowDown', '낮추기'], ['Space', '뛰기']] },
+  thread: { right: [['Space', '불씨']] },
+  tug: { right: [['Space', '감기', '누르고 있는 동안 감는다']] },
+  yut: { right: [['Digit1', '말 1'], ['Digit2', '말 2'], ['Space', '던지기']] },
+  yutpan: { right: [['Space', '던지기', '누른 채 힘 모으기']] },
+  house: { right: [['Enter', '수색 마침']] }
+};
+const KEYNAME = { Space: ' ', Enter: 'Enter', ShiftLeft: 'Shift', KeyJ: 'j', Digit1: '1', Digit2: '2' };
+function touchPad(gameName) {
+  const conf = TOUCH[gameName];
+  const want = screenMode.touch || new URLSearchParams(location.search).has('touch');
+  if (!conf || !want) return null;
+  const pad = el('div', 'mg-pad');
+  const send = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: KEYNAME[code] || code, bubbles: true }));
+  const button = (code, label, sub, cls) => {
+    const b = el('button', 'mg-pad-btn ' + cls, `<b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`);
+    b.type = 'button';
+    let held = null;
+    const release = () => { if (held == null) return; held = null; b.classList.remove('on'); send('keyup', code); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (held != null) return; held = e.pointerId; try { b.setPointerCapture(e.pointerId); } catch { /* 무시 */ } b.classList.add('on'); send('keydown', code); });
+    b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release); b.addEventListener('lostpointercapture', release);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    return b;
+  };
+  // 휴대폰엔 Esc가 없으므로 멈춤 단추를 따로 둔다
+  const pause = el('button', 'mg-pad-pause', '멈춤'); pause.type = 'button';
+  pause.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); });
+  pad.appendChild(pause);
+  if (conf.left) { const g = el('div', 'mg-pad-l' + (conf.left.length === 4 ? ' dpad' : '')); for (const c of conf.left) g.appendChild(button(c, ARROWS[c], '', 'arrow ' + c)); pad.appendChild(g); }
+  if (conf.right) { const g = el('div', 'mg-pad-r'); for (const [c, l, sub] of conf.right) g.appendChild(button(c, l, sub, 'act')); pad.appendChild(g); }
+  return pad;
+}
+
 const KEYMAP = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  Space: 'space', ShiftLeft: 'shift', ShiftRight: 'shift', KeyJ: 'j', Enter: 'enter'
+  Space: 'space', ShiftLeft: 'shift', ShiftRight: 'shift', KeyJ: 'j', Enter: 'enter', Digit1: '1', Digit2: '2'
 };
 
 // 게임 하나 돌릴 ctx (본 게임과 예시 영상이 같이 쓴다)
@@ -345,9 +389,11 @@ function playOnce(game, scene, panel, persist, retried) {
   const sid = session.id;
   panel.innerHTML = '';
   const root = el('div', 'mg-root mg-' + scene.game);
+  const padOn = !!TOUCH[scene.game] && (screenMode.touch || new URLSearchParams(location.search).has('touch'));
+  const resumeHint = padOn ? '아래 멈춤 단추를 다시 누르면 이어서 한다.' : 'Esc 를 누르면 이어서 한다.';
   const pauseBox = el('div', 'mg-pause', game.demo
-    ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>Esc 를 누르면 이어서 한다.</p></div>`
-    : '<div class="sheet"><h2>잠시 멈춤</h2><p>Esc 를 누르면 이어서 한다.</p></div>');
+    ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>${resumeHint}</p></div>`
+    : `<div class="sheet"><h2>잠시 멈춤</h2><p>${resumeHint}</p></div>`);
   pauseBox.hidden = true;
   const escHint = el('div', 'mg-esc', game.demo ? 'Esc 멈춤 · 하는 법 다시 보기' : 'Esc 멈춤');
   let pauseDemo = null;
@@ -358,6 +404,8 @@ function playOnce(game, scene, panel, persist, retried) {
   };
   if (game.demo) { escHint.classList.add('click'); escHint.onclick = () => setPaused(!ctx.paused); }
   panel.append(root, pauseBox, escHint);
+  const pad = touchPad(scene.game);
+  if (pad) { panel.appendChild(pad); panel.classList.add('has-pad'); } else panel.classList.remove('has-pad');
   show(panel);
 
   const easy = !!meta().mgEasy;

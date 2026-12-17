@@ -14,6 +14,27 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- 무대 크기 맞추기 ----------
+// ---------- 휴대폰 전체 화면 ----------
+// 안드로이드 · 아이패드: 전체 화면 기능을 쓴다. 아이폰 사파리는 웹페이지가 주소창을 숨기지 못해서, 홈 화면에 추가해 앱처럼 여는 길을 안내한다
+const docEl = document.documentElement;
+export const screenMode = {
+  touch: matchMedia('(pointer: coarse)').matches,
+  canFull: !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen) && !/iPhone|iPod/.test(navigator.userAgent), // 아이폰은 함수가 있어도 페이지 전체 화면이 되지 않는다
+  iphone: /iPhone|iPod/.test(navigator.userAgent),
+  get app() { return matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true; },
+  get full() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+};
+export function enterFullscreen() {
+  if (screenMode.full || !screenMode.canFull) return;
+  try { const r = (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl, { navigationUI: 'hide' }); r?.catch?.(() => {}); } catch { /* 막힘 */ }
+  try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch { /* 지원 안 함 */ }
+}
+export function exitFullscreen() { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); }
+export function fullscreenHelp() {
+  return askConfirm({ title: '주소창 없이 하려면', ok: '알겠습니다', cancel: '',
+    body: '아이폰 사파리에서는 화면 아래의 공유 단추(네모에 위 화살표) → \'홈 화면에 추가\'를 누르세요. 홈 화면에 생긴 차사록 아이콘으로 열면 주소창 없이 전체 화면으로 열립니다. 이어하기 저장은 따로 쓰므로, 처음부터 하는 셈이 됩니다.' });
+}
+
 export function fitStage() {
   const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
   $('#stage').style.transform = `translate(-50%, -50%) scale(${s})`;
@@ -92,7 +113,7 @@ export async function artImage(node, names) {
   return true;
 }
 
-export function setBg(name) { if (name && $('#bg').dataset.name !== name) setImage($('#bg'), name); }
+export function setBg(name) { if (name && $('#bg').dataset.name !== name) { $('#bg').classList.remove('storm'); setImage($('#bg'), name); } }
 
 export function setPortrait(speaker) {
   const p = $('#portrait');
@@ -130,7 +151,8 @@ export function say(line) {
   show(box);
   speaker.textContent = line.speaker || '';
   text.classList.toggle('narration', !line.speaker);
-  setPortrait(line.speaker);
+  if (line.fx === 'hide') hidePortraitAway(); else setPortrait(line.speaker);
+  if (line.fx) lineFx(line.fx);
   const full = line.text;
   text.textContent = '';
   return new Promise(resolve => {
@@ -156,6 +178,28 @@ export function say(line) {
     box.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey);
   });
+}
+
+// ---------- 대사 한 줄에 붙는 연출 (장면 값 fx) ----------
+// thunder: 번쩍 · 흔들림 · 배경이 어두운 폭풍빛으로 / calm: 폭풍빛을 거둔다
+// loom: 인물이 어둠 속에서 크게 다가온다 / tremble: 인물이 덜덜 떤다 / hide: 지금 인물이 옆으로 허둥지둥 빠져 숨는다
+function lineFx(fx) {
+  const st = $('#stage'), bg = $('#bg'), p = $('#portrait');
+  const replay = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
+  if (fx === 'thunder') {
+    bg.classList.add('storm');
+    for (const [t, o] of [[0, .95], [180, .5], [330, .85]]) setTimeout(() => { const f = el('div', 'thunder-flash'); f.style.opacity = o; st.appendChild(f); setTimeout(() => f.remove(), 260); }, t);
+    replay(st, 'quake'); setTimeout(() => st.classList.remove('quake'), 700);
+    sfx('gong'); setTimeout(() => sfx('drum'), 160);
+  } else if (fx === 'calm') bg.classList.remove('storm');
+  else if (fx === 'loom') { replay(p, 'loom'); sfx('drum'); }
+  else if (fx === 'tremble') replay(p, 'tremble');
+}
+function hidePortraitAway() {
+  const p = $('#portrait');
+  if (p.classList.contains('hidden-portrait')) return;
+  p.classList.remove('tremble', 'loom'); p.classList.add('hide-away'); sfx('step');
+  setTimeout(() => { p.classList.add('hidden-portrait'); p.classList.remove('hide-away'); }, 650);
 }
 
 export function hideDialog() { show($('#dialog'), false); }
@@ -194,13 +238,13 @@ export function askConfirm({ title, body = '', ok = '확인', cancel = '그만�
     const o = el('div', 'confirm-ov', `<div class="confirm-box" role="dialog" aria-modal="true">
       <div class="confirm-seal" aria-hidden="true">${danger ? '警' : '問'}</div>
       <h3>${esc(title)}</h3>${body ? `<p>${esc(body)}</p>` : ''}
-      <div class="confirm-btns"><button type="button" class="btn" data-v="0">${esc(cancel)}</button><button type="button" class="btn ${danger ? 'btn-red' : ''}" data-v="1">${esc(ok)}</button></div></div>`);
+      <div class="confirm-btns">${cancel ? `<button type="button" class="btn" data-v="0">${esc(cancel)}</button>` : ''}<button type="button" class="btn ${danger ? 'btn-red' : ''}" data-v="1">${esc(ok)}</button></div></div>`);
     const done = v => { window.removeEventListener('keydown', onKey, true); o.classList.add('out'); setTimeout(() => o.remove(), 160); sfx('brush'); resolve(v); };
     const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(false); } else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); done(true); } };
     o.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v === '1'); else if (e.target === o) done(false); });
     window.addEventListener('keydown', onKey, true);
     $('#stage').appendChild(o);
-    o.querySelector('[data-v="0"]').focus();
+    (o.querySelector('[data-v="0"]') || o.querySelector('[data-v="1"]')).focus();
   });
 }
 

@@ -23,7 +23,7 @@ export const tug = {
     desc: '오랏줄이 염라대왕의 몸을 감았다. 이제 줄을 지켜 끌어와야 한다.',
     how: [
       'Space 를 누르고 있으면 줄을 감고, 떼면 풀어 준다. (마우스를 누르고 있어도 된다)',
-      '아래 바늘이 금빛 칸에 있을 때만 염라가 끌려온다. 너무 느슨하면 줄이 처져 팔을 빼내고, 너무 팽팽하면 올이 터진다.',
+      '아래 바늘이 금빛 칸에 있을 때만 염라가 끌려온다. 너무 느슨하면 줄이 처져 팔을 빼내고, 너무 팽팽하면 올이 터진다. 한 번 터진 올은 다시 붙지 않는다.',
       '염라의 몸을 보라. 뒤로 젖히면 놓아 주고, 숨을 고르면 감고, 비틀면 짧게 끊어 눌러라.'
     ],
     keys: [['Space (누르고 있기)', '감기'], ['떼기', '풀어 주기']],
@@ -206,11 +206,11 @@ export const tug = {
         if (!greedy && redTime > 0.3) { greedy = true; say('욕심을 냈다! 올이 터진다', 1.4); }   // 스치는 건 봐준다
         fray += 40 * dt;
         if (Math.random() < dt * 30) sparks.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 30, vy: -Math.random() * 30 - 10, life: 0.5 });
-      } else fray = Math.max(0, fray - 10 * dt);
+      } // 한 번 터진 올은 다시 붙지 않는다 (올 터짐은 줄지 않는다 · 작성자 결정)
       if (T > GOLD[1] && T < RED && Math.random() < dt * 4) ctx.sfx('tick');
 
       // 이원사자가 한 번 잡아 준다
-      if (fray >= 100 && iwonLeft) { iwonLeft = false; fray = 40; kick = 0; jolt(55 - T, 0.4); iwonT = 2; say('이원사자가 뒤에서 줄 끝을 잡아 주었다!', 2.2); ctx.sfx('chime'); ctx.cutin({ who: '이원사자', tag: '구원', line: '놓지 마라, 강림! 뒤는 내가 잡았다. 딱 한 번이다, 떡값으로.' }); }
+      if (fray >= 100 && iwonLeft) { iwonLeft = false; fray = 30; kick = 0; jolt(55 - T, 0.4); iwonT = 2; say('이원사자가 뒤에서 줄 끝을 잡아 주었다!', 2.2); ctx.sfx('chime'); ctx.cutin({ who: '이원사자', tag: '구원', line: '놓지 마라, 강림! 뒤는 내가 잡았다. 딱 한 번이다, 떡값으로.' }); }
 
       if (dist <= 0) { ending = { t: 2.4, res: greedy ? 'good' : 'great' }; ctx.sfx('victory'); say(greedy ? '염라대왕을 끌어왔다!' : '욕심 없는 손으로, 염라대왕을 끌어왔다!', 2.6); }
       else if (fray >= 100) { ending = { t: 2.4, res: 'fail' }; ctx.sfx('fail'); say('오랏줄이 끊어졌다!', 2.6); }

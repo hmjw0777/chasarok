@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
-import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm } from './ui.js';
+import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp } from './ui.js';
 import { runScene, setTitleHandler, resetChapter } from './story.js';
 import { sound, setMuted, sfx } from './fx.js';
 import { openNotebook } from './investigate.js';
@@ -29,7 +29,10 @@ function showTitle() {
       </div>
       ${meta().plays ? `<div class="cycle">${meta().plays + 1}회차 · 보상 ${activeRewards().length}개 적용</div>` : ''}
     </div>
-    <button class="sound-toggle${sound.muted ? '' : ' on'}" type="button" data-a="sound">소리</button>
+    <div class="t-corner">
+      ${screenMode.touch && !screenMode.app ? '<button class="sound-toggle screen-toggle" type="button" data-a="screen">전체 화면</button>' : ''}
+      <button class="sound-toggle${sound.muted ? '' : ' on'}" type="button" data-a="sound">소리</button>
+    </div>
     <div class="foot">제주 무속 신화 〈차사본풀이〉를 바탕으로 한 이야기 · 제주 콘텐츠 AI 부트캠프 3기</div>`;
   setImage(t.querySelector('.t-bg'), 'bg_title');
   if (intro) {
@@ -40,6 +43,7 @@ function showTitle() {
     const begin = () => {
       // 처음 누르는 순간 소리도 깨어난다
       introDone = true;
+      if (screenMode.touch) enterFullscreen(); // 휴대폰: 시작을 누르는 순간 전체 화면으로 (아이폰은 지원하지 않아 그대로)
       t.onclick = null; window.removeEventListener('keydown', onKey);
       const m = meta(); if (!m.introSeen) { m.introSeen = true; saveMeta(m); }
       sfx('gong'); setTimeout(() => sfx('drum'), 200);
@@ -53,12 +57,17 @@ function showTitle() {
       setTimeout(() => { ready = true; }, 200);
     };
     const onKey = e => { if (t.hidden) { window.removeEventListener('keydown', onKey); return; } if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; e.preventDefault(); press(); };
-    t.onclick = e => { if (!e.target.closest('.sound-toggle')) press(); };
+    t.onclick = e => { if (!e.target.closest('.t-corner')) press(); };
     window.addEventListener('keydown', onKey);
   }
   t.querySelectorAll('button').forEach(b => {
     b.onclick = async () => {
       const a = b.dataset.a;
+      if (a === 'screen') {
+        if (!screenMode.canFull) return fullscreenHelp();
+        if (screenMode.full) exitFullscreen(); else enterFullscreen();
+        return;
+      }
       if (a === 'new') {
         if (hasSave() && !await askConfirm({ title: '새 이야기를 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '새로 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); newGame(); });

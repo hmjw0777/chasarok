@@ -967,3 +967,50 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 #title.opened .cycle { animation: mgFadeIn .5s .25s both; }
 #logpanel .log-row.has-tip { cursor: help; } #logpanel .log-row.has-tip:hover, #logpanel .log-row.has-tip:focus { background: rgba(255,255,255,.75); outline: none; }
 .mg-btns .btn.mg-skip-locked { opacity: .55; cursor: not-allowed; border-style: dashed; font-size: .9em; }
+
+/* ---------- 대사 연출 (fx) ---------- */
+#bg.storm { filter: brightness(.55) saturate(.45) contrast(1.15) hue-rotate(-10deg); transition: filter 1.2s; }
+.thunder-flash { position: absolute; inset: 0; z-index: 30; background: #f4f1ff; pointer-events: none; mix-blend-mode: screen; animation: thFlash .26s ease-out forwards; }
+@keyframes thFlash { to { opacity: 0; } }
+#stage.quake { animation: quake .6s cubic-bezier(.36,.07,.19,.97); }
+@keyframes quake { 10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(4px, -2px); } 30%, 50%, 70% { transform: translate(-7px, 3px); } 40%, 60% { transform: translate(7px, -3px); } }
+#portrait.loom { animation: loom 1.1s cubic-bezier(.2,.7,.2,1); }
+@keyframes loom { 0% { opacity: 0; transform: scale(1.18) translateY(20px); filter: brightness(0) blur(6px); } 55% { opacity: 1; filter: brightness(.35) blur(1px); } 100% { transform: none; filter: none; } }
+#portrait.tremble { animation: tremble .09s linear 10; }
+@keyframes tremble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-.4deg); } 75% { transform: translateX(3px) rotate(.4deg); } }
+#portrait.hide-away { animation: hideAway .65s cubic-bezier(.5,-0.3,.7,.4) forwards; }
+@keyframes hideAway { 0% { transform: none; } 25% { transform: translateX(-24px) rotate(-3deg); } 100% { transform: translateX(460px) rotate(6deg) scale(.92); opacity: 0; } }
+
+/* 컷인 글자를 기울어진 띠에 맞춘다: 띠와 같은 기울기, 띠의 그 자리 한가운데 (긴 대사도 띠 밖으로 나가지 않게) */
+.boon-band { top: 220px; height: 280px; }
+.boon-text { top: 319px; transform: translateY(-50%) skewY(-4deg); transform-origin: left center; animation-name: boonTextIn; }
+.mg-boon.quick .boon-band { top: 235px; height: 230px; }
+.mg-boon.quick .boon-text { top: 309px; animation-name: boonTextIn; }
+@keyframes boonTextIn { from { opacity: 0; translate: 30px 0; } }
+.boon-line { font-size: 25px; line-height: 1.45; }
+#title .t-corner { position: absolute; top: 16px; right: 16px; z-index: 2; display: flex; gap: 8px; }
+#title .t-corner .sound-toggle { position: static; }
+#title .screen-toggle::before { display: none; }
+#title.intro .t-corner { animation: mgFadeIn .6s calc(var(--k) * 2.4s) both; }
+#title.intro.skip .t-corner { animation-delay: 0s !important; }
+.confirm-box p { white-space: pre-line; }
+
+/* ---------- 미니게임 휴대폰 터치 단추 ---------- */
+.mg-pad { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 15; pointer-events: none; }
+.mg-pad-l, .mg-pad-r { position: absolute; bottom: 18px; display: flex; gap: 14px; align-items: flex-end; pointer-events: none; }
+.mg-pad-l { left: 22px; } .mg-pad-r { right: 22px; }
+.mg-pad-l.dpad { display: grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(2, 84px); gap: 6px; }
+.mg-pad-l.dpad .ArrowUp { grid-column: 2; grid-row: 1; } .mg-pad-l.dpad .ArrowLeft { grid-column: 1; grid-row: 2; }
+.mg-pad-l.dpad .ArrowDown { grid-column: 2; grid-row: 2; } .mg-pad-l.dpad .ArrowRight { grid-column: 3; grid-row: 2; }
+.mg-pad-btn { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px solid rgba(232,199,122,.75); color: #f6ebd2;
+  background: rgba(20,15,11,.38); font-family: var(--font-body); cursor: pointer; transition: transform .06s, background .06s; }
+.mg-pad-btn.arrow { width: 84px; height: 84px; border-radius: 14px; font-size: 30px; }
+.mg-pad-btn.act { min-width: 112px; height: 112px; border-radius: 50%; padding: 0 10px; }
+.mg-pad-btn.act b { font-size: 28px; font-weight: 800; }
+.mg-pad-btn small { font-size: 13px; opacity: .8; max-width: 120px; line-height: 1.2; text-align: center; }
+.mg-pad-btn.on { transform: scale(.93); background: rgba(168,56,42,.75); border-color: #f3d99a; }
+#minigame.has-pad canvas { touch-action: none; }
+#minigame.has-pad .mg-esc { display: none; }
+.mg-pad-pause { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); pointer-events: auto; touch-action: none; padding: 6px 18px; border-radius: 16px;
+  border: 1px solid rgba(232,199,122,.6); background: rgba(20,15,11,.5); color: #f6ebd2; font-family: var(--font-body); font-size: 16px; }
