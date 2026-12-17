@@ -87,6 +87,10 @@
     <button type="button" class="btn rh-skip">세로로 그냥 보기</button>
   </div>
 
+  <script>
+    // 배포한 새 판이 바로 보이게 (sw.js 설명 참고)
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
