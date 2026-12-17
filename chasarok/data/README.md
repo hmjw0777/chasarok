@@ -97,7 +97,7 @@
 - `practice: true`: 연습 대련. 져도 ‘대련을 마친다’로 `lose`에 갈 수 있고, 이기면 `flag: "drill_won"`.
 - `tutorial`: 라운드마다 보여 줄 안내 배열. `{ "only": ["attack"], "text": "..." }` — `only`에 없는 명령은 잠긴다(`null`이면 모두 허용). 마지막 항목은 그 뒤 라운드에도 계속 쓰인다. 명령 이름: `attack` `skill` `defend` `item` `persuade`.
 - 공격 연출은 `js/battlefx.js`가 그린다(기본 공격 먹 획, 오랏줄, 조왕의 불씨, 적패지, 일갈, 부적, 적의 예비 동작과 타격). 적의 타격 모양은 `enemies.json`의 `kind`로 정한다: `human` 둔탁한 먹 튀김, `ghost` 할퀸 자국, `beast` 쪼기, `god` 큰 붓 획.
-- 연출용 그림을 쓰려면 `assets/fx/`에 투명 배경 PNG를 넣고 `config.json`의 `fxTextures`에 이름을 적는다(`fx_slash` 공격 먹 획, `fx_splat` 먹물 튀김, `fx_talisman` 적패지·부적, `fx_flame` 불꽃). 적지 않은 그림은 코드로 그린 모양을 쓴다.
+- 전투 연출 그림: `assets/fx/`의 투명 webp(없으면 png)를 `config.json`의 `fxTextures`에 이름을 적어 쓴다 — `fx_slash` 먹 베기 · `fx_splat` 먹물 튀김 · `fx_rope_line` / `fx_rope_coil` 오랏줄 · `fx_talisman` 퇴마 부적 · `fx_redseal` 적패지 · `fx_flame` 불기둥 · `fx_flame_wave` 바닥 불길 · `fx_shout` 일갈 파동 · `fx_spark` 금빛 불티 · `fx_claw` 손톱 자국 · `fx_mist` 저주 안개. 원본에서 만들기: `tools/cut-fx.py`(먹 · 불빛), `tools/cut-white.py`(채색). 적지 않은 그림은 코드로 그린 모양을 쓴다.
 
 ### 출전 준비 (`type: "prep"`)
 
