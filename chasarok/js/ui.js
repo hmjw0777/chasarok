@@ -224,6 +224,11 @@ function syncLogBadge() {
   b.textContent = unread > 9 ? '9+' : unread;
   b.hidden = !unread;
 }
+// '단서 획득: 이름' 알림에서 단서를 찾는다 (예전 저장의 기록도 이름으로 찾는다)
+function clueIdOf(text) {
+  const name = text.replace(/^단서[^:]*:\s*/, '').trim();
+  return Object.keys(data.clues).find(k => data.clues[k].name === name) || null;
+}
 function renderLog() {
   const list = [...(state?.log || [])].reverse();
   let lastCh = null;
@@ -231,7 +236,8 @@ function renderLog() {
     const head = n.ch !== lastCh ? `<li class="log-ch">${esc(n.ch || '—')}</li>` : '';
     lastCh = n.ch;
     const kind = n.t.startsWith('단서') ? 'clue' : n.bad ? 'bad' : '';
-    return head + `<li class="log-row ${kind}">${esc(n.t)}</li>`;
+    const cid = kind === 'clue' ? clueIdOf(n.t) : null;
+    return head + `<li class="log-row ${kind}${cid ? ' has-tip' : ''}"${cid ? ` data-clue="${cid}" tabindex="0"` : ''}>${esc(n.t)}</li>`;
   }).join('');
   $('#logpanel').innerHTML = `<div class="log-head">지난 알림 <small>최근 ${LOG_MAX}개까지</small></div>
     <ul class="log-list">${rows || '<li class="log-empty">아직 받은 알림이 없다.</li>'}</ul>`;
@@ -240,6 +246,7 @@ export function toggleLog(on = $('#logpanel').hidden) {
   const p = $('#logpanel');
   if (on) { renderLog(); unread = 0; syncLogBadge(); }
   show(p, on);
+  if (!on) show($('#stat-tip'), false);
   $('#btn-log').classList.toggle('on', on);
 }
 export function resetLogBadge() { unread = 0; syncLogBadge(); toggleLog(false); }
@@ -312,7 +319,7 @@ export function initStatTips() {
   const tip = $('#stat-tip'), stats = $('#stats');
   let cur = null;
   const open = s => {
-    cur = s;
+    cur = s; tip.style.top = '';
     tip.innerHTML = statTip(s.dataset.k);
     show(tip);
     const stage = $('#stage').getBoundingClientRect(), r = s.getBoundingClientRect(), k = stage.width / 1280;
@@ -324,7 +331,7 @@ export function initStatTips() {
   const btns = $('.top-buttons');
   btns.addEventListener('pointerover', e => {
     const b = e.target.closest('button[data-tip]'); if (!b || e.pointerType !== 'mouse') return;
-    cur = b; tip.innerHTML = `<b class="tip-title">${esc(b.firstChild.textContent.trim())}</b><p>${esc(b.dataset.tip)}</p>`; show(tip);
+    cur = b; tip.style.top = ''; tip.innerHTML = `<b class="tip-title">${esc(b.firstChild.textContent.trim())}</b><p>${esc(b.dataset.tip)}</p>`; show(tip);
     const stage = $('#stage').getBoundingClientRect(), r = b.getBoundingClientRect(), k = stage.width / 1280;
     tip.style.left = Math.min(1280 - tip.offsetWidth - 12, (r.left + r.width / 2 - stage.left) / k - tip.offsetWidth / 2) + 'px';
   });
@@ -336,7 +343,24 @@ export function initStatTips() {
   stats.addEventListener('focusout', close);
   // 손가락: 누르면 열고, 같은 것을 다시 누르거나 다른 곳을 누르면 닫는다
   stats.addEventListener('click', e => { const s = e.target.closest('.stat'); if (!s) return; if (cur === s && !tip.hidden) close(); else open(s); e.stopPropagation(); });
-  document.addEventListener('click', e => { if (!e.target.closest('#stats')) close(); });
+  document.addEventListener('click', e => { if (!e.target.closest('#stats, #logpanel .has-tip')) close(); });
+  // 지난 알림의 단서: 손을 올리면(휴대폰은 누르면) 그 단서의 짧은 설명을 기록 창 왼쪽에 띄운다
+  const log = $('#logpanel');
+  const openClue = row => {
+    const c = data.clues[row.dataset.clue]; if (!c) return;
+    cur = row;
+    tip.innerHTML = `<b class="tip-title">${esc(c.name)}</b><p>${esc(c.desc)}</p>`;
+    show(tip);
+    const stage = $('#stage').getBoundingClientRect(), r = row.getBoundingClientRect(), pr = log.getBoundingClientRect(), k = stage.width / 1280;
+    tip.style.left = Math.max(12, (pr.left - stage.left) / k - tip.offsetWidth - 10) + 'px';
+    tip.style.top = Math.max(50, Math.min(720 - tip.offsetHeight - 12, (r.top - stage.top) / k - 6)) + 'px';
+  };
+  const closeClue = () => { if (cur?.dataset?.clue) { close(); tip.style.top = ''; } };
+  log.addEventListener('pointerover', e => { const r = e.target.closest('.has-tip'); if (r && e.pointerType === 'mouse') openClue(r); });
+  log.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('.has-tip') && !e.relatedTarget?.closest?.('.has-tip')) closeClue(); });
+  log.addEventListener('focusin', e => { const r = e.target.closest('.has-tip'); if (r) openClue(r); });
+  log.addEventListener('focusout', closeClue);
+  log.addEventListener('click', e => { const r = e.target.closest('.has-tip'); if (!r) return; if (cur === r && !tip.hidden) closeClue(); else openClue(r); });
 }
 
 export function hideAllPanels() {
