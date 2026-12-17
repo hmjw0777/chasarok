@@ -24,6 +24,7 @@ export async function runMinigame(id, scene) {
   if (!game) { alert(`알 수 없는 미니게임: ${scene.game}`); return runScene(scene.next); }
 
   const panel = $('#minigame');
+  patchCanvasText();
   const persist = {}; // 다시 해도 남는 것 (찾은 단서, 도달한 구역 등)
   let grade;
   let retried = false;
@@ -93,6 +94,7 @@ function introCard(id, scene, game, panel) {
         </div>
         </div>
       </div>`;
+    touchDom(panel);
     show(panel);
     const demo = hasDemo ? runDemo(game, scene, panel.querySelector('.mg-demo')) : null;
     const cb = panel.querySelector('.mg-easy input');
@@ -152,6 +154,28 @@ function resultCard(panel, scene, game, grade, offerRetry) {
 }
 
 // ---------- 게임 한 판 ----------
+// ---------- 휴대폰 안내 문구 ----------
+// 휴대폰에는 마우스가 없다: 안내 글의 '마우스 · 클릭'을 손가락 말로 바꿔 보여 준다 (캔버스 글씨 포함)
+const isTouch = () => screenMode.touch || new URLSearchParams(location.search).has('touch');
+const TOUCH_WORDS = [[/마우스를 올려 두라/g, '손가락으로 짚어 두라'], [/마우스를 올리면/g, '손가락으로 짚으면'], [/마우스를 대면/g, '손가락으로 짚으면'], [/마우스를 대어/g, '손가락으로 짚어'],
+  [/마우스를 대 보라/g, '손가락으로 짚어 보라'], [/마우스를 이리저리 대 보라/g, '손가락으로 이리저리 짚어 보라'], [/마우스를 댄/g, '손가락으로 짚은'], [/마우스를 누르고 있어도/g, '화면을 누르고 있어도'],
+  [/마우스가/g, '손가락이'], [/마우스를/g, '손가락을'], [/마우스 대기/g, '손가락 대기'], [/마우스/g, '손가락'],
+  [/클릭해/g, '눌러'], [/클릭하라/g, '눌러라'], [/클릭한다/g, '누른다'], [/클릭/g, '누르기']];
+export function touchText(t) { if (!isTouch() || typeof t !== 'string') return t; for (const [a, b] of TOUCH_WORDS) t = t.replace(a, b); return t; }
+export function touchDom(root) {
+  if (!isTouch() || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const t = touchText(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+}
+let fillPatched = false;
+function patchCanvasText() {
+  if (fillPatched || !isTouch()) return; fillPatched = true;
+  const P = CanvasRenderingContext2D.prototype, fill = P.fillText, stroke = P.strokeText, measure = P.measureText;
+  P.fillText = function (t, ...r) { return fill.call(this, touchText(t), ...r); };
+  P.strokeText = function (t, ...r) { return stroke.call(this, touchText(t), ...r); };
+  P.measureText = function (t) { return measure.call(this, touchText(t)); };
+}
+
 // ---------- 휴대폰 터치 단추 ----------
 // 키보드로 하는 미니게임에 화면 단추를 띄운다. 단추는 진짜 키를 누른 것과 같은 신호를 보내므로 게임 코드는 그대로 쓴다.
 // [키 코드, 글자] — 왼쪽 묶음(방향)과 오른쪽 묶음(동작). 캔버스를 누르고 끄는 게임(꽃 · 수색 · 장터 · 갈림길 등)은 따로 없다.
@@ -172,9 +196,8 @@ const TOUCH = {
 };
 const KEYNAME = { Space: ' ', Enter: 'Enter', ShiftLeft: 'Shift', KeyJ: 'j', Digit1: '1', Digit2: '2' };
 function touchPad(gameName) {
-  const conf = TOUCH[gameName];
-  const want = screenMode.touch || new URLSearchParams(location.search).has('touch');
-  if (!conf || !want) return null;
+  const conf = TOUCH[gameName] || {};   // 단추가 필요 없는 게임도 멈춤 단추는 둔다
+  if (!isTouch()) return null;
   const pad = el('div', 'mg-pad');
   const send = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: KEYNAME[code] || code, bubbles: true }));
   const button = (code, label, sub, cls) => {
@@ -226,7 +249,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
     // 처음 따라 하기: 화면의 한 곳을 가리키는 말풍선. until() 이 참이 되면 다음 것으로 넘어간다. 다시 할 때 · 예시 영상에서는 띄우지 않는다
     tip(text, { at = null, until = () => false, min = 0.8 } = {}) {
       if (demo || retried) return;
-      tips.push({ text, at, until, min, t: 0 });
+      tips.push({ text: touchText(text), at, until, min, t: 0 });
     },
     // 프레임 반복: fn(dt) 이 undefined 가 아닌 값을 돌려주면 끝
     loop(fn) {
@@ -372,7 +395,7 @@ function runDemo(game, scene, box) {
       follow(z = 1.9) { cam.mode = 'follow'; cam.tz = z; },
       focus(at, z = 1.9) { cam.mode = 'focus'; cam.target = at; cam.tz = z; },
       wide() { cam.mode = 'wide'; cam.tz = 1; },
-      say(text) { cap.innerHTML = `<span>▶</span> ${esc(text)}`; cap.classList.remove('cap-pop'); void cap.offsetWidth; cap.classList.add('cap-pop'); }
+      say(text) { cap.innerHTML = `<span>▶</span> ${esc(touchText(text))}`; cap.classList.remove('cap-pop'); void cap.offsetWidth; cap.classList.add('cap-pop'); }
     };
     const played = Promise.resolve(game.play(c)).catch(() => {});
     const scripted = (async () => { await api.until(() => c.debug, 3); await game.demo.script(api); })().catch(e => { if (e !== STOP) console.warn('예시 영상', e); });
@@ -389,7 +412,7 @@ function playOnce(game, scene, panel, persist, retried) {
   const sid = session.id;
   panel.innerHTML = '';
   const root = el('div', 'mg-root mg-' + scene.game);
-  const padOn = !!TOUCH[scene.game] && (screenMode.touch || new URLSearchParams(location.search).has('touch'));
+  const padOn = isTouch();
   const resumeHint = padOn ? '아래 멈춤 단추를 다시 누르면 이어서 한다.' : 'Esc 를 누르면 이어서 한다.';
   const pauseBox = el('div', 'mg-pause', game.demo
     ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>${resumeHint}</p></div>`

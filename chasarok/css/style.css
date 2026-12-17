@@ -20,6 +20,11 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e0c0a; overflow: hidden; }
+/* 휴대폰: 손가락으로 확대 · 두 번 눌러 확대 · 화면 끌림 · 길게 눌러 글자 선택을 막는다 (게임 화면이라 필요 없다) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { position: fixed; inset: 0; width: 100%; overscroll-behavior: none; touch-action: pan-x pan-y; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+canvas { touch-action: none; }
 body { font-family: var(--font-body); font-weight: 500; color: var(--ink); word-break: keep-all; overflow-wrap: break-word; }
 button { font-family: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
@@ -31,7 +36,7 @@ button { font-family: inherit; cursor: pointer; }
   width: 1280px; height: 720px;
   transform-origin: center center;
   overflow: hidden; background: var(--paper);
-  user-select: none;
+  -webkit-user-select: none; user-select: none;
 }
 
 /* 이미지 / 자리표시 */

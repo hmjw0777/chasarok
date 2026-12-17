@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
-import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp } from './ui.js';
+import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
 import { runScene, setTitleHandler, resetChapter } from './story.js';
 import { sound, setMuted, sfx } from './fx.js';
 import { bgm } from './bgm.js';
@@ -187,6 +187,7 @@ async function boot() {
   if (localStorage.getItem('chasarok_rotate_off')) document.body.classList.add('rh-off');
   $('#rotate-hint .rh-skip').onclick = () => { document.body.classList.add('rh-off'); localStorage.setItem('chasarok_rotate_off', '1'); };
   fitStage();
+  lockZoom();
   window.addEventListener('resize', fitStage);
   try {
     await loadData();

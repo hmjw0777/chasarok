@@ -32,12 +32,26 @@ export function enterFullscreen() {
 export function exitFullscreen() { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); }
 export function fullscreenHelp() {
   return askConfirm({ title: '주소창 없이 하려면', ok: '알겠습니다', cancel: '',
-    body: '아이폰 사파리에서는 화면 아래의 공유 단추(네모에 위 화살표) → \'홈 화면에 추가\'를 누르세요. 홈 화면에 생긴 차사록 아이콘으로 열면 주소창 없이 전체 화면으로 열립니다. 이어하기 저장은 따로 쓰므로, 처음부터 하는 셈이 됩니다.' });
+    body: '가장 좋은 방법: 사파리 아래의 공유 단추(네모에 위 화살표) → \'홈 화면에 추가\'. 홈 화면에 생긴 차사록 아이콘으로 열면 주소창 없이 화면 가득 열립니다. (이어하기 저장은 따로 쓰므로 처음부터 하는 셈이 됩니다.)\n\n바로 하려면: 주소창 왼쪽의 \'가가\'(또는 aA) 단추 → \'도구 막대 가리기\'를 누르세요. 화면이 더 넓어집니다.' });
 }
 
 export function fitStage() {
-  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  // 휴대폰은 돌린 직후 창 크기가 늦게 바뀐다: 지금 보이는 영역(visualViewport)과 창 크기 중 작은 쪽에 맞춘다
+  const vv = window.visualViewport;
+  const w = Math.min(window.innerWidth, vv ? vv.width : Infinity), h = Math.min(window.innerHeight, vv ? vv.height : Infinity);
+  const s = Math.min(w / 1280, h / 720);
   $('#stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+// 휴대폰에서 손가락 두 개로 확대하는 것을 막는다 (아이폰 사파리는 확대 금지 설정을 무시해서 따로 막는다). 두 번 눌러 확대는 CSS touch-action이 막는다
+export function lockZoom() {
+  const stop = e => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('selectstart', e => { if (!e.target.closest?.('input, textarea')) e.preventDefault(); });
+  const refit = () => { fitStage(); setTimeout(fitStage, 250); setTimeout(fitStage, 700); };
+  window.visualViewport?.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', refit);
+  window.scrollTo(0, 0);
 }
 
 // ---------- 이미지 (없으면 자리표시) ----------

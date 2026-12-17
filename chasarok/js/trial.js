@@ -5,6 +5,7 @@
 import { data, state, test, apply, saveCheckpoint, rollDie, karmaTier, karmaName } from './state.js';
 import { $, esc, show, hideDialog, toast, toastAll, setPortrait, setImage, showRoll } from './ui.js';
 import { sfx } from './fx.js';
+import { touchText } from './minigame.js';
 import { runScene, playLines } from './story.js';
 
 const ROUND_NAMES = ['첫째 물음', '둘째 물음', '셋째 물음', '넷째 물음'];
@@ -72,7 +73,7 @@ export async function runTrial(id, scene) {
     ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${esc(data.clues[c].name)}</button>`).join('')
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
-  const INFO0 = '증거 카드에 마우스를 올리면 내용이 보인다. 카드를 거짓 진술(또는 실의 빈칸)에 끌어다 댄다.';
+  const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 카드를 거짓 진술(또는 실의 빈칸)에 끌어다 댄다.');
   const info = c => { $info.innerHTML = c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}` : INFO0; };
   info(selected);
   $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
