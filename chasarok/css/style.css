@@ -966,3 +966,4 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 @keyframes tiMenu { from { opacity: 0; transform: translateY(14px); } }
 #title.opened .cycle { animation: mgFadeIn .5s .25s both; }
 #logpanel .log-row.has-tip { cursor: help; } #logpanel .log-row.has-tip:hover, #logpanel .log-row.has-tip:focus { background: rgba(255,255,255,.75); outline: none; }
+.mg-btns .btn.mg-skip-locked { opacity: .55; cursor: not-allowed; border-style: dashed; font-size: .9em; }

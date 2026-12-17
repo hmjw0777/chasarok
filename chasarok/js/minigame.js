@@ -70,6 +70,7 @@ function introCard(id, scene, game, panel) {
   const info = game.info(scene);
   const m = meta();
   const cleared = (RANK[m.mg?.[id]] ?? -1) >= RANK.good;
+  const played = m.mg?.[id] != null; // 건너뛰기는 특전: 이 게임을 (어느 회차든) 한 번 끝까지 해 본 뒤에만
   return new Promise(resolve => {
     const hasDemo = !!game.demo;
     panel.innerHTML = `
@@ -86,7 +87,9 @@ function introCard(id, scene, game, panel) {
         <label class="mg-easy"><input type="checkbox" ${m.mgEasy ? 'checked' : ''}> 미니게임 쉽게 (판정이 넉넉해진다)</label>
         <div class="mg-btns">
           <button class="btn btn-red" type="button" data-a="play">시작 (Space)</button>
-          ${scene.noSkip ? '' : `<button class="btn" type="button" data-a="skip">${cleared ? '건너뛰기 (지난 회차에 성공함)' : '건너뛰기 (성공으로 처리, 대성공 보상 없음)'}</button>`}
+          ${scene.noSkip ? '' : played
+            ? `<button class="btn" type="button" data-a="skip">${cleared ? '건너뛰기 (해 본 게임 · 성공으로 처리)' : '건너뛰기 (해 본 게임 · 성공으로 처리, 대성공 보상 없음)'}</button>`
+            : '<button class="btn mg-skip-locked" type="button" disabled>건너뛰기 · 한 번 끝까지 해 본 게임만</button>'}
           ${hubBackHere(id) ? '<button class="btn" type="button" data-a="back">되돌아가기 (행동력을 쓰지 않음)</button>' : ''}
         </div>
         </div>
