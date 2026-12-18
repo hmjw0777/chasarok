@@ -1588,3 +1588,7 @@ body.phone .mg-hud .hud-panel { zoom: 1.5; }
 .hud-say { position: absolute; left: 14px; bottom: 74px; max-width: 520px; padding: 9px 16px; font-size: 17px; font-weight: 700; line-height: 1.45;
   color: #f4ead4; background: rgba(23,19,15,.92) var(--tex-ink) center / 260px; border-left: 5px solid #b23a26; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
 body.phone .mg-hud .hud-say { zoom: 1.5; bottom: 78px; }
+.hud-card { right: 14px; bottom: 12px; padding: 4px 14px 4px 8px; display: flex; align-items: center; gap: 12px; }
+.hud-card img { height: 76px; image-rendering: pixelated; }
+.hud-card span { display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.hud-card b { font-size: 18px; font-weight: 800; }
