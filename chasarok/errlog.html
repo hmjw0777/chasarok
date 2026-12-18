@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차사록 오류 기록</title>
+<style>
+  body { margin: 0; padding: 20px; background: #14110e; color: #eadfc8; font: 15px/1.6 sans-serif; word-break: break-all; }
+  h1 { font-size: 20px; } li { margin: 10px 0; } small { color: #9c8f78; }
+  button { font: inherit; padding: 6px 14px; margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1>차사록 오류 기록 (이 기기, 최근 5개)</h1>
+<p>게임이 멈췄던 기기에서 이 화면을 열고, 화면을 캡처해 보내 주세요.</p>
+<ol id="list"></ol>
+<button id="clear" type="button">기록 지우기</button> <a href="./" style="color:#e0b65a">게임으로</a>
+<script>
+  const list = document.getElementById('list');
+  const show = () => {
+    const log = JSON.parse(localStorage.getItem('chasarok_errlog') || '[]');
+    list.innerHTML = '';
+    if (!log.length) { list.outerHTML = '<p id="list">기록된 오류가 없습니다.</p>'; return; }
+    for (const e of log.slice().reverse()) {
+      const li = document.createElement('li');
+      li.textContent = e.msg;
+      const s = document.createElement('small');
+      s.textContent = ` — ${e.at} · 장면 ${e.scene || '없음'} · ${e.ua}`;
+      li.appendChild(document.createElement('br')); li.appendChild(s); list.appendChild(li);
+    }
+  };
+  document.getElementById('clear').onclick = () => { localStorage.removeItem('chasarok_errlog'); location.reload(); };
+  show();
+</script>
+</body>
+</html>

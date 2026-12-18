@@ -23,9 +23,9 @@ const C = {
   paper: '#ece4d0', paperD: '#c8b89a', inkDot: '#1c1a28', grey: '#8a8078', gold: '#f0b358', red: '#b23a26', skin: '#d7a27a', robe: '#7f6f68', robeD: '#4f4744'
 };
 const YEARS = [
-  { name: '1년 차', len: 3.6, show: true, beats: [[0, 'b'], [1, 'm'], [2, 'b'], [3, 'b']] },
-  { name: '2년 차', len: 4.4, show: false, beats: [[0, 'b'], [0.75, 'm'], [1.5, 'm'], [2.6, 'b'], [3.35, 'm'], [4.1, 'b']], brother: [1.1, 2.2, 3.7] },
-  { name: '3년 차', len: 4.6, show: false, beats: [[0, 'b'], [0.5, 'm'], [1.25, 'b'], [1.75, 'm'], [2.6, 'b'], [3.1, 'm'], [3.85, 'b'], [4.35, 'b']], words: ['과', '양', '땅', '에', '묵', '지', '마', '라'] }
+  { name: '첫해', len: 3.6, show: true, beats: [[0, 'b'], [1, 'm'], [2, 'b'], [3, 'b']] },
+  { name: '이듬해', len: 4.4, show: false, beats: [[0, 'b'], [0.75, 'm'], [1.5, 'm'], [2.6, 'b'], [3.35, 'm'], [4.1, 'b']], brother: [1.1, 2.2, 3.7] },
+  { name: '셋째 해', len: 4.6, show: false, beats: [[0, 'b'], [0.5, 'm'], [1.25, 'b'], [1.75, 'm'], [2.6, 'b'], [3.1, 'm'], [3.85, 'b'], [4.35, 'b']], words: ['과', '양', '땅', '에', '묵', '지', '마', '라'] }
 ];
 const SX0 = 34, SX1 = 300, LEAD = 0.6;        // 두루마리 위 박자 자리 (도트 x)
 const SCROLL_Y = 150;                          // 두루마리 가운데 줄 (사람들 발밑 아래)
@@ -38,8 +38,8 @@ export const temple = {
     how: [
       '대사가 치는 장단을 보고 들어라. 친 박은 아래 두루마리에 먹점으로 찍힌다 (큰 점 종 · 네모 목탁).',
       '“따라 쳐라” 다음, 붓이 먹점에 닿을 때 같은 소리를 친다. 종은 Space, 목탁은 J.',
-      '2년 차부터는 자리만 남는다. 무슨 소리였는지 기억하라. 동생들이 치는 회색 목탁은 따라 치지 않는다.',
-      '3년 차, 대사가 마지막 장단에 말을 실었다. 맞힌 박마다 하늘에 글자가 새겨진다.'
+      '이듬해부터는 자리만 남는다. 무슨 소리였는지 기억하라. 동생들이 치는 회색 목탁은 따라 치지 않는다.',
+      '셋째 해, 대사가 마지막 장단에 말을 실었다. 맞힌 박마다 하늘에 글자가 새겨진다.'
     ],
     keys: [['Space', '종'], ['J', '목탁']],
     grade: '맞은 박이 80% 이상이면 대성공 · 50% 이상이면 성공 (처음 하는 놀이라 판정이 넉넉하다)'
@@ -56,9 +56,9 @@ export const temple = {
       api.focus([660, 520], 1.5);
       await followAll(api, D);
       api.wide();
-      api.say('2년 차부터는 자리만 남는다. 무슨 소리였는지 기억하라');
+      api.say('이듬해부터는 자리만 남는다. 무슨 소리였는지 기억하라');
       await api.until(() => D.year === 1 && D.state === 'show', 14);
-      api.say('3년 차, 대사가 마지막 장단에 말을 실었다');
+      api.say('셋째 해, 대사가 마지막 장단에 말을 실었다');
       await api.until(() => D.state === 'follow', 9);
       api.say('맞힌 박마다 하늘에 글자가 새겨진다');
       await followAll(api, D);
@@ -157,8 +157,8 @@ export const temple = {
       const y = Y();
       state = 'wait'; marks = y.beats.map(([bt, k]) => ({ t: bt, k, shown: false, res: null, ink: 0 }));
       judged = y.beats.map(() => null); bro = [];
-      shout(y.name, 1.3); toast(y.name === '1년 차' ? '새벽이다. 대사가 종각에 섰다.' : y.words ? '삼 년째 마지막 새벽. 대사의 장단이 다르다.' : '동생들도 이제 목탁을 친다.', 2.2);
-      if (yi === 1 && !ctx.demo) ctx.tip('2년 차: 무슨 소리였는지 기억하라', { at: [(SX0 + 40) * S, (SCROLL_Y - 10) * S], until: () => state === 'follow' && t > 0.3 });
+      shout(y.name, 1.3); toast(y.name === '첫해' ? '새벽이다. 대사가 종각에 섰다.' : y.words ? '삼 년째 마지막 새벽. 대사의 장단이 다르다.' : '동생들도 이제 목탁을 친다.', 2.2);
+      if (yi === 1 && !ctx.demo) ctx.tip('이듬해: 무슨 소리였는지 기억하라', { at: [(SX0 + 40) * S, (SCROLL_Y - 10) * S], until: () => state === 'follow' && t > 0.3 });
       if (y.words && !ctx.demo) ctx.tip('맞힌 박마다 하늘에 글자가 새겨진다', { at: [1010, 170], until: () => state === 'done' || sky.some(Boolean), min: 1.2 });
       await ctx.wait(1500);
       // 대사가 친다
@@ -426,7 +426,7 @@ export const temple = {
       const y = Y();
       // 정보판: 몇 해째 · 지금 할 일 · 맞은 박
       board.set({
-        status: [`${y.name} · 세 해 중 ${yi + 1}`, state === 'follow' && t >= -LEAD ? 'warn' : ''],
+        status: [`${y.name} 새벽 종 · 삼 년 수행`, state === 'follow' && t >= -LEAD ? 'warn' : ''],
         hint: state === 'show' ? '대사가 친다 — 보고 들어라' : state === 'follow' ? (t < -LEAD ? '셋 · 둘 · 하나… 붓이 먹점에 닿을 때 친다' : '따라 쳐라! 종은 Space · 목탁은 J') : '종은 Space · 목탁은 J',
         bars: { rate: counted ? total / counted : 0 },
         say: sayT > 0 && !ctx.demo ? say : ''

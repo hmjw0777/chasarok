@@ -38,12 +38,17 @@ export function makeHud(root, spec = {}) {
   const escEl = q('.hud-esc');
   if (escEl) { if (escLine.classList.contains('click')) escEl.classList.add('click'); escEl.onclick = e => { e.stopPropagation(); escLine.click(); }; }
   if (endBtn) endBtn.onclick = e => { e.stopPropagation(); spec.end.onClick?.(); };
+  // 휴대폰: 도움말은 바뀐 뒤 6초 보이고 접힌다 (게임 화면을 덜 가리게). 정보판을 누르면 다시 펼친다
+  let foldT = 0;
+  const top = q('.hud-top');
+  const unfold = () => { if (!hintEl) return; top.classList.remove('fold'); clearTimeout(foldT); foldT = setTimeout(() => top.classList.add('fold'), 6000); };
+  if (isTouch() && hintEl) { top.classList.add('foldable'); top.onpointerdown = e => { e.stopPropagation(); top.classList.contains('fold') ? unfold() : (clearTimeout(foldT), top.classList.add('fold')); }; unfold(); }
   const last = {}, tags = new Map();
   const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
   return {
     el: box,
     set({ status, bars: bv, time, clues, hint, say: sv } = {}) {
-      if (hintEl && hint !== undefined) put('h', tx(hint), v => { hintEl.textContent = v; hintEl.hidden = !v; });
+      if (hintEl && hint !== undefined) put('h', tx(hint), v => { hintEl.textContent = v; hintEl.hidden = !v; if (v && isTouch()) unfold(); });
       if (sv !== undefined) put('say', tx(sv), v => { say.textContent = v; say.hidden = !v; });
       if (status) put('st', tx(status[0]) + '|' + (status[1] || ''), () => { st.textContent = tx(status[0]); st.dataset.tone = status[1] || ''; });
       if (bv) for (const id in bv) put('b' + id, Math.round(Math.max(0, Math.min(1, bv[id])) * 200), v => { fills[id].style.width = v / 2 + '%'; fills[id].classList.toggle('hot', plainIds.has(id) ? false : lowIds.has(id) ? v < 50 : v > 130); });
@@ -64,7 +69,8 @@ export function makeHud(root, spec = {}) {
         box.appendChild(el); tags.set(id, el);
       }
       el._f = o.onClick;
-      const key = o.key && !(o.onClick && isTouch()) ? (isTouch() ? touchText(o.key) : o.key) : '';   // 휴대폰에서 누르는 이름표는 글쇠 표시 없이
+      let key = o.key && !(o.onClick && isTouch()) ? (isTouch() ? touchText(o.key) : o.key) : '';   // 휴대폰에서 누르는 이름표는 글쇠 표시 없이
+      if (key && isTouch() && o.text) { const m = key.match(/‘([^’]+)’/); if (m && tx(o.text).includes(m[1])) key = ''; }   // 휴대폰: 글에 이미 단추 이름이 있으면 글쇠 표시를 빼서 두 번 쓰지 않는다
       const html = (key ? `<kbd>${esc(key)}</kbd>` : '') + (o.text ? `<span>${esc(tx(o.text))}</span>` : '');
       if (el._h !== html) { el._h = html; el.innerHTML = html; el._w = 0; }
       const cls = 'hud-tag' + (o.text ? '' : ' key') + (o.onClick && isTouch() ? ' tap' : '') + (o.cls ? ' ' + o.cls : '');
@@ -78,6 +84,6 @@ export function makeHud(root, spec = {}) {
     },
     tagsOnly(ids) { for (const id of [...tags.keys()]) if (!ids.has(id)) this.tag(id, null); },
     hide(on = true) { box.hidden = on; },
-    remove() { box.remove(); }
+    remove() { clearTimeout(foldT); box.remove(); }
   };
 }

@@ -241,7 +241,7 @@ function patchCanvasText() {
 const ARROWS = { ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶' };
 const TOUCH = {
   ambush: { left: ['ArrowUp', 'ArrowDown'], right: [['Space', '던지기', '누른 채 힘 모으기']] },
-  temple: { right: [['KeyJ', '목탁'], ['Space', '종']] },
+  temple: { lift: 0.2, right: [['KeyJ', '목탁'], ['Space', '종']] },   // lift: 휴대폰에서 단추를 게임 화면 높이의 이만큼 올린다 (아래쪽 장단 줄을 가리지 않게)
   registry: { stick: true, right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
   roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowDown', '낮추기'], ['Space', '뛰기']] },   // 갈림길은 길을 눌러 고른다 ('위 길' 단추는 뺐다)
   thread: { right: [['Space', '불씨']] },
@@ -256,6 +256,7 @@ function touchPad(gameName) {
   const conf = TOUCH[gameName] || {};   // 단추가 필요 없는 게임도 멈춤 단추는 둔다
   if (!isTouch()) return null;
   const pad = el('div', 'mg-pad');
+  pad.dataset.game = gameName;
   noLoupe(pad);
   const send = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: KEYNAME[code] || code, bubbles: true }));
   const button = (code, label, sub, cls) => {
@@ -307,11 +308,12 @@ function placePad() {
   const side = Math.min(wl, wr), below = H - st.bottom;
   const n = Math.max(pad.querySelectorAll('.mg-pad-l .mg-pad-btn').length, pad.querySelectorAll('.mg-pad-r .mg-pad-btn').length, 1);
   let mode, size;
-  if (side >= 56) { mode = 'side'; size = Math.min(side - 10, 76, (H - 64) / n - 8); }
+  if (document.body.classList.contains('phone')) { mode = 'over'; size = Math.max(50, Math.min(64, st.height * 0.15)); }   // 휴대폰: 게임 화면 아래 모서리에 반투명으로
+  else if (side >= 56) { mode = 'side'; size = Math.min(side - 10, 76, (H - 64) / n - 8); }
   else if (below >= 70) { mode = 'below'; size = Math.min(below - 12, 84); }
   else { mode = 'over'; size = Math.max(48, Math.min(72, st.height * 0.16)); }
   pad.className = 'mg-pad ' + mode;
-  pad.style.setProperty('--stick', Math.floor(mode === 'side' ? Math.min(side - 8, 120) : mode === 'below' ? Math.min(below - 10, 130) : 120) + 'px');
+  pad.style.setProperty('--stick', Math.floor(mode === 'over' ? Math.min(110, st.height * 0.3) : mode === 'side' ? Math.min(side - 8, 120) : mode === 'below' ? Math.min(below - 10, 130) : 120) + 'px');
   pad.style.setProperty('--b', Math.floor(size) + 'px');
   pad.style.setProperty('--side', Math.floor(side) + 'px');
   pad.style.setProperty('--il', Math.floor(ins.l) + 'px'); pad.style.setProperty('--ir', Math.floor(ins.r) + 'px');
@@ -320,6 +322,13 @@ function placePad() {
   pad.style.setProperty('--sr', Math.floor(W - st.right) + 'px');
   pad.style.setProperty('--st', Math.floor(st.top) + 'px');
   pad.style.setProperty('--sb', Math.floor(H - st.bottom) + 'px');
+  // 멈춤 단추는 왼쪽 아래 구석. 게임 화면 왼쪽 여백이 넉넉하면 여백에, 아니면 게임 화면 안 구석에 두고 왼쪽 단추 묶음을 그만큼 비킨다
+  const pw = pad.querySelector('.mg-pad-pause')?.offsetWidth || 48;
+  const conf = TOUCH[pad.dataset.game] || {};
+  pad.style.setProperty('--lift', Math.floor(mode === 'over' ? (conf.lift || 0) * st.height : 0) + 'px');
+  const inside = wl < pw + 12;
+  pad.style.setProperty('--po', (mode === 'over' && inside ? pw + 10 : 0) + 'px');
+  pad.style.setProperty('--pl', Math.floor(inside ? st.left + 8 : Math.max(ins.l + 6, st.left - pw - 6)) + 'px');
 }
 window.addEventListener('resize', () => setTimeout(placePad, 60));
 window.visualViewport?.addEventListener('resize', () => setTimeout(placePad, 60));

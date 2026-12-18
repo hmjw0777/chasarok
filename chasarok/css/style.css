@@ -1039,9 +1039,11 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-pad.below .mg-pad-btn small, .mg-pad.over .mg-pad-btn small { display: block; }
 /* 여백이 없으면 게임 화면 아래 모서리에 겹친다 */
 .mg-pad.over .mg-pad-btn { background: rgba(32,24,18,.5); }
-.mg-pad.over .mg-pad-l { left: calc(var(--sl) + 10px); bottom: calc(var(--sb) + 10px); }
-.mg-pad.over .mg-pad-r { right: calc(var(--sr) + 10px); bottom: calc(var(--sb) + 10px); }
-.mg-pad.over .mg-pad-pause { left: calc(var(--sl) + 8px); top: calc(var(--st) + 52px); }
+.mg-pad.over .mg-pad-l { left: calc(var(--sl) + 10px + var(--po, 0px)); bottom: calc(var(--sb) + 10px + var(--lift, 0px)); }
+.mg-pad.over .mg-pad-r { right: calc(var(--sr) + 10px); bottom: calc(var(--sb) + 10px + var(--lift, 0px)); }
+/* 멈춤: 왼쪽 아래 구석 (카메라 쪽 위 구석은 손이 잘 안 가고 거슬린다 — 작성자 12-18) */
+.mg-pad.over .mg-pad-pause { left: var(--pl); bottom: calc(var(--sb) + 10px + var(--lift, 0px)); }
+.mg-pad.over .mg-pad-l.dpad { display: flex; }   /* 휴대폰: 방향 단추는 한 줄 (◀ ▶ / ▲ ▼) */
 .mg-pad .mg-pad-l.dpad { display: grid; grid-template-columns: repeat(3, var(--b)); grid-template-rows: repeat(2, var(--b)); gap: 4px; }
 .mg-pad .mg-pad-l.dpad .ArrowUp { grid-column: 2; grid-row: 1; } .mg-pad .mg-pad-l.dpad .ArrowLeft { grid-column: 1; grid-row: 2; }
 .mg-pad .mg-pad-l.dpad .ArrowDown { grid-column: 2; grid-row: 2; } .mg-pad .mg-pad-l.dpad .ArrowRight { grid-column: 3; grid-row: 2; }
@@ -1584,13 +1586,22 @@ body.phone .b-enemy .intent { min-height: 84px; box-sizing: border-box; display:
 .hud-end { position: absolute; right: 14px; bottom: 40px; pointer-events: auto; font-size: 16px; padding: 8px 16px; }
 .hud-end small { font-size: 12.5px; opacity: .8; margin-left: 4px; }
 #minigame.has-pad .hud-end { display: none; }       /* 휴대폰은 오른쪽 둥근 단추가 대신한다 */
-body.phone .mg-hud .hud-panel { zoom: 1.5; }
+body.phone .mg-hud .hud-panel { zoom: 1.25; }
+/* 휴대폰 (12-18): 정보판은 위쪽 두 구석, 조작 단추는 아래쪽 두 구석 — 서로 겹치지 않게 */
+body.phone .mg-hud .hud-clues { bottom: auto; top: 12px; left: auto; right: 14px; }
+body.phone .mg-hud.right .hud-clues { right: auto; left: 14px; }
+body.phone .mg-hud .hud-card { bottom: auto; top: 62px; right: 14px; }
+body.phone .mg-hud .hud-card img { height: 56px; }
+body.phone .mg-hud .hud-top { max-width: 470px; }
+.hud-top.foldable { pointer-events: auto; }
+.hud-top.fold .hud-hint { display: none; }
+.hud-top.fold .hud-row .hud-status::after { content: ' …'; color: var(--ink-soft); }
 .hud-say { position: absolute; left: 14px; bottom: 74px; max-width: 520px; padding: 9px 16px; font-size: 17px; font-weight: 700; line-height: 1.45;
   color: #f4ead4; background: rgba(23,19,15,.92) var(--tex-ink) center / 260px; border-left: 5px solid #b23a26; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
-body.phone .mg-hud .hud-say { zoom: 1.5; bottom: 78px; }
+body.phone .mg-hud .hud-say { zoom: 1.3; bottom: 74px; left: 50%; transform: translateX(-50%); max-width: 560px; }
 .mg-hud.right .hud-top { left: auto; right: 14px; }
 .mg-hud .hud-say.top { left: auto; right: 14px; top: 12px; bottom: auto; }
-body.phone .mg-hud .hud-say.top { bottom: auto; max-width: 440px; }
+body.phone .mg-hud .hud-say.top { bottom: auto; max-width: 440px; left: auto; transform: none; }
 .hud-card { right: 14px; bottom: 12px; padding: 4px 14px 4px 8px; display: flex; align-items: center; gap: 12px; }
 .hud-card img { height: 76px; image-rendering: pixelated; }
 .hud-card span { display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; white-space: nowrap; }

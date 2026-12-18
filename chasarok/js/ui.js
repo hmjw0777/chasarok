@@ -43,7 +43,12 @@ export function fitStage() {
   // 휴대폰 미니게임 단추가 떠 있으면, 단추가 게임을 가리지 않도록 양옆(70px씩)이나 아래(80px)에 자리를 낸다.
   //  이미 여백이 넉넉하면 크기는 그대로다. 아래에 자리를 낼 때는 게임 화면을 위로 붙인다.
   //  아이폰 카메라(노치 · 다이내믹 아일랜드) 쪽은 그 폭만큼 더 비워 단추가 카메라 밑에 깔리지 않게 하고, 게임 화면을 반대쪽으로 민다.
-  if (document.body.classList.contains('pad-on')) {
+  // 휴대폰(무대가 0.7배보다 작음): 단추는 게임 화면 아래 모서리에 겹쳐 두므로 무대를 줄이지 않는다. 카메라 쪽만 비운다.
+  const small = Math.min(w / 1280, h / 720) < 0.7;
+  if (document.body.classList.contains('pad-on') && small) {
+    const { l, r } = safeSides();
+    s = Math.min((w - l - r) / 1280, h / 720); dx = (l - r) / 2;
+  } else if (document.body.classList.contains('pad-on')) {
     const { l, r } = safeSides(), nl = 70 + l, nr = 70 + r;
     const sSide = Math.min((w - nl - nr) / 1280, h / 720), sBelow = Math.min((w - 2 * Math.max(l, r)) / 1280, (h - 80) / 720);
     if (sBelow > sSide && sBelow < s) dy = -(h - 720 * sBelow) / 2 + 4;

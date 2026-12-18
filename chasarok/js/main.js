@@ -6,6 +6,25 @@ import { sound, setMuted, sfx } from './fx.js';
 import { bgm } from './bgm.js';
 import { openNotebook } from './investigate.js';
 
+// 오류 기록 (12-18): 휴대폰에서 '중간에 멈춤'이 생기면 원인을 알 수 있게 마지막 오류 5개를 기기에 남긴다 (키 chasarok_errlog).
+//  한 판에 한 번만 짧게 알린다. 진행은 장면마다 저장되므로 새로고침하면 그 장면부터 다시 한다.
+let errShown = false;
+function noteError(msg) {
+  msg = String(msg || '').slice(0, 300);
+  if (!msg || /ResizeObserver|Script error/.test(msg)) return;
+  try {
+    const log = JSON.parse(localStorage.getItem('chasarok_errlog') || '[]');
+    log.push({ at: new Date().toISOString(), scene: state?.scene || '', msg, ua: navigator.userAgent.slice(0, 120) });
+    localStorage.setItem('chasarok_errlog', JSON.stringify(log.slice(-5)));
+  } catch { /* 저장 막힘 */ }
+  if (errShown || !document.querySelector('#toasts')) return;
+  errShown = true;
+  const t = el('div', 'toast bad', esc('문제가 생겼습니다. 화면이 멈추면 새로고침해 주세요. 이 장면부터 다시 이어집니다.'));
+  document.querySelector('#toasts').appendChild(t); setTimeout(() => t.remove(), 7000);
+}
+window.addEventListener('error', e => noteError(e.message + (e.filename ? ` @${e.filename.split('/').pop()}:${e.lineno}` : '')));
+window.addEventListener('unhandledrejection', e => noteError('약속 실패: ' + (e.reason?.message || e.reason) + (e.reason?.stack ? ' @' + String(e.reason.stack).split('\n')[1]?.trim() : '')));
+
 // 첫 실행 연출은 창을 연 뒤 한 번만 (타이틀로 돌아올 때는 바로 메뉴)
 let introDone = false;
 function showTitle() {

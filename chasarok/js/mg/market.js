@@ -230,7 +230,7 @@ export const market = {
       return c.toDataURL();
     })();
     const board = makeHud(ctx.root, {
-      bars: [{ id: 'loss', label: '놓침' }], timer: true, hint: '마우스(눈)를 옥단 위에 올려 두라',
+      bars: [{ id: 'loss', label: '놓침' }], timer: true, hint: { pc: '마우스(눈)를 옥단 위에 올려 두라', m: '방향 패드로 강림의 눈길을 옥단에게 옮겨 두라' },
       clues: { title: '엿들은 말', n: 3 },
       card: { img: cardImg, title: '옥단', text: '갈옷 · 붉은 댕기 · 물허벅' }
     });
