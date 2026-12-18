@@ -572,13 +572,24 @@ export const house = {
     function gemClose(id, p, VX, VY, VW, VH) {
       g.imageSmoothingEnabled = false;
       if (id === 'bowl') {
-        g.drawImage(art('house_bowl'), VX, VY, VW, VH);
-        const k = Math.max(0, (p - 0.15) / 0.85);
-        if (k > 0) {
-          const cx = VX + VW * 0.5, cy = VY + VH * 0.555, rx = 52, ry = 30;
-          g.save(); g.beginPath(); g.ellipse(cx, cy, rx * k, ry * k, 0, 0, 7); g.clip();
-          g.globalAlpha = 0.9; g.drawImage(markArt, cx - rx * 0.9, cy - ry * 0.9, rx * 1.8, ry * 1.8); g.restore();
+        // 기울이기: 그릇이 실제로 기울고(돌고 · 안쪽이 더 보임), 등잔 빛이 바닥을 쓸고 지나간 자리에 새긴 문양이 드러난다
+        const k = Math.min(1, p), cx = VX + VW * 0.5, cy = VY + VH * 0.555, rx = 52, ry = 30;
+        g.fillStyle = '#3a2618'; g.fillRect(VX, VY, VW, VH);
+        g.save(); g.translate(cx, cy); g.rotate(-0.16 * k); g.scale(1, 1 + 0.12 * k);
+        g.drawImage(art('house_bowl'), -VW * 0.5 * 1.08, -VH * 0.555 * 1.08, VW * 1.08, VH * 1.08);
+        // 바닥 둘레 안에서만
+        g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.clip();
+        const band = 26, bx = -rx - band + (2 * rx + band * 2) * k;           // 빛 띠의 가운데 (왼쪽 → 오른쪽)
+        if (k > 0) {   // 빛이 지나간 자리: 새긴 문양(붉은 칠)이 남는다
+          g.save(); g.beginPath(); g.rect(-rx, -ry, Math.max(0, bx + band * 0.4 + rx), ry * 2); g.clip();
+          g.globalAlpha = 0.85; g.drawImage(markArt, -rx * 0.9, -ry * 0.9, rx * 1.8, ry * 1.8); g.restore();
         }
+        if (k > 0 && k < 1) {   // 빛 띠 (기울이는 동안만)
+          const gr = g.createLinearGradient(bx - band, 0, bx + band, 0);
+          gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.5, 'rgba(255,240,200,.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+          g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(bx - band, -ry, band * 2, ry * 2); g.globalCompositeOperation = 'source-over';
+        }
+        g.restore();
       } else if (id === 'door') {
         g.drawImage(art('house_door'), VX, VY, VW, VH);
         const gp = gemProps();
