@@ -119,7 +119,7 @@ async function boonCutins(scene, panel) {
        <div class="boon-text">
          <div class="boon-who">${esc(b.who)}</div>
          <p class="boon-line">${esc(b.line)}</p>
-         ${b.effect ? `<p class="boon-effect"><span>도움</span>${esc(b.effect)}</p>` : ''}
+         ${b.effect ? `<p class="boon-effect"><span>도움</span>${esc(touchText(b.effect))}</p>` : ''}
        </div>`);
     panel.appendChild(box);
     if (pic) setImage(box.querySelector('.boon-pic'), pic);
@@ -142,7 +142,7 @@ function resultCard(panel, scene, game, grade, offerRetry) {
        <p>${esc(scene.gradeText?.[grade] || '')}</p>
        <div class="mg-btns">${offerRetry
         ? '<button class="btn btn-red" type="button" data-a="retry">다시 한다</button><button class="btn" type="button" data-a="go">그대로 이야기를 잇는다</button><p class="mg-retry-note">다시 하면 결과는 ‘성공’까지만 받는다</p>'
-        : '<button class="btn btn-red" type="button" data-a="go">계속 (Space)</button>'}</div>`);
+        : `<button class="btn btn-red" type="button" data-a="go">${isTouch() ? '계속' : '계속 (Space)'}</button>`}</div>`);
     panel.appendChild(box);
     sfx(grade === 'fail' ? 'fail' : 'success');
     if (grade !== 'fail') setTimeout(() => { box.classList.add('landed'); sfx('drum'); }, 300); // 도장이 닿는 순간

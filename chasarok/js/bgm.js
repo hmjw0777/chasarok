@@ -2,7 +2,7 @@
 //  악기: 가야금(뜯는 줄 · Karplus-Strong), 대금(입김 섞인 피리 소리), 해금(활로 켜는 줄), 장구, 징, 꽹과리
 //  선법: 평조(솔 라 도 레 미 · 밝다) / 계면조(라 도 레 미 솔 · 슬프다. 미는 떨고 레는 도로 꺾는다)
 //  장단: 굿거리(마을) · 휘모리(전투) · 느린 진양조풍(타이틀 · 저승 · 엔딩)
-import { audioCtx, rawAudioCtx, sound, muteHooks } from './fx.js';
+import { audioCtx, rawAudioCtx, sound, muteHooks, reviveAudio, onAudioRevive } from './fx.js';
 
 const rnd = () => Math.random();
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -342,10 +342,13 @@ export function moodOf(scene, id) {
 muteHooks.push(m => { if (m) stopCurrent(rawAudioCtx()); else if (wanted) start(wanted); });
 // 화면을 내리면 소리를 재우고, 돌아오면 깨운다 (휴대폰)
 document.addEventListener('visibilitychange', () => {
-  const c = audioCtx(); if (!c) return;
-  if (document.hidden) c.suspend?.(); else c.resume?.();
+  const c = rawAudioCtx(); if (!c || sound.muted) return;
+  if (document.hidden) c.suspend?.().catch?.(() => {}); else reviveAudio();
 });
-// 휴대폰 브라우저는 손을 대야 소리가 난다: 첫 손길에 깨운다
-const wake = () => { const c = audioCtx(); if (c && c.state === 'suspended' && !document.hidden) c.resume(); if (wanted && !cur && !sound.muted) start(wanted); };
+window.addEventListener('pageshow', () => reviveAudio());
+// 소리 판을 새로 만들었으면: 옛 판의 노드는 못 쓰니 버리고 듣던 음악을 새 판에서 다시 튼다
+onAudioRevive(() => { master = null; cur = null; if (wanted && !sound.muted) start(wanted); });
+// 휴대폰 브라우저는 손을 대야 소리가 난다: 손길마다 깨운다 (잠들었거나 'interrupted' 로 굳은 판)
+const wake = () => { if (sound.muted || document.hidden) return; const c = audioCtx(); if (c && c.state !== 'running') reviveAudio(); if (wanted && !cur) start(wanted); };
 window.addEventListener('pointerdown', wake, true);
 window.addEventListener('keydown', wake, true);

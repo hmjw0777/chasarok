@@ -20,8 +20,27 @@ function ac() {
   if (!ctx) {
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch?.(() => {});
   return ctx;
+}
+// 아이폰: 화면을 나갔다 오거나 세로로 돌렸다 오면 소리 판이 'interrupted' 로 굳어 resume 이 듣지 않을 때가 있다.
+//  → 깨워 보고, 그래도 안 깨면 소리 판을 새로 만든다 (음악은 onAudioRevive 로 다시 튼다). 다음 손길에 새 판이 깨어난다.
+const reviveHooks = [];
+export function onAudioRevive(f) { reviveHooks.push(f); }
+let reviving = false;
+export function reviveAudio() {
+  if (sound.muted || document.hidden || !ctx) return;
+  if (ctx.state === 'running') return;
+  if (ctx.state !== 'closed') { try { ctx.resume().catch?.(() => {}); } catch { /* 무시 */ } }
+  if (reviving) return;
+  reviving = true;
+  setTimeout(() => {
+    reviving = false;
+    if (document.hidden || sound.muted || (ctx && ctx.state === 'running')) return;
+    const old = ctx; ctx = null;
+    try { old?.close(); } catch { /* 이미 닫힘 */ }
+    if (ac()) reviveHooks.forEach(h => { try { h(); } catch { /* 무시 */ } });
+  }, 600);
 }
 
 function tone(c, { freq, type = 'sine', start = 0, dur = 0.3, vol = 0.3, slideTo = null, attack = 0.005 }) {

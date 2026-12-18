@@ -365,7 +365,7 @@ function loadDiceArt() {
   if (loadDiceArt.done) return; loadDiceArt.done = true;
   (data?.config?.diceArt || []).forEach((n, i) => { const im = new Image(); im.onload = () => { diceArt[i] = im.src; }; im.src = `assets/ui/${n}.webp`; });
 }
-export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, success, title }) {
+export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, success, title, reroll = null }) {
   loadDiceArt();
   const o = $('#dice'), total = roll + statValue, eased = baseDc != null && baseDc !== dc;
   o.innerHTML = `
@@ -377,7 +377,7 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
         <span class="de de-roll">주사위 <b>${roll}</b></span><span class="de de-op">+</span><span class="de de-stat">${esc(statName)} <b>${statValue}</b></span><span class="de de-op de-eqs">=</span><span class="de de-total"><b>${total}</b></span>
       </div>
       <div class="dice-result ${success ? 'ok' : 'ng'}"><span>${success ? '성공' : '실패'}</span></div>
-      <button class="btn" type="button">계속</button>
+      <div class="dice-btns"><button class="btn dice-go" type="button">계속</button>${!success && reroll ? `<button class="btn btn-red dice-reroll" type="button">${esc(reroll)}</button>` : ''}</div>
     </div>`;
   show(o);
   const $$ = s => o.querySelector(s), face = $$('.dice-face'), num = face.querySelector('i');
@@ -396,7 +396,9 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
   };
   o.onclick = e => { if (done || e.target.closest('.btn')) return; skip = true; waiters.splice(0).forEach(f => f()); };
   return new Promise(resolve => {
-    $$('.btn').onclick = () => { if (!done) return; o.onclick = null; show(o, false); resolve(); };
+    $$('.dice-go').onclick = () => { if (!done) return; o.onclick = null; show(o, false); resolve(); };
+    // 인덕이 두터우면 실패한 판정을 한 번 다시 굴린다 (resolve('reroll'))
+    const rr = $$('.dice-reroll'); if (rr) rr.onclick = () => { if (!done) return; o.onclick = null; show(o, false); resolve('reroll'); };
     (async () => {
       // 1. 구른다
       sfx('dice');

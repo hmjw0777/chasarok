@@ -3,7 +3,7 @@ import { GAMES } from './mg/index.js';
 import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
 import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
-import { runMinigame } from './minigame.js';
+import { runMinigame, isTouch } from './minigame.js';
 import { runHub, hubBackHere, takeHubBack, passHubBack } from './investigate.js';
 import { runTrial } from './trial.js';
 import { runBattle } from './battle.js';
@@ -161,10 +161,19 @@ export async function resolveChoice(c) {
   let branch = c; // 판정이 없으면 선택지 자체가 결과
   if (c.check) {
     const statValue = state.stats[c.check.stat];
-    const roll = rollDie(data.config.check.die);
     const { dc, why } = checkDc(c.check);
-    const success = roll + statValue >= dc;
-    await showRoll({ title: c.text + (why.length ? ` (${why.join(' · ')})` : ''), statName: data.config.statNames[c.check.stat], statKey: c.check.stat, statValue, roll, dc, baseDc: c.check.dc, success });
+    let roll, success, again = false;
+    for (;;) {
+      roll = rollDie(data.config.check.die);
+      success = roll + statValue >= dc;
+      // 인덕이 두터우면: 실패한 판정을 장마다 한 번 다시 굴린다
+      const kt = karmaTier(), chap = chapterKey();
+      const canReroll = !success && !again && kt.reroll && state.rerollUsed !== chap;
+      const pick = await showRoll({ title: (again ? '다시 굴리기 · ' : '') + c.text + (why.length ? ` (${why.join(' · ')})` : ''), statName: data.config.statNames[c.check.stat], statKey: c.check.stat, statValue, roll, dc, baseDc: c.check.dc, success,
+        reroll: canReroll ? `${karmaName()}으로 다시 굴리기` : null });
+      if (pick !== 'reroll') break;
+      state.rerollUsed = chap; again = true; save();
+    }
     branch = success ? c.success : (c.fail || c.success);
     if (success) toastAll(apply({ xp: data.config.growth?.checkSuccessXp || 0 }));
   }
@@ -173,6 +182,12 @@ export async function resolveChoice(c) {
   save();
   hideDialog();
   if (branch.next) return runScene(branch.next);
+}
+
+// 지금 장 (예: '1장 · 과양 마을' → '1장'): 인덕의 다시 굴리기는 장마다 한 번
+function chapterKey() {
+  const ch = data.scenes[state.scene]?.chapter || '';
+  return ch.split(' · ')[0] || ch;
 }
 
 function runRouter(scene) {
@@ -258,7 +273,7 @@ function rollCredits(host) {
       ? '<div class="cr-logo"></div><p class="cr-sub">강림, 차사가 되던 날</p>'
       : `<section>${h ? `<h5>${h}</h5>` : ''}${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('')}</div>
       <div class="cr-end"><div class="cr-logo"></div><p>플레이해 주셔서 감사합니다</p></div>
-      <div class="cr-help">누르면 빠르게 · Esc 건너뛰기</div>`;
+      <div class="cr-help">${isTouch() ? '누르면 빠르게 · <button type="button" class="cr-skip">건너뛰기</button>' : '누르면 빠르게 · Esc 건너뛰기'}</div>`;
     host.appendChild(ov);
     const col = ov.querySelector('.cr-col');
     const H = ov.clientHeight, ch = col.scrollHeight;
@@ -273,6 +288,8 @@ function rollCredits(host) {
     };
     const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); finish(); } };
     window.addEventListener('keydown', onKey, true);
+    const skipBtn = ov.querySelector('.cr-skip');
+    if (skipBtn) skipBtn.onclick = e => { e.stopPropagation(); finish(); };
     ov.onclick = e => { e.stopPropagation(); if (ended) return; anim.playbackRate = anim.playbackRate > 1 ? 1 : 5; ov.classList.toggle('fast', anim.playbackRate > 1); };
     anim.onfinish = finish;
   });
