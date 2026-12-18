@@ -10,6 +10,21 @@
 // 4) 낚아채기: 지붕 위에서 ← → 로 다니다 까마귀가 낮게 지날 때 Space 로 뛰어 종이를 잡는다. 떼까마귀는 ↓ 로 피한다.
 import { makeCanvas } from '../minigame.js';
 import { frames, person } from './market.js';
+import { art, artReady, cell } from './pixel.js';
+import { makeHud } from './hud.js';
+// 그림: assets/mg/bg_roof(해 질 녘 바닷가 마을 — 달리기의 먼 배경이자 해녀 집 고르기 화면) · roof_side(지붕길 초가 한 채)
+//       gangrim_side(강림 옆모습: 0 섬 · 1~4 걷기 · 5 숙임) · birds(0~3 날기 · 4~5 앉기) · villagers · props(3 테왁).
+// 판 좌표는 320×168, 그림은 두 배 판(640×336)에 그린다. 코드 그림은 두 배로 늘려 같은 판에 그린다.
+const ARTS = ['bg_roof', 'roof_side', 'gangrim_side', 'birds', 'villagers', 'props'];
+ARTS.forEach(n => art(n));
+// 바탕 그림 속 세 채 (마을 화면에서 바탕을 오른쪽으로 OFF 도트 밀어 그린 자리, 판 좌표)
+//   gy: 지붕 마루 높이 · hw: 지붕 반폭 · wall: 마당 돌담 위 (테왁 · 그물 · 빨랫대를 거는 자리) · who: 마당 사람 발밑
+const OFF = 60;
+const SPOT_ART = [
+  { cx: 107, gy: 94, hw: 42, wall: [84, 140], who: [124, 155] },
+  { cx: 214, gy: 99, hw: 36, wall: [192, 140], who: [246, 163] },
+  { cx: 284, gy: 94, hw: 35, wall: [306, 140], who: [282, 154] }
+];
 
 const BW = 320, BH = 168, S = 4;
 const PX = 64;                      // 달리는 강림의 화면 x
@@ -90,8 +105,27 @@ export const roof = {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
     const cv = g.canvas;
-    const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
-    const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
+    const A = artReady(...ARTS);
+    // 두 배 판: 코드 그림은 판 좌표 그대로 (setTransform 2배), 그림은 hiDo 안에서 두 배 판 좌표로
+    const buf = document.createElement('canvas'); buf.width = BW * 2; buf.height = BH * 2;
+    const b = buf.getContext('2d'); b.imageSmoothingEnabled = false; b.setTransform(2, 0, 0, 2, 0, 0);
+    const hiDo = f => { const m = b.getTransform(); b.save(); b.setTransform(1, 0, 0, 1, m.e, m.f); f(); b.restore(); };   // 밀어 둔 자리(translate)는 그대로
+    const PER = A ? 80 : 76;                               // 지붕길 집 한 채 간격 (판 도트)
+    // 지붕 그림의 윗선 (열마다 위에서 몇 도트 내려와 지붕이 시작되나) → 달리는 발 높이
+    const prof = (() => {
+      if (!A) return null;
+      const im = art('roof_side'), c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const q = c.getContext('2d'); q.drawImage(im, 0, 0);
+      const d = q.getImageData(0, 0, c.width, c.height).data, out = [];
+      for (let x = 0; x < c.width; x++) { let y = 0; while (y < c.height && d[(y * c.width + x) * 4 + 3] < 128) y++; out.push(y < c.height ? y : -1); }
+      return out;
+    })();
+    const RW = A ? art('roof_side').naturalWidth : 0;
+    const roofDip = wx => {                                // 마루에서 발이 얼마나 내려가나 (판 도트)
+      let best = 99; wx -= SO;
+      for (const n of [Math.floor(wx / PER), Math.floor(wx / PER) - 1]) { const u = Math.floor((wx - n * PER) * 2); if (u >= 0 && u < RW && prof[u] >= 0) best = Math.min(best, prof[u]); }
+      return best === 99 ? 0 : Math.min(8, best / 2);
+    };
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
     const brush = s => `${s}px "East Sea Dokdo", "ChosunGs", serif`;
     const R = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -151,10 +185,19 @@ export const roof = {
 
     // 해녀 집 (세 채 중 하나)
     const kinds = ['haenyeo', 'laundry', 'fisher'].sort(() => Math.random() - 0.5);
-    const HOUSES = kinds.map((k, i) => ({ k, cx: 128 + i * 72, wrong: false }));
+    const HOUSES = kinds.map((k, i) => (A ? { k, ...SPOT_ART[i], wrong: false } : { k, cx: 128 + i * 72, gy: 90, hw: 32, wrong: false }));
     let hoverH = -1, leap = null, perchH = -1, houseT = 0, landed = false;
-    const GY = 90;
+    let GY = 90;                                           // 지금 선 지붕의 마루 높이 (낚아채기 판에선 해녀 집 지붕)
     const VX = HX - PX, EDGE = 70;                         // 마을 화면의 왼쪽 끝 (달리던 카메라가 멈추는 자리) · 마지막 지붕 끝
+    // 그림 지붕길의 집 자리: 마지막 집이 마을 화면 72 도트에서 처마로 끝나게 맞춘다
+    const LAST = VX + 72, SO = A ? (((LAST - RW / 2) % PER) + PER) % PER : 0;
+    // 그림 판 갈림길 재료: 바탕의 제주 돌담을 오려 낸 띠 · 한 번 그려 두는 팽나무
+    const wallTex = (() => {
+      if (!A) return null;
+      const c = document.createElement('canvas'); c.width = 264; c.height = 32;
+      c.getContext('2d').drawImage(art('bg_roof'), 212, 290, 264, 32, 0, 0, 264, 32); return c;
+    })();
+    const treeImg = A ? makeTree() : null;
     let runCrow = [200, 36];                                         // 초가 지붕 위 발 높이
     const HC = () => HOUSES.find(h => h.k === 'haenyeo').cx;
     // 지붕 위 낚아채기
@@ -167,7 +210,7 @@ export const roof = {
 
     // ---- 손 ----
     const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
-    const houseAt = ([x, y]) => HOUSES.findIndex(h => Math.abs(x - h.cx) < 32 && y > 64 && y < 150);
+    const houseAt = ([x, y]) => HOUSES.findIndex(h => Math.abs(x - h.cx) < h.hw && y > h.gy - 26 && y < h.gy + 60);
     ctx.listen(cv, 'pointermove', e => { if (state === 'house') hoverH = houseAt(toBuf(e)); });
     ctx.listen(cv, 'pointerdown', e => {
       if (state === 'run') { const f = forkStop(); if (f) chooseFork(f, toBuf(e)[1] < Y.main - 4 ? 'up' : 'low'); return; }
@@ -190,17 +233,19 @@ export const roof = {
     function chooseHouse(i) {
       const h = HOUSES[i];
       void h;
-      leap = { i, t: 0, from: perchH < 0 ? [PX, Y.main] : [HOUSES[perchH].cx, GY] };
+      leap = { i, t: 0, from: perchH < 0 ? [PX, Y.main] : [HOUSES[perchH].cx, HOUSES[perchH].gy] };
       ctx.sfx('whoosh');
     }
 
+    const board = makeHud(ctx.root, { bars: [{ id: 'sun', label: '해' }], hint: '', sayTop: true });   // 자막은 오른쪽 위 하늘에 (아래 마당은 단서 자리)
+    ctx.cleanups.push(() => board.remove());
     ctx.tip('Space 로 틈 · 항아리를 넘고, ↓ 로 빨랫줄 · 까마귀를 피하라', { at: [PX * S + 300, (Y.main + 20) * S], until: () => (firstJump && firstDuck) || state !== 'run' || t > 14 || !!forkStop(), min: 1 });
 
     const view = () => ({
       get state() { return state; }, get t() { return t; }, get pos() { return pos; },
       get next() { const lane = laneOf(pos); const o = obs.filter(z => !z.hit && z.lane === lane && z.x > pos - 8).sort((a, c) => a.x - c.x)[0]; return o ? { kind: o.kind, dist: o.x - pos } : null; },
       get fork() { const f = forkAhead(); return f && pos > f.x - 200 ? { wind: f.wind, chosen: f.chosen, stopped: !!forkStop() } : null; },
-      get houses() { return HOUSES.map(h => ({ right: h.k === 'haenyeo', wrong: h.wrong, at: [h.cx * S, 112 * S] })); },
+      get houses() { return HOUSES.map(h => ({ right: h.k === 'haenyeo', wrong: h.wrong, at: [h.cx * S, (h.gy + 18) * S] })); },
       get me() { return me; }, get crowX() { return crow.x; }, get low() { return crow.phase === 'low' || crow.phase === 'dive'; },
       get catchable() { return catchable(); }, get result() { return result; }, get flock() { return flock.length; },
       get great() { return T_GREAT; }, get end() { return T_END; }
@@ -249,6 +294,12 @@ export const roof = {
     }
     function crowSpr(x, y, flap, paper = false, glow = false) {
       x = Math.round(x); y = Math.round(y);
+      if (A) {
+        if (paper && glow) R(x + 6, y - 1, 6, 8, C.goldL);
+        hiDo(() => cell(b, 'birds', 8, flap ? 3 : 2, x * 2 - 22, y * 2 + 14));
+        if (paper) { R(x + 7, y, 4, 6, C.red); R(x + 8, y + 1, 1, 4, C.paper); }
+        return;
+      }
       R(x - 4, y, 8, 3, C.crow); R(x + 3, y - 1, 3, 3, C.crow); R(x + 6, y, 2, 1, '#6a5a3a'); R(x - 6, y + 1, 2, 1, C.crow);
       if (flap) { R(x - 2, y - 4, 4, 4, C.crowL); R(x - 1, y - 5, 2, 1, C.crow); } else { R(x - 2, y + 2, 5, 3, C.crowL); }
       R(x + 4, y, 1, 1, C.redL);
@@ -260,12 +311,23 @@ export const roof = {
     function swoopCrow(x, y, flap) {
       x = Math.round(x); y = Math.round(y);
       for (let i = 0; i < 3; i++) R(x + 8 + i * 5, y + 1 + (i % 2) * 2, 3, 1, 'rgba(240,230,210,.7)');   // 날아드는 바람 줄
+      if (A) { hiDo(() => cell(b, 'birds', 8, flap ? 3 : 1, x * 2 - 20, y * 2 + 12, true)); return; }
       R(x - 4, y, 9, 3, C.crow); R(x - 7, y, 3, 3, C.crow); R(x - 9, y + 1, 2, 1, '#e0a030');            // 몸 · 머리 · 부리 (왼쪽)
       R(x - 6, y, 1, 1, C.redL); R(x + 5, y + 1, 3, 1, C.crow);                                             // 눈 · 꼬리
       if (flap) { R(x - 2, y - 5, 5, 5, C.crowL); R(x - 1, y - 6, 3, 1, C.crow); }                        // 날개 위로
       else { R(x - 3, y + 2, 7, 4, C.crowL); R(x - 2, y + 6, 5, 1, C.crow); }                              // 날개 아래로
     }
+    // 지붕에 앉은 까마귀 (그림 판): 발밑 (x, y) 판 좌표
+    function perch(x, y, j) { hiDo(() => cell(b, 'birds', 8, 4 + (Math.floor(clock * 2 + j * 0.7) % 3 === 0 ? 1 : 0), Math.round(x * 2 - 16), Math.round(y * 2), j % 2 === 1)); }
     function runner(x, groundY) {
+      if (A) {
+        if (stun > 0 && hitKind !== 'line' && Math.floor(clock * 14) % 2) return;
+        const still = blocked > 0 || !!forkStop() || (state === 'run' && pos >= HX - 0.5);
+        const i = duck && jy === 0 ? 5 : jy > 0 ? 2 : still ? 0 : 1 + Math.floor(clock * 10) % 4;
+        hiDo(() => cell(b, 'gangrim_side', 6, i, x * 2 - 17, Math.round((groundY - jy) * 2)));
+        if (stun > 0 && hitKind === 'line') { const sw = Math.round(Math.sin(clock * 12) * 1); R(x - 7 + sw, groundY - 31, 14, 10, C.paper); R(x - 7 + sw, groundY - 24, 14, 1, C.ink); R(x + 5 + sw, groundY - 23, 4, 6, C.paper); }
+        return;
+      }
       const fr = meFr.r[Math.floor(clock * 10) % 2];
       if (stun > 0 && hitKind !== 'line' && Math.floor(clock * 14) % 2) return;
       if (duck && jy === 0) b.drawImage(fr, 0, 0, 12, 20, x - 7, groundY - 12, 14, 12);
@@ -273,15 +335,76 @@ export const roof = {
       if (stun > 0 && hitKind === 'line') { const sw = Math.round(Math.sin(clock * 12) * 1); R(x - 7 + sw, groundY - 22, 13, 9, C.paper); R(x - 7 + sw, groundY - 15, 13, 1, C.ink); R(x + 4 + sw, groundY - 14, 4, 5, C.paper); }
     }
 
+    // 그림 판 바탕: 해 질 녘 바닷가 마을을 천천히 흘린다 (바로 · 뒤집은 그림을 번갈아 이어 붙여 이음매가 없다).
+    // 마을 화면(camX = VX)에서 OFF 자리에 멈춘다 → 달리는 동안 멀리 보이던 마을이 그대로 고르는 화면이 된다.
+    const bgOff = camX => OFF + (VX - camX) * 0.3;
+    function backdrop(camX) {
+      const im = art('bg_roof'), o = ((bgOff(camX) % 1280) + 1280) % 1280;
+      hiDo(() => {
+        for (let x = o - 1280; x < 640; x += 1280) {
+          b.drawImage(im, 0, 12, 640, 336, x, 0, 640, 336);
+          b.save(); b.translate(x + 1280, 0); b.scale(-1, 1); b.drawImage(im, 0, 12, 640, 336, 0, 0, 640, 336); b.restore();
+        }
+      });
+    }
+    // 그림 판 지붕길: 초가 한 채 그림을 PER 간격으로 잇는다. 갈림 구간에선 위 길 집이 높이 선다.
+    function artRoofs(camX) {
+      const im = art('roof_side');
+      hiDo(() => {
+        for (let n = Math.floor((camX - SO) / PER) - 2; n <= Math.floor((camX - SO + BW) / PER) + 1; n++) {
+          const wx = SO + n * PER, c = wx + RW / 4, sx = Math.round((wx - camX) * 2);
+          if (wx + RW / 2 > LAST + 0.5) break;
+          const f = FORKS.find(z => c >= z.x - 24 && c <= z.x + z.len + 40);
+          let top = Y.main;
+          if (f) { const into = c - f.x, out = c - f.x - f.len; top = Y.main + (Y.up - Y.main) * (into < 36 ? Math.max(0, into / 36) : out > 0 ? Math.max(0, 1 - out / 40) : 1); if (f.chosen === 'low') b.globalAlpha = 0.45; }
+          const ty = Math.round(top * 2);
+          for (let y = ty + 70; y < 336; y += 30) b.drawImage(wallTex, (n * 40) % 80, 0, RW - 16, 32, sx + 8, y, RW - 16, 32);   // 집 밑 돌담
+          b.drawImage(im, sx, ty);
+          b.globalAlpha = 1;
+        }
+      });
+    }
+    // 팽나무: 덩어리 잎을 도트 단위로 음영해 한 번 그려 둔다 (두 배 판 170×220, 밑동이 지붕 마루에 닿는다)
+    function makeTree() {
+      const W = 170, H = 220, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const q = c.getContext('2d'), img = q.createImageData(W, H), d = img.data;
+      let seed = 7; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const blobs = [];
+      for (let i = 0; i < 26; i++) { const a = rr() * Math.PI * 2, k = Math.sqrt(rr()); blobs.push([85 + Math.cos(a) * 60 * k, 70 + Math.sin(a) * 38 * k, 16 + rr() * 12]); }
+      const put = (x, y, [r, g, bl]) => { const o = (y * W + x) * 4; d[o] = r; d[o + 1] = g; d[o + 2] = bl; d[o + 3] = 255; };
+      // 줄기와 가지
+      for (let y = 80; y < H; y++) { const w = 8 + Math.max(0, (y - 180) / 4), x0 = Math.round(82 + Math.sin(y / 16) * 4 - w / 2); for (let x = x0; x < x0 + w; x++) put(x, y, x < x0 + 2 ? [92, 66, 50] : x > x0 + w - 3 ? [36, 24, 20] : [62, 44, 34]); }
+      for (const [sx, dir] of [[82, -1], [86, 1]]) for (let i = 0; i < 40; i++) { const x = Math.round(sx + dir * i * 1.1), y = Math.round(116 - i * 0.8); put(x, y, [58, 40, 30]); put(x, y + 1, [40, 28, 22]); }
+      const front = (x, y) => { let best = null; for (const bl of blobs) { const dx = x - bl[0], dy = (y - bl[1]) * 1.15, dd = (dx * dx + dy * dy) / (bl[2] * bl[2]); if (dd < 1 && (!best || bl[1] > best[1])) best = [bl[0], bl[1], bl[2], dx, dy, dd]; } return best; };
+      const m = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m.push(front(x, y));
+      const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const f = m[y * W + x]; if (!f) continue;
+        const [, , br, dx, dy, dd] = f;
+        // 바깥 테두리만 어둡게 (덩어리 사이는 앞 덩어리의 그늘로만 나눈다)
+        if (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1)) { put(x, y, [18, 30, 24]); continue; }
+        const light = -(dx * 0.8 + dy * 1.3) / br + (rr() - 0.5) * 0.6 - (dd > 0.8 ? 0.5 : 0);
+        put(x, y, light > 0.8 ? [104, 134, 80] : light > 0.25 ? [66, 98, 60] : light > -0.45 ? [44, 72, 48] : [28, 48, 36]);
+      }
+      q.putImageData(img, 0, 0); return c;
+    }
+
     function drawRun() {
       const camX = pos - PX;
-      sky(camX);
+      if (A) {
+        backdrop(camX);
+        const d = (bgOff(camX) - OFF) / 2;                // 바탕과 함께 흐르는 마을 마당
+        if (d < 400) { b.save(); b.translate(d, 0); village(); b.restore(); }
+        artRoofs(camX);
+      } else sky(camX);
       // 지붕길
       const lane = laneOf(pos);
       for (let wx = Math.floor(camX / 4) * 4 - 4; wx < camX + BW + 4; wx += 4) {
         const f = FORKS.find(z => wx >= z.x && wx <= z.x + z.len + 40);
         const sx = wx - camX;
         if (wx >= VX + EDGE) continue;
+        if (A) { if (f) { const into = wx - f.x, out = wx - f.x - f.len; wallCol(sx, Y.main + (Y.low - Y.main) * (into < 36 ? into / 36 : out > 0 ? 1 - out / 40 : 1), f.chosen === 'up'); } continue; }
         if (!f) { thatchCol(sx, Y.main); continue; }
         const into = wx - f.x, out = wx - f.x - f.len;
         const k = into < 36 ? into / 36 : out > 0 ? 1 - out / 40 : 1;
@@ -295,18 +418,22 @@ export const roof = {
         const f = inFork(o.x);
         const faded = f && f.chosen && f.chosen !== o.lane;
         if (faded) b.globalAlpha = 0.35;
-        if (o.kind === 'gap') { R(sx - 11, gy - 1, 22, BH - gy + 1, C.dark); R(sx - 11, gy - 1, 1, 12, C.thatchD); R(sx + 10, gy - 1, 1, 12, C.thatchD); }
+        if (o.kind === 'gap' && A) {                       // 지붕이 끊긴 자리: 뒤의 마을이 보이고 밑은 어두운 골목 (위 길의 틈은 아래 돌담까지만)
+          hiDo(() => { b.save(); b.beginPath(); b.rect((sx - 11) * 2, (gy - 12) * 2, 44, o.lane === 'up' ? (Y.low - 2 - gy + 12) * 2 : 336); b.clip(); backdrop(camX); b.fillStyle = 'rgba(20,14,18,.55)'; b.fillRect(0, (gy + 6) * 2, 640, 336); b.fillStyle = C.dark; b.fillRect(0, (gy + 22) * 2, 640, 336); b.restore(); });
+          R(sx - 12, gy - 2, 2, 10, C.thatchD); R(sx + 10, gy - 2, 2, 10, C.thatchD);
+        } else if (o.kind === 'gap') { R(sx - 11, gy - 1, 22, BH - gy + 1, C.dark); R(sx - 11, gy - 1, 1, 12, C.thatchD); R(sx + 10, gy - 1, 1, 12, C.thatchD); }
         if (o.kind === 'jar') { R(sx - 3, gy - 7, 7, 7, '#7f361b'); R(sx - 2, gy - 8, 5, 1, '#b9511f'); R(sx - 2, gy - 6, 1, 4, '#b9511f'); }
         if (o.kind === 'line') {
-          for (const px of [sx - 16, sx + 15]) { R(px, gy - 32, 2, 32, '#8a6a2a'); R(px, gy - 32, 2, 1, '#c8a050'); for (let y = gy - 28; y < gy; y += 7) R(px, y, 2, 1, '#5a4218'); }
-          R(sx - 16, gy - 29, 33, 2, C.ink);
+          const L = A ? 10 : 0;                             // 그림 강림은 키가 커서 빨랫대를 높인다 (숙이면 지나간다)
+          for (const px of [sx - 16, sx + 15]) { R(px, gy - 32 - L, 2, 32 + L, '#8a6a2a'); R(px, gy - 32 - L, 2, 1, '#c8a050'); for (let y = gy - 28 - L; y < gy; y += 7) R(px, y, 2, 1, '#5a4218'); }
+          R(sx - 16, gy - 29 - L, 33, 2, C.ink);
           for (let i = 0; i < 3; i++) {
             const sw = Math.round(Math.sin(clock * 7 + i * 1.7 + o.x) * 2), cx = sx - 13 + i * 10;
             const col = i === 1 ? '#b23a26' : i === 0 ? C.paper : '#2f3a5c';
-            R(cx + sw, gy - 27, 8, 13, col); R(cx + sw, gy - 27, 8, 1, C.ink); R(cx + sw + 1, gy - 15 + (i % 2), 6, 1, col);
+            R(cx + sw, gy - 27 - L, 8, 13, col); R(cx + sw, gy - 27 - L, 8, 1, C.ink); R(cx + sw + 1, gy - 15 - L + (i % 2), 6, 1, col);
           }
         }
-        if (o.kind === 'crow') swoopCrow(sx - (o.fly || 0), gy - 21 + Math.sin(clock * 10 + o.x) * 1, Math.floor(clock * 12 + o.x) % 2);
+        if (o.kind === 'crow') swoopCrow(sx - (o.fly || 0), gy - 21 - (A ? 7 : 0) + Math.sin(clock * 10 + o.x) * 1, Math.floor(clock * 12 + o.x) % 2);
         if (o.kind === 'wall') { R(sx, gy - 34, 26, 34, C.treeD); R(sx - 8, gy - 48, 42, 20, C.tree); R(sx - 4, gy - 52, 34, 6, C.treeL); }
         b.globalAlpha = 1;
       }
@@ -329,12 +456,13 @@ export const roof = {
           show = pos > fa.x + 60;
         }
       }
-      if (camX + BW > VX + EDGE) { b.save(); b.translate(Math.round(VX - camX), 0); village(); b.restore(); }
+      if (!A && camX + BW > VX + EDGE) { b.save(); b.translate(Math.round(VX - camX), 0); village(); b.restore(); }
       runCrow = [cx, cy];
       if (show) crowSpr(cx, cy, Math.floor(clock * 10) % 2, true);
       // 팽나무 (갈림길 앞, 앞쪽에 그려 까마귀를 가린다)
       for (const f of FORKS) {
         const sx = f.x + 20 - camX; if (sx < -60 || sx > BW + 60) continue;
+        if (A) { hiDo(() => b.drawImage(treeImg, Math.round(sx * 2 - 85), Y.main * 2 - 220)); continue; }
         R(sx - 3, 40, 7, 70, '#3a2a20');
         b.fillStyle = C.treeD; b.beginPath(); b.ellipse(sx, 38, 40, 30, 0, 0, 7); b.fill();
         b.fillStyle = C.tree; b.beginPath(); b.ellipse(sx - 6, 32, 32, 22, 0, 0, 7); b.fill();
@@ -346,6 +474,15 @@ export const roof = {
         const up = f.wind === 'up', glow = hasS1 && Math.floor(clock * 3) % 2;
         R(cx - 3, Y.main - 12, 7, 12, C.stone); R(cx - 4, Y.main - 13, 9, 2, C.stoneL); R(cx - 2, Y.main - 9, 1, 8, C.stoneD);
         const path = k => [cx + k * 230, Y.main - 14 + (up ? -36 * Math.sin(k * Math.PI / 2) : 40 * Math.pow(k, 1.3))];
+        if (A) {                                            // 둥근 연기 뭉치 (테두리를 둘러 하늘 위에서도 잘 보이게)
+          hiDo(() => { for (let i = 0; i < 26; i++) {
+            const k = (clock * 0.35 + i / 26) % 1, [px, py] = path(k), r = 6 + k * 9;
+            b.globalAlpha = 0.9 - k * 0.55;
+            b.fillStyle = glow ? C.gold : '#5e5258'; b.beginPath(); b.arc(px * 2, py * 2, r + 2, 0, 7); b.fill();
+            b.fillStyle = glow ? C.goldL : '#e4dcde'; b.beginPath(); b.arc(px * 2 - 1, py * 2 - 1, r, 0, 7); b.fill();
+          } b.globalAlpha = 1; });
+          continue;
+        }
         for (let i = 0; i < 26; i++) {
           const k = (clock * 0.35 + i / 26) % 1, [px, py] = path(k), r = 3 + Math.floor(k * 4);
           b.globalAlpha = 0.95 - k * 0.55;
@@ -355,7 +492,8 @@ export const roof = {
         b.globalAlpha = 1;
       }
       const wxp = Math.round(pos), up = ((wxp % 76) + 76) % 76;
-      runner(PX, groundAt(pos) - (laneOf(pos) === 'low' ? 0 : Math.round(3 * (1 - ((up - 38) / 38) ** 2))));
+      if (A) runner(PX, groundAt(pos) + (laneOf(pos) === 'low' ? 0 : Math.round(roofDip(pos))));
+      else runner(PX, groundAt(pos) - (laneOf(pos) === 'low' ? 0 : Math.round(3 * (1 - ((up - 38) / 38) ** 2))));
     }
     function thatchCol(sx, top, faded) {
       if (faded) b.globalAlpha = 0.45;
@@ -373,13 +511,45 @@ export const roof = {
     }
     function wallCol(sx, top, faded) {
       if (faded) b.globalAlpha = 0.45;
+      if (A) {                                              // 제주 돌담 두 단 + 어두운 바닥
+        const u = ((Math.round((sx + pos - PX) * 2) % 264) + 264) % 264, x = Math.round(sx * 2), y = Math.round(top * 2) - 4;
+        hiDo(() => { b.drawImage(wallTex, Math.min(u, 256), 0, 8, 32, x, y, 8, 32); b.drawImage(wallTex, (u + 132) % 256, 0, 8, 32, x, y + 30, 8, 32); b.fillStyle = '#231b1e'; b.fillRect(x, y + 62, 8, 336); });
+        b.globalAlpha = 1; return;
+      }
       R(sx, top, 4, BH - top, C.stoneD); R(sx, top - 3, 4, 4, ((Math.floor((sx + pos) / 4)) % 2) ? C.stoneL : C.stone);
       b.globalAlpha = 1;
     }
 
+    // 그림 판 마을: 집은 바탕 그림에 있다. 마당 살림 · 사람 · 지붕 까마귀만 얹는다.
+    function artVillage() {
+      const glowOn = Math.floor(clock * 3) % 2;
+      for (let i = 0; i < HOUSES.length; i++) {
+        const h = HOUSES[i], [wx, wy] = h.wall, [px, py] = h.who;
+        const hov = state === 'house' && i === hoverH && !h.wrong && i !== perchH;
+        if (h.k === 'haenyeo') {
+          if (hasS2 && glowOn) for (const dx of [-8, 8]) R(wx + dx - 8, wy - 1, 16, 16, C.goldL);
+          hiDo(() => { for (const dx of [-8, 8]) cell(b, 'props', 12, 3, (wx + dx) * 2 - 14, (wy + 14) * 2); });   // 돌담에 건 테왁 둘
+          if (hasS3 && glowOn) R(px - 9, py - 26, 18, 27, C.goldL);
+          hiDo(() => cell(b, 'villagers', 8, 6, px * 2 - 19, py * 2));
+          const sk = (clock * 1.2) % 1; R(px - 4 - sk * 18, py - 22 - Math.sin(sk * Math.PI) * 30, 2, 2, C.grey);   // 지붕에 던지는 돌
+          if (state !== 'grab') for (let j = 0; j < 5; j++) { const x = h.cx - 26 + j * 13; if (hasS3 && glowOn) R(x - 7, h.gy - 12, 14, 12, C.goldL); perch(x, h.gy + 2 + (j % 2) * 2 + Math.abs(j - 2), j); }
+        } else if (h.k === 'laundry') {
+          R(wx - 12, wy - 22, 1, 22, C.rope); R(wx + 12, wy - 22, 1, 22, C.rope); R(wx - 12, wy - 21, 25, 1, C.ink);
+          R(wx - 10, wy - 20, 7, 10, C.paper); R(wx - 1, wy - 20, 7, 9, '#9ab0c8'); R(wx + 7, wy - 20, 4, 8, C.paper);
+          hiDo(() => cell(b, 'villagers', 8, 7, px * 2 - 19, py * 2));
+          for (let j = 0; j < 2; j++) perch(h.cx - 12 + j * 26, h.gy + 3, j);
+        } else {
+          for (let y = wy - 2; y < wy + 12; y += 2) for (let x = wx - 12; x < wx + 12; x += 2) R(x + (y % 4 ? 1 : 0), y, 1, 1, C.grey);   // 고기잡이 그물
+          hiDo(() => cell(b, 'villagers', 8, 2, px * 2 - 19, py * 2, true));
+          for (let j = 0; j < 3; j++) perch(h.cx - 18 + j * 18, h.gy + 2 + (j % 2) * 2, j);
+        }
+        if (h.wrong) { b.fillStyle = 'rgba(14,10,20,.5)'; b.fillRect(h.cx - h.hw, h.gy - 14, h.hw * 2, 66); }
+        if (hov) { const c = C.goldL, x0 = h.cx - h.hw - 2, x1 = h.cx + h.hw + 2, y0 = h.gy - 14, y1 = h.gy + 58; R(x0, y0, x1 - x0, 1, c); R(x0, y1, x1 - x0, 1, c); R(x0, y0, 1, y1 - y0, c); R(x1, y0, 1, y1 - y0 + 1, c); }
+      }
+    }
     function crowInHouse() {
       // 고르는 동안: 세 지붕 위를 돌다가 차츰 해녀 집 지붕으로 내려가 앉는다
-      const hc = HC(), a = clock * 1.4;
+      const hc = HC(), a = clock * 1.4, GY = HOUSES.find(h => h.k === 'haenyeo').gy;
       if (houseT < 3.5) { const ring = [200 + Math.cos(a) * 80, 36 + Math.sin(a * 2) * 8], k = Math.min(1, houseT / 1.2);
         return [runCrow[0] + (ring[0] - runCrow[0]) * k, runCrow[1] + (ring[1] - runCrow[1]) * k, false]; }
       const k = Math.min(1, (houseT - 3.5) / 5.5);
@@ -387,6 +557,7 @@ export const roof = {
       return [200 + (hc + 8 - 200) * k + Math.cos(a) * 80 * (1 - k), 36 + (GY - 8 - 36) * k + Math.sin(a * 2) * 8 * (1 - k), false];
     }
     function drawHouses() {
+      if (A) { backdrop(VX); village(); artRoofs(VX); people(); return; }
       sky(VX);
       // 달려온 지붕길의 마지막 지붕 (강림이 여기 멈춰 섰다)
       for (let sx = -4; sx < EDGE; sx += 4) thatchCol(sx, Y.main);
@@ -395,6 +566,7 @@ export const roof = {
     }
     // 바닷가 마을: 초가 세 채 (달리기 화면에선 오른쪽에서 다가온다)
     function village() {
+      if (A) return artVillage();
       R(EDGE, 140, BW, 28, '#6a5a48');
       for (let i = 0; i < HOUSES.length; i++) {
         const h = HOUSES[i], x0 = h.cx - 30, x1 = h.cx + 30;
@@ -436,14 +608,18 @@ export const roof = {
       // 강림
       if (leap) {
         const [fx, fy] = leap.from, h = HOUSES[leap.i], k = Math.min(1, leap.t / 0.7);
-        const x = fx + (h.cx - fx) * k, y = fy + (GY - fy) * k - Math.sin(k * Math.PI) * 26;
-        b.drawImage(meFr.r[1], Math.round(x - 6), Math.round(y - 20));
+        const x = fx + (h.cx - fx) * k, y = fy + (h.gy - fy) * k - Math.sin(k * Math.PI) * 26;
+        if (A) hiDo(() => cell(b, 'gangrim_side', 6, 2, x * 2 - 17, Math.round(y * 2), h.cx < fx));
+        else b.drawImage(meFr.r[1], Math.round(x - 6), Math.round(y - 20));
       } else if (state === 'house') {
-        const [x, y] = perchH < 0 ? [PX, Y.main] : [HOUSES[perchH].cx, GY];
-        b.drawImage(meFr.r[Math.floor(clock * 2) % 2], x - 6, y - 20);
+        const [x, y] = perchH < 0 ? [PX, Y.main] : [HOUSES[perchH].cx, HOUSES[perchH].gy];
+        if (A) hiDo(() => cell(b, 'gangrim_side', 6, 0, x * 2 - 17, y * 2));
+        else b.drawImage(meFr.r[Math.floor(clock * 2) % 2], x - 6, y - 20);
       } else {
         const fr = meFr[crow.x + 9 < me ? 'l' : 'r'];
-        if (!(stun > 0 && Math.floor(clock * 14) % 2)) {
+        const moving = ctx.keys.has('left') || ctx.keys.has('right');
+        if (A) { if (!(stun > 0 && Math.floor(clock * 14) % 2)) { const i = duck && jy === 0 ? 5 : jy > 0 ? 2 : moving ? 1 + Math.floor(clock * 10) % 4 : 0; hiDo(() => cell(b, 'gangrim_side', 6, i, me * 2 - 17, Math.round((GY - jy) * 2), crow.x + 9 < me)); } }
+        else if (!(stun > 0 && Math.floor(clock * 14) % 2)) {
           if (duck && jy === 0) b.drawImage(fr[0], 0, 0, 12, 20, me - 7, GY - 12, 14, 12);
           else b.drawImage(fr[(ctx.keys.has('left') || ctx.keys.has('right')) ? Math.floor(clock * 10) % 2 : 0], Math.round(me - 6), Math.round(GY - 20 - jy));
         }
@@ -451,20 +627,7 @@ export const roof = {
     }
 
     // ---- 큰 화면 글자 ----
-    function wrapText(text, w) { const out = []; let cur = ''; for (const word of text.split(' ')) { const tt = cur ? cur + ' ' + word : word; if (g.measureText(tt).width > w && cur) { out.push(cur); cur = word; } else cur = tt; } if (cur) out.push(cur); return out; }
     function hud() {
-      // 해 막대
-      const x = 700, y = 22, w = 540;
-      g.fillStyle = 'rgba(7,6,10,.7)'; g.fillRect(x - 14, y - 8, w + 28, 62);
-      g.fillStyle = '#5a4a3a'; g.fillRect(x, y + 14, w, 12);
-      const k = Math.min(1, t / T_END);
-      g.fillStyle = k * T_END < T_GREAT ? C.gold : C.red; g.fillRect(x, y + 14, w * k, 12);
-      g.fillStyle = C.paper; g.fillRect(x + w * T_GREAT / T_END - 1, y + 8, 3, 24);
-      g.font = font(14); g.fillStyle = C.paper; g.textAlign = 'left';
-      g.fillText('해가 기운다', x, y + 6);
-      g.textAlign = 'center'; g.fillText('새댁의 열이 오른다', x + w * T_GREAT / T_END, y + 46);
-      g.textAlign = 'right'; g.fillText('해 진다', x + w, y + 46); g.textAlign = 'left';
-      // 갈림 지붕 안내
       const f = forkAhead();
       const st = state === 'run' && forkStop();
       // 처음 두 번은 다가오는 장애물 위에 글쇠 표시
@@ -491,46 +654,35 @@ export const roof = {
           g.fillStyle = C.goldL; g.textAlign = 'center'; g.fillText(lab, ax, y + (lane === 'up' ? -pul : pul)); g.textAlign = 'left';
         }
       }
+      // 정보판: 해 막대 · 지금 할 일 · 단서
+      const late = t > T_GREAT;
+      let status, hint;
       if (state === 'run' && f && pos > f.x - 220) {
-        const by = 96, bx = 24, bw = 660, mid = bx + bw / 2;
-        g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(bx, by, bw, hasS1 ? 108 : 84);
-        g.fillStyle = C.goldL; g.font = font(21); g.textAlign = 'center';
-        g.fillText(st ? '갈림 지붕 — 종이는 어느 길로 갔나? (해는 계속 기운다)' : '갈림 지붕이 다가온다 — 팽나무 앞에서 멈춰 선다', mid, by + 32);
-        g.fillStyle = C.paper; g.font = font(15);
-        g.fillText('종이는 바람을 탄다 — 굴뚝 연기가 흘러가는 길로 까마귀도 갔다', mid, by + 60);
-        if (hasS1) { g.fillStyle = '#f3c98e'; g.fillText('백정: “이상하게 무겁게 날더이다, 바람 따라” — 종이가 기우는 쪽을 끝까지 보라', mid, by + 88); }
-        g.textAlign = 'left';
+        status = [st ? '갈림 지붕 — 종이는 어느 길로 갔나?' : '갈림 지붕이 다가온다', 'warn'];
+        hint = '종이는 바람을 탄다 — 굴뚝 연기가 흘러가는 길로 까마귀도 갔다\n↑ 언덕 지붕 · ↓ 바닷가 담장 (길을 클릭해도 된다)' + (hasS1 ? '\n백정: “무겁게 날더이다, 바람 따라” — 종이가 기우는 쪽을 끝까지 보라' : '');
+      } else if (state === 'run') {
+        status = late ? ['해가 기운다 — 새댁의 열이 오른다', 'hot'] : ['바닷가 지붕길 — 까마귀를 쫓아라', ''];
+        hint = 'Space 틈 · 항아리 넘기 · ↓ 빨랫대 · 까마귀 피하기';
+      } else if (state === 'house') {
+        status = landed ? ['까마귀가 해녀 집 지붕에 내려앉았다 — 서둘러라', 'hot'] : ['해녀 집 지붕으로 먼저 건너가라', 'warn'];
+        hint = '집을 클릭한다 · 마우스를 대면 마당이 크게 보인다' + (hasS2 ? '\n우물가 아낙: “해녀네 지붕에 붉은 종이가” — 테왁을 보라' : '') + (hasS3 ? '\n아이들: “까마귀가 잔뜩, 이모 아들이 돌을 던져요”' : '') + (!hasS2 && !hasS3 ? '\n해녀네 마당에는 무엇이 걸려 있을까' : '');
+      } else {
+        status = result ? [result === 'fail' ? '해가 졌다' : '적패지를 되찾았다', result === 'fail' ? 'hot' : 'calm'] : ['해녀 집 지붕 위 — 종이가 반짝이면 Space', late ? 'hot' : ''];
+        hint = '← → 로 다니며 까마귀 밑으로 · 떼까마귀는 ↓';
       }
+      board.set({ status, hint, bars: { sun: Math.min(1, t / T_END) }, say: sayT > 0 && !ctx.demo ? say : '' });
       if (state === 'house') {
-        g.fillStyle = 'rgba(7,6,10,.82)'; g.fillRect(24, 22, 620, 96 + (hasS2 ? 26 : 0) + (hasS3 ? 26 : 0) + (landed ? 26 : 0));
-        g.fillStyle = C.goldL; g.font = font(20); g.fillText('까마귀가 적패지를 해녀 집 지붕에 붙이려 한다!', 40, 52);
-        g.font = font(16); g.fillStyle = C.paper; g.fillText('해녀 집을 클릭해 그 지붕으로 먼저 건너가라 (마우스를 대면 마당이 보인다)', 40, 80);
-        g.font = font(15); let yy = 106;
-        if (landed) { g.fillStyle = C.redL; g.fillText('까마귀가 해녀 집 지붕에 내려앉았다 — 서둘러라!', 40, yy); yy += 26; g.fillStyle = C.paper; }
-        if (hasS2) { g.fillText('우물가 아낙: “해녀네 지붕에 붉은 종이가” — 테왁 · 망사리를 보라', 40, yy); yy += 26; }
-        if (hasS3) { g.fillText('아이들: “까마귀가 잔뜩, 이모 아들이 돌을 던져요”', 40, yy); yy += 26; }
-        if (!hasS2 && !hasS3) g.fillText('해녀네 마당에는 무엇이 걸려 있을까', 40, yy);
         // 돋보기: 마우스를 댄 집의 마당
         if (hoverH >= 0) {
           const h = HOUSES[hoverH];
-          const mx = h.cx > 230 ? 40 : 860, my = 140, mw = 380, mh = 338;   // 오른쪽 집을 볼 땐 왼쪽에 띄워 가리지 않는다
+          const mx = h.cx > 200 ? 30 : 900, my = 230, mw = 340, mh = 302;   // 오른쪽 집을 볼 땐 왼쪽에 띄워 가리지 않는다
           g.fillStyle = 'rgba(7,6,10,.88)'; g.fillRect(mx - 10, my - 34, mw + 20, mh + 46);
-          g.drawImage(buf, h.cx - 36, 80, 72, 64, mx, my, mw, mh);
+          g.drawImage(buf, (h.cx - 36) * 2, (h.gy - 10) * 2, 144, 128, mx, my, mw, mh);
           g.strokeStyle = C.goldL; g.lineWidth = 2; g.strokeRect(mx, my, mw, mh);
           g.fillStyle = C.goldL; g.font = font(16); g.fillText(['첫째', '둘째', '셋째'][hoverH] + ' 집 마당' + (h.wrong ? ' — 아니었다' : ''), mx, my - 12);
         }
       }
-      if (state === 'grab') {
-        g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(24, 22, 640, 76);
-        g.fillStyle = C.goldL; g.font = font(19); g.fillText('해녀 집 지붕 위 — 까마귀가 종이를 붙이려 내려온다', 40, 50);
-        g.fillStyle = C.paper; g.font = font(16); g.fillText('← → 로 다니다 낮게 내려온 종이가 반짝이면 Space! (떼까마귀는 ↓)', 40, 80);
-      }
       if (bigT > 0 && big) { g.globalAlpha = Math.min(1, bigT * 2); g.font = brush(76); g.textAlign = 'center'; g.fillStyle = 'rgba(7,6,10,.6)'; g.fillText(big, 643, 343); g.fillStyle = C.goldL; g.fillText(big, 640, 340); g.textAlign = 'left'; g.globalAlpha = 1; }
-      if (sayT > 0 && say) {
-        g.font = font(18); const lines = wrapText(say, 760); const w2 = Math.min(800, Math.max(...lines.map(l => g.measureText(l).width)) + 40);
-        g.fillStyle = 'rgba(28,26,40,.9)'; g.fillRect(640 - w2 / 2, 590, w2, 18 + lines.length * 26);
-        g.fillStyle = C.paper; g.textAlign = 'center'; lines.forEach((l, i) => g.fillText(l, 640, 614 + i * 26)); g.textAlign = 'left';
-      }
       if (flash > 0) { g.fillStyle = `rgba(178,40,30,${flash * 0.35})`; g.fillRect(0, 0, 1280, 674); }
     }
 
@@ -583,7 +735,7 @@ export const roof = {
             const h = HOUSES[leap.i]; leap = null; perchH = HOUSES.indexOf(h);
             if (h.k === 'haenyeo') {
               const [x, y] = crowInHouse();
-              state = 'grab'; me = h.cx - 14; crow = { x, y, phase: 'high', t: ctx.demo ? 0.3 : 0.8, dir: x < h.cx ? 1 : -1 };
+              state = 'grab'; me = h.cx - 14; GY = h.gy; crow = { x, y, phase: 'high', t: ctx.demo ? 0.3 : 0.8, dir: x < h.cx ? 1 : -1 };
               shout('해녀 집 지붕!', 1.1); ctx.sfx('success'); flockT = 1.2;
               toast(landed ? '강림이 올라서자 까마귀가 종이를 문 채 날아올랐다!' : '먼저 건너왔다! 까마귀 떼가 날아오른다', 1.8);
             }
@@ -640,6 +792,7 @@ export const roof = {
 
     function draw() {
       if (state === 'run') drawRun(); else drawHouses();
+      if (A) { b.fillStyle = `rgba(46,18,52,${(Math.min(1, t / T_END) * 0.38).toFixed(3)})`; b.fillRect(0, 0, BW, BH); }   // 해가 기울수록 어스름
       g.fillStyle = C.ink; g.fillRect(0, 0, BW * S, BH * S);
       g.drawImage(buf, 0, 0, BW * S, BH * S);
       hud();

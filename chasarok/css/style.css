@@ -495,7 +495,7 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .mg-pause-demo .mg-demo-col { display: inline-block; text-align: left; margin-bottom: 4px; }
 .mg-esc.click { pointer-events: auto; cursor: pointer; text-decoration: underline; }
 .mg-demo-stage .mg-esc { display: none; }
-.mg-demo-tag { position: absolute; left: 8px; top: 6px; z-index: 9; font-size: 12px; color: #ece4d0; background: rgba(107,31,36,.85); padding: 2px 8px; border-radius: 3px; }
+.mg-demo-tag { position: absolute; right: 8px; top: 6px; z-index: 9; font-size: 12px; color: #ece4d0; background: rgba(107,31,36,.85); padding: 2px 8px; border-radius: 3px; }
 .mg-demo-key { position: absolute; right: 10px; top: 8px; z-index: 9; }
 .mg-demo-key kbd { display: inline-block; padding: 3px 10px; border: 2px solid #f0b358; border-bottom-width: 4px; border-radius: 4px; background: #2a2016; color: #f0b358; font-family: inherit; font-weight: 700; font-size: 16px; }
 .mg-demo-cap { margin-top: 10px; min-height: 52px; font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--ink); }
@@ -1575,7 +1575,7 @@ body.phone .b-enemy .intent { min-height: 84px; box-sizing: border-box; display:
 .hud-track { flex: 1; height: 12px; border: 2px solid var(--ink); background: #d9cdb2; position: relative; overflow: hidden; }
 .hud-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #c46a24; transition: width .15s linear, background .3s; }
 .hud-track i.hot { background: #a3291b; }
-.hud-hint { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
+.hud-hint { font-size: 13.5px; color: var(--ink-soft); white-space: pre-line; line-height: 1.45; }
 .hud-clues { left: 14px; bottom: 12px; padding: 2px 12px 4px; display: flex; align-items: center; gap: 10px; }
 .hud-ctitle { font-size: 15px; font-weight: 800; white-space: nowrap; margin-right: 4px; }
 .hud-ctitle b { color: #a3291b; font-variant-numeric: tabular-nums; }
@@ -1588,6 +1588,8 @@ body.phone .mg-hud .hud-panel { zoom: 1.5; }
 .hud-say { position: absolute; left: 14px; bottom: 74px; max-width: 520px; padding: 9px 16px; font-size: 17px; font-weight: 700; line-height: 1.45;
   color: #f4ead4; background: rgba(23,19,15,.92) var(--tex-ink) center / 260px; border-left: 5px solid #b23a26; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
 body.phone .mg-hud .hud-say { zoom: 1.5; bottom: 78px; }
+.mg-hud .hud-say.top { left: auto; right: 14px; top: 12px; bottom: auto; }
+body.phone .mg-hud .hud-say.top { bottom: auto; max-width: 440px; }
 .hud-card { right: 14px; bottom: 12px; padding: 4px 14px 4px 8px; display: flex; align-items: center; gap: 12px; }
 .hud-card img { height: 76px; image-rendering: pixelated; }
 .hud-card span { display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; white-space: nowrap; }

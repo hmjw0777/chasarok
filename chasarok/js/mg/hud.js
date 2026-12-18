@@ -1,8 +1,9 @@
 // 미니게임 공통 정보판 (캔버스 위 HTML): 상태 한 줄 · 막대 · 시간 · 도움말 · 단서 칸 · 마침 단추
 // 판마다 캔버스에 사각형을 칠하던 것을 한 부품으로 모았다. 한지 · 먹 테두리(안내 카드와 같은 재료), 판 크기는 글자에 맞춰 늘어난다.
 //   const hud = makeHud(root, { bars: [{ id: 'sus', label: '눈치' }], timer: true, hint: '…', clues: { title: '핵심 단서', n: 3 }, end: { label: '수색을 마친다', key: 'Enter', onClick } });
+//   sayTop: true 면 자막을 오른쪽 위에 둔다 (아래쪽이 놀이 자리인 판).
 //   card: { img: 그림 주소, title, text } 를 주면 오른쪽 아래에 '찾을 사람의 표' 같은 그림 카드를 둔다.
-//   매 프레임 hud.set({ say: '자막' 또는 '', status: ['글', 'warn'|'hot'|'calm'], bars: { sus: 0~1 }, time: 초(null 이면 지움), clues: ['찾은 이름' 또는 null, …] });
+//   매 프레임 hud.set({ say: '자막' 또는 '', hint: '바뀌는 도움말(줄바꿈 \n 가능)', status: ['글', 'warn'|'hot'|'calm'], bars: { sus: 0~1 }, time: 초(null 이면 지움), clues: ['찾은 이름' 또는 null, …] });
 // 바뀐 값만 DOM 에 쓴다.
 import { esc } from '../ui.js';
 
@@ -14,23 +15,24 @@ export function makeHud(root, spec = {}) {
     <div class="hud-panel hud-top">
       <div class="hud-row"><span class="hud-status"></span>${spec.timer ? '<span class="hud-time"></span>' : ''}</div>
       ${bars.map(b => `<div class="hud-bar" data-id="${b.id}"><span class="hud-label">${esc(b.label)}</span><span class="hud-track"><i></i></span></div>`).join('')}
-      ${spec.hint ? `<div class="hud-hint">${esc(spec.hint)}</div>` : ''}
+      ${spec.hint != null ? `<div class="hud-hint">${esc(spec.hint)}</div>` : ''}
     </div>
     ${spec.clues ? `<div class="hud-panel hud-clues"><span class="hud-ctitle">${esc(spec.clues.title || '단서')} <b>0 / ${spec.clues.n}</b></span>${'<span class="hud-slot">?</span>'.repeat(spec.clues.n)}</div>` : ''}
     ${spec.card ? `<div class="hud-panel hud-card"><img alt="" src="${spec.card.img}"><span><b>${esc(spec.card.title)}</b>${esc(spec.card.text)}</span></div>` : ''}
-    <div class="hud-say" hidden></div>
+    <div class="hud-say${spec.sayTop ? ' top' : ''}" hidden></div>
     ${spec.end ? `<button type="button" class="btn btn-red hud-end">${esc(spec.end.label)}${spec.end.key ? ` <small>${esc(spec.end.key)}</small>` : ''}</button>` : ''}`;
   root.appendChild(box);
   const q = s => box.querySelector(s);
   const say = q('.hud-say'), st = q('.hud-status'), tm = q('.hud-time'), ct = q('.hud-ctitle b'), slots = [...box.querySelectorAll('.hud-slot')];
   const fills = Object.fromEntries(bars.map(b => [b.id, box.querySelector(`.hud-bar[data-id="${b.id}"] i`)]));
-  const endBtn = q('.hud-end');
+  const endBtn = q('.hud-end'), hintEl = q('.hud-hint');
   if (endBtn) endBtn.onclick = e => { e.stopPropagation(); spec.end.onClick?.(); };
   const last = {};
   const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
   return {
     el: box,
-    set({ status, bars: bv, time, clues, say: sv } = {}) {
+    set({ status, bars: bv, time, clues, hint, say: sv } = {}) {
+      if (hintEl && hint !== undefined) put('h', hint || '', v => { hintEl.textContent = v; hintEl.hidden = !v; });
       if (sv !== undefined) put('say', sv || '', v => { say.textContent = v; say.hidden = !v; });
       if (status) put('st', status[0] + '|' + (status[1] || ''), () => { st.textContent = status[0]; st.dataset.tone = status[1] || ''; });
       if (bv) for (const id in bv) put('b' + id, Math.round(Math.max(0, Math.min(1, bv[id])) * 200), v => { fills[id].style.width = v / 2 + '%'; fills[id].classList.toggle('hot', v > 130); });
