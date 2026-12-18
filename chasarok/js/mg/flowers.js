@@ -147,7 +147,7 @@ function stage(ctx, BW = 320, BH = 168, S = 4) {
   const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
   const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
   const R = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), w, h); };
-  const font = s => `700 ${s}px "Noto Serif KR", serif`;
+  const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
   const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
   // 꽃 한 송이 (밑동이 x, y). k = 크기, glow = 금빛 테
   function flower(x, y, f, k = 1, glow = false, sway = 0) {

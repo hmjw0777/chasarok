@@ -535,7 +535,7 @@ function playOnce(game, scene, panel, persist, retried) {
   panel.innerHTML = '';
   const root = el('div', 'mg-root mg-' + scene.game);
   const padOn = isTouch();
-  const resumeHint = padOn ? '아래 멈춤 단추를 다시 누르면 이어서 한다.' : 'Esc 를 누르면 이어서 한다.';
+  const resumeHint = padOn ? '멈춤 단추를 다시 누르면 이어서 한다.' : 'Esc 를 누르면 이어서 한다.';
   const pauseBox = el('div', 'mg-pause', game.demo
     ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>${resumeHint}</p></div>`
     : `<div class="sheet"><h2>잠시 멈춤</h2><p>${resumeHint}</p></div>`);
@@ -567,6 +567,9 @@ function playOnce(game, scene, panel, persist, retried) {
   };
   const up = e => { const k = KEYMAP[e.code]; if (k) ctx.keys.delete(k); };
   const blur = () => ctx.keys.clear();
+  // 휴대폰에서 앱을 바꾸거나 화면을 끄면 저절로 멈춘다 (돌아와서 멈춤 단추로 잇는다)
+  const hide = () => { if (!document.hidden) return; ctx.keys.clear(); if (!ctx.paused && !ctx.dead) setPaused(true); };
+  document.addEventListener('visibilitychange', hide);
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', blur);
@@ -581,6 +584,7 @@ function playOnce(game, scene, panel, persist, retried) {
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', blur);
+    document.removeEventListener('visibilitychange', hide);
     pauseDemo?.stop();
     escHint.remove();
     pauseBox.remove();

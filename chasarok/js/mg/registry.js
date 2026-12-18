@@ -117,7 +117,7 @@ export const registry = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
-    const font = s => `700 ${s}px "Noto Serif KR", serif`;
+    const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
 
     // 예시 영상은 단서를 다 아는 셈 치고 보여 준다
     const knowYear = ctx.demo || ctx.has({ clue: 'C13' }), vagueYear = !knowYear && ctx.has({ clue: 'C07' });

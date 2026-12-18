@@ -95,7 +95,7 @@ export const house = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
-    const font = s => `700 ${s}px "Noto Serif KR", serif`;
+    const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
 
     const texts = Object.fromEntries((ctx.p.spots || []).map(s => [s.id, s]));
     const found = (ctx.persist.found ||= []);
@@ -422,7 +422,7 @@ export const house = {
       // 수색을 마친다
       const [bx, by, bw, bh] = endBtn;
       g.fillStyle = 'rgba(107,31,36,.9)'; g.fillRect(bx, by, bw, bh); g.fillStyle = '#ece4d0'; g.font = font(16); g.textAlign = 'center';
-      g.fillText('수색을 마친다 (Enter)', bx + bw / 2, by + 28); g.textAlign = 'left';
+      g.fillText('수색을 마친다 (Enter)', bx + bw / 2, by + 28, bw - 14); g.textAlign = 'left';
       // 손 밑 가까이 보기 (만지는 동안 · 드러난 뒤)
       const id = inset?.id || (hold && (hold.s.id === 'bowl' || hold.s.id === 'door') ? hold.s.id : null);
       if (id) closeUp(id, inset ? 1 : (prog[id] || 0));

@@ -1399,3 +1399,77 @@ button.nb-item:hover p { color: rgba(239,230,210,.8); }
 .credit-roll.at-end .cr-end { opacity: 1; }
 .cr-help { position: absolute; right: 22px; bottom: 16px; font-size: 14px; color: rgba(239,230,210,.5); }
 .credit-roll.fast .cr-help { color: #e8c77a; }
+
+/* ===== 12-17 휴대폰 모드 (무대가 0.7배보다 작게 줄 때 body.phone) =====
+   무대(1280×720)를 통째로 줄여 보여 주므로 휴대폰에서는 글씨가 6~11px까지 작아진다.
+   부품마다 zoom 으로 키우고, 무대 밖으로 넘치면 폭을 zoom 만큼 나눠 맞춘다. */
+/* 상단 표시줄: 장 이름은 빼고(장 시작 화면에 나옴), 단추는 짧은 이름 */
+body.phone #topbar { zoom: 1.4; gap: 8px; padding: 0 8px; }
+body.phone #chapter { display: none; }
+body.phone #stats { justify-content: flex-start; }
+body.phone #stats .st-group { padding: 0 5px; }
+body.phone #stats .stat { padding: 6px 5px; }
+body.phone .top-buttons { gap: 5px; }
+body.phone .top-buttons button { font-size: 0; padding: 0 11px; height: 38px; }
+body.phone .top-buttons button::after { content: attr(data-short); font-size: 15px; }
+body.phone #btn-skip::before, body.phone #btn-sound::before { vertical-align: 3px; }
+/* 대화 · 선택지 */
+body.phone #dialog { height: 236px; padding: 74px 150px 0 150px; }
+body.phone #speaker { left: 150px; top: 16px; font-size: 42px; }
+body.phone #text { font-size: 31px; line-height: 1.55; }
+body.phone #dialog-next { right: 120px; font-size: 22px; }
+body.phone #choices { zoom: 1.32; top: 56px; }
+/* 알림 · 설명 상자 · 기록 · 판정 · 확인창 · 수첩 */
+body.phone #toasts { zoom: 1.4; top: 50px; right: 10px; }
+body.phone #stat-tip { zoom: 1.4; top: 46px; }
+body.phone #logpanel { zoom: 1.4; top: 46px; max-height: calc(640px / 1.4); }
+body.phone #dice .sheet { zoom: 1.3; }
+body.phone .confirm-box { zoom: 1.5; }
+body.phone #notebook .sheet { zoom: 1.4; width: calc(1220px / 1.4); max-height: calc(700px / 1.4); }
+/* 수사 허브 */
+body.phone #hub { padding-top: 62px; }
+body.phone .hub-head { zoom: 1.25; margin-bottom: 4px; }
+body.phone .hub-cards { zoom: 1.22; grid-template-columns: repeat(3, 320px); gap: 7px; }
+body.phone .hub-card p { line-height: 1.4; }
+body.phone .hub-card { padding-top: 10px; padding-bottom: 10px; }
+body.phone .hub-exit { zoom: 1.25; margin-top: 6px; }
+/* 전투: 적 이름 · 다음 행동, 아래 먹 띠 */
+body.phone .b-head, body.phone .b-enemy .intent { zoom: 1.3; }
+body.phone .b-bottom { zoom: 1.3; grid-template-columns: 250px 1fr; gap: 14px; padding: 22px 14px 8px 24px; }
+/* 대상 안내 줄은 적 꼬리표와 겹친다: 휴대폰에선 빼고(대상은 的 도장으로 보임) 튜토리얼 안내만 둔다 */
+body.phone .b-cmds .hint { display: none; }
+/* 심문 */
+body.phone .ks-tray { zoom: 1.28; width: calc(1240px / 1.28); }
+body.phone .ks-info { zoom: 1.3; max-width: calc(1240px / 1.3); }
+body.phone .ks-do, body.phone .ks-top { zoom: 1.3; }
+/* 미니게임 안내 카드 */
+body.phone .mg-card { zoom: 1.22; }
+body.phone .mg-card.wide { zoom: 1.12; width: calc(1250px / 1.12); grid-template-columns: 1fr 1fr; padding: 16px 20px; max-height: calc(700px / 1.12); overflow-y: auto; }
+/* 타이틀: 로고를 줄이고 메뉴를 키운다. 아래 글은 오른쪽으로 비켜 메뉴와 겹치지 않게 */
+body.phone #title .t-inner { padding: 44px 0 0 70px; }
+body.phone #title h1 .t-logo { width: 430px; height: 198px; }
+body.phone #title .sub { font-size: 34px; }
+body.phone #title .menu { zoom: 1.35; margin-top: 12px; }
+body.phone #title .cycle { zoom: 1.35; margin-top: 4px; }
+body.phone #title .foot { zoom: 1.3; left: auto; right: 14px; transform: none; text-align: right; max-width: calc(640px / 1.3); }
+body.phone #title .sound-toggle, body.phone #title .t-corner { zoom: 1.4; }
+/* 엔딩 · 크레딧 · 도감 */
+body.phone .end-panel { zoom: 1.25; padding: 0 60px; }
+body.phone .credit-roll .cr-col, body.phone .cr-end { zoom: 1.35; }
+body.phone .cr-help { zoom: 1.5; }
+body.phone .gal-sheet { zoom: 1.12; }
+/* 출전 준비: 판 전체를 키우고, 왼쪽 칸을 좁히고 장터는 한 줄로(밀어 내려 봄). 능력치 풀이는 상단 항목 설명에 있으므로 뺀다 */
+body.phone #prep { align-items: flex-start; }
+body.phone .pp { zoom: 1.25; width: calc(1268px / 1.25); height: calc(652px / 1.25); margin-top: calc(20px / 1.25); grid-template-columns: 200px 1fr 1fr; gap: 0 12px; }
+body.phone .pp.no-market { grid-template-columns: 200px 1fr; }
+body.phone .pp-head { padding-bottom: 6px; margin-bottom: 8px; }
+body.phone .pp-head h2 { font-size: 46px; }
+body.phone .pp-head p, body.phone .pp-stat small, body.phone .pp-col h3 small { display: none; }
+body.phone .pp-stat { grid-template-columns: 40px 30px auto; justify-content: space-between; }
+body.phone .pp-fig { bottom: 150px; left: -20px; right: -10px; }
+body.phone .pp-goods { grid-template-columns: 1fr; gap: 8px; }
+body.phone .pp-skill { padding-right: 104px; }
+body.phone .pp-btn.go { font-size: 34px; padding: 6px 24px 3px; }
+/* 휴대폰: 상단 바가 커진 만큼 미니게임 판을 내린다 · 출정 단추가 장터 끝 칸을 가리지 않게 */
+body.phone #minigame { top: 64px; }
+body.phone .pp-col { padding-bottom: 56px; }

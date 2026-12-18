@@ -51,6 +51,9 @@ export function fitStage() {
     s = Math.min(s, Math.max(sSide, sBelow));
   }
   $('#stage').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${s})`;
+  // 휴대폰 모드: 무대가 0.7배보다 작게 줄면 글씨 · 단추를 키운다 (style.css '휴대폰 모드'). 미니게임 단추 때문에 잠깐 줄어드는 것은 따지지 않는다
+  const base = Math.min(w / 1280, h / 720);
+  document.body.classList.toggle('phone', base < 0.7 || new URLSearchParams(location.search).has('phone'));
 }
 // 화면 양옆의 '안전 영역'(카메라 자리) 폭. 아이폰은 가로일 때 양옆을 똑같이 알려 주므로, 화면이 돌아간 방향으로 카메라 쪽만 고른다.
 //  시험용: window.__safeInsets = { l, r } 로 덮어쓸 수 있다.
@@ -408,6 +411,10 @@ function statTip(key) {
 }
 export function initStatTips() {
   const tip = $('#stat-tip'), stats = $('#stats');
+  // 휴대폰 모드에선 상자에 zoom 이 걸린다: 실제 보이는 폭(무대 단위)으로 자리를 셈하고, left · top 은 zoom 으로 나눠 넣는다
+  const tz = () => parseFloat(getComputedStyle(tip).zoom) || 1;
+  const tipW = () => tip.offsetWidth * tz(), tipH = () => tip.offsetHeight * tz();
+  const put = (x, y) => { tip.style.left = x / tz() + 'px'; if (y != null) tip.style.top = y / tz() + 'px'; };
   let cur = null;
   let openedAt = 0;
   const open = s => {
@@ -417,7 +424,7 @@ export function initStatTips() {
     show(tip);
     const stage = $('#stage').getBoundingClientRect(), r = s.getBoundingClientRect(), k = stage.width / 1280;
     const x = (r.left + r.width / 2 - stage.left) / k;
-    tip.style.left = Math.max(12, Math.min(1280 - tip.offsetWidth - 12, x - tip.offsetWidth / 2)) + 'px';
+    put(Math.max(12, Math.min(1280 - tipW() - 12, x - tipW() / 2)));
   };
   const close = () => { cur = null; show(tip, false); };
   // 상단 단추: 손을 올리면 짧은 설명 (data-tip). 누르는 동작은 그대로
@@ -426,7 +433,7 @@ export function initStatTips() {
     const b = e.target.closest('button[data-tip]'); if (!b || e.pointerType !== 'mouse') return;
     cur = b; tip.style.top = ''; tip.innerHTML = `<b class="tip-title">${esc(b.firstChild.textContent.trim())}</b><p>${esc(b.dataset.tip)}</p>`; show(tip);
     const stage = $('#stage').getBoundingClientRect(), r = b.getBoundingClientRect(), k = stage.width / 1280;
-    tip.style.left = Math.min(1280 - tip.offsetWidth - 12, (r.left + r.width / 2 - stage.left) / k - tip.offsetWidth / 2) + 'px';
+    put(Math.min(1280 - tipW() - 12, (r.left + r.width / 2 - stage.left) / k - tipW() / 2));
   });
   btns.addEventListener('pointerleave', () => { if (cur?.dataset?.tip) close(); });
   btns.addEventListener('click', () => close());
@@ -446,8 +453,7 @@ export function initStatTips() {
     tip.innerHTML = `<b class="tip-title">${esc(c.name)}</b><p>${esc(c.desc)}</p>`;
     show(tip);
     const stage = $('#stage').getBoundingClientRect(), r = row.getBoundingClientRect(), pr = log.getBoundingClientRect(), k = stage.width / 1280;
-    tip.style.left = Math.max(12, (pr.left - stage.left) / k - tip.offsetWidth - 10) + 'px';
-    tip.style.top = Math.max(50, Math.min(720 - tip.offsetHeight - 12, (r.top - stage.top) / k - 6)) + 'px';
+    put(Math.max(12, (pr.left - stage.left) / k - tipW() - 10), Math.max(50, Math.min(720 - tipH() - 12, (r.top - stage.top) / k - 6)));
   };
   const closeClue = () => { if (cur?.dataset?.clue) { close(); tip.style.top = ''; } };
   log.addEventListener('pointerover', e => { const r = e.target.closest('.has-tip'); if (r && e.pointerType === 'mouse') openClue(r); });
