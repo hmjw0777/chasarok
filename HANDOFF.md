@@ -149,7 +149,7 @@
 
 **주소**
 - 게임(서버 기능 포함): https://chasarok.vercel.app — Vercel, Root Directory `chasarok`, Framework Other, 함수 지역 서울 `icn1`(`chasarok/vercel.json`). `main` 에 푸시하면 20–40초 뒤 반영.
-- APK 받기: https://chasarok.vercel.app/download/ (파일 `chasarok/download/chasarok-1.0.apk`). GitHub 릴리스는 이 세션에서 403(만들기 금지)이라 게임 서버에 올림.
+- APK 받기: https://chasarok.vercel.app/download/ (파일 `chasarok/download/chasarok.apk`, 지금 1.1 — 새로 만들면 같은 이름으로 덮어 링크를 유지). GitHub 릴리스는 이 세션에서 403(만들기 금지)이라 게임 서버에 올림.
 - GitHub Pages(정적, 서버 기능 없음)는 그대로: 장부는 '이 기기'로만, AI 칩은 숨김.
 
 **환경 변수 (Vercel, 값은 작성자만 넣는다 — 이름만 적음)**: `SUPABASE_URL` · `SUPABASE_SERVICE_KEY` · `SESSION_SECRET` · `GEMINI_API_KEY` · (선택) `GEMINI_MODEL`(기본 gemini-3.5-flash-lite). 작성자가 Redeploy 했을 때 키가 안 잡힌 적이 있다 → 키를 바꾸면 커밋을 하나 푸시해 새로 배포하는 것이 확실하다.
@@ -170,7 +170,7 @@
 **확인 결과**
 - 계정 · 장부: 가입 · 로그인 · 새로고침 뒤 유지 · 다른 기기에서 같은 기록 · 다른 계정 못 봄 · 손님은 이 기기만 · 만료 안내 · 5번 잠금 — 실서버 PASS. 비밀번호 평문 저장 없음, 저장소에 비밀 값 없음.
 - AI 묻기 (실서버): 용어 질문 정답, 1장에서 4장 인물 물으면 "본 적이 없어", 스포일러 · 지시문 빼내기 막힘, PC · 휴대폰 가로 오류 0. 답 1–4.5초(미국에서 잰 값). 작은 지어냄 1건 봄("첫 번째 떡을 받치는").
-- APK: 패키지 · 서명 · 실행 화면 설정 PASS. 실기기 실행은 UNKNOWN(작성자는 아이폰, 클라우드에 하드웨어 가속 없음).
+- APK: 패키지 · 서명 PASS. 클라우드 에뮬레이터(가속 없는 소프트웨어 CPU)에서 설치 · 실행 · 가로 전체 화면 · 연결 끊김 화면 PASS. 그러다 화면 프로세스(렌더러)가 죽으면 앱이 같이 꺼지는 것을 찾아 1.1에서 고침(`onRenderProcessGone` → WebView 새로 만들어 다시 열기, 에뮬레이터에서 렌더러가 죽어도 앱이 살아남는 것 확인). 게임 화면이 실제로 뜨는 것은 에뮬레이터가 너무 느려 UNKNOWN → 안드로이드 실기기 확인 필요.
 
 **남은 일**
 - `data/lore.json` · `data/guide.json` 귀띔 문구 작성자 검수 (`_status: 작성자 검수 필요`).

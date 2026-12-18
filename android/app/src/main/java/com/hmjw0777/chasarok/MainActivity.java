@@ -10,6 +10,8 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.view.ViewGroup;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -28,10 +30,15 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         host = Uri.parse(BuildConfig.GAME_URL).getHost();
+        setContentView(makeWeb());
+        hideBars();
+        if (saved != null) web.restoreState(saved); else web.loadUrl(BuildConfig.GAME_URL);
+    }
+
+    /** WebView 를 만들어 설정한다. 화면을 그리는 프로세스가 죽으면 이것으로 새로 만든다. */
+    private WebView makeWeb() {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
-        setContentView(web);
-        hideBars();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -55,8 +62,20 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
                 if (req.isForMainFrame()) v.loadUrl("file:///android_asset/offline.html");
             }
+            /** 메모리가 모자라 화면 프로세스가 죽어도 앱은 꺼지지 않고 게임을 다시 연다 (저장은 기기에 남아 있다) */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                ViewGroup parent = (ViewGroup) v.getParent();
+                if (parent != null) parent.removeView(v);
+                v.destroy();
+                if (isFinishing() || isDestroyed()) return true;
+                setContentView(makeWeb());
+                hideBars();
+                web.loadUrl(BuildConfig.GAME_URL);
+                return true;
+            }
         });
-        if (saved != null) web.restoreState(saved); else web.loadUrl(BuildConfig.GAME_URL);
+        return web;
     }
 
     private void hideBars() {
