@@ -1514,3 +1514,17 @@ body.phone .dice-fly { font-size: 23px; } body.phone .dice-fly b { font-size: 31
 .dice-result.ng.on span { animation: inkHit .35s ease-out; }
 #dice .dice-sheet .btn { visibility: hidden; } #dice .dice-sheet .btn.on { visibility: visible; }
 body.phone .dice-stage { height: 124px; } body.phone .dice-result { height: 72px; margin: 2px 0; } body.phone #dice .sheet.dice-sheet { padding-bottom: 12px; }
+/* 주사위 그림(Gemini · 검은 옻칠 10면체): 숫자는 주홍 정면(그림 위에서 45%)에 얹고, 구르는 동안은 숨긴다 */
+.dice-stage { height: 168px; }
+.dice-face.art { width: 160px; height: 160px; transform: none; }
+.dice-face.art i { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 50px; color: #fff3dc;
+  text-shadow: 0 0 2px #4a0f06, 0 0 6px rgba(74,15,6,.8), 0 2px 3px rgba(0,0,0,.5); }
+.dice-face.art.rolling i { opacity: 0; }
+.dice-face.art.rolling { animation: diceTumble .21s linear infinite; }
+@keyframes diceTumble { 0% { transform: rotate(-14deg) translateY(-6px); } 50% { transform: rotate(12deg) translateY(4px); } 100% { transform: rotate(-14deg) translateY(-6px); } }
+.dice-face.art:not(.rolling) { animation: diceArtLand .3s cubic-bezier(.2,1.4,.4,1); }
+@keyframes diceArtLand { from { transform: scale(1.18) rotate(6deg); } to { transform: none; } }
+.dice-face.art.bump { animation: diceArtBump .14s ease-out; }
+@keyframes diceArtBump { from { transform: scale(1.1); } to { transform: none; } }
+.dice-face.art.sum i { color: #fff8e6; }
+body.phone .dice-stage { height: 136px; } body.phone .dice-face.art { width: 130px; height: 130px; } body.phone .dice-face.art i { font-size: 42px; }

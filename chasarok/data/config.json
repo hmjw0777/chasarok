@@ -1,4 +1,5 @@
 {
+  "diceArt": ["dice_body", "dice_tilt1", "dice_tilt2"],
   "dataFiles": {
     "scenes": "data/scenes.json",
     "clues": "data/clues.json",
