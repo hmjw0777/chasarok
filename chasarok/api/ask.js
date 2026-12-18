@@ -1,0 +1,60 @@
+// 까막이에게 직접 묻기 (AI). POST {q, chapter} → {a, ai:true} 또는 {a, ai:false, code}
+// 힌트(정답에 가까운 귀띔)는 data/guide.json 의 미리 쓴 글이 맡고, 여기서는 신화 용어 · 인물 · 게임 규칙 설명만 한다.
+// 스포일러 통제: ① 지금 장까지의 자료(data/lore.json)만 AI에게 보낸다 ② 정답을 캐는 질문은 AI에 보내지 않고 정해진 말로 답한다 ③ 답에 금지어가 섞이면 버린다
+// 환경 변수(Vercel 에 작성자가 직접 넣는다): GEMINI_API_KEY (필수), GEMINI_MODEL (선택, 기본 gemini-3.5-flash-lite)
+const L = require('./_lib');
+const LORE = require('../data/lore.json');
+
+const CH = { '회고': 0, '서': 0, '1장': 1, '2장': 2, '3장': 3, '4장': 4, '결': 5, '외전': 5, '옛이야기': 5 };
+const chapterNo = s => { const m = /^(회고|서|\d장|결|외전|옛이야기)/.exec(String(s || '')); return m ? CH[m[1]] ?? 0 : 0; };
+// 정답을 캐는 질문 (AI를 부르지 않는다)
+const ASK_SPOIL = /범인|누가\s*(죽|범|그랬)|결말|엔딩|마지막에|정답|꽃.{0,6}(순서|정답|놓)|어떻게\s*끝|진짜\s*(정체|범인)|흑막/;
+// 답에 섞이면 버리는 말
+const ANS_SPOIL = /범인은|죽인\s*(사람|건|것은)|진\s*엔딩|흑\s*엔딩|산\s*엔딩|엔딩\s*조건|꽃.{0,4}순서는/;
+const SAY = {
+  spoil: '그건 염라대왕 명부에만 적혀 있는 일입니다. 제가 어깨너머로 본 만큼은 ‘조금 더 알려 줘’ 귀띔으로 드릴게요.',
+  off: '지금은 제 머리가 잘 돌지 않습니다. 위의 귀띔 단추를 써 주셔요.',
+  busy: '오늘은 질문이 너무 많아 숨이 찹니다. 내일 다시 물어 주셔요.',
+  empty: '음… 그건 제가 본 적이 없는 일입니다.'
+};
+
+module.exports = L.wrap(async function (req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST만 됩니다.' });
+  const b = L.bodyOf(req), q = String(b.q || '').replace(/\s+/g, ' ').trim().slice(0, 120), ch = chapterNo(b.chapter);
+  if (q.length < 2) return res.status(400).json({ error: '물을 말을 두 글자 이상 써 주셔요.' });
+  if (ASK_SPOIL.test(q)) return res.status(200).json({ a: SAY.spoil, ai: false, code: 'spoil' });
+  const key = (process.env.GEMINI_API_KEY || '').trim();
+  if (!key) return res.status(200).json({ a: SAY.off, ai: false, code: 'ai-off' });
+
+  const known = LORE.items.filter(x => x.from <= Math.min(ch, 4)).map(x => `- ${x.name}: ${x.text}`).join('\n');
+  const system = [
+    '너는 웹 게임 「차사록」의 안내 마스코트 까막이다. 강림의 오랏줄 한 가닥을 목에 두른 어린 저승 까마귀다.',
+    '말투: 짧은 공손체 존댓말. 두세 문장. 문장 끝에 "~마씸", "~줍서"는 많아야 한 번. 반말·농담·이모지 금지.',
+    '할 일: 아래 [자료]에 있는 신화 용어, 인물, 게임 규칙만 쉽게 설명한다. 신화를 모르는 사람도 바로 알아듣게.',
+    '하지 않을 일: 사건의 범인, 결말, 엔딩과 그 조건, 꽃 놓기 정답, 누가 누구를 해쳤는지는 절대 말하거나 짐작하지 않는다. 그런 질문에는 "그건 염라대왕 명부에만 적혀 있습니다"라고만 답한다.',
+    '[자료]에 없는 것은 지어내지 말고 "제가 본 적이 없는 일입니다"라고 답한다. 게임과 무관한 질문에는 수사 이야기로 돌아가자고 짧게 말한다.',
+    '[자료] (지금 ' + (ch ? ch + '장' : '서장') + '까지 알려진 것)\n' + known
+  ].join('\n');
+
+  const model = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+  let r;
+  try {
+    r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: q }] }],
+        generationConfig: { temperature: 0.5, maxOutputTokens: 400 }
+      }),
+      signal: AbortSignal.timeout(12000)
+    });
+  } catch (e) { console.error('ask fetch', e.name); return res.status(200).json({ a: SAY.off, ai: false, code: 'ai-unreachable' }); }
+  if (r.status === 429) return res.status(200).json({ a: SAY.busy, ai: false, code: 'ai-busy' });
+  if (!r.ok) { console.error('ask http', r.status, (await r.text()).slice(0, 300)); return res.status(200).json({ a: SAY.off, ai: false, code: 'ai-http-' + r.status }); }
+  const d = await r.json().catch(() => ({}));
+  let a = (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  if (!a) return res.status(200).json({ a: SAY.empty, ai: false, code: 'ai-empty' });
+  if (ANS_SPOIL.test(a)) return res.status(200).json({ a: SAY.spoil, ai: false, code: 'spoil-out' });
+  res.status(200).json({ a: a.slice(0, 400), ai: true });
+});

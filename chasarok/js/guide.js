@@ -146,6 +146,7 @@ function ask() {
   const list = here.map(sp => ({ text: sp.title, cls: 'here', run: () => pick(sp) }));
   if (other.length) { list.push({ label: T.otherPlaces }); other.forEach(sp => list.push({ text: sp.title, run: () => pick(sp) })); }
   list.push({ text: G.assist.chip, run: () => { me(G.assist.chip); assist(false); } });
+  if (acct.hasServer()) list.push({ text: G.askAi.chip, cls: 'ai', run: () => { me(G.askAi.chip); askForm(); } });
   list.push({ text: T.dontKnow, cls: 'quiet', run: () => { me(T.dontKnow); here[0] ? pick(here[0], true) : (say(T.noMore, 'sorry'), endActs()); } });
   list.push({ text: G.seen.btn, cls: 'quiet', run: seen });
   acts(list);
@@ -281,6 +282,44 @@ function bookMenu() {
     { text: B.close, run: () => { me(B.close); acct.leave(); tag(); say(B.closed); home(); } },
     { text: G.talk.back, cls: 'quiet', run: home }
   ]);
+}
+
+// ---------- 까막이에게 직접 묻기 (AI · api/ask.js) ----------
+const ASK_KEY = 'chasarok_ask_v1';   // 이 기기의 오늘 질문 수
+function askCount(add = 0) {
+  const day = new Date().toDateString();
+  let c; try { c = JSON.parse(localStorage.getItem(ASK_KEY)) || {}; } catch { c = {}; }
+  if (c.day !== day) c = { day, n: 0 };
+  if (add) { c.n += add; try { localStorage.setItem(ASK_KEY, JSON.stringify(c)); } catch { /* 저장 불가 */ } }
+  return c.n;
+}
+let askMem = 0;   // 저장이 막힌 경우(시험 모드 등)에도 한 화면에서 끝없이 묻지 않게
+function askForm(first = true) {
+  const A = G.askAi, box = $('.gd-acts');
+  if (first) say(A.intro, 'think');
+  box.innerHTML = `<form class="gd-form gd-askf" autocomplete="off" novalidate>
+      <label class="gd-wide"><input name="q" maxlength="120" placeholder="${esc(A.ph)}" enterkeyhint="send"></label>
+      <p class="gd-err" role="alert" hidden></p>
+      <div class="gd-row"><button type="submit" class="gd-chip main">${esc(A.send)}</button>
+      <button type="button" class="gd-chip quiet gd-cancel">${esc(G.talk.back)}</button></div></form>`;
+  const f = box.querySelector('form'), err = f.querySelector('.gd-err');
+  f.querySelector('.gd-cancel').onclick = () => { if (!busy) home(); };
+  f.onsubmit = async e => {
+    e.preventDefault(); if (busy) return;
+    const q = f.q.value.trim(); if (q.length < 2) return;
+    if (Math.max(askCount(), askMem) >= (A.dayMax || 20)) { say(A.limit, 'sorry'); return endActs(); }
+    me(q); f.q.value = '';
+    busy = true; err.hidden = false; err.classList.add('wait'); err.textContent = A.wait; pose('think');
+    const r = await acct.askAi(q, read()?.chapter || '').catch(() => ({ error: 'fail' }));
+    busy = false; err.hidden = true; err.classList.remove('wait');
+    askCount(1); askMem++;
+    if (r.error) { say(A.fail, 'sorry'); return endActs(); }
+    const d = document.createElement('div'); d.className = 'gd-b gd-k' + (r.ai ? ' gd-ai' : '');
+    d.innerHTML = (r.ai ? `<span class="gd-aitag">${esc(A.tag)}</span>` : '') + `<p>${esc(r.a)}</p>`;
+    $('.gd-log').appendChild(d); scrollEnd(); pose(r.ai ? 'idea' : 'sorry');
+    acts([{ text: A.again, cls: 'main', run: () => askForm(false) }, { text: G.talk.back, run: home }, { text: G.talk.close, cls: 'quiet', run: close }]);
+  };
+  setTimeout(() => f.q.focus(), 30);
 }
 
 // ---------- 받은 귀띔 다시 보기 (내가 받은 힌트) ----------

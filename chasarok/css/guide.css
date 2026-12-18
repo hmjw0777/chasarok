@@ -74,3 +74,9 @@ body.phone .top-buttons button { padding: 0 9px; }   /* 길잡이 단추가 하�
 #guide .gd-seen-i p { font-size: 16px; }
 body.phone #guide .gd-book { font-size: 12px; margin-top: 6px; padding: 4px 6px; }
 body.phone #guide .gd-form input { font-size: 16px; padding: 5px 8px; }
+
+/* 까막이에게 직접 묻기 (AI) */
+#guide .gd-chip.ai { border-style: dashed; }
+#guide .gd-askf .gd-wide { grid-column: 1 / -1; }
+#guide .gd-ai { position: relative; padding-top: 24px; border-left-color: #6b5a2e; }
+#guide .gd-aitag { position: absolute; top: 4px; left: 10px; font-size: 12px; color: #6a5a40; letter-spacing: .02em; }

@@ -60,3 +60,11 @@ export async function list() {
   if (!r.ok) return { error: r.data?.error || '장부를 읽지 못했습니다.' };
   return r.data.items || [];
 }
+
+/** 까막이에게 직접 묻기 (AI). 서버가 없거나 실패하면 { error } */
+export async function askAi(q, chapter) {
+  if (!hasServer()) return { error: 'no-server' };
+  const r = await call('ask', { method: 'POST', body: { q, chapter } });
+  if (r.net || !r.ok) return { error: r.data?.error || 'fail' };
+  return r.data;   // { a, ai, code? }
+}
