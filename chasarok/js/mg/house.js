@@ -5,7 +5,7 @@
 // - 발견은 손 밑에서: 은그릇을 기울이면 밑바닥 문양(⑥ 명부전과 같은 문양)이 한 점씩 드러나고,
 //   문지방 진흙을 긁어내면 연못 물풀이 나오고, 눈물을 훔치는 소매를 지켜보면 보송한 소매 끝이 보인다.
 import { makeCanvas } from '../minigame.js';
-import { paletteLUT, lightPass } from './pixel.js';
+import { paletteLUT, lightPass, art, artReady, cell, shadePass } from './pixel.js';
 import { crest, MARK } from './registry.js';
 
 const BW = 320, BH = 168, S = 4, FY = 152;   // 처가 앉은 바닥 줄
@@ -18,7 +18,7 @@ const C = {
   silk: '#2f3a5c', silkL: '#4f5f8a', ember: '#d7722c'
 };
 // 살필 곳 (도트 좌표의 네모). worry = 처가 마음 쓰는 곳(눈길 · 곡소리가 반응한다)
-const SPOTS = [
+const SPOTS_OLD = [
   { id: 'bowl', name: '은그릇', r: [88, 126, 30, 18], key: true, worry: true, kind: 'tilt' },
   { id: 'door', name: '뒷문 문지방', r: [282, 122, 36, 16], key: true, worry: true, kind: 'scrub' },
   { id: 'silk', name: '장롱 틈', r: [228, 92, 30, 18], worry: true, kind: 'hold' },
@@ -27,6 +27,20 @@ const SPOTS = [
   { id: 'stove', name: '부엌 아궁이', r: [6, 88, 44, 40], kind: 'hold' },
   { id: 'sleeve', name: '과양생이 처', r: [WX - 26, FY - 70, 52, 70], key: true, kind: 'watch' }
 ];
+// 그림 판(assets/mg/bg_house · cast · props): 같은 판 좌표(320×168)로, 바탕 그림 속 실제 자리에 맞춘 살필 곳
+const ARTS = ['bg_house', 'cast', 'props'];
+const FYA = 140;                               // 그림 판에서 처가 앉은 줄 (제상 바로 앞)
+ARTS.forEach(n => art(n));                     // 미리 받아 둔다
+const SPOTS_ART = [
+  { id: 'bowl', name: '은그릇', r: [100, 98, 22, 14], key: true, worry: true, kind: 'tilt' },
+  { id: 'door', name: '뒷문 문지방', r: [288, 128, 32, 16], key: true, worry: true, kind: 'scrub' },
+  { id: 'silk', name: '반닫이 틈', r: [202, 94, 34, 28], worry: true, kind: 'hold' },
+  { id: 'cert', name: '급제 증서', r: [128, 52, 66, 14], kind: 'hold' },
+  { id: 'tablet', name: '위패 상', r: [136, 92, 48, 22], kind: 'hold' },
+  { id: 'stove', name: '부엌 아궁이', r: [14, 92, 30, 30], kind: 'hold' },
+  { id: 'sleeve', name: '과양생이 처', r: [WX - 14, FYA - 24, 30, 26], key: true, kind: 'watch' }
+];
+let SPOTS = SPOTS_OLD;
 const center = s => [s.r[0] + s.r[2] / 2, s.r[1] + s.r[3] / 2];
 const inside = (s, x, y) => x >= s.r[0] && x <= s.r[0] + s.r[2] && y >= s.r[1] && y <= s.r[1] + s.r[3];
 
@@ -51,6 +65,7 @@ export const house = {
     max: 28,
     async script(api) {
       const D = () => api.D, has = id => D().found.includes(id);
+      const at = id => center(D().SPOTS.find(s => s.id === id)).map(v => v * S);   // 살필 곳의 화면 좌표
       // 누른 채 좌우로 끌기 (done() 이 참이 되면 손을 뗀다)
       const rub = async (x, y, dx, sec, done) => {
         api.down();
@@ -59,11 +74,11 @@ export const house = {
       };
       api.say('마우스가 강림의 손이다 — 처가 엎드려 곡한다');
       api.follow(1.8);
-      await api.glide(412, 540, 0.8);
+      await api.glide(...at('bowl'), 0.8);
       api.say('엎드려 곡할 때 — 은그릇을 눌러 끌어 기울인다');
-      await rub(412, 540, 56, 0.28, () => has('bowl') || D().wife !== 'bow');
+      await rub(...at('bowl'), 40, 0.28, () => has('bowl') || D().wife !== 'bow');
       if (has('bowl')) api.say('그릇 밑바닥에 문양이 한 점씩 드러났다');
-      await api.glide(800, 420, 0.7);
+      await api.glide(900, 300, 0.7);
       await api.until(() => D().wife === 'watch', 6);
       api.say('처가 이쪽을 본다 — 손을 떼고 기다린다');
       await api.until(() => D().glance || D().wipe > 0, 4);
@@ -72,16 +87,16 @@ export const house = {
         await api.until(() => D().wipe > 0, 5);
       }
       api.say('소매로 눈가를 훔칠 때 — 처 위에 손을 올린다');
-      await api.glide(640, 470, 0.3);
+      await api.glide(...at('sleeve'), 0.3);
       await api.until(() => has('sleeve'), 3);
       if (has('sleeve')) api.say('눈물을 훔친 소매가 보송하다 — 거짓 곡이다');
       await api.glide(1100, 440, 0.8);
       await api.until(() => D().wife === 'sob', 8);
       api.say('어깨를 들썩이면 곧 엎드린다 — 그때를 노린다');
       await api.until(() => D().wife === 'bow', 3);
-      await api.glide(1200, 520, 0.3);
+      await api.glide(...at('door'), 0.3);
       api.say('문지방 진흙은 좌우로 문질러 긁어낸다');
-      await rub(1200, 520, 60, 0.18, () => has('door') || D().wife !== 'bow');
+      await rub(...at('door'), 50, 0.18, () => has('door') || D().wife !== 'bow');
       if (has('door')) api.say('진흙 속에 연못 물풀 — 핵심 단서 셋을 찾았다');
       await api.wait(3);
     }
@@ -93,7 +108,14 @@ export const house = {
     const cv = g.canvas;
     cv.style.cursor = 'none';   // 강림의 손이 커서를 대신한다
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
-    const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
+    const lo = buf.getContext('2d', { willReadFrequently: true }); lo.imageSmoothingEnabled = false;
+    let b = lo;                                          // 지금 칠하는 판 (그림 판이면 잠깐 hi 로 바뀐다)
+    // 그림 판: 두 배 판(640×336, 한 칸 = 화면 2픽셀)에 Gemini 그림을 깔고 코드는 판 좌표 그대로 그린다. 그림이 없으면 예전 코드 그림
+    const A = artReady(...ARTS);
+    SPOTS = A ? SPOTS_ART : SPOTS_OLD;
+    const HEAD = A ? { eye: 124, wail: 148, tip: 114 } : { eye: FY - 56, wail: FY - 76, tip: FY - 66 };
+    const hb = document.createElement('canvas'); hb.width = BW * 2; hb.height = BH * 2;
+    const hi = hb.getContext('2d'); hi.imageSmoothingEnabled = false;
     const lut = paletteLUT();
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
 
@@ -169,10 +191,10 @@ export const house = {
     });
 
     // 처음 따라 하기
-    ctx.tip('처가 엎드릴 때 그릇을 눌러 끌어라', { at: [412, 512], until: () => !!hold || found.length > 0 });
-    ctx.tip('처가 이쪽을 볼 땐 손을 떼고 기다려라', { at: [WX * S, (FY - 66) * S], until: () => wife === 'sob' || (wife === 'watch' && wipe > 0) || found.includes('sleeve') });
-    ctx.tip('눈물을 훔칠 때 처 위에 손을 올려라', { at: [WX * S, (FY - 66) * S], until: () => watched > 0 || found.includes('sleeve') });
-    ctx.tip('문지방 진흙은 좌우로 문질러라', { at: [1200, 496], until: () => (prog.door || 0) > 0 || found.includes('door') });
+    ctx.tip('처가 엎드릴 때 그릇을 눌러 끌어라', { at: [center(SPOTS[0])[0] * S, center(SPOTS[0])[1] * S - 28], until: () => !!hold || found.length > 0 });
+    ctx.tip('처가 이쪽을 볼 땐 손을 떼고 기다려라', { at: [WX * S, HEAD.tip * S], until: () => wife === 'sob' || (wife === 'watch' && wipe > 0) || found.includes('sleeve') });
+    ctx.tip('눈물을 훔칠 때 처 위에 손을 올려라', { at: [WX * S, HEAD.tip * S], until: () => watched > 0 || found.includes('sleeve') });
+    ctx.tip('문지방 진흙은 좌우로 문질러라', { at: [center(SPOTS[1])[0] * S, center(SPOTS[1])[1] * S - 24], until: () => (prog.door || 0) > 0 || found.includes('door') });
 
     return ctx.loop(dt => {
       t += dt; msgT -= dt;
@@ -247,6 +269,7 @@ export const house = {
 
     // ---------- 그리기 ----------
     function draw() {
+      if (A) return drawArt();
       room();
       const lights = [{ x: WX, y: 40, r: 130, i: 1.0, warm: 1 }, { x: 28, y: 104, r: 46, i: 0.7, warm: 1 }, { x: 300, y: 112, r: 52, i: 0.75 }, { x: 104, y: 132, r: 30, i: 0.45, warm: 1 }];
       lightPass(b, BW, BH, lights, lut, 0.3);
@@ -255,6 +278,60 @@ export const house = {
       drawHand();
       g.drawImage(buf, 0, 0, BW * S, BH * S);
       hud();
+    }
+
+    // ---------- 그림 판 ----------
+    function drawArt() {
+      hi.setTransform(1, 0, 0, 1, 0, 0);
+      hi.drawImage(art('bg_house'), 0, 12, 640, 336, 0, 0, 640, 336);   // 바탕(640×360)의 위 12줄은 서까래라 자른다
+      artProps(); artBowl(); artWife();
+      shadePass(hi, 640, 336, [
+        { x: 320, y: 200, r: 240, i: 0.7, warm: 1 },              // 제상 촛불
+        { x: 62, y: 222, r: 96, i: 0.5, warm: 1 },                // 부엌 불씨
+        { x: 612, y: 230, r: 120, i: 0.42 }                       // 뒷문 저녁 빛
+      ], 0.55);
+      b = hi; hi.setTransform(1, 0, 0, 1, Math.round(hand[0]) * 1, Math.round(hand[1]) * 1); drawHand();   // 손은 그림과 같은 굵기(한 칸 = 화면 2픽셀) hi.setTransform(1, 0, 0, 1, 0, 0); b = lo;
+      g.drawImage(hb, 0, 0, BW * S, BH * S);
+      hud();
+    }
+    function H(c, x, y, w, h) { hi.fillStyle = c; hi.fillRect(Math.round(x), Math.round(y), w, h); }   // 두 배 판 좌표 (return 뒤라 함수 선언으로)
+    function artProps() {
+      // 급제 증서 세 장 (병풍 위 돌벽)
+      for (let i = 0; i < 3; i++) {
+        const x = 264 + i * 40, y = 110;
+        H(C.beamD, x, y, 32, 20); H(C.paper, x + 2, y + 2, 28, 16);
+        for (let yy = y + 5; yy < y + 16; yy += 3) H(C.paperD, x + 5, yy, 18, 1);
+        H(C.red, x + 23, y + 12, 4, 4);
+      }
+      // 위패 셋 (제상 위, 가운데가 맏이)
+      for (const [x, hh] of [[304, 14], [316, 18], [328, 14]]) { H(C.beamD, x, 212 - hh, 9, hh); H(C.paper, x + 2, 214 - hh, 5, hh - 4); }
+      // 반닫이 틈의 비단 자락
+      if (!found.includes('silk')) { H(C.silk, 432, 206, 8, 13); H(C.silkL, 434, 208, 3, 9); }
+      // 뒷문 문지방 진흙 (긁을수록 걷힌다)
+      const scraped = prog.door || 0;
+      mud.forEach(([u, v, a]) => { if (a > scraped) H(a > 0.65 ? C.mud : '#4a3a22', 586 + Math.floor(u * 48), 272 + Math.floor(v * 10), 6, 4); });
+      if (found.includes('stove')) H(C.paperD, 62, 222, 2, 6);
+    }
+    function artBowl() {
+      // 은그릇 (작은 상 위). 끌면 기운다
+      const tl = hold?.s.id === 'bowl' ? Math.min(1, (prog.bowl || 0) + 0.3) : 0;
+      hi.save(); hi.translate(222, 220); hi.rotate(-tl * 0.35); hi.translate(0, -tl * 6);
+      cell(hi, 'props', 12, 0, -15, 2); hi.restore();
+    }
+    function artWife() {
+      const x = WX * 2 - 16, y = FYA * 2;
+      if (wife === 'bow') { cell(hi, 'cast', 8, 1, x, y - (Math.sin(t * 9) > 0.5 ? 1 : 0)); return; }
+      const dy = wife === 'sob' && Math.sin(t * 16) > 0 ? -2 : 0, top = y - 65 + dy;
+      cell(hi, 'cast', 8, 0, x, y + dy);
+      if (wife === 'watch' && wipe > 0) {
+        // 소매로 눈가를 훔친다
+        H('#efe8dc', x + 12, top + 30, 15, 6); H(C.paperD, x + 12, top + 35, 15, 1); H('#efe8dc', x + 22, top + 36, 6, 12);
+      } else if (wife === 'watch') {
+        // 눈을 뜨고 본다. 힐끔 볼 때는 눈동자가 그쪽으로 몰린다
+        const look = glance ? center(glance.s) : wail > 0.55 ? hand : null;
+        const gx = look ? Math.max(-1, Math.min(1, Math.round((look[0] - WX) / 30))) : 0;
+        for (const ex of [x + 16, x + 21]) { H(C.paper, ex, top + 32, 3, 2); H(C.ink, ex + 1 + gx, top + 32, 1, 2); }
+      }
     }
 
     function room() {
@@ -368,7 +445,7 @@ export const house = {
       if (glance) {
         const [tx, ty] = center(glance.s);
         g.save(); g.globalAlpha = 0.6 * Math.min(1, glance.t * 3); g.strokeStyle = '#f0b358'; g.lineWidth = 3; g.setLineDash([4, 10]);
-        g.beginPath(); g.moveTo(WX * S, (FY - 56) * S); g.lineTo(tx * S, ty * S); g.stroke();
+        g.beginPath(); g.moveTo(WX * S, HEAD.eye * S); g.lineTo(tx * S, ty * S); g.stroke();
         g.setLineDash([]); g.beginPath(); g.arc(tx * S, ty * S, 18 + Math.sin(t * 10) * 3, 0, Math.PI * 2); g.stroke(); g.restore();
       }
       // 곡소리 (손이 다가가면 커지고 떨린다)
@@ -377,8 +454,8 @@ export const house = {
         const sz = Math.round(16 + big * 16), sh = big > 0.45 ? (Math.random() - 0.5) * big * 8 : 0;
         const word = wife === 'sob' ? '흐윽… 흐으윽…' : wipe > 0 && wife === 'watch' ? '흑… (소매로 눈가를 훔친다)' : wife === 'bow' ? '아이고… 아이고…' : big > 0.7 ? '아이고오—! 아이고오—!' : big > 0.4 ? '아이고— 아이고—' : '아이고…';
         g.font = font(sz); g.textAlign = 'center';
-        g.fillStyle = 'rgba(7,6,10,.6)'; const w = g.measureText(word).width + 26; g.fillRect(WX * S - w / 2 + sh, (FY - 76) * S - sz - 6, w, sz + 18);
-        g.fillStyle = big > 0.7 ? '#f0b358' : '#ece4d0'; g.fillText(word, WX * S + sh, (FY - 76) * S + 2);
+        g.fillStyle = 'rgba(7,6,10,.6)'; const w = g.measureText(word).width + 26; g.fillRect(WX * S - w / 2 + sh, HEAD.wail * S - sz - 6, w, sz + 18);
+        g.fillStyle = big > 0.7 ? '#f0b358' : '#ece4d0'; g.fillText(word, WX * S + sh, HEAD.wail * S + 2);
         g.textAlign = 'left';
       }
       // 지켜봄 고리 (처 위에 손을 두었을 때)
@@ -427,13 +504,13 @@ export const house = {
       const id = inset?.id || (hold && (hold.s.id === 'bowl' || hold.s.id === 'door') ? hold.s.id : null);
       if (id) closeUp(id, inset ? 1 : (prog[id] || 0));
       if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
-        // 오른쪽 아래 빈 마루에 (처 · 물건을 가리지 않게), 길면 두 줄로
+        // 왼쪽 아래 빈 마루에 (처 · 뒷문 · 물건을 가리지 않게), 길면 두 줄로
         g.font = font(17);
         const lines = [''];
         for (const ch of msg) { const l = lines[lines.length - 1] + ch; if (g.measureText(l).width > 470 && ch !== ' ') lines.push(ch); else lines[lines.length - 1] = l; }
         const h = 18 + lines.length * 24;
-        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(756, 604 - h, 500, h);
-        g.fillStyle = '#ece4d0'; lines.forEach((l, i) => g.fillText(l.trim(), 770, 604 - h + 30 + i * 24));
+        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(20, 604 - h, 500, h);
+        g.fillStyle = '#ece4d0'; lines.forEach((l, i) => g.fillText(l.trim(), 34, 604 - h + 30 + i * 24));
       }
     }
 

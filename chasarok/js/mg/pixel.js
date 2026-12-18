@@ -64,3 +64,45 @@ export function lightPass(g, w, h, lights, lut, ambient = 0.28) {
   }
   g.putImageData(img, 0, 0);
 }
+
+// ================= 그림 판: 그림 파일 · 그림자 =================
+// Gemini 그림(assets/mg)을 불러 둔다. 모듈을 읽을 때 미리 받아 두므로, 판이 열릴 때는 대개 다 와 있다.
+const ART = new Map();
+export function art(name) {
+  if (!ART.has(name)) { const im = new Image(); im.src = `assets/mg/${name}.png`; ART.set(name, im); }
+  return ART.get(name);
+}
+export const artReady = (...names) => names.every(n => { const im = art(n); return im.complete && im.naturalWidth > 0; });
+// 같은 크기 칸 n 개로 된 시트에서 i 번째 칸을 (x, 아래 y) 에 그린다. flip 이면 좌우를 뒤집는다
+export function cell(g, name, n, i, x, bottom, flip = false) {
+  const im = art(name), w = im.naturalWidth / n, h = im.naturalHeight;
+  if (!flip) { g.drawImage(im, i * w, 0, w, h, Math.round(x), Math.round(bottom - h), w, h); return; }
+  g.save(); g.translate(Math.round(x) + w, Math.round(bottom - h)); g.scale(-1, 1);
+  g.drawImage(im, i * w, 0, w, h, 0, 0, w, h); g.restore();
+}
+
+// 그림 판용 불빛: 색은 그대로 두고, 성긴 판(cell 픽셀)에 어둠과 따뜻한 빛을 계산해 부드럽게 늘여 얹는다.
+// 묶음 색으로 바꾸는 lightPass 는 Gemini 그림의 색을 뭉개므로 그림 판에서는 이것을 쓴다.
+const shadeBuf = new Map();
+export function shadePass(g, w, h, lights, ambient = 0.5, cellPx = 8) {
+  const lw = Math.ceil(w / cellPx) + 1, lh = Math.ceil(h / cellPx) + 1, key = lw + 'x' + lh;
+  if (!shadeBuf.has(key)) { const c = document.createElement('canvas'); c.width = lw; c.height = lh; shadeBuf.set(key, [c, c.getContext('2d'), new ImageData(lw, lh)]); }
+  const [c, cg, img] = shadeBuf.get(key), out = new Uint32Array(img.data.buffer);
+  for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+    let L = ambient, W = 0;
+    const px = x * cellPx, py = y * cellPx;
+    for (const l of lights) {
+      const dx = px - l.x, dy = (py - l.y) * (l.sq || 1), dd = dx * dx + dy * dy;
+      if (dd >= l.r * l.r) continue;
+      let t = 1 - Math.sqrt(dd) / l.r; t *= t;
+      L += l.i * t; W += (l.warm || 0) * t;
+    }
+    // 어두우면 푸른 먹을 덮고, 밝으면 호박빛을 살짝 얹는다
+    out[y * lw + x] = L < 1 ? ((Math.round((1 - L) * 0.85 * 255) << 24) | (26 << 16) | (10 << 8) | 8)
+      : ((Math.round(Math.min(1, W) * Math.min(0.3, L - 1) * 200) << 24) | (100 << 16) | (190 << 8) | 250);
+  }
+  cg.putImageData(img, 0, 0);
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+  g.drawImage(c, 0, 0, lw * cellPx, lh * cellPx);
+  g.imageSmoothingEnabled = sm;
+}
