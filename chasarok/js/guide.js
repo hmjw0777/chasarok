@@ -103,10 +103,17 @@ function pose(p) {
   if (!img.src.endsWith(src)) img.src = src;
   $('.gd-art').dataset.pose = p;
 }
+// 까막이 말버릇: 말풍선 끝에 한 번 '까악' (guide.json voice.tic, 작성자 결정 12-18)
+function tic(t) {
+  const w = G?.voice?.tic; t = String(t).trim();
+  if (!w || !t || t.includes(w)) return t;
+  return t + ' ' + w + (/[!！]$/.test(t) ? '!' : '.');
+}
 function say(text, p) {
   if (p) pose(p);
   const d = document.createElement('div'); d.className = 'gd-b gd-k';
-  d.innerHTML = [].concat(text).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+  const lines = [].concat(text).filter(Boolean); if (lines.length) lines[lines.length - 1] = tic(lines[lines.length - 1]);
+  d.innerHTML = lines.map(t => `<p>${esc(t)}</p>`).join('');
   $('.gd-log').appendChild(d); scrollEnd();
 }
 function me(text) {
@@ -116,7 +123,7 @@ function me(text) {
 function hintCard(spot, lv, extra = [], how = 'free', coin = 0) {
   const h = spot.hints.find(x => x.level === lv); if (!h) return;
   const d = document.createElement('div'); d.className = 'gd-b gd-k gd-hint';
-  d.innerHTML = `<span class="gd-lv">${lv}단계</span>${extra.map(t => `<p class="gd-pre">${esc(t)}</p>`).join('')}<p>${esc(h.text)}</p>`;
+  d.innerHTML = `<span class="gd-lv">${lv}단계</span>${extra.map(t => `<p class="gd-pre">${esc(t)}</p>`).join('')}<p>${esc(tic(h.text))}</p>`;
   $('.gd-log').appendChild(d); scrollEnd();
   const b = book(); b.used.push({ spot: spot.id, level: lv, how, scene: state.scene, t: Date.now() });   // ⑥ 기록: 이 기기(저장 파일). 장부를 펼쳤으면 아래에서 서버에도 적는다
   if (b.used.length > 50) b.used.splice(0, b.used.length - 50);
@@ -315,7 +322,7 @@ function askForm(first = true) {
     askCount(1); askMem++;
     if (r.error) { say(A.fail, 'sorry'); return endActs(); }
     const d = document.createElement('div'); d.className = 'gd-b gd-k' + (r.ai ? ' gd-ai' : '');
-    d.innerHTML = (r.ai ? `<span class="gd-aitag">${esc(A.tag)}</span>` : '') + `<p>${esc(r.a)}</p>`;
+    d.innerHTML = (r.ai ? `<span class="gd-aitag">${esc(A.tag)}</span>` : '') + `<p>${esc(tic(r.a))}</p>`;
     $('.gd-log').appendChild(d); scrollEnd(); pose(r.ai ? 'idea' : 'sorry');
     acts([{ text: A.again, cls: 'main', run: () => askForm(false) }, { text: G.talk.back, run: home }, { text: G.talk.close, cls: 'quiet', run: close }]);
   };
