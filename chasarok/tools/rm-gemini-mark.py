@@ -6,7 +6,7 @@ import sys, numpy as np, cv2
 from PIL import Image
 import os
 T = np.asarray(Image.open(os.path.join(os.path.dirname(__file__), 'gemini-mark.png'))).astype(np.float32) / 255
-GUESS = {(1024,576):(978,530,31), (1280,720):(1261,684,38), (1600,900):(1527,827,37)}
+GUESS = {(1024,576):(978,530,31), (1280,720):(1261,684,38), (1600,900):(1527,827,37), (1344,756):(1224,636,62)}
 def locate(g, cx, cy, s0):
     best=(-1,)
     for s in range(int(s0*0.8), int(s0*1.25)+1):
