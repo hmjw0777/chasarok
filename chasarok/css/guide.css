@@ -1,0 +1,52 @@
+/* 수사 길잡이 '까막이' 대화창 (js/guide.js). 한지 판 + 먹 테두리, 1280×720 무대 안에 뜬다 */
+#guide { position: absolute; inset: 0; z-index: 950; }
+#guide[hidden] { display: none; }
+#guide .gd-back { position: absolute; inset: 0; background: rgba(8,6,4,.55); }
+#guide .gd-panel {
+  position: absolute; right: 40px; bottom: 36px; width: 760px; height: 470px;
+  display: grid; grid-template-columns: 210px 1fr; gap: 0;
+  background: #efe5cf var(--tex-hanji, none) center / 520px; color: #1d1a16;
+  border: 3px solid #1d1a16; box-shadow: 0 10px 30px rgba(0,0,0,.55), inset 0 0 0 1px rgba(176,138,62,.5);
+  font-family: "Noto Serif KR", serif;
+}
+#guide .gd-side { display: flex; flex-direction: column; align-items: center; padding: 22px 12px 14px; border-right: 1px solid rgba(29,26,22,.25); background: rgba(29,26,22,.05); }
+#guide .gd-art { width: 176px; height: 176px; display: grid; place-items: center; }
+#guide .gd-art img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform .25s; mix-blend-mode: multiply; }   /* 받은 그림이 흰 바탕이라 한지에 스미게 */
+#guide .gd-art[data-pose="idea"] img { transform: translateY(-4px) rotate(-3deg); }
+#guide .gd-art[data-pose="sorry"] img { transform: translateY(4px) rotate(2deg); filter: saturate(.8); }
+#guide .gd-art[data-pose="point"] img { transform: rotate(-2deg); }
+#guide .gd-noart { width: 132px; height: 132px; border-radius: 50%; background: #1d1a16; color: #efe5cf; display: grid; place-items: center;
+  font: 64px "East Sea Dokdo", "Noto Serif KR", serif; box-shadow: inset 0 -10px 0 #a3291b; }
+#guide .gd-name { margin-top: 10px; font: 30px "ChosunGs", "Noto Serif KR", serif; }
+#guide .gd-side small { color: #6a5a40; font-size: 14px; }
+#guide .gd-main { display: flex; flex-direction: column; min-height: 0; padding: 18px 18px 14px; }
+#guide .gd-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 6px; scrollbar-width: thin; }
+#guide .gd-b { max-width: 88%; padding: 10px 14px; line-height: 1.55; font-size: 18px; word-break: keep-all; }
+#guide .gd-b p { margin: 0; }
+#guide .gd-b p + p { margin-top: 4px; }
+#guide .gd-k { align-self: flex-start; background: #fbf6ea; border: 1px solid rgba(29,26,22,.35); border-left: 4px solid #1d1a16; }
+#guide .gd-me { align-self: flex-end; background: #2a231b; color: #f1e8d6; border-left: 0; font-size: 16px; }
+#guide .gd-hint { border-left-color: #a3291b; position: relative; padding-top: 26px; }
+#guide .gd-lv { position: absolute; top: 4px; left: 10px; font-size: 13px; color: #a3291b; font-weight: 700; letter-spacing: .05em; }
+#guide .gd-pre { color: #6a5a40; font-size: 16px; }
+#guide .gd-acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px dashed rgba(29,26,22,.3); margin-top: 10px; }
+#guide .gd-label { flex-basis: 100%; font-size: 13px; color: #6a5a40; margin: 2px 0 -2px; }
+#guide .gd-chip { font: 600 16px "Noto Serif KR", serif; padding: 8px 14px; border: 1px solid #1d1a16; background: #fbf6ea; color: #1d1a16; cursor: pointer; }
+#guide .gd-chip:hover, #guide .gd-chip:focus-visible { background: #1d1a16; color: #f1e8d6; outline: none; }
+#guide .gd-chip.here { border-color: #a3291b; box-shadow: inset 3px 0 0 #a3291b; }
+#guide .gd-chip.main { background: #a3291b; border-color: #6b1f24; color: #fff4e0; }
+#guide .gd-chip.main:hover { background: #6b1f24; }
+#guide .gd-chip.quiet { border-color: transparent; background: transparent; text-decoration: underline; color: #4a443c; }
+#guide .gd-x { position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; background: transparent; font-size: 20px; color: #1d1a16; cursor: pointer; }
+#btn-guide { position: relative; }
+#btn-guide::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #a3291b; vertical-align: 1px; }
+
+/* 휴대폰: 아래쪽 시트, 글자 크게 (무대 1280×720 을 줄여 보이므로 zoom 으로 키운다) */
+body.phone #guide .gd-panel { zoom: 1.45; left: 0; right: 0; bottom: 0; width: calc(1280px / 1.45); height: calc(640px / 1.45); grid-template-columns: 128px 1fr; border-width: 2px 0 0; }
+body.phone #guide .gd-art { width: 108px; height: 108px; }
+body.phone #guide .gd-noart { width: 86px; height: 86px; font-size: 44px; }
+body.phone #guide .gd-name { font-size: 22px; margin-top: 4px; }
+body.phone #guide .gd-b { font-size: 16px; }
+body.phone #guide .gd-chip { font-size: 15px; padding: 7px 11px; }
+body.phone #btn-guide::before { display: none; }
+body.phone .top-buttons button { padding: 0 9px; }   /* 길잡이 단추가 하나 늘어 휴대폰 상단 바가 오른쪽 끝을 넘지 않게 */
