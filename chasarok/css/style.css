@@ -1543,3 +1543,14 @@ body:not(.phone) #title .t-inner { padding-top: 44px; }
 body:not(.phone) #title .menu { margin-top: 18px; }
 body.phone .cred-list p { font-size: 22px; } body.phone .cred-list h5 { font-size: 17px; } body.phone .cred-list small { font-size: 16px; }
 body.phone .cred-sheet { width: calc(1200px / 1.12); } body.phone .cred-list { max-height: calc(560px / 1.12); }
+
+/* ===== 시각 점검 (2026-12-18) ===== */
+/* 엔딩 결과: 큰 제목이 그림 가운데(인물 얼굴 · 목)를 가로지르지 않게 글을 아래 3분의 1로 내리고, 아래만 어둡게 깐다 */
+.end-full.show-panel:not(.pic-only) .end-bg { filter: brightness(.62); }
+.end-panel { justify-content: flex-end; padding-bottom: 46px; background: linear-gradient(to bottom, rgba(10,8,6,0) 22%, rgba(10,8,6,.55) 48%, rgba(10,8,6,.94) 78%); }
+#ending .end-title { font-size: 72px; }
+/* 전투: 적 체력 숫자가 어두운 배경에 묻혀 잘 안 보였다 */
+#battle .meter > span { font-size: 13px; color: #e6dcc2; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+body.phone .end-panel { padding-bottom: 18px; }
+/* 휴대폰 전투: 의도 글이 두 줄로 접히는 적만 이름이 위로 솟았다 → 의도 상자 높이를 맞춘다 */
+body.phone .b-enemy .intent { min-height: 84px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
