@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.hmjw0777.chasarok'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.hmjw0777.chasarok'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        // 게임 주소. 바꾸려면 여기만 고친다
+        buildConfigField 'String', 'GAME_URL', '"https://chasarok.vercel.app/"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
