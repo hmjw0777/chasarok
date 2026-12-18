@@ -16,7 +16,7 @@ create table if not exists public.chasarok_hints (
   at         timestamptz not null default now(),
   spot       text not null,                      -- 막힘 지점 id (data/guide.json 의 spots[].id)
   level      smallint not null check (level in (1, 2)),
-  how        text not null default 'free',       -- free / high / wise / flagged / paid (2단계가 열린 까닭)
+  how        text not null default 'free',       -- free / high / wise / flagged / paid (2단계가 열린 까닭), on / off (spot mg_easy: 까막이가 '미니게임 쉽게'를 켜고 끔)
   coin_paid  smallint not null default 0,
   scene      text not null default ''            -- 받을 때 있던 장면 id
 );

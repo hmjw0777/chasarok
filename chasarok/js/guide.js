@@ -2,7 +2,7 @@
 // 설계: 길잡이설계.md · 마스코트설정.md / 글: data/guide.json (작성자 검수 필요 초안)
 // ① 게임 상태 읽기(장면 · 단서 · 깃발 · 인덕 · 능력치) → ② "어디서 막히셨마씸?" 되묻기 → ③ 힌트 조회 → ④ 단계 결정 → ⑤ 카드
 // → ⑥ 기록: 이 기기(state.guide) + 장부를 펼쳤으면 서버(api/hints). '받은 귀띔 다시 보기'로 내가 받은 힌트를 다시 본다.
-import { data, state, save, karmaTier } from './state.js';
+import { data, state, save, karmaTier, meta, saveMeta } from './state.js';
 import { sfx } from './fx.js';
 import { toast, renderTop } from './ui.js';
 import * as acct from './guide-account.js';   // 까막이 장부(가입 · 로그인 · 받은 귀띔 서버 기록)
@@ -31,6 +31,7 @@ function read() {
     clues: state.clues || [], flags: state.flags || [], karma: state.karma ?? 0, tier: tier.id || 'mid',
     wis: state.stats?.wis ?? 0, coin: state.coin ?? 0, xp: state.xp ?? 0,
     hub: state.hubs?.ch1_hub || null,
+    mgFails: Object.values(state.mg || {}).filter(g => g === 'fail').length, mgEasy: !!meta().mgEasy,
     trialHint: (state.stats?.wis ?? 0) >= (tc.hintMinWis ?? 7) || (tc.hintFlag && (state.flags || []).includes(tc.hintFlag)),
     inMinigame: !document.querySelector('#minigame')?.hidden
   };
@@ -117,7 +118,7 @@ function hintCard(spot, lv, extra = [], how = 'free', coin = 0) {
   const d = document.createElement('div'); d.className = 'gd-b gd-k gd-hint';
   d.innerHTML = `<span class="gd-lv">${lv}단계</span>${extra.map(t => `<p class="gd-pre">${esc(t)}</p>`).join('')}<p>${esc(h.text)}</p>`;
   $('.gd-log').appendChild(d); scrollEnd();
-  const b = book(); b.used.push({ spot: spot.id, level: lv, scene: state.scene, t: Date.now() });   // ⑥ 기록: 이 기기(저장 파일). 장부를 펼쳤으면 아래에서 서버에도 적는다
+  const b = book(); b.used.push({ spot: spot.id, level: lv, how, scene: state.scene, t: Date.now() });   // ⑥ 기록: 이 기기(저장 파일). 장부를 펼쳤으면 아래에서 서버에도 적는다
   if (b.used.length > 50) b.used.splice(0, b.used.length - 50);
   save();
   acct.record({ spot: spot.id, level: lv, how, coin, scene: state.scene }).then(ok => {
@@ -144,6 +145,7 @@ function ask() {
   say([T.ask, s.chapter ? fill(T.askHere, { chapter: s.chapter }) : ''], 'think');
   const list = here.map(sp => ({ text: sp.title, cls: 'here', run: () => pick(sp) }));
   if (other.length) { list.push({ label: T.otherPlaces }); other.forEach(sp => list.push({ text: sp.title, run: () => pick(sp) })); }
+  list.push({ text: G.assist.chip, run: () => { me(G.assist.chip); assist(false); } });
   list.push({ text: T.dontKnow, cls: 'quiet', run: () => { me(T.dontKnow); here[0] ? pick(here[0], true) : (say(T.noMore, 'sorry'), endActs()); } });
   list.push({ text: G.seen.btn, cls: 'quiet', run: seen });
   acts(list);
@@ -202,7 +204,31 @@ export async function openGuide() {
   if (acct.takeExpired()) say(G.book.expired, 'sorry');
   if (s.inMinigame) say(T.inMinigame);
   if (acct.hasServer() && !acct.who() && !acct.choice()) return bookIntro(ask);   // 처음 한 번만: 장부에 적어 둘지 묻는다
+  if (s.mgFails > (b.offered ?? 0) && !s.mgEasy) return assist(true);           // 놀이 판을 새로 놓쳤으면 먼저 쉽게 하기를 권한다 (같은 실패로 두 번 묻지 않음)
   ask();
+}
+
+// ---------- 플레이 방식 바꿔 주기 (Agent: 상태를 읽고, 동의를 받아, 설정을 실제로 바꾸고, 기록한다) ----------
+function assist(auto) {
+  const A = G.assist, s = read(), b = book();
+  b.offered = s.mgFails; save();
+  if (s.mgEasy) {
+    say(A.already, 'think');
+    return acts([{ text: A.off, run: () => { me(A.off); setEasy(false); say(A.offSay, 'hello'); ask(); } }, { text: A.keep, cls: 'quiet', run: () => { me(A.keep); ask(); } }]);
+  }
+  say([s.mgFails ? fill(A.noticed, { n: s.mgFails }) : '', A.offer], auto ? 'sorry' : 'think');
+  acts([
+    { text: A.on, cls: 'main', run: () => { me(A.on); setEasy(true); say(A.onSay, 'idea'); ask(); } },
+    { text: A.no, cls: 'quiet', run: () => { me(A.no); say(A.noSay); ask(); } }
+  ]);
+}
+function setEasy(on) {
+  const m = meta(); m.mgEasy = on; saveMeta(m);                       // 놀이 판 안내 카드의 '미니게임 쉽게'와 같은 값
+  const cb = document.querySelector('#minigame .mg-easy input'); if (cb) cb.checked = on;   // 안내 카드가 떠 있으면 체크도 맞춘다
+  sfx('chime');
+  const how = on ? 'on' : 'off', b = book();
+  b.used.push({ spot: 'mg_easy', level: 1, how, scene: state.scene, t: Date.now() }); save();
+  acct.record({ spot: 'mg_easy', level: 1, how, coin: 0, scene: state.scene });
 }
 
 // ---------- 까막이 장부 (가입 · 로그인은 선택) ----------
@@ -267,16 +293,18 @@ async function seen() {
     if (r && r.error) { say(r.error, 'sorry'); }
     else { items = r || []; from = fill(S.fromBook, { name: n }); }
   }
-  if (!items) { items = (state?.guide?.used || []).map(u => ({ spot: u.spot, level: u.level, at: u.t })).reverse(); from = S.fromHere; }
+  if (!items) { items = (state?.guide?.used || []).map(u => ({ spot: u.spot, level: u.level, how: u.how, at: u.t })).reverse(); from = S.fromHere; }
   const d = document.createElement('div'); d.className = 'gd-b gd-k gd-seen';
   if (!items.length) d.innerHTML = `<b>${esc(S.title)}</b><p>${esc(S.none)}</p>`;
   else {
     const grp = new Map();   // 같은 곳 · 같은 단계는 한 줄로 묶고 몇 번 받았는지만 센다 (최근 것이 위)
-    for (const it of items) { const k = it.spot + ':' + it.level; const g = grp.get(k); g ? g.n++ : grp.set(k, { ...it, n: 1 }); }
+    for (const it of items) { const k = it.spot + ':' + it.level + (it.spot === 'mg_easy' ? ':' + it.how : ''); const g = grp.get(k); g ? g.n++ : grp.set(k, { ...it, n: 1 }); }
     const when = t => { const x = new Date(t); return isNaN(x) ? '' : `${x.getMonth() + 1}월 ${x.getDate()}일 ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`; };
     d.innerHTML = `<b>${esc(S.title)}</b><p class="gd-pre">${esc(from)}</p>` + [...grp.values()].map(g => {
+      const cnt = g.n > 1 ? ' · ' + esc(fill(S.times, { n: g.n })) : '';
+      if (g.spot === 'mg_easy') return `<div class="gd-seen-i"><small>${esc(G.assist.seenTitle)} · ${esc(when(g.at))}${cnt}</small><p>${esc(g.how === 'off' ? G.assist.seenOff : G.assist.seenOn)}</p></div>`;
       const sp = G.spots.find(x => x.id === g.spot), h = sp?.hints.find(x => x.level === g.level);
-      return `<div class="gd-seen-i"><small>${esc(sp?.title || g.spot)} · <em>${g.level}단계</em> · ${esc(when(g.at))}${g.n > 1 ? ' · ' + esc(fill(S.times, { n: g.n })) : ''}</small><p>${esc(h?.text || S.gone)}</p></div>`;
+      return `<div class="gd-seen-i"><small>${esc(sp?.title || g.spot)} · <em>${g.level}단계</em> · ${esc(when(g.at))}${cnt}</small><p>${esc(h?.text || S.gone)}</p></div>`;
     }).join('');
   }
   pose('think');

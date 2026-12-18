@@ -2,7 +2,7 @@
 // POST {spot, level, how, coin, scene} → {id, at} / GET → {items:[{id, at, spot, level, how, coin, scene}]}
 // 힌트 문장은 저장하지 않는다(문구를 고쳐도 기록이 깨지지 않게). 화면이 data/guide.json 에서 찾아 보여 준다.
 const L = require('./_lib');
-const ID = /^[a-z0-9_]{1,40}$/, HOW = ['free', 'high', 'wise', 'flagged', 'paid'];
+const ID = /^[a-z0-9_]{1,40}$/, HOW = ['free', 'high', 'wise', 'flagged', 'paid', 'on', 'off'];   // on / off: 까막이가 '미니게임 쉽게'를 켜고 끈 기록 (spot: mg_easy)
 module.exports = L.wrap(async function (req, res) {
   const me = L.verify(req);
   if (!me) return res.status(401).json({ error: '장부가 덮여 있습니다. 다시 펼쳐 주세요.' });
