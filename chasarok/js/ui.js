@@ -53,7 +53,7 @@ export function fitStage() {
   $('#stage').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${s})`;
   // 휴대폰 모드: 무대가 0.7배보다 작게 줄면 글씨 · 단추를 키운다 (style.css '휴대폰 모드'). 미니게임 단추 때문에 잠깐 줄어드는 것은 따지지 않는다
   const base = Math.min(w / 1280, h / 720);
-  document.body.classList.toggle('phone', base < 0.7 || new URLSearchParams(location.search).has('phone'));
+  { const q = new URLSearchParams(location.search); document.body.classList.toggle('phone', base < 0.7 || q.has('phone') || q.has('mobile')); }
 }
 // 화면 양옆의 '안전 영역'(카메라 자리) 폭. 아이폰은 가로일 때 양옆을 똑같이 알려 주므로, 화면이 돌아간 방향으로 카메라 쪽만 고른다.
 //  시험용: window.__safeInsets = { l, r } 로 덮어쓸 수 있다.

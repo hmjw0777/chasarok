@@ -230,10 +230,21 @@ function edges(buf) {
   while (d.length - 1 - j < lim && Math.abs(d[j]) < th) j--;
   return [i / sr, (j + 1) / sr];
 }
+// 푼 음원은 아주 크다(48kHz 스테레오 1분 = 약 23MB, 8곡을 다 두면 약 400MB). 휴대폰 사파리는 메모리가 넘치면 탭을 닫는다.
+//  → 최근에 튼 곡 몇 개만(휴대폰 3 · PC 4: 전투 · 긴장 · 저승 세 곡이 자주 번갈아 나온다) 남기고 오래된 것은 버린다(다시 틀면 새로 받아 푼다. 브라우저 캐시가 있어 받기는 빠르다).
+//  휴대폰은 모노 80kbps 가벼운 음원(assets/bgm/m/)을 쓴다: 받는 양 16MB → 10MB, 푼 크기는 절반.
+const lite = () => document.body.classList.contains('phone') || new URLSearchParams(location.search).has('mobile');
+const missing = new Set();   // 파일이 없는 분위기 (다시 받지 않는다 · 남길 곡 수에 치지 않는다)
 function loadOne(c, f) {
-  if (!files.has(f)) files.set(f, fetch(`assets/bgm/${f}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
-    .then(b => (b ? new Promise((ok, no) => c.decodeAudioData(b, ok, no)) : null)).catch(() => null));
-  return files.get(f);
+  if (missing.has(f)) return Promise.resolve(null);
+  if (files.has(f)) { const p = files.get(f); files.delete(f); files.set(f, p); return p; }   // 맨 뒤로 (최근에 쓴 것)
+  const dir = lite() ? 'assets/bgm/m' : 'assets/bgm';
+  const p = fetch(`${dir}/${f}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
+    .then(b => (b ? new Promise((ok, no) => c.decodeAudioData(b, ok, no)) : null)).catch(() => null)
+    .then(buf => { if (!buf) { missing.add(f); files.delete(f); } return buf; });
+  files.set(f, p);
+  while (files.size > (lite() ? 3 : 4)) files.delete(files.keys().next().value);
+  return p;
 }
 async function loadFile(c, name) {
   for (const f of [name, ...(FALLBACK[name] || [])]) { const buf = await loadOne(c, f); if (buf) return buf; }
