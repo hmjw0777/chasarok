@@ -1,0 +1,44 @@
+// 미니게임 공통 정보판 (캔버스 위 HTML): 상태 한 줄 · 막대 · 시간 · 도움말 · 단서 칸 · 마침 단추
+// 판마다 캔버스에 사각형을 칠하던 것을 한 부품으로 모았다. 한지 · 먹 테두리(안내 카드와 같은 재료), 판 크기는 글자에 맞춰 늘어난다.
+//   const hud = makeHud(root, { bars: [{ id: 'sus', label: '눈치' }], timer: true, hint: '…', clues: { title: '핵심 단서', n: 3 }, end: { label: '수색을 마친다', key: 'Enter', onClick } });
+//   매 프레임 hud.set({ say: '자막' 또는 '', status: ['글', 'warn'|'hot'|'calm'], bars: { sus: 0~1 }, time: 초, clues: ['찾은 이름' 또는 null, …] });
+// 바뀐 값만 DOM 에 쓴다.
+import { esc } from '../ui.js';
+
+export function makeHud(root, spec = {}) {
+  const box = document.createElement('div');
+  box.className = 'mg-hud';
+  const bars = spec.bars || [];
+  box.innerHTML = `
+    <div class="hud-panel hud-top">
+      <div class="hud-row"><span class="hud-status"></span>${spec.timer ? '<span class="hud-time"></span>' : ''}</div>
+      ${bars.map(b => `<div class="hud-bar" data-id="${b.id}"><span class="hud-label">${esc(b.label)}</span><span class="hud-track"><i></i></span></div>`).join('')}
+      ${spec.hint ? `<div class="hud-hint">${esc(spec.hint)}</div>` : ''}
+    </div>
+    ${spec.clues ? `<div class="hud-panel hud-clues"><span class="hud-ctitle">${esc(spec.clues.title || '단서')} <b>0 / ${spec.clues.n}</b></span>${'<span class="hud-slot">?</span>'.repeat(spec.clues.n)}</div>` : ''}
+    <div class="hud-say" hidden></div>
+    ${spec.end ? `<button type="button" class="btn btn-red hud-end">${esc(spec.end.label)}${spec.end.key ? ` <small>${esc(spec.end.key)}</small>` : ''}</button>` : ''}`;
+  root.appendChild(box);
+  const q = s => box.querySelector(s);
+  const say = q('.hud-say'), st = q('.hud-status'), tm = q('.hud-time'), ct = q('.hud-ctitle b'), slots = [...box.querySelectorAll('.hud-slot')];
+  const fills = Object.fromEntries(bars.map(b => [b.id, box.querySelector(`.hud-bar[data-id="${b.id}"] i`)]));
+  const endBtn = q('.hud-end');
+  if (endBtn) endBtn.onclick = e => { e.stopPropagation(); spec.end.onClick?.(); };
+  const last = {};
+  const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
+  return {
+    el: box,
+    set({ status, bars: bv, time, clues, say: sv } = {}) {
+      if (sv !== undefined) put('say', sv || '', v => { say.textContent = v; say.hidden = !v; });
+      if (status) put('st', status[0] + '|' + (status[1] || ''), () => { st.textContent = status[0]; st.dataset.tone = status[1] || ''; });
+      if (bv) for (const id in bv) put('b' + id, Math.round(Math.max(0, Math.min(1, bv[id])) * 200), v => { fills[id].style.width = v / 2 + '%'; fills[id].classList.toggle('hot', v > 130); });
+      if (tm && time != null) put('t', Math.max(0, Math.ceil(time)), v => { tm.textContent = `남은 시간 ${v}초`; tm.classList.toggle('low', v <= 10); });
+      if (clues) put('c', clues.join('|'), () => {
+        ct.textContent = `${clues.filter(Boolean).length} / ${clues.length}`;
+        clues.forEach((c, i) => { slots[i].textContent = c || '?'; slots[i].classList.toggle('got', !!c); });
+      });
+    },
+    hide(on = true) { box.hidden = on; },
+    remove() { box.remove(); }
+  };
+}

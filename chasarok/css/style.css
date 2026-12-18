@@ -1554,3 +1554,37 @@ body.phone .cred-sheet { width: calc(1200px / 1.12); } body.phone .cred-list { m
 body.phone .end-panel { padding-bottom: 18px; }
 /* 휴대폰 전투: 의도 글이 두 줄로 접히는 적만 이름이 위로 솟았다 → 의도 상자 높이를 맞춘다 */
 body.phone .b-enemy .intent { min-height: 84px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+
+/* ===== 미니게임 공통 정보판 (js/mg/hud.js) ===== */
+.mg-hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--font-body); color: var(--ink); }
+.hud-panel {
+  position: absolute; background: var(--paper) var(--tex-hanji) center / 420px;
+  border: 10px solid transparent; border-image: var(--tex-frame) 44 / 10px stretch;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+.hud-top { left: 14px; top: 12px; min-width: 330px; max-width: 560px; padding: 4px 10px 6px; display: flex; flex-direction: column; gap: 6px; }
+.hud-row { display: flex; align-items: baseline; gap: 18px; justify-content: space-between; }
+.hud-status { font-size: 18px; font-weight: 800; white-space: nowrap; }
+.hud-status[data-tone=warn] { color: #a3291b; }
+.hud-status[data-tone=hot] { color: #9a4d10; }
+.hud-status[data-tone=calm] { color: var(--ink-soft); }
+.hud-time { font-size: 15px; font-weight: 700; white-space: nowrap; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.hud-time.low { color: #a3291b; }
+.hud-bar { display: flex; align-items: center; gap: 10px; }
+.hud-label { font-size: 15px; font-weight: 700; white-space: nowrap; min-width: 2.6em; }
+.hud-track { flex: 1; height: 12px; border: 2px solid var(--ink); background: #d9cdb2; position: relative; overflow: hidden; }
+.hud-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #c46a24; transition: width .15s linear, background .3s; }
+.hud-track i.hot { background: #a3291b; }
+.hud-hint { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
+.hud-clues { left: 14px; bottom: 12px; padding: 2px 12px 4px; display: flex; align-items: center; gap: 10px; }
+.hud-ctitle { font-size: 15px; font-weight: 800; white-space: nowrap; margin-right: 4px; }
+.hud-ctitle b { color: #a3291b; font-variant-numeric: tabular-nums; }
+.hud-slot { font-size: 14.5px; font-weight: 700; white-space: nowrap; padding: 3px 10px; border: 2px dashed rgba(29,26,22,.45); color: rgba(29,26,22,.45); min-width: 2.4em; text-align: center; }
+.hud-slot.got { border: 2px solid var(--ink); color: var(--ink); background: rgba(255,250,236,.7); }
+.hud-end { position: absolute; right: 14px; bottom: 40px; pointer-events: auto; font-size: 16px; padding: 8px 16px; }
+.hud-end small { font-size: 12.5px; opacity: .8; margin-left: 4px; }
+#minigame.has-pad .hud-end { display: none; }       /* 휴대폰은 오른쪽 둥근 단추가 대신한다 */
+body.phone .mg-hud .hud-panel { zoom: 1.5; }
+.hud-say { position: absolute; left: 14px; bottom: 74px; max-width: 520px; padding: 9px 16px; font-size: 17px; font-weight: 700; line-height: 1.45;
+  color: #f4ead4; background: rgba(23,19,15,.92) var(--tex-ink) center / 260px; border-left: 5px solid #b23a26; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+body.phone .mg-hud .hud-say { zoom: 1.5; bottom: 78px; }

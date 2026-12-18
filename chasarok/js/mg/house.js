@@ -7,6 +7,7 @@
 import { makeCanvas } from '../minigame.js';
 import { paletteLUT, lightPass, art, artReady, cell, shadePass } from './pixel.js';
 import { crest, MARK } from './registry.js';
+import { makeHud } from './hud.js';
 
 const BW = 320, BH = 168, S = 4, FY = 152;   // 처가 앉은 바닥 줄
 const WX = 160;                              // 처의 가운데
@@ -141,7 +142,6 @@ export const house = {
     // ---- 손 (마우스) ----
     const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
     const spotAt = (x, y) => SPOTS.find(s => !found.includes(s.id) && inside(s, x, y)) || SPOTS.find(s => inside(s, x, y));
-    const endBtn = [1060, 612, 196, 44];
     cv.addEventListener('pointermove', e => {
       const p = toBuf(e);
       if (hold && hold.s.kind !== 'hold') hold.moved += Math.hypot(p[0] - hand[0], p[1] - hand[1]);
@@ -150,8 +150,6 @@ export const house = {
     cv.addEventListener('pointerdown', e => {
       if (ending || ctx.paused) return;
       const p = toBuf(e); hand = p;
-      const [cx, cy] = [p[0] * S, p[1] * S];
-      if (cx > endBtn[0] && cx < endBtn[0] + endBtn[2] && cy > endBtn[1] && cy < endBtn[1] + endBtn[3]) return finish();
       const s = spotAt(...p);
       if (!s || s.kind === 'watch') return;
       if (found.includes(s.id)) { say(`${s.name}: 이미 살폈다.`, 1.4); return; }
@@ -161,6 +159,13 @@ export const house = {
     const release = () => { hold = null; };
     cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
     ctx.onKey(k => { if (k === 'enter' && !ending) finish(); });
+    const names = { bowl: '은그릇 밑 문양', door: '문지방의 연못 진흙', sleeve: '젖지 않은 소매' };
+    const board = makeHud(ctx.root, {
+      bars: [{ id: 'sus', label: '눈치' }], timer: true, hint: '처의 눈길과 곡소리가 숨긴 곳을 알려 준다',
+      clues: { title: '핵심 단서', n: SPOTS.filter(s => s.key).length },
+      end: { label: '수색을 마친다', key: 'Enter', onClick: () => { if (!ending && !ctx.paused) finish(); } }
+    });
+    ctx.cleanups.push(() => board.remove());
 
     function reveal(s) {
       hold = null;
@@ -474,21 +479,14 @@ export const house = {
         g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(hand[0] * S + 30, hand[1] * S - 34, w, 28);
         g.fillStyle = '#ece4d0'; g.fillText(lbl, hand[0] * S + 39, hand[1] * S - 14);
       }
-      // 처의 상태 · 눈치 · 시간
-      g.fillStyle = 'rgba(7,6,10,.78)'; g.fillRect(20, 16, 420, 92);
-      g.font = font(17); g.fillStyle = wife === 'watch' ? '#f0b358' : wife === 'sob' ? '#d7722c' : '#c8c1c4';
-      g.fillText(wife === 'watch' ? (wipe > 0 ? '처가 눈가를 훔친다 — 처를 지켜보라' : '처가 이쪽을 본다 — 지금은 들킨다') : wife === 'sob' ? '어깨를 들썩인다 — 곧 엎드린다' : '처가 엎드려 곡한다 — 단서를 찾아라', 36, 44);
-      g.fillStyle = '#ece4d0'; g.font = font(15); g.fillText('눈치', 36, 76);
-      g.fillStyle = '#2a2838'; g.fillRect(84, 62, 250, 16);
-      g.fillStyle = sus > 65 ? '#b23a26' : '#d7722c'; g.fillRect(84, 62, 250 * Math.min(1, sus / 100), 16);
-      g.fillStyle = '#ece4d0'; g.fillText(`남은 시간 ${Math.max(0, Math.ceil(time))}초`, 346, 76);
-      g.fillStyle = '#7f6f68'; g.font = font(14); g.fillText('처의 눈길과 곡소리가 숨긴 곳을 알려 준다', 36, 98);
-      // 찾은 핵심 단서
-      const keys = SPOTS.filter(s => s.key);
-      g.fillStyle = 'rgba(7,6,10,.78)'; g.fillRect(20, 612, 700, 44);
-      g.fillStyle = '#f0b358'; g.font = font(16); g.fillText(`핵심 단서 ${keys.filter(s => found.includes(s.id)).length} / ${keys.length}`, 36, 640);
-      const names = { bowl: '은그릇 밑 문양', door: '문지방의 연못 진흙', sleeve: '젖지 않은 소매' };
-      keys.forEach((s, i) => { g.fillStyle = found.includes(s.id) ? '#ece4d0' : '#625352'; g.font = font(15); g.fillText(found.includes(s.id) ? '· ' + names[s.id] : '· ?', 170 + i * 180, 640); });
+      // 상태 · 눈치 · 시간 · 단서 · 자막은 공통 정보판(hud.js)이 맡는다
+      board.set({
+        status: wife === 'watch' ? (wipe > 0 ? ['처가 눈가를 훔친다 — 처를 지켜보라', 'hot'] : ['처가 이쪽을 본다 — 지금은 들킨다', 'warn'])
+          : wife === 'sob' ? ['어깨를 들썩인다 — 곧 엎드린다', 'hot'] : ['처가 엎드려 곡한다 — 단서를 찾아라', 'calm'],
+        bars: { sus: sus / 100 }, time,
+        clues: SPOTS.filter(s => s.key).map(s => (found.includes(s.id) ? names[s.id] : null)),
+        say: msgT > 0 && !ctx.demo ? msg : ''
+      });
       if (hold) {
         const s = hold.s, how = s.kind === 'tilt' ? '끌어서 기울인다' : s.kind === 'scrub' ? '좌우로 문질러 긁어낸다' : '살펴본다';
         const txt = `${how}  ${Math.round((prog[s.id] || 0) * 100)}%`;
@@ -496,22 +494,9 @@ export const house = {
         g.fillStyle = 'rgba(107,31,36,.9)'; g.fillRect(hand[0] * S + 30, hand[1] * S + 4, w, 28);
         g.fillStyle = '#ece4d0'; g.fillText(txt, hand[0] * S + 39, hand[1] * S + 24);
       }
-      // 수색을 마친다
-      const [bx, by, bw, bh] = endBtn;
-      g.fillStyle = 'rgba(107,31,36,.9)'; g.fillRect(bx, by, bw, bh); g.fillStyle = '#ece4d0'; g.font = font(16); g.textAlign = 'center';
-      g.fillText('수색을 마친다 (Enter)', bx + bw / 2, by + 28, bw - 14); g.textAlign = 'left';
       // 손 밑 가까이 보기 (만지는 동안 · 드러난 뒤)
       const id = inset?.id || (hold && (hold.s.id === 'bowl' || hold.s.id === 'door') ? hold.s.id : null);
       if (id) closeUp(id, inset ? 1 : (prog[id] || 0));
-      if (msgT > 0 && msg && !ctx.demo) {   // 예시 영상에서는 자막이 대신한다
-        // 왼쪽 아래 빈 마루에 (처 · 뒷문 · 물건을 가리지 않게), 길면 두 줄로
-        g.font = font(17);
-        const lines = [''];
-        for (const ch of msg) { const l = lines[lines.length - 1] + ch; if (g.measureText(l).width > 470 && ch !== ' ') lines.push(ch); else lines[lines.length - 1] = l; }
-        const h = 18 + lines.length * 24;
-        g.fillStyle = 'rgba(107,31,36,.92)'; g.fillRect(20, 604 - h, 500, h);
-        g.fillStyle = '#ece4d0'; lines.forEach((l, i) => g.fillText(l.trim(), 34, 604 - h + 30 + i * 24));
-      }
     }
 
     function closeUp(id, p) {
