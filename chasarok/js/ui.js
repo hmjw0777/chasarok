@@ -352,32 +352,87 @@ export function toastAll(notes) {
 }
 
 // ---------- 판정 연출 ----------
-export function showRoll({ statName, statValue, roll, dc, success, title }) {
-  const o = $('#dice');
+// 순서: 주사위가 구른다 → 숫자가 멈춘다 → 상단 바의 능력치가 날아와 식에 붙는다 → 주사위 숫자가 합까지 올라간다 → 목표와 견줘 도장.
+//  누르면 남은 연출을 건너뛴다. 주사위 그림(Gemini)은 config.diceArt 에 이름이 있을 때만 불러 쓴다(assets/ui/<이름>.webp).
+const diceArt = [];
+function loadDiceArt() {
+  if (loadDiceArt.done) return; loadDiceArt.done = true;
+  (data?.config?.diceArt || []).forEach((n, i) => { const im = new Image(); im.onload = () => { diceArt[i] = im.src; }; im.src = `assets/ui/${n}.webp`; });
+}
+export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, success, title }) {
+  loadDiceArt();
+  const o = $('#dice'), total = roll + statValue, eased = baseDc != null && baseDc !== dc;
   o.innerHTML = `
     <div class="sheet dice-sheet">
       <div class="dice-title">${esc(title || '판정')}</div>
-      <div class="dice-row">
-        <div class="dice-face rolling">?</div>
-        <div class="dice-sum" style="visibility:hidden"><span>+ ${esc(statName)} ${statValue}</span><b>${roll + statValue}</b><span class="dice-goal">목표 ${dc}</span></div>
+      <div class="dice-goal"><small>목표</small>${eased ? `<s>${baseDc}</s>` : ''}<b>${dc}</b><small>이상이면 성공</small></div>
+      <div class="dice-stage"><div class="dice-face rolling"><i>?</i></div></div>
+      <div class="dice-eq">
+        <span class="de de-roll">주사위 <b>${roll}</b></span><span class="de de-op">+</span><span class="de de-stat">${esc(statName)} <b>${statValue}</b></span><span class="de de-op de-eqs">=</span><span class="de de-total"><b>${total}</b></span>
       </div>
-      <div class="dice-result ${success ? 'ok' : 'ng'}" style="visibility:hidden"><span>${success ? '성공' : '실패'}</span></div>
-      <div class="dice-calc" style="visibility:hidden">주사위 ${roll} + ${esc(statName)} ${statValue} = ${roll + statValue} · 목표 ${dc} ${success ? '이상' : '미만'}</div>
-      <button class="btn" type="button" style="visibility:hidden">계속</button>
+      <div class="dice-result ${success ? 'ok' : 'ng'}"><span>${success ? '성공' : '실패'}</span></div>
+      <button class="btn" type="button">계속</button>
     </div>`;
   show(o);
-  const face = o.querySelector('.dice-face');
-  const spin = setInterval(() => { face.textContent = 1 + Math.floor(Math.random() * 10); }, 60);
-  sfx('dice');
+  const $$ = s => o.querySelector(s), face = $$('.dice-face'), num = face.querySelector('i');
+  const art = on => { const src = diceArt[on] || diceArt[0]; face.classList.toggle('art', !!src); if (src) face.style.backgroundImage = `url("${src}")`; };
+  art(0);
+  let skip = false, done = false, spin = null;
+  const waiters = [];
+  const wait = ms => new Promise(r => { if (skip) return r(); const t = setTimeout(r, ms); waiters.push(() => { clearTimeout(t); r(); }); });
+  const reveal = (...sels) => sels.forEach(s => o.querySelectorAll(s).forEach(n => n.classList.add('on')));
+  const finish = () => {
+    if (done) return; done = true;
+    clearInterval(spin); o.querySelector('.dice-fly')?.remove();
+    face.classList.remove('rolling'); art(0); face.classList.add('sum', success ? 'ok' : 'ng'); num.textContent = total;
+    reveal('.de', '.dice-result', '.btn'); $$('.dice-goal').classList.add(success ? 'ok' : 'ng');
+    sfx(success ? 'success' : 'fail');
+  };
+  o.onclick = e => { if (done || e.target.closest('.btn')) return; skip = true; waiters.splice(0).forEach(f => f()); };
   return new Promise(resolve => {
-    setTimeout(() => {
-      clearInterval(spin);
-      sfx(success ? 'success' : 'fail');
-      face.classList.remove('rolling');
-      face.textContent = roll;
-      o.querySelectorAll('.dice-calc, .dice-sum, .dice-result, .btn').forEach(n => (n.style.visibility = 'visible'));
-      o.querySelector('.btn').onclick = () => { show(o, false); resolve(); };
-    }, 700);
+    $$('.btn').onclick = () => { if (!done) return; o.onclick = null; show(o, false); resolve(); };
+    (async () => {
+      // 1. 구른다
+      sfx('dice');
+      let k = 0;
+      spin = setInterval(() => { num.textContent = 1 + Math.floor(Math.random() * 10); if (diceArt.length > 1) art(1 + (k++ % (diceArt.length - 1))); }, 70);
+      await wait(900); if (skip) return finish();
+      clearInterval(spin); art(0);
+      face.classList.remove('rolling'); num.textContent = roll; sfx('brush');
+      reveal('.de-roll');
+      await wait(380); if (skip) return finish();
+      // 2. 능력치가 상단 바에서 날아와 식에 붙는다
+      const dst = $$('.de-stat');
+      if (statValue) {
+        const ov = o.getBoundingClientRect(), z = ov.width / (o.offsetWidth || 1);
+        const from = statKey && document.querySelector(`#stats .stat[data-k="${statKey}"]`)?.getBoundingClientRect();
+        const s0 = from && from.width ? from : { left: ov.left + ov.width * 0.18, top: ov.top + ov.height * 0.2, width: 0, height: 0 };
+        const fly = el('div', 'dice-fly', `${esc(statName)} <b>+${statValue}</b>`);
+        o.appendChild(fly);
+        dst.classList.add('slot');
+        const d = dst.getBoundingClientRect();
+        const pt = r => [(r.left + r.width / 2 - ov.left) / z, (r.top + r.height / 2 - ov.top) / z];
+        const [x0, y0] = pt(s0), [x1, y1] = pt(d);
+        sfx('clang');
+        const anim = fly.animate([
+          { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(.7)`, opacity: 0 },
+          { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 40}px) translate(-50%, -50%) scale(1.25)`, opacity: 1, offset: .45 },
+          { transform: `translate(${x1}px, ${y1}px) translate(-50%, -50%) scale(1)`, opacity: 1 }
+        ], { duration: 620, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
+        await Promise.race([anim.finished.catch(() => {}), new Promise(r => waiters.push(r))]);
+        fly.remove(); if (skip) return finish();
+      }
+      dst.classList.remove('slot');
+      reveal('.de-op:not(.de-eqs)', '.de-stat');
+      // 3. 주사위 숫자가 합까지 올라간다
+      face.classList.add('sum');
+      const steps = Math.max(1, statValue), per = Math.min(90, 520 / steps);
+      for (let i = 1; i <= statValue; i++) { await wait(per); if (skip) return finish(); num.textContent = roll + i; sfx('tick'); face.classList.remove('bump'); void face.offsetWidth; face.classList.add('bump'); }
+      reveal('.de-eqs', '.de-total');
+      await wait(420); if (skip) return finish();
+      // 4. 목표와 견준다
+      finish();
+    })();
   });
 }
 

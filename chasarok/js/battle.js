@@ -288,7 +288,7 @@ async function doAction(b, cmd, arg) {
     if (b.shout && who.d.kind === 'human') dc -= cfg.skills.shout.effect.humanPersuadeBonus;
     const roll = rollDie(cfg.check.die);
     const ok = roll + state.stats.wis >= dc;
-    await showRoll({ title: `${who.d.name} 설득`, statName: cfg.statNames.wis, statValue: state.stats.wis, roll, dc, success: ok });
+    await showRoll({ title: `${who.d.name} 설득`, statName: cfg.statNames.wis, statKey: 'wis', statValue: state.stats.wis, roll, dc, baseDc: b.shout && who.d.kind === 'human' ? who.d.persuadeDC : undefined, success: ok });
     if (ok && who.boss) { log(b, '말이 염라의 마음을 움직였다.'); addCapture(b, who, cfg.boss.persuadeCapture); }
     else if (ok) { log(b, '설득에 성공했다! 적이 물러선다.'); return 'persuaded'; }
     else log(b, '설득이 통하지 않았다.');

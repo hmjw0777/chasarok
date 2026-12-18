@@ -161,7 +161,7 @@ export async function resolveChoice(c) {
     const roll = rollDie(data.config.check.die);
     const { dc, why } = checkDc(c.check);
     const success = roll + statValue >= dc;
-    await showRoll({ title: c.text + (why.length ? ` (${why.join(' · ')})` : ''), statName: data.config.statNames[c.check.stat], statValue, roll, dc, success });
+    await showRoll({ title: c.text + (why.length ? ` (${why.join(' · ')})` : ''), statName: data.config.statNames[c.check.stat], statKey: c.check.stat, statValue, roll, dc, baseDc: c.check.dc, success });
     branch = success ? c.success : (c.fail || c.success);
     if (success) toastAll(apply({ xp: data.config.growth?.checkSuccessXp || 0 }));
   }

@@ -1473,3 +1473,44 @@ body.phone .pp-btn.go { font-size: 34px; padding: 6px 24px 3px; }
 /* 휴대폰: 상단 바가 커진 만큼 미니게임 판을 내린다 · 출정 단추가 장터 끝 칸을 가리지 않게 */
 body.phone #minigame { top: 64px; }
 body.phone .pp-col { padding-bottom: 56px; }
+/* ===== 판정 창 2차: 주사위 + 능력치가 합쳐지는 연출 (12-18) ===== */
+#dice .sheet.dice-sheet { width: 600px; padding-bottom: 20px; position: relative; cursor: default; }
+.dice-goal { display: inline-flex; align-items: baseline; gap: 8px; margin: 0 auto 6px; padding: 2px 16px 4px; border-bottom: 1px solid rgba(60,40,20,.3); transition: color .2s; }
+.dice-goal small { font-size: 15px; color: #6b5a44; }
+.dice-goal s { font-family: var(--font-head); font-size: 22px; color: #8d7d66; }
+.dice-goal b { font-family: var(--font-head); font-size: 40px; line-height: 1; font-weight: 400; color: #7a2f22; }
+.dice-goal.ok b { color: #b3261e; } .dice-goal.ng b { color: #4a3d2e; }
+.dice-stage { height: 150px; display: flex; align-items: center; justify-content: center; }
+.dice-face { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; transform: rotate(-3deg);
+  transition: box-shadow .25s, filter .25s; }
+.dice-face i { font-style: normal; font-family: var(--font-head); font-size: 60px; line-height: 1; color: #e8c77a; text-shadow: 0 2px 3px rgba(0,0,0,.6); }
+.dice-face.art { background: center / contain no-repeat; box-shadow: none; border-radius: 0; }
+.dice-face.sum i { color: #ffe7a8; }
+.dice-face.bump { animation: diceBump .14s ease-out; }
+@keyframes diceBump { from { transform: rotate(-3deg) scale(1.14); } to { transform: rotate(-3deg) scale(1); } }
+.dice-face.ok { box-shadow: inset 0 0 0 2px rgba(232,199,122,.55), inset 0 0 0 6px #17130f, inset 0 0 0 7px rgba(232,199,122,.3), 0 0 0 4px #b3261e, 0 0 22px 6px rgba(214,90,60,.45); }
+.dice-face.art.ok { box-shadow: none; filter: drop-shadow(0 0 10px rgba(230,110,70,.8)); }
+.dice-face.ng { filter: grayscale(.7) brightness(.75); }
+/* 식: 주사위 7 + 힘 5 = 12 — 하나씩 켜진다 */
+.dice-eq { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; }
+.dice-eq .de { visibility: hidden; font-size: 17px; color: #4a3d2e; }
+.dice-eq .de.on { visibility: visible; animation: dePop .22s ease-out; }
+.dice-eq .de-roll, .dice-eq .de-stat { padding: 3px 12px 2px; border: 1px solid rgba(60,40,20,.3); border-radius: 3px; background: rgba(60,40,20,.06); }
+.dice-eq .de-stat { border-color: rgba(176,138,62,.7); background: rgba(232,199,122,.18); }
+.dice-eq .de-stat.slot { visibility: visible; border-style: dashed; color: transparent; background: none; }
+.dice-eq .de-stat.slot b { color: transparent; }
+.dice-eq b { font-family: var(--font-head); font-size: 24px; font-weight: 400; color: var(--ink); margin-left: 3px; }
+.dice-eq .de-op { font-size: 22px; color: #8d7d66; }
+.dice-eq .de-total b { font-size: 34px; color: #7a2f22; margin: 0; }
+@keyframes dePop { from { transform: scale(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 상단 바에서 날아오는 능력치 */
+.dice-fly { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; white-space: nowrap; padding: 4px 14px 3px; border-radius: 3px;
+  font-size: 18px; color: #f3e6c4; background: #17130f; box-shadow: 0 0 0 1px rgba(232,199,122,.7), 0 6px 16px rgba(0,0,0,.45); }
+.dice-fly b { font-family: var(--font-head); font-size: 24px; font-weight: 400; color: #e8c77a; margin-left: 4px; }
+body.phone .dice-fly { font-size: 23px; } body.phone .dice-fly b { font-size: 31px; }
+.dice-result { visibility: hidden; height: 84px; margin: 8px 0 4px; }
+.dice-result.on { visibility: visible; }
+.dice-result.ok.on span { animation: sealHit .32s cubic-bezier(.2,1.6,.4,1); }
+.dice-result.ng.on span { animation: inkHit .35s ease-out; }
+#dice .dice-sheet .btn { visibility: hidden; } #dice .dice-sheet .btn.on { visibility: visible; }
+body.phone .dice-stage { height: 124px; } body.phone .dice-result { height: 72px; margin: 2px 0; } body.phone #dice .sheet.dice-sheet { padding-bottom: 12px; }

@@ -181,7 +181,7 @@ export async function runTrial(id, scene) {
   const reasonRoll = async title => {
     const roll = rollDie(data.config.check.die), v = state.stats.wis;
     const ok = roll + v >= reasonDc;
-    await showRoll({ title, statName: data.config.statNames.wis, statValue: v, roll, dc: reasonDc, success: ok });
+    await showRoll({ title, statName: data.config.statNames.wis, statKey: 'wis', statValue: v, roll, dc: reasonDc, success: ok });
     return ok;
   };
   const reasonTag = `(주사위를 굴려 성공 시도 · ${data.config.statNames.wis} ${reasonDc})`;
