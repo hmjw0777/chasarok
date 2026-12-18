@@ -17,6 +17,7 @@ import { makeHud } from './hud.js';
 // 판 좌표는 320×168, 그림은 두 배 판(640×336)에 그린다. 코드 그림은 두 배로 늘려 같은 판에 그린다.
 const ARTS = ['bg_roof', 'roof_side', 'gangrim_side', 'birds', 'villagers', 'props'];
 ARTS.forEach(n => art(n));
+art('tree_side');   // Gemini 팽나무 (없으면 코드 나무)
 // 바탕 그림 속 세 채 (마을 화면에서 바탕을 오른쪽으로 OFF 도트 밀어 그린 자리, 판 좌표)
 //   gy: 지붕 마루 높이 · hw: 지붕 반폭 · wall: 마당 돌담 위 (테왁 · 그물 · 빨랫대를 거는 자리) · who: 마당 사람 발밑
 const OFF = 60;
@@ -197,7 +198,7 @@ export const roof = {
       const c = document.createElement('canvas'); c.width = 264; c.height = 32;
       c.getContext('2d').drawImage(art('bg_roof'), 212, 290, 264, 32, 0, 0, 264, 32); return c;
     })();
-    const treeImg = A ? makeTree() : null;
+    const treeImg = A ? (artReady('tree_side') ? art('tree_side') : makeTree()) : null;
     // 코드 소품도 윤곽 · 그늘 · 빛을 갖춘 도트로 (그림 판에서만)
     const SMOKE = A ? [5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(r => puff(r, ['#9a8e96', '#ddd4d4', '#f7f0ea'])) : null;
     const SMOKE_G = A ? [5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(r => puff(r, ['#c0802a', '#f0b358', '#fbe7a5'])) : null;
@@ -533,7 +534,7 @@ export const roof = {
       // 팽나무 (갈림길 앞, 앞쪽에 그려 까마귀를 가린다)
       for (const f of FORKS) {
         const sx = f.x + 20 - camX; if (sx < -60 || sx > BW + 60) continue;
-        if (A) { hiDo(() => b.drawImage(treeImg, Math.round(sx * 2 - 85), Y.main * 2 - 220)); continue; }
+        if (A) { hiDo(() => b.drawImage(treeImg, Math.round(sx * 2 - treeImg.width / 2), Y.main * 2 - treeImg.height)); continue; }
         R(sx - 3, 40, 7, 70, '#3a2a20');
         b.fillStyle = C.treeD; b.beginPath(); b.ellipse(sx, 38, 40, 30, 0, 0, 7); b.fill();
         b.fillStyle = C.tree; b.beginPath(); b.ellipse(sx - 6, 32, 32, 22, 0, 0, 7); b.fill();

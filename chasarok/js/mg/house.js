@@ -33,6 +33,9 @@ const SPOTS_OLD = [
 const ARTS = ['bg_house', 'cast', 'props'];
 const FYA = 140;                               // 그림 판에서 처가 앉은 줄 (제상 바로 앞)
 ARTS.forEach(n => art(n));                     // 미리 받아 둔다
+// Gemini 그림 (2026-12-18): 확대 그림 3장 · 방 소품 4칸 · 진흙 덩이. 없으면 코드 그림으로 그린다
+const HART = ['house_bowl', 'house_door', 'house_sleeve', 'house_props', 'house_mud'];
+HART.forEach(n => art(n));
 const SPOTS_ART = [
   { id: 'bowl', name: '은그릇', r: [100, 98, 22, 14], key: true, worry: true, kind: 'tilt' },
   { id: 'door', name: '뒷문 문지방', r: [288, 128, 32, 16], key: true, worry: true, kind: 'scrub' },
@@ -348,7 +351,33 @@ export const house = {
       });
       PROP = { certs: [0, 1, 2].map(k => cert(k * 7)), tab: { 14: tablet(14), 18: tablet(18) }, silk, clumps: [0, 1, 2, 3].map(k => clump(k * 11)) };
     }
+    // 시트의 i 번째 칸을 투명한 둘레를 잘라 낸 낱장으로 (한 번만)
+    function trim(name, n, i) {
+      const im = art(name), w = im.naturalWidth / n, h = im.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d');
+      q.drawImage(im, i * w, 0, w, h, 0, 0, w, h);
+      const d = q.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (x1 < 0) return c;
+      const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return o;
+    }
+    var GP;
+    function gemProps() {
+      if (GP !== undefined) return GP;
+      if (!artReady('house_props', 'house_mud')) return null;
+      return (GP = { cert: trim('house_props', 4, 0), tab: trim('house_props', 4, 1), silk: trim('house_props', 4, 2), mud: [trim('house_mud', 3, 0), trim('house_mud', 3, 2)] });
+    }
     function artProps() {
+      const gp = gemProps();
+      if (gp) {   // Gemini 소품: 자리 · 크기는 예전 코드 소품과 같게 맞춘다
+        for (let i = 0; i < 3; i++) hi.drawImage(gp.cert, 263 + i * 40, 103, 34, 26);
+        hi.drawImage(gp.tab, 300, 214 - 30, 40, 30);
+        if (!found.includes('silk')) hi.drawImage(gp.silk, 427, 206, 18, 13);
+        const scraped = prog.door || 0;
+        mud.forEach(([u, v, a], k) => { if (a > scraped) hi.drawImage(gp.mud[k % 2], 582 + Math.floor(u * 48), 268 + Math.floor(v * 10), 13, 9); });
+        if (found.includes('stove')) H(C.paperD, 62, 222, 2, 6);
+        return;
+      }
       if (!PROP) makeProps();
       for (let i = 0; i < 3; i++) hi.drawImage(PROP.certs[i], 264 + i * 40, 106);          // 급제 증서 세 장 (병풍 위 돌벽)
       for (const [x, hh] of [[303, 14], [315, 18], [327, 14]]) hi.drawImage(PROP.tab[hh], x, 214 - hh);   // 위패 셋 (가운데가 맏이)
@@ -539,6 +568,28 @@ export const house = {
       if (id) closeUp(id, inset ? 1 : (prog[id] || 0));
     }
 
+    // Gemini 확대 그림. 은그릇 바닥 문양은 명부 판과 같아야 하므로 코드가 얹는다 · 진흙은 덩이 그림을 덮었다가 긁은 만큼 걷는다
+    function gemClose(id, p, VX, VY, VW, VH) {
+      g.imageSmoothingEnabled = false;
+      if (id === 'bowl') {
+        g.drawImage(art('house_bowl'), VX, VY, VW, VH);
+        const k = Math.max(0, (p - 0.15) / 0.85);
+        if (k > 0) {
+          const cx = VX + VW * 0.5, cy = VY + VH * 0.555, rx = 52, ry = 30;
+          g.save(); g.beginPath(); g.ellipse(cx, cy, rx * k, ry * k, 0, 0, 7); g.clip();
+          g.globalAlpha = 0.9; g.drawImage(markArt, cx - rx * 0.9, cy - ry * 0.9, rx * 1.8, ry * 1.8); g.restore();
+        }
+      } else if (id === 'door') {
+        g.drawImage(art('house_door'), VX, VY, VW, VH);
+        const gp = gemProps();
+        mud.forEach(([u, v, a], k) => {
+          if (a <= p) return;
+          const m = gp.mud[k % 2], sc = 1.1 + a * 0.6, w = m.width * sc, h = m.height * sc;
+          g.drawImage(m, VX + u * (VW - 20) - w / 2 + 10, VY + v * (VH - 16) - h / 2 + 8, w, h);
+        });
+      } else g.drawImage(art('house_sleeve'), VX, VY, VW, VH);
+    }
+
     // 드러난 것을 크게: 한지 액자 안에 그린 그림 (임시 도형 대신)
     function closeUp(id, p) {
       const X = 920, Y = 130, W = 320, H = 300, cx = X + W / 2;
@@ -546,7 +597,8 @@ export const house = {
       paper(g, X, Y, W, H, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X, Y, W, H);
       const VX = X + 18, VY = Y + 18, VW = W - 36, VH = 214;                                  // 그림 칸
       g.save(); g.beginPath(); g.rect(VX, VY, VW, VH); g.clip();
-      if (id === 'bowl') {
+      if (artReady('house_bowl', 'house_door', 'house_sleeve', 'house_mud')) gemClose(id, p, VX, VY, VW, VH);
+      else if (id === 'bowl') {
         // 은그릇 속: 테두리 금속 빛 · 안쪽 그늘 · 바닥에 문양이 가운데부터 드러난다
         g.fillStyle = '#2a2420'; g.fillRect(VX, VY, VW, VH);
         const cy = VY + VH / 2 + 4, rx = 128, ry = 30 + p * 68;
