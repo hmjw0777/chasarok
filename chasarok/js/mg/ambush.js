@@ -133,7 +133,7 @@ export const ambush = {
     const WINDOW = (hint ? 70 : 55) * (ctx.easy ? 1.3 : 1);          // 교대가 끝날 때까지
     const guideLen = ctx.easy ? 46 : 26;
     const A = artReady(...ARTS);
-    const board = A ? makeHud(ctx.root, { right: true, hint: '', bars: [{ id: 'time', label: '교대', low: true }, { id: 'pow', label: '힘' }] }) : null;
+    const board = A ? makeHud(ctx.root, { right: true, hint: '', bars: [{ id: 'time', label: '교대', low: true }] }) : null;
     if (board) ctx.cleanups.push(() => board.remove());
 
     const guardFr = frames({ robe: 'guard', head: 'gat', ribbon: 'none', carry: 'none' });
@@ -181,7 +181,7 @@ export const ambush = {
     }
     makeRound();
 
-    let ang = 45, pow = 0, charging = false, shots = 3, shot = null, ghosts = [], t = 0, timeLeft = WINDOW, msg = '', msgT = 0, ending = null, first = true;
+    let lastPow = null, ang = 45, pow = 0, charging = false, shots = 3, shot = null, ghosts = [], t = 0, timeLeft = WINDOW, msg = '', msgT = 0, ending = null, first = true;
     const say = (s, d = 2.2) => { msg = s; msgT = d; };
     say(hint ? '이원사자 말대로다. 가마꾼이 바뀌는 동안 가마가 내려앉았다!' : '가마가 길에 내려앉았다. 가마꾼이 바뀌는 지금이 틈이다!', 3);
 
@@ -194,7 +194,7 @@ export const ambush = {
     function throwRope() {
       charging = false;
       const p = Math.max(0.15, pow);
-      shot = { res: simulate(ang, p, wind, true), t: 0, p };
+      shot = { res: simulate(ang, p, wind, true), t: 0, p }; lastPow = p;
       shots--; ctx.sfx('rope');
     }
     function land() {
@@ -375,7 +375,7 @@ export const ambush = {
     function hudArt() {
       board.set({
         status: [`오랏줄 ${shots} / 3  ·  각도 ${Math.round(ang)}°`, shots <= 1 ? 'warn' : ''],
-        bars: { time: Math.max(0, timeLeft) / WINDOW, pow },
+        bars: { time: Math.max(0, timeLeft) / WINDOW },
         hint: (charging ? '떼면 던진다' : { pc: '↑ ↓ 로 각도 · Space 를 누르고 있다가 떼면 던진다', m: '▲ ▼ 로 각도 · ‘던지기’를 누르고 있다가 떼면 던진다' }),
         say: msgT > 0 && msg && !ctx.demo ? msg : ''
       });
@@ -390,6 +390,15 @@ export const ambush = {
         g.fillStyle = '#17130f'; g.beginPath(); g.moveTo(len / 2 + 14, 0); g.lineTo(len / 2 - 4, -13); g.lineTo(len / 2 - 4, 13); g.fill();
         g.restore();
       } else { g.fillStyle = '#5a5048'; g.fillText('잔잔함', bx + 112, by + 34); }
+      // 힘 눈금: 강림 바로 아래 한지 띠. 누르고 있는 동안 고르게 차고, 지난번 던진 힘은 붉은 금으로 남는다
+      const mx = 24, my = 296, mw = 300, mh = 58, bx0 = mx + 56, bw0 = mw - 76;
+      paper(g, mx, my, mw, mh, 0.04); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(mx, my, mw, mh);
+      g.fillStyle = '#1c1a1e'; g.font = font(18); g.fillText('힘', mx + 16, my + 37);
+      g.fillStyle = '#d9cdb2'; g.fillRect(bx0, my + 20, bw0, 20);
+      g.fillStyle = '#c46a24'; g.fillRect(bx0, my + 20, Math.round(bw0 * (charging ? pow : shot ? shot.p : 0)), 20);
+      g.fillStyle = 'rgba(29,26,22,.35)'; for (let i = 1; i < 4; i++) g.fillRect(bx0 + Math.round(bw0 * i / 4) - 1, my + 20, 2, 20);   // 4칸 눈금
+      g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(bx0, my + 20, bw0, 20);
+      if (lastPow != null) { const lx = bx0 + Math.round(bw0 * lastPow); g.fillStyle = '#a3291b'; g.fillRect(lx - 2, my + 12, 4, 36); g.font = font(12); g.textAlign = 'center'; g.fillText('지난 힘', lx, my + 11); g.textAlign = 'left'; }
       if (ghosts.length) board.tag('legend', { x: 900, y: 40, text: '점선 = 지난 줄', cls: 'dim' });
     }
     // ---------- 그리기 ----------

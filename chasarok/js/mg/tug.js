@@ -98,7 +98,7 @@ export const tug = {
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
     const A = artReady(...ARTS);
-    const board = A ? makeHud(ctx.root, { hint: '', bars: [{ id: 'slip', label: '풀림' }, { id: 'fray', label: '올 터짐' }] }) : null;
+    const board = A ? makeHud(ctx.root, { sayTop: true, hint: '', bars: [{ id: 'dist', label: '끌어옴', plain: true }] }) : null;
     if (board) ctx.cleanups.push(() => board.remove());
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
 
@@ -296,13 +296,13 @@ export const tug = {
     function hudArt(yx) {
       board.set({
         status: [`끌어온 거리 ${Math.round(100 - Math.max(0, dist))} / 100`, slip > 66 || fray > 66 ? 'warn' : ''],
-        bars: { slip: slip / 100, fray: fray / 100 },
+        bars: { dist: 1 - Math.max(0, dist) / 100 },
         hint: helps.length ? { pc: HINT.pc + '\n' + helps.join(' · '), m: HINT.m + '\n' + helps.join(' · ') } : HINT,
         say: msgT > 0 && msg && !ctx.demo ? msg : ''
       });
       // 팽팽함 띠: 한지 띠 위에 칸 · 바늘 (규칙이 여기 다 있다)
       const X = 240, Y = 590, W = 800, H = 24, at = v => X + W * v / 100;
-      paper(g, X - 24, Y - 40, W + 48, 88, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X - 24, Y - 40, W + 48, 88);
+      paper(g, X - 24, Y - 40, W + 48, 96, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X - 24, Y - 40, W + 48, 96);
       g.fillStyle = '#8a8478'; g.fillRect(X, Y, W, H);
       g.fillStyle = '#d6a440'; g.fillRect(at(GOLD[0]), Y, at(GOLD[1]) - at(GOLD[0]), H);
       g.fillStyle = '#b8683a'; g.fillRect(at(GOLD[1]), Y, at(RED) - at(GOLD[1]), H);
@@ -318,8 +318,16 @@ export const tug = {
       g.fillStyle = '#17130f'; g.fillRect(nx - 2, Y - 6, 5, H + 12);
       g.beginPath(); g.moveTo(nx - 9, Y - 9); g.lineTo(nx + 10, Y - 9); g.lineTo(nx + 0.5, Y + 2); g.fill();
       g.font = font(14); g.fillStyle = holding() ? '#7a4a08' : '#4a443c';
-      g.fillText(holding() ? '감는 중 · 떼면 풀어 준다' : isTouch() ? '풀어 주는 중 · ‘감기’를 누르면 감는다' : '풀어 주는 중 · Space 를 누르면 감는다', X + W / 2, Y + 44);
+      g.fillText(holding() ? '감는 중 · 떼면 풀어 준다' : isTouch() ? '풀어 주는 중 · ‘감기’를 누르면 감는다' : '풀어 주는 중 · Space 를 누르면 감는다', X + W / 2, Y + 46);
       g.textAlign = 'left';
+      // 풀림 · 올 터짐: 띠 바로 아래 양 끝 (예전 자리). 바늘을 보며 함께 본다
+      const mini = (label, v, x, c) => {
+        g.font = font(14); g.fillStyle = v > 0.66 ? '#a3291b' : '#4a443c'; g.fillText(label, x, Y + 46);
+        const lx = x + g.measureText(label).width + 10, lw = 150;
+        g.fillStyle = '#d9cdb2'; g.fillRect(lx, Y + 36, lw, 12); g.fillStyle = c; g.fillRect(lx, Y + 36, Math.round(lw * Math.min(1, v)), 12);
+        g.strokeStyle = '#1d1a16'; g.lineWidth = 1.5; g.strokeRect(lx, Y + 36, lw, 12);
+      };
+      mini('풀림', slip / 100, X, '#7f6f68'); mini('올 터짐', fray / 100, X + W - 222, '#a3291b');
       // 염라의 말: 머리 위 한지 말풍선
       if (lineT > 0 && line) {
         g.font = font(19); const w = Math.min(520, g.measureText(line).width + 44);

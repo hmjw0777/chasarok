@@ -280,7 +280,7 @@ export const market = {
         const [mx, my] = MERCH[head[2]];
         if (!talk) { talk = { i: head[1], t: 5.5 * (ctx.easy ? 1.2 : 1), rev: heard[head[1]] ? LINES[head[1]].length : 0, mx, my }; ok.face = mx >= ok.x ? 'r' : 'l';
           if (pi === 0) say('옥단이 장사꾼과 말을 나눈다. 계속 보고 있으면 들린다.', 2.4);
-          if (!tipTalk) { tipTalk = true; ctx.tip('눈을 떼지 말라 — 말이 들린다', { at: () => [ok.x * S, (ok.y - 32) * S], until: () => !talk || talk.rev >= LINES[talk.i].length, min: 0 }); } }
+          tipTalk = true; }   // 말풍선을 가리던 안내는 뺐다 (아래 자막이 '계속 보고 있으면 들린다'를 이미 알려 준다)
         talk.t -= dt;
         if (talk.t <= 0) {
           if (talk.rev >= LINES[talk.i].length && !heard[talk.i]) { heard[talk.i] = true; ctx.sfx('chime'); }
@@ -483,8 +483,11 @@ export const market = {
         const line = LINES[talk.i], n = Math.floor(talk.rev);
         const text = '옥단: “' + line.slice(0, n) + line.slice(n).replace(/[^\s…]/g, '·') + '”';
         g.font = font(19);
-        const w = g.measureText(text).width + 36, x = Math.max(20, Math.min(1260 - w, ok.x * S - w / 2)), y = Math.max(150, (ok.y - 30) * S - 52);
+        // 머리 위로 한 뼘 띄우고 꼬리로 옥단을 가리킨다 (얼굴 · 몸을 가리지 않게)
+        const hx = ok.x * S, hy = (ok.y - 30) * S - 6;
+        const w = g.measureText(text).width + 36, x = Math.max(20, Math.min(1260 - w, hx - w / 2)), y = Math.max(150, hy - 70);
         g.fillStyle = 'rgba(236,228,208,.96)'; g.fillRect(x, y, w, 40); g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, 38);
+        if (y + 40 < hy) { const tx = Math.max(x + 16, Math.min(x + w - 16, hx)); g.beginPath(); g.moveTo(tx - 9, y + 39); g.lineTo(hx, hy); g.lineTo(tx + 9, y + 39); g.closePath(); g.fillStyle = 'rgba(236,228,208,.96)'; g.fill(); g.beginPath(); g.moveTo(tx - 9, y + 40); g.lineTo(hx, hy); g.lineTo(tx + 9, y + 40); g.stroke(); }
         g.fillStyle = n >= line.length ? '#a3291b' : '#1d1a16'; g.fillText(text, x + 18, y + 27);
       }
       // 고르다 틀린 사람

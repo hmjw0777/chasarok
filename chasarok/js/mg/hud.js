@@ -32,6 +32,7 @@ export function makeHud(root, spec = {}) {
   const q = s => box.querySelector(s);
   const say = q('.hud-say'), st = q('.hud-status'), tm = q('.hud-time'), ct = q('.hud-ctitle b'), slots = [...box.querySelectorAll('.hud-slot')];
   const lowIds = new Set(bars.filter(b => b.low).map(b => b.id));   // low: 남은 양 막대 (적을 때 붉게)
+  const plainIds = new Set(bars.filter(b => b.plain).map(b => b.id));   // plain: 나아간 양 막대 (붉게 바뀌지 않는다)
   const fills = Object.fromEntries(bars.map(b => [b.id, box.querySelector(`.hud-bar[data-id="${b.id}"] i`)]));
   const endBtn = q('.hud-end'), hintEl = q('.hud-hint');
   const escEl = q('.hud-esc');
@@ -45,7 +46,7 @@ export function makeHud(root, spec = {}) {
       if (hintEl && hint !== undefined) put('h', tx(hint), v => { hintEl.textContent = v; hintEl.hidden = !v; });
       if (sv !== undefined) put('say', tx(sv), v => { say.textContent = v; say.hidden = !v; });
       if (status) put('st', tx(status[0]) + '|' + (status[1] || ''), () => { st.textContent = tx(status[0]); st.dataset.tone = status[1] || ''; });
-      if (bv) for (const id in bv) put('b' + id, Math.round(Math.max(0, Math.min(1, bv[id])) * 200), v => { fills[id].style.width = v / 2 + '%'; fills[id].classList.toggle('hot', lowIds.has(id) ? v < 50 : v > 130); });
+      if (bv) for (const id in bv) put('b' + id, Math.round(Math.max(0, Math.min(1, bv[id])) * 200), v => { fills[id].style.width = v / 2 + '%'; fills[id].classList.toggle('hot', plainIds.has(id) ? false : lowIds.has(id) ? v < 50 : v > 130); });
       if (tm && time !== undefined) put('t', time == null ? -1 : Math.max(0, Math.ceil(time)), v => { tm.textContent = v < 0 ? '' : `남은 시간 ${v}초`; tm.classList.toggle('low', v >= 0 && v <= 10); });
       if (clues) put('c', clues.join('|'), () => {
         ct.textContent = `${clues.filter(Boolean).length} / ${clues.length}`;
