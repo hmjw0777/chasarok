@@ -55,8 +55,9 @@ const HEARD = ['연못 쪽 창', '꽃이 우는 소리', '구슬 세 알'];
 
 // 옥단 = 갈옷 + 붉은 댕기 + 물허벅. 닮은 여인은 셋 중 둘만 맞는다 (sp: 그림 [시트, 칸 수, 칸])
 const OKDAN = { robe: 'galot', head: 'bun', ribbon: 'red', carry: 'jar', sp: ['villagers', 8, 0] };
+// 난이도 완화: 댕기만 다른 여인(그림 칸 0)은 판 크기에서 댕기가 몇 점뿐이라 옥단과 거의 구별이 안 된다 → 쓰지 않는다.
+// 남은 둘은 한눈에 갈린다: 바구니를 든 여인(물허벅 없음) · 흰옷 여인(갈옷 아님)
 const DECOYS = [
-  { robe: 'galot', head: 'bun', ribbon: 'none', carry: 'jar', sp: ['decoys', 4, 0] },
   { robe: 'galot', head: 'bun', ribbon: 'red', carry: 'basket', sp: ['decoys', 4, 1] },
   { robe: 'paper', head: 'bun', ribbon: 'red', carry: 'jar', sp: ['decoys', 4, 2] }
 ];
@@ -75,11 +76,11 @@ const CROWD = [
 const PHASES = [
   { name: '해 질 녘 장터', amb: 0.95, lamps: false, crowd: 12, decoys: 0, speed: 21, start: 'E1',
     path: ['A', 'B', 'C', 'D', 'T', ['talk', 0, 0], 'D', 'F', 'G', 'H', 'G'] },
-  { name: '등롱이 켜진다', amb: 0.44, lamps: true, crowd: 18, decoys: 2, speed: 24, start: 'G',
+  { name: '등롱이 켜진다', amb: 0.44, lamps: true, crowd: 14, decoys: 1, speed: 22, start: 'G',
     path: ['F', ['talk', 1, 1], 'D', 'T', 'U', 'V', 'U', 'T', 'D', 'C', 'B'],
     // 옥단이 골목 어귀(U)에 이르면 닮은 여인이 왼쪽 위 골목에서 내려와 옥단 뒤를 바짝 따른다. 네거리(D)에서 둘이 갈라진다
     twin: { at: 4, from: 'E4', path: ['V', 'U', 'T', 'D', 'F', 'G', 'H'] } },
-  { name: '바람 부는 장터', amb: 0.38, lamps: true, crowd: 20, decoys: 3, speed: 27, start: 'B',
+  { name: '바람 부는 장터', amb: 0.38, lamps: true, crowd: 15, decoys: 2, speed: 24, start: 'B',
     path: [['talk', 2, 2], 'C', 'D', ['wind']] }
 ];
 const toPath = p => p.map(n => (typeof n === 'string' ? N(n) : n.slice()));
@@ -198,7 +199,7 @@ export const market = {
     const nodes = buildGraph();
 
     const wis = ctx.stat('wis');
-    const R = (12 + wis * 0.4) * (ctx.easy ? 1.3 : 1);     // 눈이 닿는 폭 (판 도트)
+    const R = (14 + wis * 0.4) * (ctx.easy ? 1.3 : 1);     // 눈이 닿는 폭 (판 도트)
     const heard = ctx.persist.heard ||= [false, false, false];
     let pi = ctx.persist.phase || 0, P;
     let ok, people, lampOn, loss, t, msg = '', msgT = 0, talk = null, wind = null, pickSt = null, ending = null;
@@ -269,7 +270,7 @@ export const market = {
       DECOYS.slice(0, P.decoys).forEach((l, k) => people.push(Object.assign(walker(l), { decoy: k })));
       talk = null; wind = null; t = 0;
       lampOn = P.lamps ? 0 : -1;
-      say(i === 0 ? '마우스로 옥단을 눈으로 쫓아라. 눈이 떨어지면 놓친다.' : i === 1 ? '등롱이 켜진다. 닮은 차림이 섞였다 — 갈옷 · 붉은 댕기 · 물허벅.' : '바람이 거세진다. 옥단의 차림을 잊지 마라.', 3);
+      say(i === 0 ? '마우스로 옥단을 눈으로 쫓아라. 눈이 떨어지면 놓친다.' : i === 1 ? '등롱이 켜진다. 닮은 여인이 섞였다 — 갈옷에 물허벅을 진 사람이 옥단이다.' : '바람이 거세진다. 옥단의 차림을 잊지 마라.', 3);
     }
     loss = 0;
     startPhase(pi);
@@ -394,14 +395,14 @@ export const market = {
       for (const p of people) stepWalker(p, dt);
 
       if (pickSt) {
-        if (pickSt.open) { pickSt.t -= dt; if (pickSt.t <= 0) { pickSt.t = 0; choose(-99, -99); pickSt.tries++; if (pickSt.tries >= 2) { pickSt.open = false; ending = { t: 2, res: 'fail' }; say('머뭇거리는 사이 옥단을 놓쳤다.', 2); } else { pickSt.t = 6 * ctx.ease; say('서둘러라! 한 번 더.', 1.6); } } }
+        if (pickSt.open) { pickSt.t -= dt; if (pickSt.t <= 0) { pickSt.t = 0; choose(-99, -99); pickSt.tries++; if (pickSt.tries >= 2) { pickSt.open = false; ending = { t: 2, res: 'fail' }; say('머뭇거리는 사이 옥단을 놓쳤다.', 2); } else { pickSt.t = 8 * ctx.ease; say('서둘러라! 한 번 더.', 1.6); } } }
         amb = 0.44; draw(); return;
       }
       if (wind) {
         wind.t += dt;
         amb = wind.t < 0.6 ? 0.38 - wind.t * 0.5 : wind.t < 3.4 ? 0.06 : 0.44;
         if (wind.t > 0.6 && !wind.shuf) { wind.shuf = true; shuffleInDark(); }
-        if (wind.t >= 3.4) { pickSt = { open: true, t: 7 * ctx.ease, tries: 0 }; ctx.sfx('alert'); say('등롱이 다시 켜졌다. 옥단은 누구인가? 클릭해 짚어라!', 7);
+        if (wind.t >= 3.4) { pickSt = { open: true, t: 10 * ctx.ease, tries: 0 }; ctx.sfx('alert'); say('등롱이 다시 켜졌다. 옥단은 누구인가? 클릭해 짚어라!', 7);
           if (!tipPick) { tipPick = true; ctx.tip('이 차림을 찾아 클릭하라', { at: [1150, 586], until: () => !pickSt?.open, min: 0 }); } }
         draw(); return;
       }
@@ -417,7 +418,7 @@ export const market = {
       if (gazeOn(ok)) onT += dt;
       const on = gazeOn(ok), ex = exitPoint();
       const near = gaze && Math.min(Math.hypot(gaze[0] - ok.x, gaze[1] - ok.y + BODY), Math.hypot(gaze[0] - ex[0], gaze[1] - ex[1] + BODY)) < R * 2.6;
-      let gain = on && !hid ? -32 : hid ? (near ? 4 : 24) : 26;   // 눈을 떼면 약 4초 만에 놓친다
+      let gain = on && !hid ? -36 : hid ? (near ? 3 : 18) : 18;   // 눈을 떼면 약 5.5초 만에 놓친다 (완화: 4초 → 5.5초)
       if (pi === 0 && t < 3) gain = Math.min(gain, 0);
       if (gain > 0) gain /= ctx.ease;
       loss = Math.max(0, Math.min(100, loss + gain * dt));
