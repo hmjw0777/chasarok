@@ -27,7 +27,7 @@ export function makeHud(root, spec = {}) {
   const fills = Object.fromEntries(bars.map(b => [b.id, box.querySelector(`.hud-bar[data-id="${b.id}"] i`)]));
   const endBtn = q('.hud-end'), hintEl = q('.hud-hint');
   if (endBtn) endBtn.onclick = e => { e.stopPropagation(); spec.end.onClick?.(); };
-  const last = {};
+  const last = {}, tags = new Map();
   const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
   return {
     el: box,
@@ -42,6 +42,24 @@ export function makeHud(root, spec = {}) {
         clues.forEach((c, i) => { slots[i].textContent = c || '?'; slots[i].classList.toggle('got', !!c); });
       });
     },
+    // 캔버스 위 이름표 (판 좌표 1280×674 기준): 글쇠 표시 · 고르는 길 이름. onClick 을 주면 누를 수 있는 단추가 된다.
+    //   tag('up', { x, y, key: '↑', text: '언덕 지붕', cls: 'pulse', onClick }) · tag('up', null) 로 지운다
+    tag(id, o) {
+      let el = tags.get(id);
+      if (!o) { if (el) { el.remove(); tags.delete(id); } return; }
+      if (!el) {
+        el = document.createElement(o.onClick ? 'button' : 'div');
+        if (o.onClick) { el.type = 'button'; el.onclick = e => { e.stopPropagation(); el._f?.(); }; el.onpointerdown = e => e.stopPropagation(); }
+        box.appendChild(el); tags.set(id, el);
+      }
+      el._f = o.onClick;
+      const html = (o.key ? `<kbd>${esc(o.key)}</kbd>` : '') + (o.text ? `<span>${esc(o.text)}</span>` : '');
+      if (el._h !== html) { el._h = html; el.innerHTML = html; }
+      const cls = 'hud-tag' + (o.text ? '' : ' key') + (o.cls ? ' ' + o.cls : '');
+      if (el.className !== cls) el.className = cls;
+      el.style.left = (o.x / 12.8).toFixed(2) + '%'; el.style.top = (o.y / 6.74).toFixed(2) + '%';
+    },
+    tagsOnly(ids) { for (const id of [...tags.keys()]) if (!ids.has(id)) this.tag(id, null); },
     hide(on = true) { box.hidden = on; },
     remove() { box.remove(); }
   };

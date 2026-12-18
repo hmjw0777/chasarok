@@ -106,3 +106,26 @@ export function shadePass(g, w, h, lights, ambient = 0.5, cellPx = 8) {
   g.drawImage(c, 0, 0, lw * cellPx, lh * cellPx);
   g.imageSmoothingEnabled = sm;
 }
+
+// 글자 그림 → 도트 캔버스. rows: 같은 길이의 줄들, pal: { 글자: '#색' } (pal 에 없는 글자는 빈칸)
+// 코드로 그리는 소품도 윤곽 · 그늘 · 빛을 갖춘 도트로 만들어 Gemini 그림 옆에서 튀지 않게 한다.
+export function dots(rows, pal) {
+  const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+  const q = c.getContext('2d');
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const col = pal[r[x]]; if (col) { q.fillStyle = col; q.fillRect(x, y, 1, 1); } } });
+  return c;
+}
+// 연기 · 김 · 먼지 뭉치 (반지름 r 도트): 테두리 선 없이 가장자리를 체크 무늬로 성기게 해 도트로 흐려진다.
+// tones: [그늘, 몸, 빛]
+export function puff(r, tones) {
+  const n = r * 2 + 2, c = document.createElement('canvas'); c.width = n; c.height = n;
+  const q = c.getContext('2d');
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = x - r - 0.5, dy = y - r - 0.5, d = Math.hypot(dx, dy);
+    if (d >= r) continue;
+    if (d > r - 1.6 && (x + y) % 2) continue;
+    q.fillStyle = (dx + dy) < -r * 0.45 ? tones[2] : (dx * 0.6 + dy) > r * 0.4 ? tones[0] : tones[1];
+    q.fillRect(x, y, 1, 1);
+  }
+  return c;
+}

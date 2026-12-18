@@ -10,7 +10,7 @@
 // 4) 낚아채기: 지붕 위에서 ← → 로 다니다 까마귀가 낮게 지날 때 Space 로 뛰어 종이를 잡는다. 떼까마귀는 ↓ 로 피한다.
 import { makeCanvas } from '../minigame.js';
 import { frames, person } from './market.js';
-import { art, artReady, cell } from './pixel.js';
+import { art, artReady, cell, dots, puff } from './pixel.js';
 import { makeHud } from './hud.js';
 // 그림: assets/mg/bg_roof(해 질 녘 바닷가 마을 — 달리기의 먼 배경이자 해녀 집 고르기 화면) · roof_side(지붕길 초가 한 채)
 //       gangrim_side(강림 옆모습: 0 섬 · 1~4 걷기 · 5 숙임) · birds(0~3 날기 · 4~5 앉기) · villagers · props(3 테왁).
@@ -198,6 +198,51 @@ export const roof = {
       c.getContext('2d').drawImage(art('bg_roof'), 212, 290, 264, 32, 0, 0, 264, 32); return c;
     })();
     const treeImg = A ? makeTree() : null;
+    // 코드 소품도 윤곽 · 그늘 · 빛을 갖춘 도트로 (그림 판에서만)
+    const SMOKE = A ? [5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(r => puff(r, ['#9a8e96', '#ddd4d4', '#f7f0ea'])) : null;
+    const SMOKE_G = A ? [5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(r => puff(r, ['#c0802a', '#f0b358', '#fbe7a5'])) : null;
+    const CLOTH = A ? {
+      jeo: dots([
+        '..############..',
+        '.#hhhhhhhhhhhh#.',
+        '#hwwwwwhhwwwwwh#',
+        '#wwwwwwssswwwws#',
+        '#swwwwsw#wswwss#',
+        '.##swwsw#wsws##.',
+        '...#wwsw#wsw#...',
+        '...#wwww#www#...',
+        '...#swwwwwws#...',
+        '...##########...'], { '#': '#3a3029', h: '#fbf6ea', w: '#e6dfcf', s: '#b4aa98' }),
+      pant: dots([
+        '##########',
+        '#hhhhhhhh#',
+        '#gggggggs#',
+        '#gggggggs#',
+        '#ggg##ggs#',
+        '#ggs##ggs#',
+        '#ggs##ggs#',
+        '#ggs##ggs#',
+        '#hgs##hgs#',
+        '####..####'], { '#': '#2e1e14', h: '#a8744a', g: '#86562f', s: '#633f22' }),
+      pole: dots(['#hd#'], { '#': '#2a1c12', h: '#9a7444', d: '#5e4024' })
+    } : null;
+    const CHIM = A ? dots([
+      '.############.',
+      '#hhhhhhhhhhhh#',
+      '#ssssssssssss#',
+      '.#oo#ooo#ooo#.',
+      '.#hho#hhoo#h#.',
+      '.#sss#sss#ss#.',
+      '.#oo#oo#ooo#..',
+      '.#h#ohho#hh#..',
+      '.#ss#sss#ss#..',
+      '.#ooo#o#ooo#..',
+      '.#hhoo#hho##..',
+      '.#sss#sss#s#..',
+      '.#oo#ooo#oo#..',
+      '.#h#ohh#ohh#..',
+      '.#ss#ss#sss#..',
+      '.##########...'], { '#': '#1a1618', h: '#6e6466', s: '#3a3436', o: '#4f4648' }) : null;
     let runCrow = [200, 36];                                         // 초가 지붕 위 발 높이
     const HC = () => HOUSES.find(h => h.k === 'haenyeo').cx;
     // 지붕 위 낚아채기
@@ -364,28 +409,43 @@ export const roof = {
         }
       });
     }
-    // 팽나무: 덩어리 잎을 도트 단위로 음영해 한 번 그려 둔다 (두 배 판 170×220, 밑동이 지붕 마루에 닿는다)
+    // 팽나무: 바람에 눌려 옆으로 넓게 퍼진 제주 팽나무. 층층이 납작한 잎덩이를 도트 단위로 음영해 한 번 그려 둔다.
+    // 색은 바탕 그림 속 노을 나무(올리브 갈색)에서 땄다. 두 배 판 170×220, 밑동이 지붕 마루에 닿는다.
     function makeTree() {
       const W = 170, H = 220, c = document.createElement('canvas'); c.width = W; c.height = H;
       const q = c.getContext('2d'), img = q.createImageData(W, H), d = img.data;
-      let seed = 7; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const blobs = [];
-      for (let i = 0; i < 26; i++) { const a = rr() * Math.PI * 2, k = Math.sqrt(rr()); blobs.push([85 + Math.cos(a) * 60 * k, 70 + Math.sin(a) * 38 * k, 16 + rr() * 12]); }
-      const put = (x, y, [r, g, bl]) => { const o = (y * W + x) * 4; d[o] = r; d[o + 1] = g; d[o + 2] = bl; d[o + 3] = 255; };
-      // 줄기와 가지
-      for (let y = 80; y < H; y++) { const w = 8 + Math.max(0, (y - 180) / 4), x0 = Math.round(82 + Math.sin(y / 16) * 4 - w / 2); for (let x = x0; x < x0 + w; x++) put(x, y, x < x0 + 2 ? [92, 66, 50] : x > x0 + w - 3 ? [36, 24, 20] : [62, 44, 34]); }
-      for (const [sx, dir] of [[82, -1], [86, 1]]) for (let i = 0; i < 40; i++) { const x = Math.round(sx + dir * i * 1.1), y = Math.round(116 - i * 0.8); put(x, y, [58, 40, 30]); put(x, y + 1, [40, 28, 22]); }
-      const front = (x, y) => { let best = null; for (const bl of blobs) { const dx = x - bl[0], dy = (y - bl[1]) * 1.15, dd = (dx * dx + dy * dy) / (bl[2] * bl[2]); if (dd < 1 && (!best || bl[1] > best[1])) best = [bl[0], bl[1], bl[2], dx, dy, dd]; } return best; };
-      const m = [];
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m.push(front(x, y));
-      const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x];
+      let seed = 11; const rr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // 값 잡음 (6 도트 칸)
+      const NG = [], NC = 6; for (let i = 0; i < 40 * 40; i++) NG.push(rr());
+      const nz = (x, y) => { const gx = x / NC, gy = y / NC, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, v = (a, b) => NG[(b % 40) * 40 + (a % 40)];
+        return (v(x0, y0) * (1 - fx) + v(x0 + 1, y0) * fx) * (1 - fy) + (v(x0, y0 + 1) * (1 - fx) + v(x0 + 1, y0 + 1) * fx) * fy; };
+      const kind = new Uint8Array(W * H), lit = new Float32Array(W * H);
+      const disc = (cx, cy, r, k, l) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H || (x - cx) ** 2 + (y - cy) ** 2 > r * r) continue; kind[y * W + x] = k; lit[y * W + x] = l + (cx - x) / (r + 1) * 0.6; } };
+      const bez = (p0, p1, p2, t) => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]];
+      // 줄기 (바람 쪽으로 기울고 굽는다) · 가지
+      for (let t = 0; t <= 1; t += 0.004) { const [x, y] = bez([84, 219], [66, 165], [92, 112], t); disc(x, y, 7.5 - t * 3.5, 1, 0); }
+      for (const [p1, p2, w] of [[[70, 100], [34, 78], 3], [[108, 96], [140, 74], 3], [[94, 84], [86, 50], 3], [[80, 104], [56, 54], 2.5], [[110, 92], [116, 44], 2.5]])
+        for (let t = 0; t <= 1; t += 0.01) { const [x, y] = bez([92, 112], p1, p2, t); disc(x, y, w * (1 - t * 0.5), 1, 0); }
+      // 잎덩이 (뒤 → 앞): [가운데 x, y, 가로 반지름, 세로 반지름]
+      const CL = [[62, 34, 30, 17], [110, 30, 30, 17], [86, 20, 26, 14], [34, 66, 28, 16], [138, 62, 28, 16], [86, 52, 40, 20], [56, 74, 26, 13], [116, 74, 26, 13], [16, 86, 16, 9], [156, 84, 14, 9], [86, 84, 28, 11]];
+      for (const [cx, cy, rx, ry] of CL) for (let y = Math.floor(cy - ry * 1.5); y <= cy + ry * 1.5; y++) for (let x = Math.floor(cx - rx * 1.4); x <= cx + rx * 1.4; x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const dx = (x - cx) / rx, dy = (y - cy) / ry, n = nz(x + cx, y + cy);
+        if (dx * dx + dy * dy > 0.7 + n * 0.6) continue;
+        kind[y * W + x] = 2; lit[y * W + x] = -dy * 0.85 - dx * 0.25 + (n - 0.5) * 0.9;
+      }
+      const P = { o: [36, 28, 23], d: [58, 49, 40], m: [86, 72, 56], l: [120, 98, 74], h: [154, 134, 108], r: [200, 152, 102], t0: [44, 32, 26], t1: [70, 52, 40], t2: [104, 82, 62] };
+      const BY = [0, 0.5, 0.75, 0.25];
+      const put = (i, col) => { d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = 255; };
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const f = m[y * W + x]; if (!f) continue;
-        const [, , br, dx, dy, dd] = f;
-        // 바깥 테두리만 어둡게 (덩어리 사이는 앞 덩어리의 그늘로만 나눈다)
-        if (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1)) { put(x, y, [18, 30, 24]); continue; }
-        const light = -(dx * 0.8 + dy * 1.3) / br + (rr() - 0.5) * 0.6 - (dd > 0.8 ? 0.5 : 0);
-        put(x, y, light > 0.8 ? [104, 134, 80] : light > 0.25 ? [66, 98, 60] : light > -0.45 ? [44, 72, 48] : [28, 48, 36]);
+        const i = y * W + x, k = kind[i]; if (!k) continue;
+        const edge = !kind[i - 1] || !kind[i + 1] || !kind[i - W] || !kind[i + W];
+        if (edge && !(k === 2 && !kind[i - W] && lit[i] > 0.3 && (x + y) % 3 === 0)) { put(i, P.o); continue; }
+        const v = lit[i] + (BY[(y % 2) * 2 + (x % 2)] - 0.4) * 0.35;
+        if (k === 1) { put(i, v > 0.25 ? P.t2 : v > -0.2 ? P.t1 : P.t0); continue; }
+        if (!kind[i - W] && x > 90) { put(i, P.r); continue; }            // 노을 받는 윗가장자리
+        put(i, v > 0.7 ? P.h : v > 0.25 ? P.l : v > -0.25 ? P.m : P.d);
       }
       q.putImageData(img, 0, 0); return c;
     }
@@ -422,8 +482,19 @@ export const roof = {
           hiDo(() => { b.save(); b.beginPath(); b.rect((sx - 11) * 2, (gy - 12) * 2, 44, o.lane === 'up' ? (Y.low - 2 - gy + 12) * 2 : 336); b.clip(); backdrop(camX); b.fillStyle = 'rgba(20,14,18,.55)'; b.fillRect(0, (gy + 6) * 2, 640, 336); b.fillStyle = C.dark; b.fillRect(0, (gy + 22) * 2, 640, 336); b.restore(); });
           R(sx - 12, gy - 2, 2, 10, C.thatchD); R(sx + 10, gy - 2, 2, 10, C.thatchD);
         } else if (o.kind === 'gap') { R(sx - 11, gy - 1, 22, BH - gy + 1, C.dark); R(sx - 11, gy - 1, 1, 12, C.thatchD); R(sx + 10, gy - 1, 1, 12, C.thatchD); }
-        if (o.kind === 'jar') { R(sx - 3, gy - 7, 7, 7, '#7f361b'); R(sx - 2, gy - 8, 5, 1, '#b9511f'); R(sx - 2, gy - 6, 1, 4, '#b9511f'); }
-        if (o.kind === 'line') {
+        if (o.kind === 'jar' && A) hiDo(() => cell(b, 'props', 12, 2, sx * 2 - 14, gy * 2 + 1));   // 물구덕에 담긴 물허벅
+        else if (o.kind === 'jar') { R(sx - 3, gy - 7, 7, 7, '#7f361b'); R(sx - 2, gy - 8, 5, 1, '#b9511f'); R(sx - 2, gy - 6, 1, 4, '#b9511f'); }
+        if (o.kind === 'line' && A) {                      // 빨랫대: 나무 장대 둘 · 처진 줄 · 저고리와 갈옷 바지
+          hiDo(() => {
+            const x0 = sx * 2 - 32, x1 = sx * 2 + 30, top = gy * 2 - 84;
+            for (const x of [x0, x1]) for (let y = top; y < gy * 2; y++) b.drawImage(CLOTH.pole, x, y);
+            b.fillStyle = '#2a1c12';
+            for (let x = x0 + 2; x <= x1 + 1; x++) { const u = (x - x0) / (x1 - x0); b.fillRect(x, Math.round(top + 4 + Math.sin(u * Math.PI) * 6), 1, 1); }
+            const sw = Math.round(Math.sin(clock * 6 + o.x) * 1.5);
+            b.drawImage(CLOTH.jeo, 0, 0, 16, 10, x0 + 6 + sw, top + 8, 32, 20);
+            b.drawImage(CLOTH.pant, 0, 0, 10, 10, x0 + 40 - sw, top + 8, 18, 22);
+          });
+        } else if (o.kind === 'line') {
           const L = A ? 10 : 0;                             // 그림 강림은 키가 커서 빨랫대를 높인다 (숙이면 지나간다)
           for (const px of [sx - 16, sx + 15]) { R(px, gy - 32 - L, 2, 32 + L, '#8a6a2a'); R(px, gy - 32 - L, 2, 1, '#c8a050'); for (let y = gy - 28 - L; y < gy; y += 7) R(px, y, 2, 1, '#5a4218'); }
           R(sx - 16, gy - 29 - L, 33, 2, C.ink);
@@ -472,15 +543,20 @@ export const roof = {
       for (const f of FORKS) {
         const cx = f.x - 10 - camX; if (cx < -240 || cx > BW + 20) continue;
         const up = f.wind === 'up', glow = hasS1 && Math.floor(clock * 3) % 2;
-        R(cx - 3, Y.main - 12, 7, 12, C.stone); R(cx - 4, Y.main - 13, 9, 2, C.stoneL); R(cx - 2, Y.main - 9, 1, 8, C.stoneD);
+        if (!A) { R(cx - 3, Y.main - 12, 7, 12, C.stone); R(cx - 4, Y.main - 13, 9, 2, C.stoneL); R(cx - 2, Y.main - 9, 1, 8, C.stoneD); }
         const path = k => [cx + k * 230, Y.main - 14 + (up ? -36 * Math.sin(k * Math.PI / 2) : 40 * Math.pow(k, 1.3))];
         if (A) {                                            // 둥근 연기 뭉치 (테두리를 둘러 하늘 위에서도 잘 보이게)
-          hiDo(() => { for (let i = 0; i < 26; i++) {
-            const k = (clock * 0.35 + i / 26) % 1, [px, py] = path(k), r = 6 + k * 9;
-            b.globalAlpha = 0.9 - k * 0.55;
-            b.fillStyle = glow ? C.gold : '#5e5258'; b.beginPath(); b.arc(px * 2, py * 2, r + 2, 0, 7); b.fill();
-            b.fillStyle = glow ? C.goldL : '#e4dcde'; b.beginPath(); b.arc(px * 2 - 1, py * 2 - 1, r, 0, 7); b.fill();
-          } b.globalAlpha = 1; });
+          hiDo(() => {
+            b.drawImage(CHIM, Math.round(cx * 2 - 7), Y.main * 2 - 30);
+            const set = glow ? SMOKE_G : SMOKE;
+            for (let i = 0; i < 34; i++) {                  // 뭉치마다 조금씩 흔들리며 커지고 옅어진다 (끝까지 길이 읽히게 진하게)
+              const k = (clock * 0.3 + i / 34) % 1, [px, py] = path(k), wob = Math.sin(k * 11 + i * 2.3 + clock) * (1.5 + k * 4);
+              const sp = set[Math.min(set.length - 1, Math.floor(k * set.length * 0.999 + (i % 2)))];
+              b.globalAlpha = Math.min(1, (1 - k) * 2) * (i % 3 ? 0.95 : 0.75);
+              b.drawImage(sp, Math.round(px * 2 - sp.width / 2 + wob * 0.4), Math.round(py * 2 - sp.height / 2 + wob));
+            }
+            b.globalAlpha = 1;
+          });
           continue;
         }
         for (let i = 0; i < 26; i++) {
@@ -631,6 +707,7 @@ export const roof = {
       const f = forkAhead();
       const st = state === 'run' && forkStop();
       // 처음 두 번은 다가오는 장애물 위에 글쇠 표시
+      const live = new Set();
       if (state === 'run') for (const o of obs) {
         if (o.hit || o.kind === 'wall' || o.lane !== laneOf(pos)) continue;
         const d = o.x - (o.fly || 0) - pos;
@@ -638,22 +715,17 @@ export const roof = {
         if (!o.hinted) { if (hintSeen[o.kind] >= 2) continue; o.hinted = 1; hintSeen[o.kind]++; }
         if (o.hinted !== 1) continue;
         const gy = o.lane === 'main' ? Y.main : Y[o.lane];
-        const kx = (o.x - (o.fly || 0) - (pos - PX)) * S, ky = (gy - 44) * S;
-        const lab = o.kind === 'gap' || o.kind === 'jar' ? 'Space' : '↓';
-        g.font = font(22); const w = g.measureText(lab).width + 24;
-        g.fillStyle = 'rgba(236,228,208,.95)'; g.fillRect(kx - w / 2, ky - 26, w, 34);
-        g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(kx - w / 2, ky - 26, w, 34);
-        g.fillStyle = '#7a1c12'; g.textAlign = 'center'; g.fillText(lab, kx, ky - 2); g.textAlign = 'left';
+        const kx = (o.x - (o.fly || 0) - (pos - PX)) * S, ky = (gy - (A ? 58 : 44)) * S;
+        const id = 'k' + obs.indexOf(o); live.add(id);
+        board.tag(id, { x: kx, y: ky, key: o.kind === 'gap' || o.kind === 'jar' ? 'Space' : '↓' });
       }
-      if (st) {
-        const ax = (st.x + 110 - (pos - PX)) * S, pul = Math.sin(clock * 6) * 4;
-        for (const [lane, y, lab] of [['up', (Y.up + 18) * S, '↑ 언덕 지붕'], ['low', (Y.low + 14) * S, '↓ 바닷가 담장']]) {
-          g.font = font(26); const w = g.measureText(lab).width + 34;
-          g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(ax - w / 2, y - 30 + (lane === 'up' ? -pul : pul), w, 42);
-          g.strokeStyle = C.goldL; g.lineWidth = 3; g.strokeRect(ax - w / 2, y - 30 + (lane === 'up' ? -pul : pul), w, 42);
-          g.fillStyle = C.goldL; g.textAlign = 'center'; g.fillText(lab, ax, y + (lane === 'up' ? -pul : pul)); g.textAlign = 'left';
-        }
+      if (st) {                                              // 고르는 길 이름표 (눌러도 고른다)
+        const ax = (st.x + 110 - (pos - PX)) * S;
+        live.add('up'); live.add('low');
+        board.tag('up', { x: ax, y: (Y.up + 14) * S, key: '↑', text: '언덕 지붕', cls: 'pulse', onClick: () => chooseFork(st, 'up') });
+        board.tag('low', { x: ax, y: (Y.low + 16) * S, key: '↓', text: '바닷가 담장', cls: 'pulse', onClick: () => chooseFork(st, 'low') });
       }
+      board.tagsOnly(live);
       // 정보판: 해 막대 · 지금 할 일 · 단서
       const late = t > T_GREAT;
       let status, hint;
