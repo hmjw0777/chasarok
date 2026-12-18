@@ -236,7 +236,8 @@ function lineFx(fx) {
   if (fx === 'thunder') {
     bg.classList.add('storm');
     for (const [t, o] of [[0, .95], [180, .5], [330, .85]]) setTimeout(() => { const f = el('div', 'thunder-flash'); f.style.opacity = o; st.appendChild(f); setTimeout(() => f.remove(), 260); }, t);
-    replay(st, 'quake'); setTimeout(() => st.classList.remove('quake'), 700);
+    // 흔들림은 배경 · 인물에만 (무대 #stage 에 주면 무대의 가운데 맞춤 · 축소가 풀려 화면 전체가 오른쪽 아래로 밀렸다)
+    [bg, p].forEach(n => { replay(n, 'quake'); setTimeout(() => n.classList.remove('quake'), 700); });
     sfx('gong'); setTimeout(() => sfx('drum'), 160);
   } else if (fx === 'calm') bg.classList.remove('storm');
   else if (fx === 'loom') { replay(p, 'loom'); sfx('drum'); }

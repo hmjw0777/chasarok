@@ -1,7 +1,7 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
 import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
-import { runScene, setTitleHandler, resetChapter } from './story.js';
+import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
 import { sound, setMuted, sfx } from './fx.js';
 import { bgm } from './bgm.js';
 import { openNotebook } from './investigate.js';
@@ -28,6 +28,7 @@ function showTitle() {
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
         ${meta().endings.some(e => e !== 'side') ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>' : ''}
         <button class="btn" type="button" data-a="gallery">엔딩 도감${newEndings().length ? '<span class="new-seal">새 결말</span>' : ''}</button>
+        <button class="btn" type="button" data-a="credits">만든 이 · 참고 자료</button>
       </div>
       ${meta().plays ? `<div class="cycle">${meta().plays + 1}회차 · 보상 ${activeRewards().length}개 적용</div>` : ''}
     </div>
@@ -35,7 +36,7 @@ function showTitle() {
       ${screenMode.touch && !screenMode.app ? '<button class="sound-toggle screen-toggle" type="button" data-a="screen">전체 화면</button>' : ''}
       <button class="sound-toggle${sound.muted ? '' : ' on'}" type="button" data-a="sound">소리</button>
     </div>
-    <div class="foot">제주 무속 신화 〈차사본풀이〉를 바탕으로 한 이야기 · 제주 콘텐츠 AI 부트캠프 3기</div>`;
+`;
   setImage(t.querySelector('.t-bg'), 'bg_title');
   if (intro) {
     // 연출이 끝나면 '아무 곳이나 눌러 시작'이 깜빡인다. 연출 중에 누르면 그 끝으로 건너뛴다
@@ -80,6 +81,8 @@ function showTitle() {
         start(() => { clearCheckpoint(); startSide(); });
       } else if (a === 'gallery') {
         showGallery();
+      } else if (a === 'credits') {
+        showCredits();
       } else if (a === 'sound') {
         setMuted(!sound.muted);
         b.classList.toggle('on', !sound.muted);
@@ -109,6 +112,20 @@ function start(prepare) {
   show($('#title'), false);
   // 저장된 허브 장면이면 허브로, 아니면 그 장면 처음부터
   runScene(state.scene, { transition: false });
+}
+
+// 만든 이 · 참고 자료 (엔딩 크레딧에서 뺀 원전 · 참고 문헌 · 도구 · 글꼴)
+function showCredits() {
+  const o = $('#ending');
+  o.innerHTML = `
+    <div class="sheet gal-sheet cred-sheet">
+      <h2>만든 이 · 참고 자료</h2>
+      <div class="cred-list">${CREDIT_FULL.map(([h, ...ls]) => `<section>${h ? `<h5>${h}</h5>` : ''}${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('')}</div>
+      <div class="nb-foot"><button class="btn g-close" type="button">닫기</button></div>
+    </div>`;
+  o.querySelector('.g-close').onclick = () => show(o, false);
+  show(o);
+  sfx('brush');
 }
 
 // 도감에서 아직 펼쳐 보이지 않은 엔딩 (meta.shown 에 없는 것)

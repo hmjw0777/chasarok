@@ -89,6 +89,9 @@ async function runStory(scene) {
   const idx = await choose([...options.map(c => ({ label: c.text, ...(c.next === hb?.hub && hb ? { tag: '행동력을 쓰지 않음', tagKind: 'free' } : choiceTag(c)) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
   const picked = options[idx];
   if (hb && picked.next === hb.hub) { hideDialog(); return runScene(takeHubBack()); }
+  // 말로 하는 선택지(“…”)는 고른 사람이 그 말을 하는 대사로 한 번 보여 준 뒤 넘어간다 (선택 → 바로 상대 대답이 나와 어색하던 것)
+  const spoken = [...picked.text.matchAll(/“([^”]+)”/g)].map(m => m[1]);
+  if (spoken.length) await say({ speaker: scene.chooser || '강림', text: spoken.join(' ') });
   return resolveChoice(picked);
 }
 
@@ -228,8 +231,14 @@ async function runEnding(scene) {
 }
 
 // ---------- 크레딧 (영화처럼 아래에서 위로) ----------
+// 엔딩에서 올라가는 크레딧은 짧게: 만든 이 · 바탕 이야기만. 참고 자료 · 도구 · 글꼴은 타이틀의 '만든 이 · 참고 자료' 창(CREDIT_FULL)에서 본다
 const CREDITS = [
   ['logo'],
+  ['기획 · 시나리오 · 개발', '이현민'],
+  ['바탕 이야기', '제주 무속 신화 〈차사본풀이〉'],
+  ['', '제주 콘텐츠 AI 부트캠프 3기 과제 · 2026'],
+];
+export const CREDIT_FULL = [
   ['기획 · 시나리오 · 개발', '이현민'],
   ['원전', '제주 무속 신화 〈차사본풀이〉 (강림도령 이야기)', '<small>판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.</small>'],
   ['참고 문헌', '한국민족문화대백과사전', '한국민속대백과사전', '진성기 『제주도 무가 본풀이 사전』'],
