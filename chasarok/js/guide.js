@@ -190,7 +190,7 @@ function level2(spot, why, coin = 0) {
   const T = G.talk;
   pose('idea');
   hintCard(spot, 2, [{ high: T.high, wise: T.wise, flagged: T.flagged }[why]].filter(Boolean), why, coin);
-  acts([{ text: '더 없나요?', run: () => { me('더 없나요?'); say(T.noMore, 'sorry'); endActs(); } }, { text: T.back, run: ask }, { text: T.close, cls: 'quiet', run: close }]);
+  acts([{ text: T.moreAsk, run: () => { me(T.moreAsk); say(T.noMore, 'sorry'); endActs(); } }, { text: T.back, run: ask }, { text: T.close, cls: 'quiet', run: close }]);
 }
 function endActs() { acts([...(read() ? [{ text: G.talk.back, run: ask }] : []), { text: G.talk.close, cls: 'quiet', run: close }]); }
 const home = () => (read() ? ask() : endActs());   // 이야기 밖(첫 화면)에서는 되묻기 대신 닫기만
