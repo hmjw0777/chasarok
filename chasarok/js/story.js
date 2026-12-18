@@ -255,7 +255,7 @@ function rollCredits(host) {
     const ov = document.createElement('div');
     ov.className = 'credit-roll';
     ov.innerHTML = `<div class="cr-col">${CREDITS.map(([h, ...ls]) => h === 'logo'
-      ? '<div class="cr-logo"></div><p class="cr-sub">강림, 저승을 수사하다</p>'
+      ? '<div class="cr-logo"></div><p class="cr-sub">사령 강림, 저승까지 캐묻다</p>'
       : `<section>${h ? `<h5>${h}</h5>` : ''}${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('')}</div>
       <div class="cr-end"><div class="cr-logo"></div><p>플레이해 주셔서 감사합니다</p></div>
       <div class="cr-help">누르면 빠르게 · Esc 건너뛰기</div>`;

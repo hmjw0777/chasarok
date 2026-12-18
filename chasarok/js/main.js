@@ -21,7 +21,7 @@ function showTitle() {
     <div class="t-bg img-box"></div><div class="t-ink"></div>
     <div class="t-inner">
       <h1><span class="t-logo">차사록</span></h1>
-      <div class="sub">강림, 저승을 수사하다</div>
+      <div class="sub">사령 강림, 저승까지 캐묻다</div>
       ${intro ? '<div class="t-press" role="button" aria-label="시작">아무 곳이나 눌러 시작</div>' : ''}
       <div class="menu">
         <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
