@@ -65,10 +65,15 @@ export function makeHud(root, spec = {}) {
       el._f = o.onClick;
       const key = o.key && !(o.onClick && isTouch()) ? (isTouch() ? touchText(o.key) : o.key) : '';   // 휴대폰에서 누르는 이름표는 글쇠 표시 없이
       const html = (key ? `<kbd>${esc(key)}</kbd>` : '') + (o.text ? `<span>${esc(tx(o.text))}</span>` : '');
-      if (el._h !== html) { el._h = html; el.innerHTML = html; }
+      if (el._h !== html) { el._h = html; el.innerHTML = html; el._w = 0; }
       const cls = 'hud-tag' + (o.text ? '' : ' key') + (o.onClick && isTouch() ? ' tap' : '') + (o.cls ? ' ' + o.cls : '');
-      if (el.className !== cls) el.className = cls;
-      el.style.left = (o.x / 12.8).toFixed(2) + '%'; el.style.top = (o.y / 6.74).toFixed(2) + '%';
+      if (el.className !== cls) { el.className = cls; el._w = 0; }
+      // 화면 가장자리 이름표는 판 안으로 밀어 넣는다 (가운데 정렬이라 반쪽이 밖으로 잘리지 않게). 크기는 글이 바뀔 때만 잰다
+      const bw = box.clientWidth || 1280, bh = box.clientHeight || 674, k = bw / 1280;
+      if (!el._w) { const sc = parseFloat(getComputedStyle(el).getPropertyValue('--s')) || 1; el._w = el.offsetWidth * sc * 1.06; el._hh = el.offsetHeight * sc * 1.06; }   // 1.06: 깜빡임(pulse) 확대 몫
+      const hw = el._w / 2 + 6 * k, hh = el._hh / 2 + 4 * k;
+      const px = Math.max(hw, Math.min(bw - hw, o.x * k)), py = Math.max(hh, Math.min(bh - hh, o.y * bh / 674));
+      el.style.left = (px / bw * 100).toFixed(2) + '%'; el.style.top = (py / bh * 100).toFixed(2) + '%';
     },
     tagsOnly(ids) { for (const id of [...tags.keys()]) if (!ids.has(id)) this.tag(id, null); },
     hide(on = true) { box.hidden = on; },
