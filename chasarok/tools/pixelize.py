@@ -6,6 +6,8 @@
 #   --bg magenta|white|none   빼낼 바탕색 (캐릭터 · 소품은 magenta 를 권한다: 흰 옷이 지워지지 않게). 기본 magenta
 #   --pal night       밤 판(장터 · 대청 · 명부전 · 매복 · 포박)의 24색(js/mg/pixel.js NIGHT)으로 맞춘다
 #   --colors N        --pal 을 안 쓸 때 그림에서 뽑을 색 수 (기본 24)
+#   --auto N         칸을 고르게 나누지 않고 빈 세로줄로 인물 N명을 찾아 나눈다 (Gemini 시트는 간격이 고르지 않다)
+#   --height H       가장 큰 칸의 키를 H 칸으로, 모든 칸을 같은 배율로 줄인다 (걷기 · 웅크림 키 차이가 유지된다)
 #   --keep            바탕 판(배경)처럼 잘라 내지 않고 원본 비율 그대로 줄인다 (자동: --bg none 이면 켜짐)
 #
 # 예) 강림 걷기 4칸 시트, 칸당 16칸 폭:  python tools/pixelize.py gangrim.png ../assets/mg/gangrim_walk.png 16 --grid 4x1
@@ -22,6 +24,8 @@ ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('width', type=in
 ap.add_argument('--grid', default='1x1'); ap.add_argument('--bg', default='magenta')
 ap.add_argument('--pal', default=''); ap.add_argument('--colors', type=int, default=24)
 ap.add_argument('--keep', action='store_true')
+ap.add_argument('--auto', type=int, default=0, help='칸을 고르게 나누지 않고 빈 세로줄로 인물 N명을 찾아 나눈다')
+ap.add_argument('--height', type=int, default=0, help='가장 큰 칸의 키를 이 칸 수로 맞추고, 모든 칸을 같은 배율로 줄인다')
 a = ap.parse_args()
 cols, rows = map(int, a.grid.lower().split('x'))
 keep = a.keep or a.bg == 'none'
@@ -37,29 +41,72 @@ def unbg(c):
             r, g, b, al = px[x, y]
             if a.bg == 'magenta':
                 # 자홍 바탕: 빨강 · 파랑이 높고 초록이 낮은 곳 (분홍빛 가장자리까지)
-                if r > 170 and b > 150 and g < 110 and abs(r - b) < 90: px[x, y] = (0, 0, 0, 0)
+                # 자홍 바탕 + Gemini 반짝이 표시(연분홍): 빨강 · 파랑이 초록보다 확 높은 곳
+                if r > 170 and b > 150 and r - g > 45 and b - g > 45 and abs(r - b) < 90: px[x, y] = (0, 0, 0, 0)
             elif min(r, g, b) > 236 and max(r, g, b) - min(r, g, b) < 14:
                 px[x, y] = (0, 0, 0, 0)
     return c
 
-def shrink(c, w):
-    if not keep:
-        box = c.getbbox()
-        if box: c = c.crop(box)
-    h = max(1, round(c.height * w / c.width))
-    # 넓은 칸 평균으로 줄인 뒤 투명도는 반을 기준으로 딱 자른다 (도트에 반투명 테두리가 남지 않게)
-    s = c.resize((w, h), Image.BOX)
-    al = s.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
-    s.putalpha(al)
-    return s
+if a.auto:
+    # 빈 세로줄로 덩어리를 찾고, 큰 덩어리 N개만 (작은 티끌은 버린다)
+    im = unbg(im)
+    al = im.getchannel('A'); W0, H0 = im.size; colsum = [0] * W0
+    for x in range(W0):
+        colsum[x] = sum(1 for y in range(0, H0, 2) if al.getpixel((x, y)))
+    runs, x = [], 0
+    while x < W0:
+        if colsum[x]:
+            x0 = x
+            while x < W0 and (colsum[x] or any(colsum[x:x + 6])): x += 1
+            runs.append((x0, x))
+        x += 1
+    runs = sorted(sorted(runs, key=lambda r: -sum(colsum[r[0]:r[1]]))[:a.auto])
+    raw = [im.crop((x0, 0, x1, H0)) for x0, x1 in runs]
+    raw = [c.crop(c.getbbox()) for c in raw]
+    cols, rows = len(raw), 1
+else:
+    cw, ch = im.width // cols, im.height // rows
+    raw = [unbg(im.crop((i * cw, j * ch, (i + 1) * cw, (j + 1) * ch))) for j in range(rows) for i in range(cols)]
+    if not keep: raw = [c.crop(c.getbbox()) if c.getbbox() else c for c in raw]
 
-cw, ch = im.width // cols, im.height // rows
-cells = [shrink(unbg(im.crop((i * cw, j * ch, (i + 1) * cw, (j + 1) * ch))), a.width) for j in range(rows) for i in range(cols)]
+def down(c, k):
+    # 평균 대신 '칸 안에서 가장 많은 색'을 고른다: 섞인 색 · 자홍 테두리가 생기지 않고 윤곽선이 산다
+    from collections import Counter
+    from PIL import ImageFilter
+    al = c.getchannel('A').filter(ImageFilter.MinFilter(3))      # 바탕과 섞인 가장자리 1칸을 먼저 걷어 낸다
+    c = c.copy(); c.putalpha(al)
+    w, h = max(1, round(c.width * k)), max(1, round(c.height * k))
+    q = c.convert('RGB').quantize(colors=48, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    qp, ap_, pal = q.load(), al.load(), q.getpalette()
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0)); op = out.load()
+    for ty in range(h):
+        y0, y1 = int(ty / k), max(int(ty / k) + 1, int((ty + 1) / k))
+        for tx in range(w):
+            x0, x1 = int(tx / k), max(int(tx / k) + 1, int((tx + 1) / k))
+            cnt, solid, tot = Counter(), 0, 0
+            for y in range(y0, min(y1, c.height)):
+                for x in range(x0, min(x1, c.width)):
+                    tot += 1
+                    if ap_[x, y]: solid += 1; cnt[qp[x, y]] += 1
+            if tot and solid * 3 >= tot:   # 3분의 1만 차도 칠한다: 갓 챙 같은 가는 선이 끊기지 않게
+                i = cnt.most_common(1)[0][0]
+                op[tx, ty] = (pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2], 255)
+    return out
+
+if a.height:
+    k = a.height / max(c.height for c in raw)          # 모든 칸 같은 배율 (웅크린 칸은 그만큼 낮게)
+    cells = [down(c, k) for c in raw]
+    CW = max(c.width for c in cells)
+else:
+    cells = [down(c, a.width / c.width) for c in raw]
+    CW = a.width
 H = max(c.height for c in cells)
-sheet = Image.new('RGBA', (a.width * cols, H * rows), (0, 0, 0, 0))
+if a.height: CW = max(CW, a.width)
+sheet = Image.new('RGBA', (CW * cols, H * rows), (0, 0, 0, 0))
 for k, c in enumerate(cells):
     # 칸 안에서 발끝(아래)을 맞춘다: 걷기 프레임이 위아래로 튀지 않게
-    sheet.paste(c, ((k % cols) * a.width + (a.width - c.width) // 2, (k // cols) * H + H - c.height))
+    sheet.paste(c, ((k % cols) * CW + (CW - c.width) // 2, (k // cols) * H + H - c.height))
+a.width = CW
 
 # 색 줄이기: 정해진 묶음 색 또는 그림에서 뽑은 N색. 투명한 곳은 건드리지 않는다
 alpha = sheet.getchannel('A')
