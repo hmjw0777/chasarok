@@ -6,7 +6,8 @@
 //   문지방 진흙을 긁어내면 연못 물풀이 나오고, 눈물을 훔치는 소매를 지켜보면 보송한 소매 끝이 보인다.
 import { makeCanvas } from '../minigame.js';
 import { paletteLUT, lightPass, art, artReady, cell, shadePass } from './pixel.js';
-import { crest, MARK } from './registry.js';
+import { crest, crestArt, MARK } from './registry.js';
+import { paper } from './ink.js';
 import { makeHud } from './hud.js';
 
 const BW = 320, BH = 168, S = 4, FY = 152;   // 처가 앉은 바닥 줄
@@ -131,7 +132,7 @@ export const house = {
     let wipe = 0, wipeCD = 2, watched = ctx.persist.watched || 0, thought = false;   // 눈물 훔치기(보고 있는 동안) · 지켜봄 고리
     let inset = null;                                    // { id, t } 드러난 것을 크게 보여 준다
     const prog = ctx.persist.prog ||= {};                // 반쯤 한 손질은 다시 해도 남는다
-    const mark = crest(MARK, 0);
+    const mark = crest(MARK, 0), markArt = crestArt(MARK, 0);
     const markPx = []; for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) if (mark.getContext('2d').getImageData(x, y, 1, 1).data[3]) markPx.push([x, y]);
     markPx.sort((a, c) => ((a[0] * 7 + a[1] * 13) % 17) - ((c[0] * 7 + c[1] * 13) % 17));   // 한 점씩 고르게 드러나게
     const mud = []; for (let i = 0; i < 46; i++) mud.push([Math.random(), Math.random(), 0.3 + Math.random() * 0.7]);
@@ -192,7 +193,8 @@ export const house = {
     ctx.expose({
       get wife() { return wife; }, get wipe() { return wipe; }, get watched() { return watched; }, get sus() { return sus; }, get glance() { return glance; }, get wail() { return wail; }, get hold() { return hold; },
       get time() { return time; }, found, SPOTS, center,
-      setHand(x, y) { hand = [x, y]; over = spotAt(x, y); }, grab(id) { const s = SPOTS.find(x => x.id === id); hold = { s, moved: 0 }; }, move(d) { if (hold) hold.moved += d; }, release
+      setHand(x, y) { hand = [x, y]; over = spotAt(x, y); }, grab(id) { const s = SPOTS.find(x => x.id === id); hold = { s, moved: 0 }; }, move(d) { if (hold) hold.moved += d; }, release,
+      peek(id, p) { if (p == null) inset = { id, t: 99 }; else { prog[id] = p; hold = { s: SPOTS.find(x => x.id === id), moved: 0 }; } }   // 시험용: 확대 그림 보기
     });
 
     // 처음 따라 하기
@@ -300,21 +302,59 @@ export const house = {
       hud();
     }
     function H(c, x, y, w, h) { hi.fillStyle = c; hi.fillRect(Math.round(x), Math.round(y), w, h); }   // 두 배 판 좌표 (return 뒤라 함수 선언으로)
+    // ---- 그림 판 소품 (임시 네모 대신 윤곽 · 빛 · 그늘을 넣은 낱장. 한 번만 만든다) ----
+    function pix(w, h, fn) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const q = c.getContext('2d'), im = q.createImageData(w, h), d = im.data;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue; const i = (y * w + x) * 4, v = parseInt(col.slice(1), 16); d[i] = v >> 16; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255; d[i + 3] = 255; }
+      q.putImageData(im, 0, 0); return c;
+    }
+    function nz2(x, y) { return (((x * 73856093) ^ (y * 19349663)) >>> 0) % 100 / 100; }
+    var PROP;
+    function makeProps() {
+      // 급제 증서: 나무 액자 · 한지 · 세로 글줄 · 붉은 도장
+      const cert = k => pix(32, 22, (x, y) => {
+        if (y < 2) return x === 15 || x === 16 ? '#3a2418' : null;                       // 거는 끈
+        const yy = y - 2;
+        if (x === 0 || x === 31 || yy === 0 || yy === 19) return '#1e120c';
+        if (x === 1 || yy === 1) return '#7a5234';
+        if (x === 30 || yy === 18) return '#3a2418';
+        if (x < 3 || x > 28 || yy < 3 || yy > 16) return '#5a3a22';
+        if (x >= 5 && x <= 8 && yy >= 11 && yy <= 14) return x === 5 || yy === 14 ? '#7a1c12' : '#b23a26';   // 도장
+        const col = (x - 11) % 4 === 0 && x >= 11 && x <= 26, len = 4 + Math.floor(nz2(x, k) * 9);
+        if (col && yy >= 4 && yy < 4 + len && nz2(x, yy + k) > 0.18) return '#3a2e26';
+        return yy < 6 ? '#e8dcc0' : nz2(x, yy) < 0.08 ? '#cbbd9e' : '#dfd2b4';
+      });
+      // 위패: 둥근 머리 · 옻칠 몸 · 가운데 흰 글자판 · 받침
+      const tablet = hh => pix(11, hh + 4, (x, y) => {
+        if (y >= hh) return y === hh ? '#7a5234' : y === hh + 3 ? '#140c08' : '#3a2418';   // 받침
+        if (x === 0 || x === 10) return null;
+        const top = y < 3 && (x - 5) ** 2 + (3 - y) ** 2 * 3 > 16; if (top) return null;
+        if (x === 1 || x === 9 || y === 0 && x !== 5) return '#140c08';
+        if (x >= 4 && x <= 6 && y >= 3 && y <= hh - 3) return x === 5 && y % 2 === 1 && y > 3 ? '#4a3a2a' : '#e2d6bc';
+        return x === 2 ? '#5a3a22' : '#2a1810';
+      });
+      // 반닫이 틈에 삐져나온 쪽빛 비단 자락 (주름 · 윤)
+      const silk = pix(10, 15, (x, y) => {
+        const w = Math.round(3 + y * 0.35), cx = 4 + Math.round(Math.sin(y * 0.5));
+        if (Math.abs(x - cx) > w / 2 + 0.5) return null;
+        if (Math.abs(x - cx) > w / 2 - 0.5) return '#141c34';
+        const band = (x + y * 0.6) % 5; return band < 1 ? '#8fa0c8' : band < 2.2 ? '#4f5f8a' : band < 4 ? '#2f3a5c' : '#1e2a4a';
+      });
+      // 문지방 진흙 덩이 (위는 마른 빛, 아래는 그늘)
+      const clump = s => pix(9, 7, (x, y) => {
+        const r = 3.2 + nz2(x + s, y) * 1.1; if ((x - 4) ** 2 / (r * r) + (y - 3.5) ** 2 / ((r * 0.75) ** 2) > 1) return null;
+        return y <= 1 ? '#8a6a48' : y >= 5 ? '#3a2416' : nz2(x * 3 + s, y) < 0.2 ? '#4a3020' : '#6a4a30';
+      });
+      PROP = { certs: [0, 1, 2].map(k => cert(k * 7)), tab: { 14: tablet(14), 18: tablet(18) }, silk, clumps: [0, 1, 2, 3].map(k => clump(k * 11)) };
+    }
     function artProps() {
-      // 급제 증서 세 장 (병풍 위 돌벽)
-      for (let i = 0; i < 3; i++) {
-        const x = 264 + i * 40, y = 110;
-        H(C.beamD, x, y, 32, 20); H(C.paper, x + 2, y + 2, 28, 16);
-        for (let yy = y + 5; yy < y + 16; yy += 3) H(C.paperD, x + 5, yy, 18, 1);
-        H(C.red, x + 23, y + 12, 4, 4);
-      }
-      // 위패 셋 (제상 위, 가운데가 맏이)
-      for (const [x, hh] of [[304, 14], [316, 18], [328, 14]]) { H(C.beamD, x, 212 - hh, 9, hh); H(C.paper, x + 2, 214 - hh, 5, hh - 4); }
-      // 반닫이 틈의 비단 자락
-      if (!found.includes('silk')) { H(C.silk, 432, 206, 8, 13); H(C.silkL, 434, 208, 3, 9); }
-      // 뒷문 문지방 진흙 (긁을수록 걷힌다)
-      const scraped = prog.door || 0;
-      mud.forEach(([u, v, a]) => { if (a > scraped) H(a > 0.65 ? C.mud : '#4a3a22', 586 + Math.floor(u * 48), 272 + Math.floor(v * 10), 6, 4); });
+      if (!PROP) makeProps();
+      for (let i = 0; i < 3; i++) hi.drawImage(PROP.certs[i], 264 + i * 40, 106);          // 급제 증서 세 장 (병풍 위 돌벽)
+      for (const [x, hh] of [[303, 14], [315, 18], [327, 14]]) hi.drawImage(PROP.tab[hh], x, 214 - hh);   // 위패 셋 (가운데가 맏이)
+      if (!found.includes('silk')) hi.drawImage(PROP.silk, 431, 205);                       // 반닫이 틈의 비단 자락
+      const scraped = prog.door || 0;                                                        // 뒷문 문지방 진흙 (긁을수록 걷힌다)
+      mud.forEach(([u, v, a], k) => { if (a > scraped) hi.drawImage(PROP.clumps[k % 4], 584 + Math.floor(u * 48), 270 + Math.floor(v * 10)); });
       if (found.includes('stove')) H(C.paperD, 62, 222, 2, 6);
     }
     function artBowl() {
@@ -499,34 +539,70 @@ export const house = {
       if (id) closeUp(id, inset ? 1 : (prog[id] || 0));
     }
 
+    // 드러난 것을 크게: 한지 액자 안에 그린 그림 (임시 도형 대신)
     function closeUp(id, p) {
-      const X = 920, Y = 130, W = 320, H = 300;
-      g.fillStyle = 'rgba(7,6,10,.9)'; g.fillRect(X, Y, W, H);
-      g.strokeStyle = '#f0b358'; g.lineWidth = 2; g.strokeRect(X + 1, Y + 1, W - 2, H - 2);
-      g.font = font(16); g.fillStyle = '#f0b358';
+      const X = 920, Y = 130, W = 320, H = 300, cx = X + W / 2;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 16; g.shadowOffsetY = 4; g.fillStyle = '#000'; g.fillRect(X, Y, W, H); g.restore();
+      paper(g, X, Y, W, H, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X, Y, W, H);
+      const VX = X + 18, VY = Y + 18, VW = W - 36, VH = 214;                                  // 그림 칸
+      g.save(); g.beginPath(); g.rect(VX, VY, VW, VH); g.clip();
       if (id === 'bowl') {
-        // 기울일수록 밑바닥이 보이고, 문양이 한 점씩 드러난다
-        const eh = 40 + p * 150;
-        g.fillStyle = '#7f6f68'; g.beginPath(); g.ellipse(X + W / 2, Y + 150, 125, eh / 2 + 8, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#c8c1c4'; g.beginPath(); g.ellipse(X + W / 2, Y + 150, 118, eh / 2, 0, 0, Math.PI * 2); g.fill();
-        const n = Math.floor(markPx.length * Math.max(0, (p - 0.15) / 0.85));
-        const cell = 9, sy = eh / 160;
-        g.fillStyle = '#07060a';
-        for (let i = 0; i < n; i++) { const [mx, my] = markPx[i]; g.fillRect(X + W / 2 - 7.5 * cell + mx * cell, Y + 150 - 7.5 * cell * sy + my * cell * sy, cell - 1, Math.max(1, cell * sy - 1)); }
-        g.fillStyle = '#f0b358'; g.fillText(p >= 1 ? '바다 건너 큰 집안의 문양 — 기억해 두자' : '그릇을 기울인다…', X + 16, Y + 286);
+        // 은그릇 속: 테두리 금속 빛 · 안쪽 그늘 · 바닥에 문양이 가운데부터 드러난다
+        g.fillStyle = '#2a2420'; g.fillRect(VX, VY, VW, VH);
+        const cy = VY + VH / 2 + 4, rx = 128, ry = 30 + p * 68;
+        let gr = g.createLinearGradient(cx - rx, 0, cx + rx, 0); gr.addColorStop(0, '#6e767c'); gr.addColorStop(0.3, '#e8eef0'); gr.addColorStop(0.55, '#a8b0b6'); gr.addColorStop(1, '#5a6268');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry + 10, 0, 0, 7); g.fill();
+        gr = g.createRadialGradient(cx - 30, cy - ry * 0.5, 10, cx, cy, rx); gr.addColorStop(0, '#dfe5e8'); gr.addColorStop(0.6, '#9aa2a8'); gr.addColorStop(1, '#4a5258');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy + 4, rx - 12, ry, 0, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, rx - 4, ry + 6, 0, Math.PI * 1.08, Math.PI * 1.55); g.stroke();
+        const k = Math.max(0, (p - 0.15) / 0.85);
+        if (k > 0) {   // 문양: 은그릇 밑바닥에 찍힌 붉은 도장 무늬 (명부의 문양과 같은 그림)
+          const sz = 128, sy = ry / 98;
+          g.save(); g.translate(cx, cy + 4); g.scale(1, sy);
+          g.beginPath(); g.arc(0, 0, sz * 0.75 * k, 0, 7); g.clip();
+          g.imageSmoothingEnabled = false; g.globalAlpha = 0.95; g.drawImage(markArt, -sz / 2, -sz / 2, sz, sz); g.restore();
+        }
       } else if (id === 'door') {
-        // 진흙을 긁어내면 연못 물풀이 나온다
-        g.fillStyle = '#5c3533'; g.fillRect(X + 30, Y + 50, 260, 180);
-        g.strokeStyle = '#4f5f8a'; g.lineWidth = 4; g.setLineDash([]);
-        for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(X + 50 + i * 40, Y + 220); g.bezierCurveTo(X + 70 + i * 40, Y + 160, X + 30 + i * 42, Y + 120, X + 60 + i * 38, Y + 60); g.stroke(); }
-        mud.forEach(([u, v, a]) => { if (a > p) { g.fillStyle = a > 0.65 ? '#7f361b' : '#824b33'; g.fillRect(X + 30 + u * 230, Y + 50 + v * 150, 34, 30); } });
-        g.fillStyle = '#f0b358'; g.fillText(p >= 1 ? '진흙 속에 연못 물풀 — 밤마다 연못에?' : '진흙을 긁어낸다…', X + 16, Y + 270);
+        // 뒷문 문지방: 나뭇결 · 마른 진흙 덩이 · 진흙을 걷으면 연못 물풀과 개구리밥
+        let gr = g.createLinearGradient(0, VY, 0, VY + VH); gr.addColorStop(0, '#7a5638'); gr.addColorStop(1, '#4a3020');
+        g.fillStyle = gr; g.fillRect(VX, VY, VW, VH);
+        g.strokeStyle = 'rgba(30,18,10,.45)'; g.lineWidth = 1.5;
+        for (let i = 0; i < 9; i++) { const y = VY + 14 + i * 24; g.beginPath(); g.moveTo(VX, y); for (let x = 0; x <= VW; x += 16) g.lineTo(VX + x, y + Math.sin(x * 0.05 + i) * 3); g.stroke(); }
+        // 물풀: 줄기에 어긋나게 붙은 잎
+        const weed = (x0, y0, len, bend, sw) => {
+          g.strokeStyle = '#2e4a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0);
+          const pts = []; for (let t = 0; t <= 1.001; t += 0.1) { const x = x0 + Math.sin(t * 2.4 + sw) * bend * t, y = y0 - len * t; pts.push([x, y]); g.lineTo(x, y); } g.stroke();
+          pts.forEach(([x, y], i) => { if (i % 2 || !i) return; const s2 = i % 4 ? 1 : -1; g.fillStyle = i % 4 ? '#5e8a4a' : '#4a7040'; g.beginPath(); g.ellipse(x + s2 * 7, y + 2, 8, 3, s2 * -0.6, 0, 7); g.fill(); });
+        };
+        weed(VX + 60, VY + VH - 10, 150, 30, 0); weed(VX + 140, VY + VH - 6, 170, -24, 1.4); weed(VX + 220, VY + VH - 12, 140, 26, 2.6);
+        for (let i = 0; i < 14; i++) { const x = VX + 20 + nz2(i, 3) * (VW - 40), y = VY + 20 + nz2(i, 9) * (VH - 40); g.fillStyle = '#8aae5a'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.fillStyle = '#b8d080'; g.fillRect(x - 2, y - 2, 2, 2); }
+        // 마른 진흙 (긁은 만큼 걷힌다): 덩이마다 위는 밝고 아래는 그늘, 갈라진 금
+        mud.forEach(([u, v, a]) => {
+          if (a <= p) return;
+          const x = VX + 10 + u * (VW - 20), y = VY + 10 + v * (VH - 20), r = 20 + a * 14;
+          g.fillStyle = '#5a3a24'; g.beginPath(); g.ellipse(x, y + 3, r, r * 0.7, 0, 0, 7); g.fill();
+          g.fillStyle = a > 0.65 ? '#7a5636' : '#6a4a2e'; g.beginPath(); g.ellipse(x, y, r * 0.92, r * 0.62, 0, 0, 7); g.fill();
+          g.fillStyle = 'rgba(200,170,120,.35)'; g.beginPath(); g.ellipse(x - r * 0.25, y - r * 0.25, r * 0.4, r * 0.18, 0, 0, 7); g.fill();
+          g.strokeStyle = 'rgba(40,24,14,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - r * 0.5, y); g.lineTo(x, y + r * 0.15); g.lineTo(x + r * 0.4, y - r * 0.2); g.stroke();
+        });
       } else if (id === 'sleeve') {
-        g.fillStyle = '#c8c1c4'; g.fillRect(X + 40, Y + 50, 240, 170);
-        g.fillStyle = '#7f6f68'; for (let y = Y + 54; y < Y + 220; y += 8) g.fillRect(X + 40, y, 240, 1);
-        for (let x = X + 44; x < X + 280; x += 8) g.fillRect(x, Y + 50, 1, 170);
-        g.fillStyle = '#f0b358'; g.fillText('눈물을 훔친 소매 끝이 보송하다', X + 16, Y + 260);
+        // 상복 소매 끝: 굵은 삼베 올 · 주름 그늘 · 감친 솔기. 젖은 얼룩이 없다
+        g.fillStyle = '#d8ccb0'; g.fillRect(VX, VY, VW, VH);
+        for (let y = VY; y < VY + VH; y += 4) { g.fillStyle = 'rgba(120,100,70,.22)'; g.fillRect(VX, y, VW, 1.5); }
+        for (let x = VX; x < VX + VW; x += 4) { g.fillStyle = 'rgba(120,100,70,.16)'; g.fillRect(x, VY, 1.5, VH); }
+        for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(90,70,40,.25)'; g.fillRect(VX + nz2(i, 5) * VW, VY + nz2(i, 7) * VH, 6, 1.5); }   // 올 굵기 차이
+        for (const fx of [0.3, 0.62, 0.85]) { const gr = g.createLinearGradient(VX + VW * fx - 18, 0, VX + VW * fx + 18, 0); gr.addColorStop(0, 'rgba(60,45,25,0)'); gr.addColorStop(0.5, 'rgba(60,45,25,.28)'); gr.addColorStop(1, 'rgba(255,250,230,.18)'); g.fillStyle = gr; g.fillRect(VX + VW * fx - 18, VY, 36, VH); }
+        g.fillStyle = '#b8a888'; g.fillRect(VX, VY + VH - 34, VW, 6);
+        g.strokeStyle = '#6a5a40'; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(VX, VY + VH - 40); g.lineTo(VX + VW, VY + VH - 40); g.stroke(); g.setLineDash([]);
       }
+      g.restore();
+      g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(VX, VY, VW, VH);
+      g.font = font(16); g.textAlign = 'center';
+      const cap = id === 'bowl' ? (p >= 1 ? ['바다 건너 큰 집안의 문양 — 기억해 두자', '#a3291b'] : ['그릇을 기울인다…', '#4a443c'])
+        : id === 'door' ? (p >= 1 ? ['진흙 속에 연못 물풀 — 밤마다 연못에?', '#a3291b'] : ['진흙을 긁어낸다…', '#4a443c'])
+        : ['눈물을 훔친 소매 끝이 보송하다', '#a3291b'];
+      g.fillStyle = cap[1]; g.fillText(cap[0], cx, Y + H - 38);
+      g.textAlign = 'left';
     }
   }
 };

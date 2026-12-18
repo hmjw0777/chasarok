@@ -397,6 +397,31 @@ export const temple = {
       g.textAlign = 'left';
     }
 
+    // 판 내내 남는 작은 키 안내 (어렵다는 의견: 계속 띄운다). 정보판 바로 아래, 나무 쪽 빈 하늘
+    let miniN = 0, miniY = null;
+    function keyMini() {
+      const touch = isTouch(), phone = document.body.classList.contains('phone');
+      if (!(miniN++ % 30)) {   // 정보판 아래 끝을 캔버스 좌표로 (가끔만 잰다)
+        const pn = ctx.root.querySelector('.hud-top'), cr = g.canvas.getBoundingClientRect();
+        if (pn && cr.height) miniY = Math.round((pn.getBoundingClientRect().bottom - cr.top) * 674 / cr.height) + 10;
+      }
+      const y = miniY ?? (phone ? 300 : 160);
+      const x = 16, h = 50;
+      g.font = font(touch ? 16 : 18);
+      const items = [['round', 26, '종', touch ? '‘종’ 단추' : 'Space'], ['square', 20, '목탁', touch ? '‘목탁’ 단추' : 'J']];
+      let w = 20; for (const it of items) w += 34 + g.measureText(it[2]).width + 10 + g.measureText(it[3]).width + 20 + 18;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 8; g.shadowOffsetY = 2; g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore();
+      paper(g, x, y, w, h, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+      let cx = x + 14; g.textAlign = 'left';
+      for (const [kind, size, name, key] of items) {
+        seal(g, kind, '#1c1a1e', cx + 14, y + h / 2, size, 0.92); cx += 34;
+        g.fillStyle = '#1c1a1e'; g.fillText(name, cx, y + 32); cx += g.measureText(name).width + 10;
+        const kw = g.measureText(key).width + 20;
+        g.fillStyle = '#2a2016'; g.fillRect(cx, y + 9, kw, 32); g.fillStyle = '#f0b358'; g.fillRect(cx, y + 38, kw, 3);
+        g.fillText(key, cx + 10, y + 31); cx += kw + 18;
+      }
+    }
+
     function hud() {
       const y = Y();
       // 정보판: 몇 해째 · 지금 할 일 · 맞은 박
@@ -406,7 +431,9 @@ export const temple = {
         bars: { rate: counted ? total / counted : 0 },
         say: sayT > 0 && !ctx.demo ? say : ''
       });
-      if (A && yi === 0 && !ctx.demo && state !== 'done' && !judged.some(v => v !== null)) keyGuide();
+      if (A && !ctx.demo && state !== 'done') {
+        if (yi === 0 && !judged.some(v => v !== null)) keyGuide(); else keyMini();   // 첫 박 전엔 크게, 그 뒤로는 늘 작게
+      }
       if (!A) {
         g.font = font(13); g.textAlign = 'center';
         for (const m of marks) if (m.shown || m.res) { g.fillStyle = '#4a3a2a'; g.fillText(m.k === 'b' ? '종' : '목', xOf(y, m.t) * S, (SCROLL_Y + 12) * S); }

@@ -417,7 +417,9 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
       const below = at[1] < 110 + tp.gap;   // 위쪽 가까이를 가리키면 말풍선을 아래에 둔다
       tipEl.classList.toggle('below', below); tipEl.classList.remove('free');
       // 말풍선이 화면 밖으로 잘리지 않게 실제 너비만큼 안쪽으로 당긴다 (휴대폰 글귀는 더 길다)
-      const half = Math.max(150, (tipEl.offsetWidth || 300) / 2 + 8), cx = Math.max(half, Math.min(1280 - half, at[0]));
+      const half = tp.half ||= Math.max(150, (tipEl.offsetWidth || 300) / 2 + 8), cx = Math.max(half, Math.min(1280 - half, at[0]));
+      if (tp.cx === cx && tp.cy === at[1]) return;   // 자리가 그대로면 스타일을 다시 쓰지 않는다 (매 프레임 배치 계산 방지)
+      tp.cx = cx; tp.cy = at[1];
       tipEl.style.left = (cx / 1280 * 100) + '%';
       tipEl.style.top = (at[1] / 674 * 100) + '%';
       const ax = `calc(50% + ${Math.max(-half + 14, Math.min(half - 14, at[0] - cx))}px)`;

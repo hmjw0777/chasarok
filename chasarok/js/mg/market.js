@@ -1,6 +1,6 @@
 // ③ 장터 인파 추적 (그림 판 · 3/4 내려다보기 · 마우스): 해 질 녘 제주 오일장, 사람들 사이로 옥단을 눈으로 쫓는다
 // 마우스가 강림의 시선이다. 시선이 옥단에게서 떨어지면 '놓침'이 차오른다.
-// 흰 차일 밑으로 지나가면 가려진다 → 나올 자리를 지켜본다. 장사꾼과 말할 때 계속 보고 있으면 말이 들린다(단서).
+// 닮은 여인이 뒤따르다 네거리에서 갈라진다 → 차림으로 가려 쫓는다. 장사꾼과 말할 때 계속 보고 있으면 말이 들린다(단서).
 // 비슷한 차림의 여인들이 섞이고, 마지막엔 바람에 등롱이 꺼진다. 다시 켜졌을 때 옥단을 짚어야 한다.
 // 옥단의 표: 갈옷 · 붉은 댕기 · 물허벅. 닮은 여인은 셋 중 둘만 맞는다.
 // 그림: assets/mg/bg_market(바탕) · villagers(0 = 옥단, 4 = 앉은 장사꾼) · decoys(닮은 여인 셋). 판 좌표는 320×168, 그림은 두 배 판(640×336)에 그린다.
@@ -14,12 +14,13 @@ ARTS.forEach(n => art(n));
 // 바탕 그림(1280×720 로 늘린 좌표)에서 잰 자리 → 판 좌표 (바탕 위 12줄은 잘라 낸다)
 const P2 = (x, y) => [x / 4, y / 4 - 6];
 // 길 그물: 그림 속 모랫길을 잇는 점
+//  모랫길에만 둔다: 차일 밑(평상 · 좌판) · 돌담 · 화면 밖으로 지나가는 길은 없앴다 (작성자 지적: 돌담을 넘고 차일 위에 겹쳐 보임)
+//  들고 나는 곳은 왼쪽 아래 큰길(E1)과 왼쪽 위 골목(E4) 둘뿐
 const NODE = {
   E1: [-40, 690], A: [110, 645], B: [290, 565], C: [500, 470], D: [690, 410], T: [560, 300], U: [470, 200], V: [360, 130],
-  F: [860, 335], G: [900, 255], H: [1000, 140], I: [1120, 60], E2: [1200, -40], R1: [1040, 278], R2: [1180, 290], E3: [1330, 292],
-  L1: [290, 255], L2: [170, 268], L3: [40, 260], E4: [-50, 262], K: [1000, 520]
+  F: [860, 335], G: [900, 255], H: [1000, 150], E4: [270, -40], K: [1000, 520]
 };
-const LINKS = 'E1-A A-B B-C C-D D-T T-U U-V D-F F-G G-H H-I I-E2 G-R1 R1-R2 R2-E3 U-L1 L1-L2 L2-L3 L3-E4 D-K'.split(' ');
+const LINKS = 'E1-A A-B B-C C-D D-T T-U U-V V-E4 D-F F-G G-H D-K'.split(' ');
 const N = k => P2(...NODE[k]);
 // 흰 차일 (밑으로 지나가면 가려진다). 꼭짓점은 바탕 그림 좌표, base 는 앞뒤를 가르는 줄
 const CANOPY = [
@@ -73,10 +74,11 @@ const CROWD = [
 // 구간: 옥단이 걷는 길 (점 이름 · ['talk', 말 번호, 장사꾼 번호] · ['wind'])
 const PHASES = [
   { name: '해 질 녘 장터', amb: 0.95, lamps: false, crowd: 12, decoys: 0, speed: 21, start: 'E1',
-    path: ['A', 'B', 'C', 'D', 'T', ['talk', 0, 0], 'D', 'F', 'G', 'R1', 'R2', 'R1', 'G'] },
+    path: ['A', 'B', 'C', 'D', 'T', ['talk', 0, 0], 'D', 'F', 'G', 'H', 'G'] },
   { name: '등롱이 켜진다', amb: 0.44, lamps: true, crowd: 18, decoys: 2, speed: 24, start: 'G',
-    path: ['F', ['talk', 1, 1], 'D', 'T', 'U', 'L1', 'L2', 'L1', 'U', 'T', 'D', 'C', 'B'],
-    twin: { at: 6, path: ['L2', 'L3', 'E4'] } },   // 차일 밑에서 닮은 여인과 엇갈려 나온다
+    path: ['F', ['talk', 1, 1], 'D', 'T', 'U', 'V', 'U', 'T', 'D', 'C', 'B'],
+    // 옥단이 골목 어귀(U)에 이르면 닮은 여인이 왼쪽 위 골목에서 내려와 옥단 뒤를 바짝 따른다. 네거리(D)에서 둘이 갈라진다
+    twin: { at: 4, from: 'E4', path: ['V', 'U', 'T', 'D', 'F', 'G', 'H'] } },
   { name: '바람 부는 장터', amb: 0.38, lamps: true, crowd: 20, decoys: 3, speed: 27, start: 'B',
     path: [['talk', 2, 2], 'C', 'D', ['wind']] }
 ];
@@ -112,6 +114,14 @@ export function person(look, frame) {
 export function flip(c) { const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; const g = f.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return f; }
 export function frames(look) { const a = person(look, 0), b = person(look, 1); return { r: [a, b], l: [flip(a), flip(b)] }; }
 
+// 길을 따라 왼쪽 아래 큰길(E1)로 나가는 길 (끝날 때 옥단이 떠난다: 돌담 · 좌판을 가로지르지 않게)
+function routeOut(w) {
+  const nodes = buildGraph(), near = nodes.reduce((b, n, i) => (Math.hypot(n.x - w.x, n.y - w.y) < Math.hypot(nodes[b].x - w.x, nodes[b].y - w.y) ? i : b), 0);
+  const goal = nodes.findIndex(n => n.k === 'E1'), prev = new Map([[near, -1]]), q = [near];
+  while (q.length) { const i = q.shift(); if (i === goal) break; for (const j of nodes[i].nb) if (!prev.has(j)) { prev.set(j, i); q.push(j); } }
+  const out = []; for (let i = goal; i >= 0; i = prev.get(i)) out.unshift([nodes[i].x, nodes[i].y]);
+  return out;
+}
 // 길 그물 (사람이 오가는 점과 이웃)
 function buildGraph() {
   const keys = Object.keys(NODE), nodes = keys.map(k => { const [x, y] = N(k); return { k, x, y, nb: [], edge: k[0] === 'E' }; });
@@ -129,14 +139,14 @@ export const market = {
     desc: '해 질 녘 장터. 사람들 사이로 물허벅을 진 옥단이 지나간다. 놓치지 마라.',
     how: [
       '마우스가 강림의 눈이다. 옥단 위에 눈을 올려 두고 따라가라. 눈이 떨어지면 ‘놓침’이 차오른다.',
-      '천막 뒤로 들어가면 가려진다. 나올 자리를 지켜보라. 장사꾼과 말할 때 계속 보고 있으면 말이 들린다.',
+      '밤이 되면 닮은 여인이 옥단 뒤를 바짝 따르다 갈림길에서 갈라진다. 차림을 보고 진짜를 쫓아라. 장사꾼과 말할 때 계속 보고 있으면 말이 들린다.',
       '옥단은 갈옷 · 붉은 댕기 · 물허벅. 닮은 여인이 섞인다. 바람에 등롱이 꺼졌다 켜지면, 옥단을 클릭해 짚어라.'
     ],
     keys: [['마우스', '눈으로 쫓기'], ['클릭', '옥단 짚기 (마지막)'], ['방향키', '눈 옮기기'], ['Space', '눈이 닿은 사람 짚기']],
     grade: '말을 두 번 이상 엿듣고 한 번에 짚으면 대성공 · 끝까지 놓치지 않고 짚으면 성공'
   }),
 
-  // 예시 영상: 눈으로 쫓기 → 엿듣기 → 차일 밑 → (마지막 구간으로 건너뛰어) 바람 · 짚기
+  // 예시 영상: 눈으로 쫓기 → 엿듣기 → (마지막 구간으로 건너뛰어) 바람 · 짚기
   demo: {
     flags: [],
     max: 30,
@@ -159,12 +169,6 @@ export const market = {
       if (D.talk) D.talk.t = Math.min(D.talk.t, 1);
       await follow(() => !D.talk, 2);
       api.say('다 들으면 ‘엿들은 말’ 칸이 찬다');
-      await follow(() => D.hidden(), 8);
-      api.say('차일 밑으로 숨었다 — 나올 자리를 지켜보라');
-      const ex = D.exit();
-      await api.glide(ex[0] * S, (ex[1] - BODY) * S, 0.6); gx = ex[0] * S; gy = (ex[1] - BODY) * S;
-      await api.until(() => !D.hidden(), 6);
-      api.say('나왔다. 다시 눈을 올려 두라');
       await follow(() => false, 1.2);
       // 마지막 구간으로 건너뛴다
       D.skipTo(2);
@@ -206,13 +210,16 @@ export const market = {
     const codeFr = new Map();
     const codeSprite = look => { if (!codeFr.has(look)) codeFr.set(look, frames(look)); return codeFr.get(look); };
     // 차일만 오려 낸 그림 (사람 위에 덮는다)
+    // 프레임 드랍 대책: 640×336 전체 대신 차일이 있는 네모만 오려 둔다
     const canopyImg = CANOPY.map(c => {
-      const cc = document.createElement('canvas'); cc.width = BW * 2; cc.height = BH * 2;
-      const q = cc.getContext('2d'); q.imageSmoothingEnabled = false;
+      const xs = c.poly.map(p => p[0] * 2), ys = c.poly.map(p => p[1] * 2);
+      const x0 = Math.floor(Math.min(...xs)), y0 = Math.floor(Math.min(...ys)), x1 = Math.ceil(Math.max(...xs)), y1 = Math.ceil(Math.max(...ys));
+      const cc = document.createElement('canvas'); cc.width = x1 - x0; cc.height = y1 - y0;
+      const q = cc.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(-x0, -y0);
       q.beginPath(); c.poly.forEach(([x, y], i) => (i ? q.lineTo(x * 2, y * 2) : q.moveTo(x * 2, y * 2))); q.closePath(); q.clip();
       if (A) q.drawImage(art('bg_market'), 0, 12, 640, 336, 0, 0, 640, 336);
       else { q.fillStyle = '#e8dfc8'; q.fillRect(0, 0, 640, 336); }
-      return cc;
+      return { c: cc, x: x0, y: y0 };
     });
     // 옥단의 표 (정보판 카드)
     const cardImg = (() => {
@@ -296,7 +303,9 @@ export const market = {
         if (P.twin && ok.step === P.twin.at) {   // 차일 밑에 닮은 여인을 미리 세워 둔다: 같이 있다가 엇갈려 나온다
           const d = people.find(p => p.decoy === 0);
           const tp = toPath(P.twin.path);
-          if (d) Object.assign(d, { x: tp[0][0], y: tp[0][1], path: tp.slice(1), wait: 0.3, sp: ok.sp, oy: 0, ox: 0 });
+          const [fx, fy] = N(P.twin.from);
+          if (d) Object.assign(d, { x: fx, y: fy, path: tp, wait: 0, sp: ok.sp * 1.15, oy: 0, ox: 0 });
+          if (d) say('닮은 여인이 골목에서 내려와 옥단 뒤를 따른다. 갈림길에서 놓치지 마라!', 2.6);
         }
       }
       if (!ok.path || !ok.path.length) return 'done';
@@ -379,7 +388,7 @@ export const market = {
       moveGaze(dt);
       if (ending) {
         ending.t -= dt;
-        if (ending.walk) { ok.wait = 0; ok.path = ok.path?.length ? ok.path : [[340, ok.y]]; ok.sp = 30; stepWalker(ok, dt); }
+        if (ending.walk) { ok.wait = 0; if (!ok.path?.length || ok.path.some(p => typeof p[0] !== 'number')) ok.path = routeOut(ok); ok.sp = 30; stepWalker(ok, dt); }
         draw(); return ending.t <= 0 ? ending.res : undefined;
       }
       for (const p of people) stepWalker(p, dt);
@@ -443,7 +452,7 @@ export const market = {
           h.save(); h.beginPath(); h.rect(0, Math.round(edgeBelow(cn, w.x) * 2), 640, 336); h.clip(); sprite(w, w.x, w.y, bob); h.restore();
         } });
       }
-      CANOPY.forEach((c, i) => ents.push({ y: c.base, d: () => h.drawImage(canopyImg[i], 0, 0) }));
+      CANOPY.forEach((c, i) => ents.push({ y: c.base, d: () => h.drawImage(canopyImg[i].c, canopyImg[i].x, canopyImg[i].y) }));
       ents.sort((a, c) => a.y - c.y).forEach(e => e.d());
 
       // 빛 (등롱 · 달빛)
@@ -459,19 +468,19 @@ export const market = {
         if (on) { h.fillStyle = C.flameW; h.fillRect(X - 1, Y + 2, 3, 3); }
       });
 
+      // 강림의 눈: 둘레를 살짝 어둡게 (프레임 드랍 대책: 1280 화면 대신 반 해상도 버퍼에 칠한다)
+      if (gaze && !pickSt) {
+        const gx = gaze[0] * 2, gy = gaze[1] * 2, rr = R * 2;
+        const grd = h.createRadialGradient(gx, gy, rr * 0.9, gx, gy, rr * 4.5);
+        grd.addColorStop(0, 'rgba(7,6,10,0)'); grd.addColorStop(1, 'rgba(7,6,10,.38)');
+        h.fillStyle = grd; h.fillRect(0, 0, 640, 336);
+      }
       g.drawImage(hb, 0, 0, BW * S, BH * S);
       hud();
     }
 
     function hud() {
       const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
-      // 강림의 눈: 둘레를 살짝 어둡게
-      if (gaze && !pickSt) {
-        const gx = gaze[0] * S, gy = gaze[1] * S, rr = R * S;
-        const grd = g.createRadialGradient(gx, gy, rr * 0.9, gx, gy, rr * 4.5);
-        grd.addColorStop(0, 'rgba(7,6,10,0)'); grd.addColorStop(1, 'rgba(7,6,10,.38)');
-        g.fillStyle = grd; g.fillRect(0, 0, 1280, 672);
-      }
       if (gaze) {
         const gx = gaze[0] * S, gy = gaze[1] * S, rr = pickSt ? 10 : R * S;
         g.strokeStyle = 'rgba(236,228,208,.85)'; g.lineWidth = 2;

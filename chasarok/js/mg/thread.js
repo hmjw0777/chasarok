@@ -260,11 +260,11 @@ export const thread = {
 
     // ================= 그림 판 =================
     // 배경(잿빛 들판)은 갈림길마다 뒤집어 다른 들판처럼 보인다. 안개는 판 좌표 해상도로 따로 그려 덮는다
-    var hb, h, fogC, fogQ, SPR;   // return 뒤에 있어도 쓰이도록 var
+    var hb, h, fogC, fogQ, fogImg, SPR;   // return 뒤에 있어도 쓰이도록 var
     function buildArt() {
       hb = document.createElement('canvas'); hb.width = 640; hb.height = 336;
       h = hb.getContext('2d'); h.imageSmoothingEnabled = false;
-      fogC = document.createElement('canvas'); fogC.width = BW; fogC.height = BH; fogQ = fogC.getContext('2d');
+      fogC = document.createElement('canvas'); fogC.width = BW / 2; fogC.height = BH / 2; fogQ = fogC.getContext('2d'); fogImg = fogQ.createImageData(BW / 2, BH / 2);
       SPR = {
         // 산 사람 발자국 (짚신): 발끝이 위 / 아래
         footU: dots(['.oo.', 'oxxo', 'oxxo', '.xx.', '.oo.', 'oxxo', '.oo.'], { o: 'rgba(40,36,40,.55)', x: 'rgba(28,24,30,.85)' }),
@@ -338,28 +338,30 @@ export const thread = {
       hudArt();
     }
     // 안개: 점무늬 대신 부드러운 구름 (성긴 값 잡음으로 짙고 옅은 데를 섞고, 늘릴 때 매끈하게 번지게 한다)
+    // 프레임 드랍 대책: 안개는 반 해상도(160×84)로 계산하고 부드럽게 늘린다. 매 프레임 새 배열 · 함수를 만들지 않는다
     var NOISE;
     function noise(x, y) {
       const gx = x / 14 + t * 0.12, gy = y / 14, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
-      const v = (a, b) => NOISE[((b & 31) * 64 + (a & 63))];
+      const r0 = (y0 & 31) * 64, r1 = ((y0 + 1) & 31) * 64, a0 = x0 & 63, a1 = (x0 + 1) & 63;
       const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-      return (v(x0, y0) * (1 - sx) + v(x0 + 1, y0) * sx) * (1 - sy) + (v(x0, y0 + 1) * (1 - sx) + v(x0 + 1, y0 + 1) * sx) * sy;
+      return (NOISE[r0 + a0] * (1 - sx) + NOISE[r0 + a1] * sx) * (1 - sy) + (NOISE[r1 + a0] * (1 - sx) + NOISE[r1 + a1] * sx) * sy;
     }
     function fogArt() {
-      NOISE ||= Array.from({ length: 64 * 40 }, (_, i) => ((Math.imul(i, 2654435761) >>> 0) % 1000) / 1000);
-      const img = fogQ.createImageData(BW, BH), px = img.data;
-      const R1 = flare > 0 ? 240 : SEE, R0 = R1 * 0.55, R2 = 18;
-      const [hx, hy] = hand;
-      for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
-        const d1 = Math.hypot(x - hx, y - hy), d2 = Math.hypot(x - me.x, y - me.y + 8);
-        let f = Math.min((d1 - R0) / (R1 - R0), (d2 - R2 * 0.4) / R2);
-        if (f <= 0) continue;
+      NOISE ||= Float32Array.from({ length: 64 * 40 }, (_, i) => ((Math.imul(i, 2654435761) >>> 0) % 1000) / 1000);
+      const FW = BW / 2, FH = BH / 2, px = fogImg.data;
+      const R1 = flare > 0 ? 240 : SEE, R0 = R1 * 0.55, R2 = 18, iR = 1 / (R1 - R0);
+      const [hx, hy] = hand, my = me.y - 8;
+      for (let yy = 0; yy < FH; yy++) for (let xx = 0; xx < FW; xx++) {
+        const x = xx * 2 + 1, y = yy * 2 + 1, i = (yy * FW + xx) * 4;
+        const ax = x - hx, ay = y - hy, bx = x - me.x, by = y - my;
+        let f = Math.min((Math.sqrt(ax * ax + ay * ay) - R0) * iR, (Math.sqrt(bx * bx + by * by) - R2 * 0.4) / R2);
+        if (f <= 0) { px[i + 3] = 0; continue; }
         const nz = noise(x, y);
         f = Math.min(1, f) * (0.84 + nz * 0.14);
-        const i = (y * BW + x) * 4, l = 0.86 + nz * 0.22;
+        const l = 0.86 + nz * 0.22;
         px[i] = C.fog[0] * l; px[i + 1] = C.fog[1] * l; px[i + 2] = C.fog[2] * l + 6; px[i + 3] = f * 255;
       }
-      fogQ.putImageData(img, 0, 0);
+      fogQ.putImageData(fogImg, 0, 0);
     }
     function hudArt() {
       const ids = new Set();
