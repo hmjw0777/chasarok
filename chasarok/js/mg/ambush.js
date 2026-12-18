@@ -353,7 +353,7 @@ export const ambush = {
       lights.push({ x: kx * 2, y: ROAD * 2 - 28, r: 56, i: 0.5, warm: 1 });
       // 강림 (고갯마루 갈대숲에 몸을 낮췄다)
       lights.push({ x: HAND[0] * 2, y: HAND[1] * 2, r: 60, i: 0.35, warm: 0 });
-      cell(h, 'gangrim_side', 6, charging || shot ? 0 : 5, HAND[0] * 2 - 30, 142, true);
+      cell(h, 'gangrim_side', 6, charging || shot ? 0 : 5, HAND[0] * 2 - 30, 142, false);   // 그림 낱장은 뒤집지 않으면 오른쪽(가마 쪽)을 본다
       for (let rx = 0; rx < 112; rx += 2) { const hh = 14 + ((rx * 37) % 11), sw = Math.round(Math.sin(t * 2 + rx * 0.2) * 2); h.fillStyle = rx % 6 ? '#5a4a2a' : '#8a7040'; h.fillRect(rx + sw, 142 - hh, 1, hh); h.fillStyle = '#c0a060'; h.fillRect(rx + sw + (sw > 0 ? 1 : -1), 142 - hh, 1, 3); }
       shadePass(h, 640, 336, lights, 0.42);
       // 빛 위에: 불꽃 · 지난 줄 · 날아가는 줄 · 조준

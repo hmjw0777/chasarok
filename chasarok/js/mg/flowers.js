@@ -264,7 +264,8 @@ function learn(ctx) {
   let line = { who: '꽃감관', text: '궁금한 꽃이 있으면 그 앞에 서 보시오. 꽃 옆의 참새에게 써 보여 드리리다.' };
   let lesson = null;   // 셋을 다 본 뒤: 순서를 어기면
 
-  const nearBed = () => BEDS.findIndex(d => Math.abs(me - (d.x - 12)) < 9);   // 강림은 꽃 왼쪽에 선다
+  const STAND = 20;   // 강림은 꽃 왼쪽에 비켜 선다 (몸이 꽃을 가리지 않게)
+  const nearBed = () => BEDS.findIndex(d => Math.abs(me - (d.x - STAND)) < 12);
   function use(i) {
     if (busy || lesson || i < 0) return;
     const d = BEDS[i];
@@ -334,8 +335,8 @@ function learn(ctx) {
       drawBird(d, d.f.id === 'breath' && d.done ? 1.2 : k);
       if (busy && busy.i === i && busy.t < 0.6) mist(d.x, GY - 18, d.f.mist, busy.t / 0.6, 'out');
     });
-    const walking = ctx.keys.has('left') || ctx.keys.has('right') || target != null;
-    hiDo(() => { b.fillStyle = 'rgba(40,50,20,.35)'; b.fillRect(Math.round(me * 2) - 11, GY * 2 - 1, 22, 3); cell(b, 'gangrim_side', 6, walking ? 1 + Math.floor(clock * 8) % 4 : 0, Math.round(me * 2) - 17, GY * 2 + 2, dir > 0); });
+    const walking = ctx.keys.has('left') || ctx.keys.has('right') || target != null || (busy && Math.abs(BEDS[busy.i].x - STAND - me) > 0.5);
+    hiDo(() => { b.fillStyle = 'rgba(40,50,20,.35)'; b.fillRect(Math.round(me * 2) - 11, GY * 2 - 1, 22, 3); cell(b, 'gangrim_side', 6, walking ? 1 + Math.floor(clock * 8) % 4 : 0, Math.round(me * 2) - 17, GY * 2 + 2, dir < 0); });   // 그림 낱장은 오른쪽을 본다: 왼쪽으로 걸을 때만 뒤집는다
     for (const p of petals) R(p[0], p[1], 1, 1, '#f8d0d8');
   }
   function hudArt() {
@@ -404,13 +405,15 @@ function learn(ctx) {
     if (!busy && !lesson) {
       let mv = (ctx.keys.has('right') ? 1 : 0) - (ctx.keys.has('left') ? 1 : 0);
       if (mv) target = null;
-      if (target != null) { const dx = BEDS[target].x - 12 - me; if (Math.abs(dx) < 2) { const t = target; target = null; use(t); } else mv = Math.sign(dx); }
+      if (target != null) { const dx = BEDS[target].x - STAND - me; if (Math.abs(dx) < 2) { const t = target; target = null; use(t); } else mv = Math.sign(dx); }
       if (mv) { dir = mv; me = Math.max(52, Math.min(300, me + mv * 62 * dt)); }
     }
     near = nearBed();
     if (busy) {
       busy.t += dt;
       const d = BEDS[busy.i];
+      if (Math.abs(d.x - STAND - me) > 0.5) { const dx = d.x - STAND - me; me += Math.sign(dx) * Math.min(Math.abs(dx), 62 * dt); }   // 꽃 앞 제자리로 비켜 선다
+      dir = 1;   // 꽃(오른쪽)을 본다
       if (busy.t > 0.5 && !d.seen) { d.seen = true; line = { who: '꽃감관 · ' + d.f.name, text: d.f.text }; }
       if (busy.t > 2.0) { d.done = true; busy = null;
         if (BEDS.every(z => z.seen)) lesson = { t: 0 };
@@ -570,7 +573,7 @@ function place(ctx) {
     matArt(MAT[0], MAT[1], GY - 12, GY + 3);
     if (held != null && onMat(mouse) && !anim) hiDo(() => { b.strokeStyle = 'rgba(251,231,165,.9)'; b.lineWidth = 2; b.strokeRect(MAT[0] * 3 - 3, (GY - 12) * 3 - 3, (MAT[1] - MAT[0]) * 3 + 6, 15 * 3 + 6); });
     // 염라 (왼쪽 물가) · 강림 (나루 끝)
-    hiDo(() => { b.fillStyle = 'rgba(10,12,20,.45)'; b.fillRect(26, GY * 3 - 1, 30, 3); cell(b, 'cast', 8, 5, 22, GY * 3 + 2); cell(b, 'gangrim_side', 6, 0, 336, GY * 3 + 2, false); });
+    hiDo(() => { b.fillStyle = 'rgba(10,12,20,.45)'; b.fillRect(26, GY * 3 - 1, 30, 3); cell(b, 'cast', 8, 5, 22, GY * 3 + 2); cell(b, 'gangrim_side', 6, 0, 336, GY * 3 + 2, true); });   // 왼쪽(돗자리 · 염라)을 본다
     const dx = shake > 0 ? Math.round(Math.sin(clock * 60) * 1.5) : 0;
     if (anim && anim.ok) remains(anim.from, ez((anim.t - 0.5) / 1.2), dx);
     else if (anim && !anim.ok && anim.from > 0 && anim.t > 1.8) remains(0, 1 - ez((anim.t - 1.8) / 0.8), dx);

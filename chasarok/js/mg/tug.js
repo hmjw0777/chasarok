@@ -259,7 +259,7 @@ export const tug = {
       h.fillStyle = 'rgba(8,8,14,.4)'; h.fillRect(gx - 14, RY - 2, 30, 4); h.fillRect(yx - 16, RY - 2, 34, 4);
       if (iwonT > 0) cell(h, 'cast', 8, 6, gx - 50, RY + 1, true);
       // 강림: 낮게 버틴다 (팽팽할수록 뒤로)
-      cell(h, 'gangrim_side', 6, 5, gx - 17 - lean, RY + 1, true);
+      cell(h, 'gangrim_side', 6, 5, gx - 17 - lean, RY + 1, false);   // 오른쪽(염라)을 본다
       const hx = gx + 12 - lean, hy = RY - 30;
       // 염라: 젖히기(뒤로 기운다) · 숨 고르기(어깨가 내려앉는다) · 비틀기(흔든다)
       let rot = 0, dy = 0, sx = 0;

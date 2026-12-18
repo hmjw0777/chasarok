@@ -599,7 +599,7 @@ export const yutpan = {
       sh(519, 276, 26); cell(h, 'villagers', 8, 2, 500, 277 - (aiThrow ? 3 : bubble && bubble.who === 0 ? talk : 0), true);
       sh(567, 280, 26); cell(h, 'villagers', 8, 3, 548, 281 - (bubble && bubble.who === 1 ? talk : 0), true);
       const crouch = thrower === 'me' && ((mode === 'throwing' && throwT < 0.3) || aiming);
-      sh(68, 262, 28); cell(h, 'gangrim_side', 6, crouch ? 5 : 0, 50, 263, true);
+      sh(68, 262, 28); cell(h, 'gangrim_side', 6, crouch ? 5 : 0, 50, 263, false);   // 오른쪽(윷판)을 본다
       // 윷가락
       if (mode === 'throwing' && throwT < 0.75) {
         const k = throwT / 0.75, [sx, sy] = HAND[thrower];
