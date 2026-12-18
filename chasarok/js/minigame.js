@@ -241,9 +241,9 @@ function patchCanvasText() {
 const ARROWS = { ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶' };
 const TOUCH = {
   ambush: { left: ['ArrowUp', 'ArrowDown'], right: [['Space', '던지기', '누른 채 힘 모으기']] },
-  temple: { lift: 0.2, right: [['KeyJ', '목탁'], ['Space', '종']] },   // lift: 휴대폰에서 단추를 게임 화면 높이의 이만큼 올린다 (아래쪽 장단 줄을 가리지 않게)
+  temple: { right: [['KeyJ', '목탁'], ['Space', '종']] },
   registry: { stick: true, right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
-  roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowDown', '낮추기'], ['Space', '뛰기']] },   // 갈림길은 길을 눌러 고른다 ('위 길' 단추는 뺐다)
+  roof: { inside: true, left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowDown', '낮추기'], ['Space', '뛰기']] },   // inside: 휴대폰에서 단추를 게임 화면 아래 구석에 겹친다 (아래가 담벼락이라 놀이 자리를 가리지 않고, ◀ ▶ 를 가로로 놓을 수 있다). 그 밖의 게임은 화면 밖 여백   // 갈림길은 길을 눌러 고른다 ('위 길' 단추는 뺐다)
   thread: { right: [['Space', '불씨']] },
   tug: { right: [['Space', '감기', '누르고 있는 동안 감는다']] },
   yutpan: { right: [['Space', '던지기', '누른 채 힘 모으기']] },
@@ -269,10 +269,10 @@ function touchPad(gameName) {
     b.addEventListener('contextmenu', e => e.preventDefault());
     return b;
   };
-  // 휴대폰엔 Esc가 없으므로 멈춤 단추를 따로 둔다
-  const pause = el('button', 'mg-pad-pause', '멈춤'); pause.type = 'button';
+  // 휴대폰엔 Esc가 없으므로 멈춤 단추를 따로 둔다. 조작 단추와 떨어진 상단 바(빨리 · 소리 · 기록 줄)에 둔다 — 잘못 누르지 않게, 카메라 쪽도 피한다
+  const pause = el('button', 'mg-pause-top', '멈춤'); pause.type = 'button'; pause.dataset.short = '멈춤';
   pause.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); });
-  pad.appendChild(pause);
+  pad._pause = pause;
   if (conf.stick) {   // 방향 패드: 360도로 끌고, 입력은 8방향 (상하좌우 + 대각선은 두 키를 함께 누른 것으로 보낸다)
     const g = el('div', 'mg-pad-l stickwrap'), base = el('div', 'mg-stick', '<i></i><s class="u">▲</s><s class="d">▼</s><s class="l">◀</s><s class="r">▶</s>'), knob = base.querySelector('i');
     let held = null, dir = [];
@@ -308,7 +308,7 @@ function placePad() {
   const side = Math.min(wl, wr), below = H - st.bottom;
   const n = Math.max(pad.querySelectorAll('.mg-pad-l .mg-pad-btn').length, pad.querySelectorAll('.mg-pad-r .mg-pad-btn').length, 1);
   let mode, size;
-  if (document.body.classList.contains('phone')) { mode = 'over'; size = Math.max(50, Math.min(64, st.height * 0.15)); }   // 휴대폰: 게임 화면 아래 모서리에 반투명으로
+  if (document.body.classList.contains('phone') && (TOUCH[pad.dataset.game] || {}).inside) { mode = 'over'; size = Math.max(50, Math.min(64, st.height * 0.15)); }
   else if (side >= 56) { mode = 'side'; size = Math.min(side - 10, 76, (H - 64) / n - 8); }
   else if (below >= 70) { mode = 'below'; size = Math.min(below - 12, 84); }
   else { mode = 'over'; size = Math.max(48, Math.min(72, st.height * 0.16)); }
@@ -322,13 +322,6 @@ function placePad() {
   pad.style.setProperty('--sr', Math.floor(W - st.right) + 'px');
   pad.style.setProperty('--st', Math.floor(st.top) + 'px');
   pad.style.setProperty('--sb', Math.floor(H - st.bottom) + 'px');
-  // 멈춤 단추는 왼쪽 아래 구석. 게임 화면 왼쪽 여백이 넉넉하면 여백에, 아니면 게임 화면 안 구석에 두고 왼쪽 단추 묶음을 그만큼 비킨다
-  const pw = pad.querySelector('.mg-pad-pause')?.offsetWidth || 48;
-  const conf = TOUCH[pad.dataset.game] || {};
-  pad.style.setProperty('--lift', Math.floor(mode === 'over' ? (conf.lift || 0) * st.height : 0) + 'px');
-  const inside = wl < pw + 12;
-  pad.style.setProperty('--po', (mode === 'over' && inside ? pw + 10 : 0) + 'px');
-  pad.style.setProperty('--pl', Math.floor(inside ? st.left + 8 : Math.max(ins.l + 6, st.left - pw - 6)) + 'px');
 }
 window.addEventListener('resize', () => setTimeout(placePad, 60));
 window.visualViewport?.addEventListener('resize', () => setTimeout(placePad, 60));
@@ -558,8 +551,12 @@ function playOnce(game, scene, panel, persist, retried) {
   panel.append(root, pauseBox, escHint);
   setGameWords(scene.game);
   const pad = touchPad(scene.game);
-  activePad?.remove(); activePad = pad;
-  if (pad) { document.body.appendChild(pad); document.body.classList.add('pad-on'); fitStage(); placePad(); panel.classList.add('has-pad'); } else panel.classList.remove('has-pad');
+  activePad?._pause?.remove(); activePad?.remove(); activePad = pad;
+  if (pad) {
+    document.body.appendChild(pad); document.querySelector('#topbar .top-buttons')?.prepend(pad._pause);
+    if ((TOUCH[scene.game] || {}).inside) document.body.dataset.padInside = '1'; else delete document.body.dataset.padInside;
+    document.body.classList.add('pad-on'); fitStage(); placePad(); panel.classList.add('has-pad');
+  } else panel.classList.remove('has-pad');
   show(panel);
 
   const easy = !!meta().mgEasy;
@@ -595,7 +592,7 @@ function playOnce(game, scene, panel, persist, retried) {
     pauseDemo?.stop();
     escHint.remove();
     pauseBox.remove();
-    if (activePad === pad) { pad?.remove(); activePad = null; if (document.body.classList.contains('pad-on')) { document.body.classList.remove('pad-on'); fitStage(); } }
+    if (activePad === pad) { pad?._pause?.remove(); pad?.remove(); activePad = null; delete document.body.dataset.padInside; if (document.body.classList.contains('pad-on')) { document.body.classList.remove('pad-on'); fitStage(); } }
     return res || 'fail';
   });
 }
