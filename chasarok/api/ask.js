@@ -24,7 +24,10 @@ module.exports = L.wrap(async function (req, res) {
   if (q.length < 2) return res.status(400).json({ error: '물을 말을 두 글자 이상 써 주셔요.' });
   if (ASK_SPOIL.test(q)) return res.status(200).json({ a: SAY.spoil, ai: false, code: 'spoil' });
   const key = (process.env.GEMINI_API_KEY || '').trim();
-  if (!key) return res.status(200).json({ a: SAY.off, ai: false, code: 'ai-off' });
+  if (!key) {   // 설정 점검용: 비슷한 이름의 환경 변수가 있는지 '이름만' 알려 준다 (값은 내보내지 않는다)
+    const near = Object.keys(process.env).filter(k => /GEMINI|GOOGLE|GENAI/i.test(k));
+    return res.status(200).json({ a: SAY.off, ai: false, code: 'ai-off', envName: near, vercelEnv: process.env.VERCEL_ENV || '' });
+  }
 
   const known = LORE.items.filter(x => x.from <= Math.min(ch, 4)).map(x => `- ${x.name}: ${x.text}`).join('\n');
   const system = [
