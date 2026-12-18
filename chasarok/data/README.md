@@ -134,7 +134,7 @@
 
 ```json
 {
-  "type": "minigame", "game": "search", "params": { "time": 60, "spots": [ ... ] },
+  "type": "minigame", "game": "house", "params": { "time": 60, "spots": [ ... ] },
   "lines": ["게임 전에 보여 줄 대사"],
   "results": {
     "great": { "effects": { "flag": "..." }, "lines": ["..."], "next": "..." },

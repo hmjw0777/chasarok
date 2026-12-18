@@ -1,5 +1,5 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
-// 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "search", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
+// 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "house", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage, safeSides } from './ui.js';
 import { runScene, playLines } from './story.js';
@@ -241,15 +241,11 @@ function patchCanvasText() {
 const ARROWS = { ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶' };
 const TOUCH = {
   ambush: { left: ['ArrowUp', 'ArrowDown'], right: [['Space', '던지기', '누른 채 힘 모으기']] },
-  bell: { right: [['KeyJ', '목탁'], ['Space', '종']] },
   temple: { right: [['KeyJ', '목탁'], ['Space', '종']] },
-  chase: { left: ['ArrowDown'], right: [['Space', '뛰기']] },
-  stealth: { left: ['ArrowLeft', 'ArrowRight'], right: [['Space', '걷기', '누르고 있는 동안 걷는다']] },
   registry: { stick: true, right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
   roof: { left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowDown', '낮추기'], ['Space', '뛰기']] },   // 갈림길은 길을 눌러 고른다 ('위 길' 단추는 뺐다)
   thread: { right: [['Space', '불씨']] },
   tug: { right: [['Space', '감기', '누르고 있는 동안 감는다']] },
-  yut: { right: [['Digit1', '말 1'], ['Digit2', '말 2'], ['Space', '던지기']] },
   yutpan: { right: [['Space', '던지기', '누른 채 힘 모으기']] },
   house: { right: [['Enter', '수색 마침']] },
   market: { stick: true, noDrag: true, right: [['Space', '짚기', '눈이 닿은 사람']] }   // 손가락으로 끌면 손이 옥단을 가린다 → 방향 패드
