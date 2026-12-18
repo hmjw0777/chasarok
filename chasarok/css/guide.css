@@ -50,3 +50,27 @@ body.phone #guide .gd-b { font-size: 16px; }
 body.phone #guide .gd-chip { font-size: 15px; padding: 7px 11px; }
 body.phone #btn-guide::before { display: none; }
 body.phone .top-buttons button { padding: 0 9px; }   /* 길잡이 단추가 하나 늘어 휴대폰 상단 바가 오른쪽 끝을 넘지 않게 */
+
+/* 까막이 장부(가입 · 로그인)와 받은 귀띔 (js/guide.js · js/guide-account.js) */
+#guide .gd-book { margin-top: 12px; max-width: 100%; padding: 5px 10px; font: 600 14px "Noto Serif KR", serif; color: #4a443c; background: transparent;
+  border: 1px dashed rgba(29,26,22,.45); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#guide .gd-book.on { color: #1d1a16; border-style: solid; box-shadow: inset 3px 0 0 #a3291b; }
+#guide .gd-book:hover, #guide .gd-book:focus-visible { background: #1d1a16; color: #f1e8d6; outline: none; }
+#guide .gd-book[hidden] { display: none; }
+#guide .gd-form { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+#guide .gd-form label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #6a5a40; }
+#guide .gd-form input { font: 18px "Noto Serif KR", serif; padding: 7px 10px; border: 1px solid #1d1a16; background: #fbf6ea; color: #1d1a16; border-radius: 0; min-width: 0; }
+#guide .gd-form input:focus { outline: 2px solid #a3291b; outline-offset: 0; }
+#guide .gd-form .gd-err { grid-column: 1 / -1; margin: 0; font-size: 15px; color: #a3291b; }
+#guide .gd-form .gd-err.wait { color: #6a5a40; }
+#guide .gd-form .gd-row { grid-column: 1 / -1; display: flex; gap: 8px; }
+#guide .gd-hint.gd-saved::after { content: '장부에 적음'; position: absolute; top: 4px; right: 10px; font-size: 12px; color: #6a5a40; }
+#guide .gd-fail { color: #a3291b !important; font-size: 13px !important; }
+#guide .gd-seen { max-width: 96%; }
+#guide .gd-seen > b { display: block; margin-bottom: 2px; font-size: 17px; }
+#guide .gd-seen-i { padding: 8px 0 6px; border-top: 1px dotted rgba(29,26,22,.3); }
+#guide .gd-seen-i small { display: block; color: #6a5a40; font-size: 13px; }
+#guide .gd-seen-i em { font-style: normal; color: #a3291b; font-weight: 700; }
+#guide .gd-seen-i p { font-size: 16px; }
+body.phone #guide .gd-book { font-size: 12px; margin-top: 6px; padding: 4px 6px; }
+body.phone #guide .gd-form input { font-size: 16px; padding: 5px 8px; }

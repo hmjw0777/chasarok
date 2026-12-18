@@ -1,9 +1,11 @@
 // 수사 길잡이 '까막이' — 막힌 사람에게 미리 써 둔 힌트를 1~2단계로 귀띔하는 대화창 (AI 없음)
 // 설계: 길잡이설계.md · 마스코트설정.md / 글: data/guide.json (작성자 검수 필요 초안)
-// ① 게임 상태 읽기(장면 · 단서 · 깃발 · 인덕 · 능력치) → ② "어디서 막히셨마씸?" 되묻기 → ③ 힌트 조회 → ④ 단계 결정 → ⑤ 카드 → ⑥ 기록(state.guide)
+// ① 게임 상태 읽기(장면 · 단서 · 깃발 · 인덕 · 능력치) → ② "어디서 막히셨마씸?" 되묻기 → ③ 힌트 조회 → ④ 단계 결정 → ⑤ 카드
+// → ⑥ 기록: 이 기기(state.guide) + 장부를 펼쳤으면 서버(api/hints). '받은 귀띔 다시 보기'로 내가 받은 힌트를 다시 본다.
 import { data, state, save, karmaTier } from './state.js';
 import { sfx } from './fx.js';
 import { toast, renderTop } from './ui.js';
+import * as acct from './guide-account.js';   // 까막이 장부(가입 · 로그인 · 받은 귀띔 서버 기록)
 
 let G = null;                 // data/guide.json
 let root = null, busy = false;
@@ -69,6 +71,7 @@ function build() {
       <div class="gd-side">
         <div class="gd-art"><img alt="까막이" draggable="false"><span class="gd-noart" hidden>까</span></div>
         <b class="gd-name">까막이</b><small>수사 길잡이</small>
+        <button type="button" class="gd-book" hidden></button>
       </div>
       <div class="gd-main">
         <div class="gd-log" aria-live="polite"></div>
@@ -78,6 +81,7 @@ function build() {
     </div>`;
   (document.getElementById('stage') || document.body).appendChild(root);
   $('.gd-back').onclick = close; $('.gd-x').onclick = close;
+  $('.gd-book').onclick = () => { if (busy) return; sfx('brush'); bookMenu(); };
   const img = $('.gd-art img');
   img.onerror = () => {       // 그림이 없거나 깨지면: 대신 쓸 그림 → 그것도 없으면 먹 동그라미 글자
     const fb = G?.art ? G.art.dir + 'mascot_' + G.art.fallback + '.webp' : '';
@@ -108,14 +112,18 @@ function me(text) {
   const d = document.createElement('div'); d.className = 'gd-b gd-me'; d.textContent = text;
   $('.gd-log').appendChild(d); scrollEnd();
 }
-function hintCard(spot, lv, extra = []) {
+function hintCard(spot, lv, extra = [], how = 'free', coin = 0) {
   const h = spot.hints.find(x => x.level === lv); if (!h) return;
   const d = document.createElement('div'); d.className = 'gd-b gd-k gd-hint';
   d.innerHTML = `<span class="gd-lv">${lv}단계</span>${extra.map(t => `<p class="gd-pre">${esc(t)}</p>`).join('')}<p>${esc(h.text)}</p>`;
   $('.gd-log').appendChild(d); scrollEnd();
-  const b = book(); b.used.push({ spot: spot.id, level: lv, scene: state.scene, t: Date.now() });   // ⑥ 기록 (서버 연결 전에는 저장 파일에만)
+  const b = book(); b.used.push({ spot: spot.id, level: lv, scene: state.scene, t: Date.now() });   // ⑥ 기록: 이 기기(저장 파일). 장부를 펼쳤으면 아래에서 서버에도 적는다
   if (b.used.length > 50) b.used.splice(0, b.used.length - 50);
   save();
+  acct.record({ spot: spot.id, level: lv, how, coin, scene: state.scene }).then(ok => {
+    if (ok === false) { const n = document.createElement('p'); n.className = 'gd-pre gd-fail'; n.textContent = G.book.writeFail; d.appendChild(n); }
+    else if (ok) d.classList.add('gd-saved');
+  });
 }
 function scrollEnd() { const l = $('.gd-log'); requestAnimationFrame(() => { l.scrollTop = l.scrollHeight; }); }
 function acts(list) {
@@ -137,6 +145,7 @@ function ask() {
   const list = here.map(sp => ({ text: sp.title, cls: 'here', run: () => pick(sp) }));
   if (other.length) { list.push({ label: T.otherPlaces }); other.forEach(sp => list.push({ text: sp.title, run: () => pick(sp) })); }
   list.push({ text: T.dontKnow, cls: 'quiet', run: () => { me(T.dontKnow); here[0] ? pick(here[0], true) : (say(T.noMore, 'sorry'), endActs()); } });
+  list.push({ text: G.seen.btn, cls: 'quiet', run: seen });
   acts(list);
 }
 
@@ -165,15 +174,16 @@ function pay(spot, coin) {
   state.coin = have - coin; book().open[spot.id] = true; save();
   try { renderTop(document.getElementById('chapter')?.textContent || ''); } catch { /* 상단 바가 없을 때 */ }
   toast(fill(T.paid, { coin }), true);
-  level2(spot, 'paid');
+  level2(spot, 'paid', coin);
 }
-function level2(spot, why) {
+function level2(spot, why, coin = 0) {
   const T = G.talk;
   pose('idea');
-  hintCard(spot, 2, [{ high: T.high, wise: T.wise, flagged: T.flagged }[why]].filter(Boolean));
+  hintCard(spot, 2, [{ high: T.high, wise: T.wise, flagged: T.flagged }[why]].filter(Boolean), why, coin);
   acts([{ text: '더 없나요?', run: () => { me('더 없나요?'); say(T.noMore, 'sorry'); endActs(); } }, { text: T.back, run: ask }, { text: T.close, cls: 'quiet', run: close }]);
 }
-function endActs() { acts([{ text: G.talk.back, run: ask }, { text: G.talk.close, cls: 'quiet', run: close }]); }
+function endActs() { acts([...(read() ? [{ text: G.talk.back, run: ask }] : []), { text: G.talk.close, cls: 'quiet', run: close }]); }
+const home = () => (read() ? ask() : endActs());   // 이야기 밖(첫 화면)에서는 되묻기 대신 닫기만
 
 // ---------- 열기 · 닫기 ----------
 export async function openGuide() {
@@ -182,12 +192,96 @@ export async function openGuide() {
   $('.gd-log').innerHTML = '';
   root.hidden = false; document.body.classList.add('guide-on');
   const T = G.talk, s = read();
-  if (!s) { say(T.noGame, 'hello'); return acts([{ text: T.close, cls: 'quiet', run: close }]); }
+  busy = true; await acct.check().catch(() => false); busy = false;   // 장부(서버)가 닿는 주소인지, 펼친 장부가 아직 살아 있는지
+  tag();
+  if (root.hidden) return;
+  if (!s) { say(T.noGame, 'hello'); return acts([...(acct.who() ? [{ text: G.seen.btn, run: seen }] : []), { text: T.close, cls: 'quiet', run: close }]); }
   const b = book();
   say(b.met ? T.helloAgain : T.hello, 'hello');
   if (!b.met) { b.met = true; save(); }
+  if (acct.takeExpired()) say(G.book.expired, 'sorry');
   if (s.inMinigame) say(T.inMinigame);
+  if (acct.hasServer() && !acct.who() && !acct.choice()) return bookIntro(ask);   // 처음 한 번만: 장부에 적어 둘지 묻는다
   ask();
+}
+
+// ---------- 까막이 장부 (가입 · 로그인은 선택) ----------
+function tag() {
+  const t = $('.gd-book'), B = G.book, n = acct.who();
+  t.hidden = false;
+  t.textContent = n ? fill(B.tagName, { name: n }) : acct.hasServer() ? B.tagNone : B.tagLocal;
+  t.classList.toggle('on', !!n);
+}
+function bookIntro(next) {
+  const B = G.book;
+  say([B.ask, B.safe], 'think');
+  acts([
+    { text: B.join, cls: 'main', run: () => { me(B.join); bookForm('signup', next); } },
+    { text: B.open, run: () => { me(B.open); bookForm('login', next); } },
+    { text: B.skip, cls: 'quiet', run: () => { me(B.skip); acct.setChoice('guest'); say(B.skipSay); next(); } }
+  ]);
+}
+function bookForm(kind, next) {
+  const B = G.book, box = $('.gd-acts');
+  box.innerHTML = `<form class="gd-form" autocomplete="on" novalidate>
+      <label><span>${esc(B.name)}</span><input name="u" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="12" placeholder="${esc(B.namePh)}" required></label>
+      <label><span>${esc(B.pw)}</span><input name="p" type="password" autocomplete="${kind === 'signup' ? 'new-password' : 'current-password'}" maxlength="64" placeholder="${esc(B.pwPh)}" required></label>
+      <p class="gd-err" role="alert" hidden></p>
+      <div class="gd-row"><button type="submit" class="gd-chip main">${esc(kind === 'signup' ? B.joinGo : B.openGo)}</button>
+      <button type="button" class="gd-chip quiet gd-cancel">${esc(B.later)}</button></div></form>`;
+  const f = box.querySelector('form'), err = f.querySelector('.gd-err');
+  f.querySelector('.gd-cancel').onclick = () => { if (busy) return; me(B.later); next(); };   // 나중에: 이번에는 이 기기에만 적고, 다음에 열 때 다시 묻는다
+  f.onsubmit = async e => {
+    e.preventDefault(); if (busy) return;
+    const u = f.u.value, p = f.p.value;
+    busy = true; err.hidden = false; err.classList.add('wait'); err.textContent = B.wait;
+    const r = await acct.enter(kind, u, p).catch(() => ({ error: B.wait }));
+    busy = false; err.classList.remove('wait');
+    if (r.error) { err.textContent = r.error; sfx('brush'); return; }
+    f.p.value = '';
+    tag(); sfx('chime');
+    say(fill(kind === 'signup' ? B.joinOk : B.openOk, { name: r.username }), 'idea');
+    next();
+  };
+  setTimeout(() => f.u.focus(), 30);
+}
+function bookMenu() {
+  const B = G.book, n = acct.who();
+  if (!acct.hasServer()) return seen();
+  if (!n) return bookIntro(home);
+  say(fill(B.mine, { name: n }), 'hello');
+  acts([
+    { text: G.seen.btn, cls: 'main', run: seen },
+    { text: B.close, run: () => { me(B.close); acct.leave(); tag(); say(B.closed); home(); } },
+    { text: G.talk.back, cls: 'quiet', run: home }
+  ]);
+}
+
+// ---------- 받은 귀띔 다시 보기 (내가 받은 힌트) ----------
+async function seen() {
+  const S = G.seen, n = acct.who();
+  me(S.btn);
+  let items, from;
+  if (n) {
+    busy = true; const r = await acct.list().catch(() => ({ error: G.book.writeFail })); busy = false;
+    if (r && r.error) { say(r.error, 'sorry'); }
+    else { items = r || []; from = fill(S.fromBook, { name: n }); }
+  }
+  if (!items) { items = (state?.guide?.used || []).map(u => ({ spot: u.spot, level: u.level, at: u.t })).reverse(); from = S.fromHere; }
+  const d = document.createElement('div'); d.className = 'gd-b gd-k gd-seen';
+  if (!items.length) d.innerHTML = `<b>${esc(S.title)}</b><p>${esc(S.none)}</p>`;
+  else {
+    const grp = new Map();   // 같은 곳 · 같은 단계는 한 줄로 묶고 몇 번 받았는지만 센다 (최근 것이 위)
+    for (const it of items) { const k = it.spot + ':' + it.level; const g = grp.get(k); g ? g.n++ : grp.set(k, { ...it, n: 1 }); }
+    const when = t => { const x = new Date(t); return isNaN(x) ? '' : `${x.getMonth() + 1}월 ${x.getDate()}일 ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`; };
+    d.innerHTML = `<b>${esc(S.title)}</b><p class="gd-pre">${esc(from)}</p>` + [...grp.values()].map(g => {
+      const sp = G.spots.find(x => x.id === g.spot), h = sp?.hints.find(x => x.level === g.level);
+      return `<div class="gd-seen-i"><small>${esc(sp?.title || g.spot)} · <em>${g.level}단계</em> · ${esc(when(g.at))}${g.n > 1 ? ' · ' + esc(fill(S.times, { n: g.n })) : ''}</small><p>${esc(h?.text || S.gone)}</p></div>`;
+    }).join('');
+  }
+  pose('think');
+  $('.gd-log').appendChild(d); scrollEnd();
+  endActs();
 }
 export function closeGuide() { close(); }
 function close() { if (!root || root.hidden) return; root.hidden = true; document.body.classList.remove('guide-on'); }
