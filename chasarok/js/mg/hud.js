@@ -14,12 +14,15 @@ const tx = v => (v && typeof v === 'object' ? (isTouch() ? v.m : v.pc) : touchTe
 export function makeHud(root, spec = {}) {
   const box = document.createElement('div');
   box.className = 'mg-hud' + (spec.right ? ' right' : '');
+  // 'Esc 멈춤 · 하는 법 다시 보기' 는 화면 오른쪽 아래 구석 대신 정보판 맨 아래에 둔다 (구석의 그림 · 글과 겹치지 않게). 휴대폰은 '멈춤' 단추가 대신한다
+  const escLine = !isTouch() && !root.closest('.mg-demo') ? document.querySelector('#minigame .mg-esc') : null;
   const bars = spec.bars || [];
   box.innerHTML = `
     <div class="hud-panel hud-top">
       <div class="hud-row"><span class="hud-status"></span>${spec.timer ? '<span class="hud-time"></span>' : ''}</div>
       ${bars.map(b => `<div class="hud-bar" data-id="${b.id}"><span class="hud-label">${esc(b.label)}</span><span class="hud-track"><i></i></span></div>`).join('')}
       ${spec.hint != null ? `<div class="hud-hint">${esc(tx(spec.hint))}</div>` : ''}
+      ${escLine ? `<div class="hud-esc">${esc(escLine.textContent)}</div>` : ''}
     </div>
     ${spec.clues ? `<div class="hud-panel hud-clues"><span class="hud-ctitle">${esc(spec.clues.title || '단서')} <b>0 / ${spec.clues.n}</b></span>${'<span class="hud-slot">?</span>'.repeat(spec.clues.n)}</div>` : ''}
     ${spec.card ? `<div class="hud-panel hud-card"><img alt="" src="${spec.card.img}"><span><b>${esc(tx(spec.card.title))}</b>${esc(tx(spec.card.text))}</span></div>` : ''}
@@ -31,6 +34,8 @@ export function makeHud(root, spec = {}) {
   const lowIds = new Set(bars.filter(b => b.low).map(b => b.id));   // low: 남은 양 막대 (적을 때 붉게)
   const fills = Object.fromEntries(bars.map(b => [b.id, box.querySelector(`.hud-bar[data-id="${b.id}"] i`)]));
   const endBtn = q('.hud-end'), hintEl = q('.hud-hint');
+  const escEl = q('.hud-esc');
+  if (escEl) { if (escLine.classList.contains('click')) escEl.classList.add('click'); escEl.onclick = e => { e.stopPropagation(); escLine.click(); }; }
   if (endBtn) endBtn.onclick = e => { e.stopPropagation(); spec.end.onClick?.(); };
   const last = {}, tags = new Map();
   const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };

@@ -1611,3 +1611,7 @@ body.phone .mg-hud .hud-tag { --s: 1.35; }
 /* 정보판이 오른쪽에 있는 판(매복)은 예시 표시를 왼쪽으로 비킨다 */
 .mg-demo:has(.mg-hud.right) .mg-demo-tag { right: auto; left: 8px; }
 .mg-demo:has(.mg-hud.right) .mg-demo-key { right: auto; left: 8px; }
+/* Esc 안내: 정보판이 있는 판은 정보판 맨 아래 한 줄로 옮긴다 */
+.hud-esc { font-size: 12.5px; color: var(--ink-soft); opacity: .8; border-top: 1px dashed rgba(29,26,22,.3); padding-top: 3px; }
+.hud-esc.click { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#minigame:has(.mg-hud .hud-esc) .mg-esc { display: none; }

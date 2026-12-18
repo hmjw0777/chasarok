@@ -4,7 +4,7 @@
 //   2년 차엔 동생들이 사이사이 작은 목탁(회색)을 친다. 따라 치지 않는다.
 // - 3년 차: 대사가 마지막 장단에 말을 실었다. 맞힌 박마다 종소리를 타고 새벽하늘에 글자가 한 자씩 새겨진다
 //   "과 양 땅 에 묵 지 마 라". 놓친 박은 빈칸으로 남는다. (다음 장면에서 둘째가 이 말을 되새긴다)
-import { makeCanvas } from '../minigame.js';
+import { makeCanvas, isTouch } from '../minigame.js';
 import { frames } from './market.js';
 import { art, artReady, cell } from './pixel.js';
 import { makeHud } from './hud.js';
@@ -375,6 +375,28 @@ export const temple = {
       }
     }
 
+    // 처음 하는 사람용 치는 법 카드: 두루마리의 먹점 모양 = 누를 키. 첫 해, 처음 맞게 칠 때까지 화면 가운데 위에 둔다
+    function keyGuide() {
+      const touch = isTouch(), phone = document.body.classList.contains('phone');
+      const w = phone ? 640 : 560, h = 132, x = phone ? 1270 - w : 640 - w / 2, y = phone ? 76 : 92;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 3; g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore();
+      paper(g, x, y, w, h, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(x, y, w, h);
+      g.font = font(16); g.textAlign = 'center'; g.fillStyle = '#5a4a3a';
+      g.fillText('두루마리의 먹점 모양을 보고 친다', x + w / 2, y + 30);
+      g.textAlign = 'left';
+      const row = (x0, kind, size, name, key) => {   // [먹점] 이름 [키]
+        seal(g, kind, '#1c1a1e', x0 + 22, y + 84, size, 0.92);
+        g.fillStyle = '#1c1a1e'; g.font = font(22); g.fillText(name, x0 + 52, y + 92);
+        const kx = x0 + 52 + g.measureText(name).width + 16;
+        g.font = font(touch ? 17 : 19); const kw = g.measureText(key).width + 24;
+        g.fillStyle = '#2a2016'; g.fillRect(kx, y + 64, kw, 40); g.fillStyle = '#f0b358'; g.fillRect(kx, y + 100, kw, 4);
+        g.fillText(key, kx + 12, y + 91);
+      };
+      row(x + 36, 'round', 40, '종', touch ? '‘종’ 단추' : 'Space');
+      row(x + w / 2 + 20, 'square', 30, '목탁', touch ? '‘목탁’ 단추' : 'J');
+      g.textAlign = 'left';
+    }
+
     function hud() {
       const y = Y();
       // 정보판: 몇 해째 · 지금 할 일 · 맞은 박
@@ -384,6 +406,7 @@ export const temple = {
         bars: { rate: counted ? total / counted : 0 },
         say: sayT > 0 && !ctx.demo ? say : ''
       });
+      if (A && yi === 0 && !ctx.demo && state !== 'done' && !judged.some(v => v !== null)) keyGuide();
       if (!A) {
         g.font = font(13); g.textAlign = 'center';
         for (const m of marks) if (m.shown || m.res) { g.fillStyle = '#4a3a2a'; g.fillText(m.k === 'b' ? '종' : '목', xOf(y, m.t) * S, (SCROLL_Y + 12) * S); }
