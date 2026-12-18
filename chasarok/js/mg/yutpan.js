@@ -5,9 +5,16 @@
 // - 반전: 노인 말을 잡거나 윷 · 모를 던지면 노인이 놀라 소문을 흘린다 → '귀띔' (한 판에 하나, 이기면 하나 더). 1장 수사 장소의 주사위 목표 수가 2 내려간다.
 //   이기면 진 노인이 한 마디 더 해 준다. (귀띔은 아직 가 보지 않은 곳부터)
 //   (잡기만으로는 말이 적어 열 판 중 한 판꼴로만 나와서, 윷 · 모에도 흘리게 했다)
-import { makeCanvas } from '../minigame.js';
+import { makeCanvas, isTouch } from '../minigame.js';
 import { frames } from './market.js';
 import { state, test } from '../state.js';
+import { art, artReady, cell, dots } from './pixel.js';
+import { makeHud } from './hud.js';
+import { paper } from './ink.js';
+
+// 그림 판: 주막 마당 배경 · 마을 사람 · 강림. 윷판은 마당 멍석 위에 원근으로 숯 선을 그어 둔다.
+const ARTS = ['bg_yut', 'villagers', 'gangrim_side'];
+ARTS.forEach(n => art(n));
 
 const BW = 320, BH = 168, S = 4;
 const C = {
@@ -21,7 +28,28 @@ const C = {
 const P = { C: [210, 210], a1: [350, 70], a2: [280, 140], b1: [70, 70], b2: [140, 140], a3: [280, 280], a4: [350, 350], o0: [420, 420] };
 for (let i = 1; i < 20; i++) P['o' + i] = i < 5 ? [420, 420 - i * 84] : i < 10 ? [420 - (i - 5) * 84, 0] : i < 15 ? [0, (i - 10) * 84] : [(i - 15) * 84, 420];
 const BX = 20, BY = 22, BS = 122;
-const NODE = id => [Math.round(BX + P[id][0] / 420 * BS), Math.round(BY + P[id][1] / 420 * BS)];
+const NODE0 = id => [Math.round(BX + P[id][0] / 420 * BS), Math.round(BY + P[id][1] / 420 * BS)];
+// 원근 멍석: (a 가로 0~1, t 깊이 0 먼 쪽~1 앞쪽) → 그림 점 (640×336). 사영 변환이라 곧은 줄은 곧게 남는다
+const MP = { y0: 214, y1: 326, cx: 320, W: 340, k: 0.307 };
+const MK = (MP.y1 - MP.y0) / (1 - 1 / (1 + MP.k)), MYH = MP.y1 - MK;
+const sOf = t => 1 / (1 + MP.k * (1 - t));
+const proj = (a, t) => [MP.cx + (a - 0.5) * MP.W * sOf(t), MYH + MK * sOf(t)];
+const BA = [0.08, 0.72], BT = [0.08, 0.78];   // 판이 멍석에서 차지하는 자리 (오른쪽 띠는 대기 말 · 나간 말 자리)
+const boardAT = id => [BA[0] + BA[1] * P[id][0] / 420, BT[0] + BT[1] * P[id][1] / 420];
+const half = ([x, y]) => [x / 2, y / 2];
+// 말: 강림은 현무암 돌(붉은 실), 노인은 흰 조개 — 배경 마당 한켠에 놓인 돌 · 조개와 같은 것
+const STONE = ['....oooooo....', '..oodmmmlloo..', '.odmmmmmmllmo.', 'odmmmdmmmmlmmo', 'orrrrrrrrrrrro', 'odmmmmmmdmmmdo', '.oddmmmmmmmdo.', '..ooddddddoo..', '....oooooo....'];
+const SHELL = ['....oooooo....', '..oowlwlwloo..', '.owlwlwlwlwlo.', 'owlwlwlwlwlwlo', 'olwlwlwlwlwlwo', 'owlwlwlwlwlwlo', '.omlwlwlwlwmo.', '..oommmmmmoo..', '....ommmmo....', '.....oooo.....'];
+const STONE_P = { o: '#141218', d: '#33343a', m: '#4d4f56', l: '#7d8086', r: '#b23a26' };
+const SHELL_P = { o: '#6e5e4c', l: '#d8cfbd', w: '#fbf6ea', m: '#b8a98e' };
+// 윷가락 (길이 26 · 굵기 6): 둥근 등 / 평평한 배(X 표)
+const STK_P = { o: '#4a2e18', d: '#8a5a30', m: '#b07a44', l: '#d6a062', f: '#ecd39c', x: '#6a4020' };
+function stickRows(flat) {
+  const inner = (flat ? ['f', 'f', 'f', 'f'] : ['l', 'm', 'm', 'd']).map(c => Array(24).fill(c));
+  if (flat) for (const c of [5, 11, 17]) { inner[0][c - 1] = inner[0][c + 2] = 'x'; inner[1][c] = inner[1][c + 1] = 'x'; inner[2][c] = inner[2][c + 1] = 'x'; inner[3][c - 1] = inner[3][c + 2] = 'x'; }
+  return ['.' + 'o'.repeat(24) + '.', ...inner.map(r => 'o' + r.join('') + 'o'), '.' + 'o'.repeat(24) + '.'];
+}
+const transpose = rows => rows[0].split('').map((_, x) => rows.map(r => r[x]).join(''));
 const OUT = Array.from({ length: 19 }, (_, i) => 'o' + (i + 1));
 function seq(n, route) {
   if (n === 'home') return [...OUT, 'FIN'];
@@ -61,11 +89,12 @@ export const yutpan = {
     desc: '주막 마당에서 노인 둘이 윷판을 벌였다. 한 판 끼어들면 고을 소문도 들을 수 있다.',
     how: [
       'Space 를 누르고 있으면 손목 표시가 오간다. 가운데일 때 떼면 윷가락이 멍석 밖으로 튀는 ‘낙’이 줄어든다.',
-      '말에 마우스를 대면 갈 길이 보인다. 클릭해 옮긴다. 모서리에 서면 지름길과 바깥길 중에 고른다.',
+      isTouch() ? '말을 누르면 갈 길과 닿을 자리가 보인다. 이름표(또는 말)를 한 번 더 눌러 옮긴다. 모서리에 서면 지름길과 바깥길 중에 고른다.'
+        : '말에 마우스를 대면 갈 길이 보인다. 클릭해 옮긴다. 모서리에 서면 지름길과 바깥길 중에 고른다.',
       '윷 · 모가 나오거나 상대 말을 잡으면 한 번 더 던진다. 내 말끼리 만나면 업고 간다.',
       '노인 말을 잡거나 윷 · 모를 던지면 노인이 놀라 소문을 흘린다. 그 귀띔으로 1장 수사 장소의 주사위 목표 수가 2 내려간다.'
     ],
-    keys: [['Space', '누르고 있다가 떼서 던지기'], ['마우스', '말 고르기 · 옮기기']],
+    keys: isTouch() ? [['Space', '누르고 있다가 떼서 던지기'], ['손가락', '말 고르기 · 이름표로 옮기기']] : [['Space', '누르고 있다가 떼서 던지기'], ['마우스', '말 고르기 · 옮기기']],
     grade: '말 둘을 먼저 모두 내보내면 이긴다 (엽전 4냥 · 진 노인이 한 마디 더 한다)'
   }),
 
@@ -115,7 +144,14 @@ export const yutpan = {
     const R = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
 
     const pieces = { me: ['home', 'home'], ai: ['home', 'home'] };
-    const TRAY = { me: [[156, 146], [165, 146], [174, 146]], ai: [[156, 16], [165, 16], [174, 16]] };
+    const A = artReady(...ARTS);
+    const NODE = A ? id => half(proj(...boardAT(id))) : NODE0;
+    const TRAY = A ? { me: [0.855, 0.905, 0.955].map(a => half(proj(a, 0.93))), ai: [0.855, 0.905, 0.955].map(a => half(proj(a, 0.06))) }
+      : { me: [[156, 146], [165, 146], [174, 146]], ai: [[156, 16], [165, 16], [174, 16]] };
+    // 나간 말 자리 (그림 판은 오른쪽 띠, 강림 것은 앞쪽 · 노인 것은 안쪽)
+    const FINXY = side => (A ? half(proj(0.905, side === 'me' ? 0.72 : 0.32)) : side === 'me' ? [BX + BS + 9, BY + BS + 8] : [BX + BS + 9, BY - 6]);
+    const board = A ? makeHud(ctx.root, { hint: '', sayTop: true, clues: { title: '들은 귀띔', n: 2 } }) : null;
+    if (board) ctx.cleanups.push(() => board.remove());
     const meFr = frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' });
     const old1 = frames({ robe: 'paper', head: 'towel', ribbon: 'none', carry: 'none' });
     const old2 = frames({ robe: 'stone', head: 'gat', ribbon: 'none', carry: 'none' });
@@ -152,9 +188,9 @@ export const yutpan = {
     const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
     ctx.listen(cv, 'pointermove', e => { hand = toBuf(e); });
     ctx.listen(cv, 'pointerdown', e => { hand = toBuf(e); click(); });
-    const near = (p, d = 6) => p && Math.hypot(p[0] - hand[0], p[1] - hand[1]) <= d;
+    const near = (p, d = 6) => p && Math.hypot(p[0] - hand[0], (p[1] - hand[1]) * (A ? 1.5 : 1)) <= d;   // 그림 판은 원근으로 세로가 좁다
     function click() {
-      if (mode !== 'pick') return;
+      if (mode !== 'pick' || !chooseRes) return;   // 고를 것이 하나뿐이면 저절로 옮겨 간다
       // 닿을 자리를 바로 누르면 그리로
       const shown = opts.filter(o => o === hover || (sel && o.n === sel));
       const d = shown.find(o => near(o.dst, 6)) || opts.find(o => near(o.dst, 5) && opts.filter(x => x.n === o.n).length === 1);
@@ -162,15 +198,16 @@ export const yutpan = {
       const src = opts.find(o => near(o.src, 6));
       if (!src) return;
       const mine = opts.filter(o => o.n === src.n);
-      if (mine.length === 1) return choose(mine[0]);
+      // 휴대폰은 손가락이 말을 가려 갈 길을 미리 못 보므로, 처음 누르면 고르기만 하고 한 번 더 누르면 옮긴다
+      if (mine.length === 1 && (!ctx.touch || sel === src.n)) return choose(mine[0]);
       sel = src.n; ctx.sfx('tick');
-      toast('지름길과 바깥길 — 닿을 자리를 눌러 고른다', 2);
+      toast(mine.length > 1 ? '지름길과 바깥길 — 닿을 자리를 눌러 고른다' : '닿을 자리 이름표를 누르면 옮긴다', 2);
     }
     function choose(o) { if (!chooseRes) return; const r = chooseRes; chooseRes = null; sel = null; hover = null; r(o); }
 
     // ---- 처음 따라 하기 ----
-    ctx.tip('Space 를 누르고 있다가, 손목 표시가 가운데일 때 떼라', { at: [990 + 0, 548], until: () => firstThrow });
-    ctx.tip('말에 마우스를 대면 갈 길이 보인다 — 클릭해 옮겨라', { at: () => (opts[0] ? [opts[0].src[0] * S, opts[0].src[1] * S - 14] : [600, 600]), until: () => firstMove || (firstThrow && mode !== 'pick' && opts.length <= 1 && !anim), min: 0.6 });
+    ctx.tip('Space 를 누르고 있다가, 손목 표시가 가운데일 때 떼라', { at: A ? [210, 340] : [990 + 0, 548], until: () => firstThrow });
+    ctx.tip({ pc: '말에 마우스를 대면 갈 길이 보인다 — 클릭해 옮겨라', m: '말을 누르면 갈 길이 보인다 — 이름표를 눌러 옮겨라' }, { at: () => (opts[0] ? [opts[0].src[0] * S, opts[0].src[1] * S - 14] : [600, 600]), until: () => firstMove || (firstThrow && mode !== 'pick' && opts.length <= 1 && !anim), min: 0.6 });
 
     ctx.expose({
       get state() { return mode; }, get turn() { return turn; }, get meter() { return meter; }, get meterDir() { return meterDir; },
@@ -226,7 +263,7 @@ export const yutpan = {
         for (const route of routesOf(n)) {
           const path = pathOf(n, steps, route), to = path[path.length - 1];
           if (out.some(o => o.n === n && o.to === to)) continue;
-          const dst = to === 'FIN' ? [BX + BS + 8, BY + BS + 6] : NODE(to);
+          const dst = to === 'FIN' ? (A ? FINXY(side) : [BX + BS + 8, BY + BS + 6]) : NODE(to);
           out.push({ n, idx, route, path, to, src: srcXY, dst, capture: to !== 'FIN' && pieces[other].includes(to), stack: to !== 'FIN' && pieces[side].includes(to) && to !== n });
         }
       });
@@ -331,11 +368,16 @@ export const yutpan = {
       return [0, 1, 2, 3].map(i => {
         const flat = ((i + seed) % 4) < flatN;
         const off = !r[1] && i === 2;   // 낙: 한 가락이 멍석 밖으로
-        return { flat, x: off ? 292 : MAT[0] + 10 + (i % 2) * 44 + ((i * 7) % 9), y: off ? 124 : MAT[1] + 6 + i * 7 + ((i * 3) % 4) };
+        return { flat, off, jx: (i * 5 + seed * 3) % 7 - 3, x: off ? 292 : MAT[0] + 10 + (i % 2) * 44 + ((i * 7) % 9), y: off ? 124 : MAT[1] + 6 + i * 7 + ((i * 3) % 4) };
       });
     }
 
     function draw(dt) {
+      update(dt);
+      if (A) return drawArt();
+      drawOld();
+    }
+    function update(dt) {
       clock += dt; bigT -= dt; sayT -= dt;
       if (bubble) { bubble.t -= dt; if (bubble.t <= 0) bubble = null; }
       // 손목 표시
@@ -354,7 +396,8 @@ export const yutpan = {
       // 손 → 마우스가 가리키는 수
       if (mode === 'pick') hover = opts.find(o => near(o.src, 6)) || opts.find(o => near(o.dst, 5)) || (sel ? opts.find(o => o.n === sel) : null);
       for (let i = waits.length - 1; i >= 0; i--) if (waits[i].cond()) { waits[i].r(); waits.splice(i, 1); }
-
+    }
+    function drawOld() {
       // 하늘 · 돌담 · 초가
       R(0, 0, BW, BH, C.sky);
       for (let y = 0; y < 30; y++) { b.fillStyle = y < 10 ? '#e4c79a' : y < 20 ? '#d9b98a' : '#cfae80'; b.fillRect(0, y, BW, 1); }
@@ -436,6 +479,199 @@ export const yutpan = {
       g.fillStyle = C.ink; g.fillRect(0, 0, BW * S, BH * S);
       g.drawImage(buf, 0, 0, BW * S, BH * S);
       hud();
+    }
+
+    // ================= 그림 판 =================
+    let hb, h, base, SPR;
+    function hash(a, b) { let n = (a * 374761393 + b * 668265263) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return (n ^ (n >>> 16)) >>> 0; }
+    function buildArt() {
+      hb = document.createElement('canvas'); hb.width = 640; hb.height = 336;
+      h = hb.getContext('2d'); h.imageSmoothingEnabled = false;
+      base = document.createElement('canvas'); base.width = 640; base.height = 336;
+      const q = base.getContext('2d'); q.imageSmoothingEnabled = false;
+      const bg = art('bg_yut');
+      q.drawImage(bg, 0, 12, 640, 336, 0, 0, 640, 336);
+      // 배경에 놓인 윷가락은 맨흙으로 덮는다 (던진 윷이 떨어질 자리)
+      for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
+        q.save(); q.translate(124 + tx * 88, 238 + ty * 44); q.scale(tx ? -1 : 1, ty ? -1 : 1);
+        q.drawImage(bg, 84, 282, 44, 22, 0, 0, 44, 22); q.restore();
+      }
+      // 멍석 그림자
+      const corner = [proj(0, 0), proj(1, 0), proj(1, 1), proj(0, 1)];
+      q.fillStyle = 'rgba(70,44,22,.38)'; q.beginPath(); corner.forEach(([x, y], i) => (i ? q.lineTo : q.moveTo).call(q, x + 2, y + 3)); q.fill();
+      // 멍석: 짚 가닥(원근으로 모인다) · 가로 묶음 · 가장자리 · 옆 술. 색은 배경 멍석에서 뽑았다
+      const PAL = [[150, 112, 70], [163, 125, 79], [176, 138, 87], [185, 145, 91], [196, 157, 102], [210, 172, 110], [218, 180, 118], [224, 187, 128]];
+      const img = q.getImageData(0, 0, 640, 336), d = img.data;
+      for (let y = MP.y0; y <= MP.y1; y++) {
+        const sc = (y + 0.5 - MYH) / MK, t = 1 - (1 / sc - 1) / MP.k, hw = MP.W * sc / 2;
+        for (let x = Math.floor(MP.cx - hw - 4); x <= Math.ceil(MP.cx + hw + 4); x++) {
+          const a = (x + 0.5 - MP.cx) / (MP.W * sc) + 0.5;
+          let v = -1;
+          if (a >= 0 && a <= 1 && t >= 0 && t <= 1) {
+            const si = Math.floor(a * 170), sf = a * 170 - si, n = hash(si, Math.floor(t * 40));
+            v = 3 + (n % 4) - 1 + (sf < 0.3 ? -2 : sf > 0.72 ? 1 : 0);
+            if ((t * 24) % 1 < 0.12) v -= 2;                     // 가로 묶음
+            v += Math.round(t * 1.2 - 0.4);                       // 앞쪽이 조금 밝다
+            const e = Math.min(a, 1 - a, t * 1.3, (1 - t) * 1.3);
+            if (e < 0.01) v = 0; else if (e < 0.02) v -= 2;       // 가장자리 단
+          } else if (t > 0.02 && t < 0.98 && ((a < 0 && a > -0.016) || (a > 1 && a < 1.016)) && Math.floor(t * 70) % 2 === 0) v = 2;   // 옆 술
+          if (v < 0) continue;
+          const c = PAL[Math.max(0, Math.min(7, v))], i = (y * 640 + x) * 4;
+          d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+        }
+      }
+      q.putImageData(img, 0, 0);
+      // 숯으로 그은 윷판 줄 · 자리 고리
+      q.imageSmoothingEnabled = true; q.lineCap = 'round';
+      const seg = (a, z) => {
+        const p0 = proj(...boardAT(a)), p1 = proj(...boardAT(z));
+        q.strokeStyle = 'rgba(70,44,26,.35)'; q.lineWidth = 2.4; q.beginPath(); q.moveTo(...p0); q.lineTo(...p1); q.stroke();
+        q.strokeStyle = 'rgba(52,32,18,.85)'; q.lineWidth = 1.1; q.beginPath(); q.moveTo(p0[0] + 0.3, p0[1]); q.lineTo(p1[0] + 0.3, p1[1]); q.stroke();
+      };
+      seg('o0', 'o5'); seg('o5', 'o10'); seg('o10', 'o15'); seg('o15', 'o0'); seg('o5', 'o15'); seg('o10', 'o0');
+      for (const id of Object.keys(P)) {
+        const at = boardAT(id), [x, y] = proj(...at), sc = sOf(at[1]), big = ['o0', 'o5', 'o10', 'o15', 'C'].includes(id);
+        const rx = (big ? 8 : 5.6) * sc, ry = (big ? 4.6 : 3.3) * sc;
+        q.fillStyle = 'rgb(226,192,134)'; q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, 7); q.fill();
+        q.strokeStyle = 'rgba(52,32,18,.9)'; q.lineWidth = 1.5; q.stroke();
+        if (big) { q.lineWidth = 1; q.beginPath(); q.ellipse(x, y, rx * 0.55, ry * 0.55, 0, 0, 7); q.stroke(); }
+      }
+      SPR = {
+        me: dots(STONE, STONE_P), ai: dots(SHELL, SHELL_P),
+        round: dots(stickRows(false), STK_P), flat: dots(stickRows(true), STK_P),
+        roundV: dots(transpose(stickRows(false)), STK_P), flatV: dots(transpose(stickRows(true)), STK_P)
+      };
+    }
+    // 말 (판 좌표 → 그림 점). n 개 업으면 위로 쌓는다
+    function pieceArt(lx, ly, side, n = 1, alpha = 1) {
+      const sp = SPR[side], x = Math.round(lx * 2 - sp.width / 2), y = Math.round(ly * 2 - sp.height + 2);
+      h.globalAlpha = alpha * 0.4; h.fillStyle = '#2a1a0e'; h.fillRect(x + 1, y + sp.height - 1, sp.width - 1, 2); h.globalAlpha = alpha;
+      for (let k = 0; k < n; k++) h.drawImage(sp, x - k, y - k * 5);
+      h.globalAlpha = 1;
+    }
+    function ringArt(lx, ly, rx, ry, col, w = 1.6) {
+      h.imageSmoothingEnabled = true;
+      h.strokeStyle = 'rgba(20,14,10,.7)'; h.lineWidth = w + 1.6; h.beginPath(); h.ellipse(lx * 2, ly * 2, rx, ry, 0, 0, 7); h.stroke();
+      h.strokeStyle = col; h.lineWidth = w; h.stroke();
+      h.imageSmoothingEnabled = false;
+    }
+    // 윷가락이 떨어지는 마당 자리 (그림 점)
+    const TZ = [[90, 241], [124, 248], [94, 256], [128, 264]], NAK = [146, 220];
+    const HAND = { me: [84, 222], ai: [512, 226] };
+
+    function drawArt() {
+      if (!hb) buildArt();
+      h.drawImage(base, 0, 0);
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 8);
+      // 고르는 수: 갈 길 · 닿을 자리
+      const showOpts = mode === 'pick' ? opts.filter(o => o === hover || (hover && o.n === hover.n) || (sel && o.n === sel)) : hover && (mode === 'ai' || mode === 'anim') ? [hover] : [];
+      const gold = turn === 'me' ? '#f0b358' : '#ece4d0';
+      for (const o of showOpts) {
+        for (const id of o.path.slice(0, -1)) { if (id === 'FIN') continue; const [x, y] = NODE(id), sc = sOf(boardAT(id)[1]); ringArt(x, y, 6 * sc, 3.6 * sc, gold, 1.4); }
+        const sc = o.to === 'FIN' ? 1 : sOf(boardAT(o.to)[1]);
+        ringArt(o.dst[0], o.dst[1], (8.5 + pulse * 1.5) * sc, (5 + pulse) * sc, o.capture ? '#e0503a' : gold, 2);
+      }
+      // 판 위의 말 (먼 쪽부터 그려 앞 말이 위에 온다)
+      const list = [];
+      for (const side of ['ai', 'me']) {
+        const groups = {};
+        pieces[side].forEach((n, i) => { if (anim && anim.side === side && anim.o.idx.includes(i)) return; (groups[n] ||= []).push(i); });
+        for (const [n, idx] of Object.entries(groups)) {
+          if (n === 'home') { for (const i of idx) list.push([...TRAY[side][i], side, 1]); continue; }
+          if (n === 'FIN') { const [x, y] = FINXY(side); list.push([x, y, side, idx.length]); continue; }
+          const [x, y] = NODE(n); list.push([x + (side === 'me' ? -2 : 2), y + (side === 'me' ? 0.5 : -0.5), side, idx.length]);
+        }
+      }
+      if (anim) {
+        const o = anim.o, k = Math.min(anim.k, o.path.length);
+        const from = k === 0 ? o.src : (o.path[k - 1] === 'FIN' ? o.dst : NODE(o.path[k - 1]));
+        const to = k >= o.path.length ? from : (o.path[k] === 'FIN' ? o.dst : NODE(o.path[k]));
+        const f = Math.min(1, anim.t / 0.13), hop = Math.sin(f * Math.PI) * 3;
+        list.push([from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f - hop, anim.side, anim.n, true]);
+      }
+      list.sort((p, q) => (p[4] ? 1 : 0) - (q[4] ? 1 : 0) || p[1] - q[1]).forEach(([x, y, side, n]) => pieceArt(x, y, side, n));
+
+      // 사람들: 노인 둘 (평상 앞), 주모 (툇마루 앞), 강림 (멍석 왼쪽)
+      const sh = (x, y, w) => { h.fillStyle = 'rgba(50,32,16,.3)'; h.fillRect(x - w / 2, y - 1, w, 3); h.fillRect(x - w / 2 + 3, y + 2, w - 6, 1); };
+      const aiThrow = thrower === 'ai' && mode === 'throwing' && throwT < 0.3;
+      const talk = bubble ? Math.floor(clock * 4) % 2 : 0;
+      sh(472, 205, 22); cell(h, 'villagers', 8, 1, 453, 206 - (Math.floor(clock * 0.7) % 2));
+      sh(519, 276, 26); cell(h, 'villagers', 8, 2, 500, 277 - (aiThrow ? 3 : bubble && bubble.who === 0 ? talk : 0), true);
+      sh(567, 280, 26); cell(h, 'villagers', 8, 3, 548, 281 - (bubble && bubble.who === 1 ? talk : 0), true);
+      const crouch = thrower === 'me' && ((mode === 'throwing' && throwT < 0.3) || aiming);
+      sh(68, 262, 28); cell(h, 'gangrim_side', 6, crouch ? 5 : 0, 50, 263, true);
+      // 윷가락
+      if (mode === 'throwing' && throwT < 0.75) {
+        const k = throwT / 0.75, [sx, sy] = HAND[thrower];
+        for (let i = 0; i < 4; i++) {
+          const [tx, ty] = TZ[i], x = sx + (tx - sx) * k, y = sy + (ty - sy) * k - Math.sin(k * Math.PI) * (thrower === 'me' ? 46 : 70);
+          const spin = Math.floor(clock * 18 + i) % 2, fl = (i + Math.floor(clock * 12)) % 2 === 0;
+          h.drawImage(SPR[(fl ? 'flat' : 'round') + (spin ? 'V' : '')], Math.round(x) - (spin ? 3 : 13), Math.round(y));
+        }
+      } else if (result && ['throwing', 'pick', 'anim', 'ai', 'aim'].includes(mode)) {
+        h.globalAlpha = mode === 'aim' ? 0.4 : 1;
+        stickLayout().forEach((st, i) => {
+          const [x, y] = st.off ? NAK : TZ[i];
+          h.fillStyle = 'rgba(50,32,16,.3)'; h.fillRect(x + 1, y + 5, 25, 2);
+          h.drawImage(SPR[st.flat ? 'flat' : 'round'], x + st.jx, y);
+        });
+        h.globalAlpha = 1;
+      }
+      g.drawImage(hb, 0, 0, BW * S, BH * S);
+      hudArt();
+    }
+
+    function hudArt() {
+      const msg = winner ? (winner === 'me' ? '강림이 이겼다!' : '노인이 이겼다.') : mode === 'aim' ? '강림의 차례 — 던져라' : mode === 'pick' ? '강림의 차례 — 말을 옮겨라' : turn === 'me' ? '강림의 차례' : '노인의 차례';
+      const hint = mode === 'aim' ? { pc: 'Space 를 누르고 있다가 손목 표시가 가운데일 때 뗀다\n가운데일수록 윷가락이 멍석 밖으로 덜 튄다', m: '‘던지기’ 단추를 누르고 있다가 손목 표시가 가운데일 때 뗀다\n가운데일수록 윷가락이 멍석 밖으로 덜 튄다' }
+        : mode === 'pick' ? { pc: '말에 마우스를 대면 갈 길이 보인다 · 클릭해 옮긴다\n윷 · 모 · 잡기는 한 번 더 던진다', m: '말을 누르면 갈 길이 보인다 · 이름표를 눌러 옮긴다\n윷 · 모 · 잡기는 한 번 더 던진다' }
+        : '말 둘을 먼저 모두 내보내면 이긴다 · 노인 말을 잡거나 윷 · 모를 던지면 노인이 소문을 흘린다';
+      board.set({ status: [msg, winner ? (winner === 'me' ? 'hot' : 'warn') : turn === 'me' ? 'hot' : 'calm'], hint, clues: [0, 1].map(i => (heard[i] ? heard[i].label.split(' · ')[0] : null)), say: sayT > 0 && say && !ctx.demo ? say : '' });
+      const ids = new Set();
+      const tag = (id, o) => { ids.add(id); board.tag(id, o); };
+      // 손목 표시 (강림 머리 위)
+      if (mode === 'aim' || (mode === 'throwing' && thrower === 'me' && throwT < 0.4)) {
+        const x = 40, y = 352, w = 340, hh = 18;
+        paper(g, x - 12, y - 10, w + 24, hh + 20, 0.05);
+        g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(x - 12, y - 10, w + 24, hh + 20);
+        g.fillStyle = 'rgba(90,60,30,.28)'; g.fillRect(x, y, w, hh);
+        g.fillStyle = 'rgba(163,41,27,.38)'; g.fillRect(x + w * 0.4, y, w * 0.2, hh);
+        g.fillStyle = 'rgba(163,41,27,.8)'; g.fillRect(x + w * 0.47, y, w * 0.06, hh);
+        g.fillStyle = '#17130f'; g.fillRect(x + meter * w - 3, y - 5, 6, hh + 10);
+        const holding = ctx.keys.has('space');
+        tag('meter', { x: x + w + 96, y: y + hh / 2, key: holding ? null : 'Space', text: holding ? '가운데에서 떼라!' : { pc: '누르고 있어라', m: '‘던지기’를 누르고 있어라' } });
+      }
+      // 판 글자: 출발 · 나가는 곳 (멍석 위 숯 글씨)
+      const [sx, sy] = proj(BA[0] + BA[1], BT[0] + BT[1]);
+      g.font = brush(30); g.textAlign = 'center'; g.fillStyle = 'rgba(52,32,18,.8)'; g.fillText('출발 · 나가는 곳', sx * 2 - 70, sy * 2 + 38); g.textAlign = 'left';
+      // 고르는 수 이름표 (누르면 옮긴다)
+      if (mode === 'pick') {
+        const fork = sel || (hover && opts.filter(z => z.n === hover.n).length > 1 ? hover.n : null);
+        const shown = fork ? opts.filter(z => z.n === fork) : hover ? [hover] : [];
+        shown.forEach((o, i) => {
+          const lab = o.to === 'FIN' ? '나간다!' : o.capture ? '잡는다!' : o.stack ? '업는다' : o.route === 'short' ? '지름길' : o.route === 'outer' ? '바깥길' : o.n === 'home' ? '판에 올린다' : '여기로';
+          tag('dst' + i, { x: o.dst[0] * S, y: o.dst[1] * S - 34, text: lab, cls: o.capture ? 'warn' : '', onClick: () => choose(o) });
+        });
+      }
+      board.tagsOnly(ids);
+      // 노인의 말
+      if (bubble) {
+        g.font = font(18);
+        const lines = wrap(bubble.text, 500);
+        const w = 540, hh = 26 + lines.length * 28 + (bubble.label ? 34 : 0), bx = 1262 - w, by = 410 - hh;
+        g.globalAlpha = Math.min(1, bubble.t * 2);
+        paper(g, bx, by, w, hh);
+        g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(bx, by, w, hh);
+        const tx = bubble.who ? 1134 : 1038;
+        g.fillStyle = '#e9dfc8'; g.beginPath(); g.moveTo(tx - 12, by + hh - 1); g.lineTo(tx, by + hh + 20); g.lineTo(tx + 12, by + hh - 1); g.fill();
+        g.beginPath(); g.moveTo(tx - 12, by + hh); g.lineTo(tx, by + hh + 20); g.lineTo(tx + 12, by + hh); g.stroke();
+        g.fillStyle = '#7a1c12'; g.font = font(15); g.fillText('노인', bx + 16, by + 22);
+        g.fillStyle = '#1c1a28'; g.font = font(18);
+        lines.forEach((l, i) => g.fillText(l, bx + 16, by + 48 + i * 28));
+        if (bubble.label) { g.fillStyle = '#7a1c12'; g.font = font(16); g.fillText('→ 귀띔: ' + bubble.label, bx + 16, by + hh - 14); }
+        g.globalAlpha = 1;
+      }
+      if (bigT > 0 && big) { g.globalAlpha = Math.min(1, bigT * 2); g.font = brush(78); g.textAlign = 'center'; g.fillStyle = 'rgba(7,6,10,.6)'; g.fillText(big, 263, 457); g.fillStyle = '#fbe7a5'; g.fillText(big, 260, 454); g.textAlign = 'left'; g.globalAlpha = 1; }
     }
 
     function wrap(text, w) {

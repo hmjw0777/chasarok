@@ -3,8 +3,15 @@
 // 너무 느슨하면 염라가 팔을 빼내고(풀림), 너무 팽팽하면 올이 터진다(끊어짐). 규칙은 줄의 모양이 보여 준다.
 // 염라의 몸짓(젖히기 · 숨 고르기 · 비틀기)은 글이 아니라 몸으로 미리 보인다.
 // 대성공은 빨리가 아니라 '욕심 없이': 한 번도 빨간 칸까지 당기지 않고 끌어오면.
-import { makeCanvas } from '../minigame.js';
-import { paletteLUT, lightPass } from './pixel.js';
+import { makeCanvas, isTouch } from '../minigame.js';
+import { paletteLUT, lightPass, art, artReady, cell, shadePass } from './pixel.js';
+import { makeHud } from './hud.js';
+import { paper, talk } from './ink.js';
+
+// 그림 판: 들판 · 돌담 배경(밤을 씌운다) · 염라 · 귀졸 · 이원사자 · 강림
+const ARTS = ['bg_tug', 'cast', 'gangrim_side'];
+ARTS.forEach(n => art(n));
+const HINT = { pc: 'Space 를 누르고 있으면 감고, 떼면 풀어 준다', m: '‘감기’를 누르고 있으면 감고, 떼면 풀어 준다' };
 
 const BW = 320, BH = 168, S = 4, ROAD = 134;
 const C = {
@@ -22,11 +29,11 @@ export const tug = {
     goal: '바늘을 금빛 칸에 붙들어 두고 염라대왕을 끌어와라.',
     desc: '오랏줄이 염라대왕의 몸을 감았다. 이제 줄을 지켜 끌어와야 한다.',
     how: [
-      'Space 를 누르고 있으면 줄을 감고, 떼면 풀어 준다. (마우스를 누르고 있어도 된다)',
+      isTouch() ? '‘감기’ 단추(또는 화면)를 누르고 있으면 줄을 감고, 떼면 풀어 준다.' : 'Space 를 누르고 있으면 줄을 감고, 떼면 풀어 준다. (마우스 단추를 누르고 있어도 된다)',
       '아래 바늘이 금빛 칸에 있을 때만 염라가 끌려온다. 너무 느슨하면 줄이 처져 팔을 빼내고, 너무 팽팽하면 올이 터진다. 한 번 터진 올은 다시 붙지 않는다.',
       '염라의 몸을 보라. 뒤로 젖히면 놓아 주고, 숨을 고르면 감고, 비틀면 짧게 끊어 눌러라.'
     ],
-    keys: [['Space (누르고 있기)', '감기'], ['떼기', '풀어 주기']],
+    keys: isTouch() ? [['‘감기’ (누르고 있기)', '감기'], ['떼기', '풀어 주기']] : [['Space (누르고 있기)', '감기'], ['떼기', '풀어 주기']],
     grade: '한 번도 빨간 칸까지 당기지 않고 끌어오면 대성공 · 끌어오면 성공'
   }),
 
@@ -90,6 +97,9 @@ export const tug = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
+    const A = artReady(...ARTS);
+    const board = A ? makeHud(ctx.root, { hint: '', bars: [{ id: 'slip', label: '풀림' }, { id: 'fray', label: '올 터짐' }] }) : null;
+    if (board) ctx.cleanups.push(() => board.remove());
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
 
     // ---- 앞에서 한 일 ----
@@ -137,7 +147,7 @@ export const tug = {
     // 처음 따라 하기 (바늘 · 금빛 칸 · 염라의 몸)
     let heldAcc = 0, goldAcc = 0, bodyTipShown = false, bodyTell = false;
     const gaugeAt = v => 240 + 800 * v / 100;
-    ctx.tip('Space 를 누르고 있으면 줄을 감는다', { at: () => [gaugeAt(T), 584], until: () => heldAcc >= 0.5 });
+    ctx.tip({ pc: 'Space 를 누르고 있으면 줄을 감는다', m: '‘감기’를 누르고 있으면 줄을 감는다' }, { at: () => [gaugeAt(T), 584], until: () => heldAcc >= 0.5 });
     ctx.tip('바늘을 금빛 칸에 붙들어 두라', { at: () => [gaugeAt((GOLD[0] + GOLD[1]) / 2), 584], until: () => goldAcc >= 1.2 });
     ctx.tip('염라의 몸을 보라. 몸짓을 먼저 보인다', {
       at: () => { bodyTipShown = true; return [(118 + dist * 1.5) * 4, (ROAD - 58) * 4]; },
@@ -225,6 +235,102 @@ export const tug = {
       draw();
     });
 
+    // ================= 그림 판 =================
+    // 낮 들판 그림에 밤을 씌우고 횃불만 밝힌다. 강림 · 염라 · 귀졸 · 이원사자는 그림 낱장
+    var hb, h;
+    function drawArt() {
+      if (!hb) { hb = document.createElement('canvas'); hb.width = 640; hb.height = 336; h = hb.getContext('2d'); h.imageSmoothingEnabled = false; }
+      const RY = ROAD * 2;   // 발 디딘 줄 (hi)
+      h.drawImage(art('bg_tug'), 0, 12, 640, 336, 0, 0, 640, 336);
+      h.fillStyle = 'rgba(20,22,58,.42)'; h.fillRect(0, 0, 640, 336);
+      const red = h.createLinearGradient(0, 0, 0, 90); red.addColorStop(0, 'rgba(120,30,36,.45)'); red.addColorStop(1, 'rgba(120,30,36,0)');
+      h.fillStyle = red; h.fillRect(0, 0, 640, 90);   // 서쪽 하늘에 남은 붉은 빛
+      const lights = [{ x: 600, y: 10, r: 260, i: 0.2, warm: 0 }];
+      // 뒤에서 지켜보는 귀졸
+      for (const gx of [566, 604]) cell(h, 'cast', 8, 7, gx, RY - 14, false);
+      const torches = [52, 320, 610];
+      for (const tx of torches) { h.fillStyle = '#3a2418'; h.fillRect(tx, RY - 66, 2, 66); h.fillStyle = '#5a3a24'; h.fillRect(tx - 2, RY - 68, 6, 3); lights.push({ x: tx, y: RY - 72, r: 100, i: 1.05, warm: 1 }); }
+
+      const gx = 128, yx = Math.round((118 + dist * 1.5) * 2);
+      const pose = phase === 'rest' ? 'none' : move;
+      const k = phase === 'tell' ? 0.5 : phase === 'act' ? 1 : 0;
+      const lean = Math.round(2 + (T / 100) * 6);
+      // 그림자
+      h.fillStyle = 'rgba(8,8,14,.4)'; h.fillRect(gx - 14, RY - 2, 30, 4); h.fillRect(yx - 16, RY - 2, 34, 4);
+      if (iwonT > 0) cell(h, 'cast', 8, 6, gx - 50, RY + 1, true);
+      // 강림: 낮게 버틴다 (팽팽할수록 뒤로)
+      cell(h, 'gangrim_side', 6, 5, gx - 17 - lean, RY + 1, true);
+      const hx = gx + 12 - lean, hy = RY - 30;
+      // 염라: 젖히기(뒤로 기운다) · 숨 고르기(어깨가 내려앉는다) · 비틀기(흔든다)
+      let rot = 0, dy = 0, sx = 0;
+      if (pose === 'heave') rot = 0.14 * k;
+      if (pose === 'breathe') dy = Math.round(4 * k);
+      if (pose === 'twist') sx = Math.round(Math.sin(t * 12) * 3 * k);
+      h.save(); h.translate(yx + sx, RY + 1); h.rotate(rot); cell(h, 'cast', 8, 5, -16, dy, false); 
+      // 몸에 감긴 오랏줄 (풀림이 클수록 고리가 준다)
+      const loops = slip > 66 ? 1 : slip > 33 ? 2 : 3;
+      for (let i = 0; i < loops; i++) { h.fillStyle = '#7a3014'; h.fillRect(-15, -44 + i * 9 + dy, 31, 3); h.fillStyle = '#d7722c'; h.fillRect(-15, -44 + i * 9 + dy, 31, 1); }
+      if (slip > 50) { const len = slip > 80 ? 22 : 12; h.fillStyle = '#c0602a'; for (let i = 0; i < len; i++) h.fillRect(16 + Math.round(Math.sin(i * 0.4 + t * 3) * 2), -44 + i + dy, 2, 1); }   // 풀려 늘어진 줄 끝
+      h.restore();
+      const ex = Math.round(yx + sx - 14 + Math.sin(rot) * -44), ey = Math.round(RY - 40 + dy + (pose === 'twist' ? -6 * k : 0));
+      if (pose === 'heave' && phase === 'act') for (let i = 0; i < 6; i++) { h.fillStyle = 'rgba(150,130,110,.7)'; h.fillRect(yx + 12 + ((t * 80 + i * 13) % 28), RY - 2 - (i % 3) * 2, 3, 2); }
+
+      shadePass(h, 640, 336, lights, 0.42);
+
+      // ---- 빛 위에: 불꽃 · 줄 · 불티 · 입김 ----
+      for (const tx of torches) { const f = Math.floor(t * 10 + tx) % 3; h.fillStyle = '#f08030'; h.fillRect(tx - 3, RY - 76 - f, 8, 8 + f); h.fillStyle = '#fcd47c'; h.fillRect(tx - 1, RY - 74 - f, 4, 6); h.fillStyle = '#fff4c8'; h.fillRect(tx, RY - 72, 2, 3); }
+      const sag = Math.min(34, (Math.max(0, (GOLD[0] + 4 - T)) * 0.9 + 2) * 2);
+      const jit = T > GOLD[1] ? (Math.random() - 0.5) * (T >= RED ? 5 : 2.5) : 0;
+      const col = T >= RED ? '#fcd47c' : T > GOLD[1] ? '#e08a3c' : '#c0602a';
+      const n = Math.max(16, Math.round((ex - hx) / 6)), pts = [];
+      for (let i = 0; i <= n; i++) { const u = i / n; pts.push([hx + (ex - hx) * u, hy + (ey - hy) * u + Math.sin(u * Math.PI) * sag + (i % 2 ? jit : -jit)]); }
+      const line = (dy, w, c) => { h.strokeStyle = c; h.lineWidth = w; h.beginPath(); pts.forEach(([x, y], i) => i ? h.lineTo(x, y + dy) : h.moveTo(x, y + dy)); h.stroke(); };
+      line(2, 2, 'rgba(20,10,6,.7)'); line(0, 3, col); line(-1, 1, 'rgba(255,230,170,.45)');
+      const mx = (hx + ex) / 2, my = (hy + ey) / 2 + sag;
+      for (const p of sparks) { h.fillStyle = p.life > 0.25 ? '#fcd47c' : '#e08a3c'; h.fillRect(Math.round(mx + p.x * 2), Math.round(my + p.y * 2), 2, 2); }
+      for (const p of puffs) { h.globalAlpha = p.life * 0.7; h.fillStyle = '#e8e2d8'; h.fillRect(Math.round(yx - 22 - (1 - p.life) * 12), Math.round(RY - 92 - (1 - p.life) * 16), 4, 2); h.globalAlpha = 1; }
+      g.drawImage(hb, 0, 0, BW * S, BH * S);
+      hudArt(yx);
+    }
+
+    function hudArt(yx) {
+      board.set({
+        status: [`끌어온 거리 ${Math.round(100 - Math.max(0, dist))} / 100`, slip > 66 || fray > 66 ? 'warn' : ''],
+        bars: { slip: slip / 100, fray: fray / 100 },
+        hint: helps.length ? { pc: HINT.pc + '\n' + helps.join(' · '), m: HINT.m + '\n' + helps.join(' · ') } : HINT,
+        say: msgT > 0 && msg && !ctx.demo ? msg : ''
+      });
+      // 팽팽함 띠: 한지 띠 위에 칸 · 바늘 (규칙이 여기 다 있다)
+      const X = 240, Y = 590, W = 800, H = 24, at = v => X + W * v / 100;
+      paper(g, X - 24, Y - 40, W + 48, 88, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X - 24, Y - 40, W + 48, 88);
+      g.fillStyle = '#8a8478'; g.fillRect(X, Y, W, H);
+      g.fillStyle = '#d6a440'; g.fillRect(at(GOLD[0]), Y, at(GOLD[1]) - at(GOLD[0]), H);
+      g.fillStyle = '#b8683a'; g.fillRect(at(GOLD[1]), Y, at(RED) - at(GOLD[1]), H);
+      g.fillStyle = '#a3291b'; g.fillRect(at(RED), Y, at(100) - at(RED), H);
+      g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(X, Y, W, H);
+      for (const v of [GOLD[0], GOLD[1], RED]) { g.fillStyle = '#1d1a16'; g.fillRect(at(v) - 1, Y, 2, H); }
+      g.font = font(15); g.textAlign = 'center';
+      g.fillStyle = '#4a443c'; g.fillText('느슨 — 팔을 빼낸다', (X + at(GOLD[0])) / 2, Y - 12);
+      g.fillStyle = '#7a4a08'; g.fillText('여기서 끌려온다', (at(GOLD[0]) + at(GOLD[1])) / 2, Y - 12);
+      g.fillStyle = '#8a3c14'; g.fillText('팽팽', (at(GOLD[1]) + at(RED)) / 2, Y - 12);
+      g.fillStyle = '#a3291b'; g.fillText('올이 터진다', (at(RED) + at(100)) / 2, Y - 12);
+      const nx = at(T);
+      g.fillStyle = '#17130f'; g.fillRect(nx - 2, Y - 6, 5, H + 12);
+      g.beginPath(); g.moveTo(nx - 9, Y - 9); g.lineTo(nx + 10, Y - 9); g.lineTo(nx + 0.5, Y + 2); g.fill();
+      g.font = font(14); g.fillStyle = holding() ? '#7a4a08' : '#4a443c';
+      g.fillText(holding() ? '감는 중 · 떼면 풀어 준다' : isTouch() ? '풀어 주는 중 · ‘감기’를 누르면 감는다' : '풀어 주는 중 · Space 를 누르면 감는다', X + W / 2, Y + 44);
+      g.textAlign = 'left';
+      // 염라의 말: 머리 위 한지 말풍선
+      if (lineT > 0 && line) {
+        g.font = font(19); const w = Math.min(520, g.measureText(line).width + 44);
+        const bx = Math.max(380, Math.min(1260 - w, yx * 2 - w / 2)), by = 150;
+        talk(g, bx, by, w, '염라대왕', line, font, '#1c1a1e');
+      }
+      if (start > 0) {
+        g.font = font(64); g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = 'rgba(15,12,10,.85)';
+        g.strokeText(String(Math.ceil(start)), 640, 260); g.fillStyle = '#f2ead6'; g.fillText(String(Math.ceil(start)), 640, 260); g.textAlign = 'left';
+      }
+    }
     // ================= 그리기 =================
     function R(x, y, w, h, c) { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), w, h); }
 
@@ -274,6 +380,7 @@ export const tug = {
     }
 
     function draw() {
+      if (A) return drawArt();
       // 하늘 · 산 · 길
       for (let y = 0; y < 80; y++) { b.fillStyle = y < 18 ? C.skyR : C.sky; b.fillRect(0, y, BW, 1); }
       b.fillStyle = C.hillL; for (let x = 0; x < BW; x++) b.fillRect(x, 58 + Math.sin(x * 0.03) * 8, 1, 90);

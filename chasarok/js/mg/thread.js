@@ -4,8 +4,15 @@
 //   재가 거꾸로 날려 오는 길 · 산 사람 발자국이 이쪽을 향한 길(이승으로) · 우는 넋이 붙은 길 · 휘어 집으로 돌아가는 길.
 // - 앞에서 한 일이 도구가 된다: 문전신 → 참 실이 밝게 빛난다 / 조왕할망 → 불씨로 안개를 걷고 넋을 쫓는다 /
 //   큰부인 → 옷깃 바늘이 집 쪽을 가리키고, 집 쪽으로 걸으면 떤다.
-import { makeCanvas } from '../minigame.js';
+import { makeCanvas, isTouch } from '../minigame.js';
 import { frames } from './market.js';
+import { art, artReady, cell, dots } from './pixel.js';
+import { makeHud } from './hud.js';
+import { paper } from './ink.js';
+
+// 그림 판: 잿빛 들판 배경 · 위에서 본 강림
+const ARTS = ['bg_road', 'gangrim_top'];
+ARTS.forEach(n => art(n));
 
 const BW = 320, BH = 168, S = 4;
 const F = [160, 96];                     // 갈림목
@@ -45,12 +52,13 @@ export const thread = {
     desc: '해도 달도 없는 잿빛 들판. 문전신이 걸어 둔 붉은 실 한 가닥이 안개 속으로 이어진다.',
     how: [
       '강림은 붉은 실을 따라 저절로 걷는다. 갈림길에 오면 멈춘다.',
-      '갈림길에서 마우스를 이리저리 대 보라. 손이 닿는 곳만 안개가 걷힌다. 표시를 살피고 갈 가닥을 클릭한다.',
+      isTouch() ? '갈림길에서 화면을 손가락으로 끌어 보라. 손이 닿는 곳만 안개가 걷힌다. 갈 가닥을 눌러 고르고, 한 번 더 누르면 간다.'
+        : '갈림길에서 마우스를 이리저리 대 보라. 손이 닿는 곳만 안개가 걷힌다. 표시를 살피고 갈 가닥을 클릭한다.',
       '재가 날려 가는 쪽이 저승이다. 산 사람 발자국 · 우는 넋이 붙은 길 · 집 쪽으로 휘는 길은 헛길이다.',
       '틀린 가닥은 해지다 끊기고 잡귀가 달라붙는다(체력이 깎이고 갈림목으로 돌아온다).',
       '신들께 받은 것이 있다면 쓰라: 밝은 실(문전신), Space 로 피우는 불씨(조왕할망), 집을 가리키는 옷깃 바늘(큰부인).'
     ],
-    keys: [['마우스 대기', '안개 걷기'], ['클릭', '가닥 고르기'], ['Space', '조왕의 불씨 (있으면)']],
+    keys: isTouch() ? [['손가락 끌기', '안개 걷기'], ['같은 가닥 두 번 누르기', '가닥 고르기'], ['Space', '조왕의 불씨 (있으면)']] : [['마우스 대기', '안개 걷기'], ['클릭', '가닥 고르기'], ['Space', '조왕의 불씨 (있으면)']],
     grade: '헤맨 횟수 0~1번 대성공 · 2~3번 성공 · 4번 이상 실패 (그래도 길은 지난다)'
   }),
 
@@ -91,6 +99,9 @@ export const thread = {
     const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
+    const A = artReady(...ARTS);
+    const board = A ? makeHud(ctx.root, { hint: '' }) : null;
+    if (board) ctx.cleanups.push(() => board.remove());
 
     // ---- 앞에서 한 일 ----
     const munjeon = ctx.has({ flag: 'munjeon_guide' });
@@ -190,7 +201,7 @@ export const thread = {
 
     // 처음 따라 하기
     ctx.tip('강림이 실을 따라 갈림길까지 걸어간다', { at: () => [me.x * S, (me.y - 20) * S], until: () => mode === 'choose' });
-    ctx.tip('마우스를 갈라진 가닥 위에 대 보라 — 안개가 걷힌다', { at: [F[0] * S, (F[1] - 24) * S], until: () => hover });
+    ctx.tip({ pc: '마우스를 갈라진 가닥 위에 대 보라 — 안개가 걷힌다', m: '갈라진 가닥 위를 손가락으로 짚어 보라 — 안개가 걷힌다' }, { at: [F[0] * S, (F[1] - 24) * S], until: () => hover });
     ctx.expose({
       get n() { return n; }, get wrong() { return wrong; }, get on() { return on; }, get idx() { return idx; }, get fork() { return fork; },
       get snap() { return snap; }, get fires() { return fires; }, get quiver() { return quiver; }, get mode() { return mode; }, get hover() { return hover; }, get hand() { return hand; }, me,
@@ -211,7 +222,7 @@ export const thread = {
         const br = on.br;
         if (!br && pos >= on.length - 1) {
           mode = 'choose';
-          say(chosenOnce ? '갈림길이다. 표시를 살피고 가닥을 클릭하라.' : '갈림길이다! 마우스를 대어 안개를 걷고, 갈 가닥을 클릭하라.', 2.6);
+          say(ctx.touch ? (chosenOnce ? '갈림길이다. 표시를 살피고 가닥을 골라라.' : '갈림길이다! 손가락으로 안개를 걷고, 갈 가닥을 두 번 눌러라.') : chosenOnce ? '갈림길이다. 표시를 살피고 가닥을 클릭하라.' : '갈림길이다! 마우스를 대어 안개를 걷고, 갈 가닥을 클릭하라.', 2.6);
         }
         if (br) {
           if (needle && br.kind === 'home' && idx > 8) {
@@ -247,8 +258,140 @@ export const thread = {
       draw();
     });
 
+    // ================= 그림 판 =================
+    // 배경(잿빛 들판)은 갈림길마다 뒤집어 다른 들판처럼 보인다. 안개는 판 좌표 해상도로 따로 그려 덮는다
+    var hb, h, fogC, fogQ, SPR;   // return 뒤에 있어도 쓰이도록 var
+    function buildArt() {
+      hb = document.createElement('canvas'); hb.width = 640; hb.height = 336;
+      h = hb.getContext('2d'); h.imageSmoothingEnabled = false;
+      fogC = document.createElement('canvas'); fogC.width = BW; fogC.height = BH; fogQ = fogC.getContext('2d');
+      SPR = {
+        // 산 사람 발자국 (짚신): 발끝이 위 / 아래
+        footU: dots(['.oo.', 'oxxo', 'oxxo', '.xx.', '.oo.', 'oxxo', '.oo.'], { o: 'rgba(40,36,40,.55)', x: 'rgba(28,24,30,.85)' }),
+        footD: dots(['.oo.', 'oxxo', '.oo.', '.xx.', 'oxxo', 'oxxo', '.oo.'], { o: 'rgba(40,36,40,.55)', x: 'rgba(28,24,30,.85)' }),
+        // 우는 넋: 희뿌연 몸 · 꼬리 · 우는 눈
+        wisp: dots(['...wwwww...', '..wllllllw..'.slice(0, 11), '.wlleleellw', 'wllttlttllw', 'wlllllllllw', 'wllllmlllw.', '.wlllllllw.', '..wlllllw..', '..wl.wll...', '...w..wl...', '.......w...'],
+          { w: 'rgba(160,175,205,.55)', l: 'rgba(214,222,236,.92)', e: '#1c1a28', t: '#7f9ccf', m: '#3f3d52' }),
+        // 가리키는 손 (집게손가락)
+        hand: dots(['...oo....', '..oso....', '..oso....', '..osoooo.', '.oossssso', 'ossssssso', 'osssssddo', 'ossssssdo', '.osssssdo', '..osssso.', '...oooo..'],
+          { o: '#2a1e16', s: '#e6bd92', d: '#b98a62' }),
+        handP: null
+      };
+    }
+    function ART_ROAD() { return art('bg_road'); }
+    function drawArt() {
+      if (!hb) buildArt();
+      // 들판 (갈림길마다 뒤집기)
+      const fx = n % 2, fy = (n >> 1) % 2;
+      h.save(); h.translate(fx ? 640 : 0, fy ? 336 : 0); h.scale(fx ? -1 : 1, fy ? -1 : 1);
+      h.drawImage(ART_ROAD(), 0, fy ? 24 : 12, 640, 336, 0, 0, 640, 336); h.restore();
+      h.fillStyle = 'rgba(30,28,40,.28)'; h.fillRect(0, 0, 640, 336);   // 해도 달도 없는 들판
+      const fl = flare > 0;
+      // 실 가닥 (그림 점 3 × 2 + 아래 그늘)
+      const strand = (pts, col, from = 0, to = pts.length) => {
+        h.fillStyle = 'rgba(7,6,10,.75)'; for (let k = from; k < to; k++) h.fillRect(Math.round(pts[k][0] * 2), Math.round(pts[k][1] * 2) + 2, 3, 1);
+        h.fillStyle = col; for (let k = from; k < to; k++) h.fillRect(Math.round(pts[k][0] * 2), Math.round(pts[k][1] * 2), 3, 2);
+      };
+      strand(fork.stem, munjeon ? C.red : C.redD);
+      for (const br of fork.branches) {
+        const col = br.kind === 'true' ? (munjeon ? C.red : C.redD) : (munjeon ? C.dull : C.redD);
+        const cut = snap && on.br === br ? idx : br.pts.length;
+        strand(br.pts, col, 0, cut);
+        if (munjeon && br.kind === 'true' && Math.sin(t * 6) > 0) strand(br.pts, C.redL, 0, Math.min(br.pts.length, 40));
+        for (const f of br.feet) {
+          const p = at(br, f.s), q = at(br, f.s + 0.03), ax = q[0] - p[0], ay = q[1] - p[1], L = Math.hypot(ax, ay) || 1;
+          const nx = -ay / L * 4 * f.side, ny = ax / L * 4 * f.side;
+          h.drawImage(ay < 0 ? SPR.footD : SPR.footU, Math.round((p[0] + nx) * 2) - 2, Math.round((p[1] + ny) * 2) - 3);   // 발끝이 갈림목 쪽
+        }
+        if (br.wisp) {
+          const w = br.wisp, p = at(br, w.s), up = w.flee ? w.flee * 40 : 0;
+          if (!w.flee || w.flee < 1.4) {
+            const x = (p[0] + w.side * 9 + (w.flee ? w.side * up : 0)) * 2, y = (p[1] - 3 + Math.sin(t * 3) * 1.5 - up * 0.3) * 2;
+            h.globalAlpha = w.flee ? Math.max(0, 1 - w.flee / 1.4) : 1;
+            h.drawImage(SPR.wisp, Math.round(x) - 5, Math.round(y) - 6);
+            h.globalAlpha = 1;
+          }
+        }
+        for (const a of br.ash) if (a.vis) { const p = at(br, a.s); h.fillStyle = a.o > 0 ? '#d8d2d4' : '#9a9096'; h.fillRect(Math.round((p[0] + a.o) * 2), Math.round((p[1] + a.o * 0.6) * 2), 2, 1); }
+      }
+      if (hover) {
+        h.fillStyle = C.gold;
+        for (let k = 4; k < Math.min(hover.pts.length, 46); k += 2) { const [x, y] = hover.pts[k]; h.fillRect(Math.round(x * 2) - 4, Math.round(y * 2) - 1, 1, 2); h.fillRect(Math.round(x * 2) + 6, Math.round(y * 2) + 1, 1, 2); }
+      }
+      if (snap) { const [x, y] = snap.at; h.fillStyle = C.redL; for (let k = 0; k < 8; k++) h.fillRect(Math.round((x + rnd(-3, 3)) * 2), Math.round((y + rnd(-3, 3)) * 2), 2, 1); }
+      // 강림 (위에서 본 모습: 걷는 쪽에 따라 등 · 옆)
+      const [hx0, hy0] = head(), nx0 = on[Math.min(idx + 3, on.length - 1)];
+      const dir = mode === 'walk' && !snap ? (Math.abs(nx0[0] - hx0) > Math.abs(nx0[1] - hy0) * 1.2 ? (nx0[0] > hx0 ? 3 : 2) : 1) : 1;
+      const bob = mode === 'walk' && !snap ? Math.floor(me.anim) % 2 : 0;
+      h.fillStyle = 'rgba(7,6,10,.45)'; h.fillRect(Math.round(me.x * 2) - 9, Math.round(me.y * 2) - 2, 18, 3);
+      cell(h, 'gangrim_top', 4, dir, Math.round(me.x * 2) - 17, Math.round(me.y * 2) - bob);
+      // 안개
+      fogArt();
+      h.imageSmoothingEnabled = true; h.drawImage(fogC, 0, 0, 640, 336); h.imageSmoothingEnabled = false;
+      if (mode === 'choose' && !snap) { const p = 0.5 + 0.5 * Math.sin(t * 8); h.strokeStyle = p > 0.5 ? C.gold : C.redL; h.lineWidth = 2; h.beginPath(); h.arc(hx0 * 2 + 1, hy0 * 2 + 1, 4 + p * 2, 0, 7); h.stroke(); }
+      // 손 (휴대폰은 손가락이 곧 손이라 그리지 않는다)
+      if (!ctx.touch) h.drawImage(SPR.hand, Math.round(hand[0] * 2) - 4, Math.round(hand[1] * 2) - (press > 0 ? 0 : 1));
+      const ox = shake > 0 ? (Math.random() - 0.5) * 12 : 0;
+      g.fillStyle = '#07060a'; g.fillRect(0, 0, BW * S, BH * S);
+      g.drawImage(hb, ox, 0, BW * S, BH * S);
+      if (shake > 0) { g.fillStyle = `rgba(107,31,36,${shake * 0.6})`; g.fillRect(0, 0, BW * S, BH * S); }
+      hudArt();
+    }
+    // 안개: 점무늬 대신 부드러운 구름 (성긴 값 잡음으로 짙고 옅은 데를 섞고, 늘릴 때 매끈하게 번지게 한다)
+    var NOISE;
+    function noise(x, y) {
+      const gx = x / 14 + t * 0.12, gy = y / 14, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+      const v = (a, b) => NOISE[((b & 31) * 64 + (a & 63))];
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      return (v(x0, y0) * (1 - sx) + v(x0 + 1, y0) * sx) * (1 - sy) + (v(x0, y0 + 1) * (1 - sx) + v(x0 + 1, y0 + 1) * sx) * sy;
+    }
+    function fogArt() {
+      NOISE ||= Array.from({ length: 64 * 40 }, (_, i) => ((Math.imul(i, 2654435761) >>> 0) % 1000) / 1000);
+      const img = fogQ.createImageData(BW, BH), px = img.data;
+      const R1 = flare > 0 ? 240 : SEE, R0 = R1 * 0.55, R2 = 18;
+      const [hx, hy] = hand;
+      for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+        const d1 = Math.hypot(x - hx, y - hy), d2 = Math.hypot(x - me.x, y - me.y + 8);
+        let f = Math.min((d1 - R0) / (R1 - R0), (d2 - R2 * 0.4) / R2);
+        if (f <= 0) continue;
+        const nz = noise(x, y);
+        f = Math.min(1, f) * (0.84 + nz * 0.14);
+        const i = (y * BW + x) * 4, l = 0.86 + nz * 0.22;
+        px[i] = C.fog[0] * l; px[i + 1] = C.fog[1] * l; px[i + 2] = C.fog[2] * l + 6; px[i + 3] = f * 255;
+      }
+      fogQ.putImageData(img, 0, 0);
+    }
+    function hudArt() {
+      const ids = new Set();
+      board.set({
+        status: [`갈림길 ${Math.min(n + 1, total)} / ${total}  ·  헤맨 횟수 ${wrong}`, wrong >= 4 ? 'warn' : wrong >= 2 ? 'hot' : ''],
+        hint: '재가 날려 가는 쪽이 저승 · 산 사람 발자국은 이승을 향한다 · 우는 넋이 붙은 길은 피하라\n'
+          + [munjeon ? '● 붉은 실 밝음(문전신)' : '○ 붉은 실 흐림', jowang ? `● 불씨 ${fires}/2 (${ctx.touch ? '‘불씨’ 단추' : 'Space'})` : '○ 불씨 없음', needle ? '● 옷깃 바늘(오른쪽 아래)' : '○ 바늘 없음'].join('  ·  '),
+        say: msgT > 0 && msg && !ctx.demo ? msg : ''
+      });
+      // 손 옆 이름표: 지금 무엇을 하면 되는지
+      if (mode === 'choose' && !snap && !ending && !ctx.demo && hover) {
+        const tip = hover ? (ctx.touch ? (armed && armed === hover ? '한 번 더 누르면 이 길로 간다' : '이 가닥을 고른다') : '이 길로 간다 — 클릭') : (ctx.touch ? '손가락으로 끌어 안개를 걷는다' : '마우스를 대어 안개를 걷는다');
+        ids.add('tip'); board.tag('tip', { x: Math.min(1120, Math.max(160, hand[0] * S + 40)), y: Math.max(140, hand[1] * S - 46), text: tip, cls: hover ? 'warn' : '' });
+      }
+      board.tagsOnly(ids);
+      if (needle) {
+        const cx = 1180, cy = 574, r = 46;
+        g.save(); g.beginPath(); g.arc(cx, cy, r + 10, 0, Math.PI * 2); g.clip(); paper(g, cx - r - 10, cy - r - 10, r * 2 + 20, r * 2 + 20, 0.08); g.restore();
+        g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r + 9, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(29,26,22,.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r - 4, 0, Math.PI * 2); g.stroke();
+        const [hx, hy] = head(), home = Math.atan2(172 - hy, 160 - hx) + (quiver > 0 ? Math.sin(t * 60) * 0.25 : Math.sin(t * 2) * 0.04);
+        const ex = Math.cos(home), ey = Math.sin(home);
+        g.strokeStyle = quiver > 0 ? '#9a4d10' : '#3a3640'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - ex * 32, cy - ey * 32); g.lineTo(cx + ex * 36, cy + ey * 36); g.stroke();
+        g.strokeStyle = '#b23a26'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - ex * 30, cy - ey * 30); g.quadraticCurveTo(cx - ex * 40 + ey * 10, cy - ey * 40 - ex * 10, cx - ex * 44 + ey * 2, cy - ey * 44 - ex * 2); g.stroke();
+        g.lineCap = 'butt';
+        g.font = font(14); g.fillStyle = '#1d1a16'; g.textAlign = 'center'; g.fillText('집 쪽', cx, cy + r + 30); g.textAlign = 'left';
+      }
+    }
+
     // ---------- 그리기 ----------
     function draw() {
+      if (A) return drawArt();
       // 잿빛 들판
       b.fillStyle = C.ground; b.fillRect(0, 0, BW, BH);
       for (let i = 0; i < 90; i++) { const x = (i * 97 + n * 31) % BW, y = (i * 53 + n * 17) % BH; b.fillStyle = i % 3 ? C.groundD : C.groundL; b.fillRect(x, y, 2 + (i % 3), 1); }

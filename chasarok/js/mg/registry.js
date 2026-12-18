@@ -3,9 +3,15 @@
 // 2) 문양 대조: 장을 펼치면 비슷한 집안 문양이 여럿. 은그릇(C04)에서 본 문양을 고른다.
 // 3) 여백 비추기: 과양생이 집안 장, 아들 셋 자리가 비어 있다. 촛불을 여백에 대면 숨은 글씨가 떠오른다.
 // 졸던 귀졸이 가끔 고개를 든다. 그때는 Shift 로 촛불을 손으로 가린다.
-import { makeCanvas } from '../minigame.js';
-import { paletteLUT, lightPass } from './pixel.js';
+import { makeCanvas, isTouch } from '../minigame.js';
+import { paletteLUT, lightPass, art, artReady, cell } from './pixel.js';
 import { frames } from './market.js';
+import { makeHud } from './hud.js';
+import { paper } from './ink.js';
+
+// 그림 판: 서고 배경 · 귀졸(검은 옷 사령) · 위에서 본 강림
+const ARTS = ['bg_registry', 'cast', 'gangrim_top'];
+ARTS.forEach(n => art(n));
 
 const BW = 320, BH = 168, S = 4;
 const COLS = [20, 96, 172, 248], ROWS = [58, 100, 142], SW = 56;   // 서가 왼쪽 x · 바닥 y · 폭
@@ -43,6 +49,27 @@ export function crest(seed, diff) {
   return c;
 }
 
+// 그림 판의 집안 문양: 같은 15×15 무늬를 붉은 인주 도장으로 찍는다.
+//  칸마다 네모를 찍지 않고, 이웃한 칸끼리 획으로 이어 '매듭 무늬'처럼 보이게 한다 (QR 같은 격자 느낌을 없앤다)
+export function crestArt(seed, diff) {
+  const src = crest(seed, diff), on = (x, y) => x >= 0 && y >= 0 && x < 15 && y < 15 && src.getContext('2d').getImageData(x, y, 1, 1).data[3] > 0;
+  const c = document.createElement('canvas'); c.width = c.height = 60;
+  const g = c.getContext('2d');
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+    if (!on(x, y)) continue;
+    const px = x * 4, py = y * 4;
+    g.fillStyle = '#9a2a1e'; g.fillRect(px + 1, py + 1, 2, 2);
+    if (on(x + 1, y)) g.fillRect(px + 2, py + 1, 4, 2);
+    if (on(x, y + 1)) g.fillRect(px + 1, py + 2, 2, 4);
+    if (!on(x - 1, y) && !on(x + 1, y) && !on(x, y - 1) && !on(x, y + 1)) { g.fillRect(px, py + 1, 4, 2); g.fillRect(px + 1, py, 2, 4); }   // 외딴 점은 작은 꽃점
+  }
+  // 인주가 덜 묻은 자리
+  const im = g.getImageData(0, 0, 60, 60), d = im.data;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] && ((i * 2654435761) >>> 0) % 11 === 0) d[i + 3] = 150;
+  g.putImageData(im, 0, 0);
+  return c;
+}
+
 export const registry = {
   info: () => ({
     title: '장적 찾기',
@@ -50,8 +77,9 @@ export const registry = {
     desc: '끝없는 명부전 서고. 강림의 손에는 짧은 초 한 자루뿐이다.',
     how: [
       '방향키로 걷는다. 촛불이 닿는 서가만 표지(고을 · 연도)가 보인다. 초가 다 타면 끝이다.',
-      '아는 것(왼쪽 아래)으로 서가를 좁혀 Space 로 펼친다. 엉뚱한 서가를 펼치면 초가 더 탄다.',
-      '장을 펼치면 집안 문양을 고른다(방향키 · Space 또는 클릭). 마지막엔 촛불을 여백에 대어 숨은 글씨를 비춘다.',
+      '아는 것(왼쪽 위)으로 서가를 좁혀 Space 로 펼친다. 엉뚱한 서가를 펼치면 초가 더 탄다.',
+      isTouch() ? '장을 펼치면 집안 문양을 눌러 고른다. 마지막엔 촛불을 여백에 대어(손가락으로 짚거나 방향 패드) 숨은 글씨를 비춘다.'
+        : '장을 펼치면 집안 문양을 고른다(방향키 · Space 또는 클릭). 마지막엔 촛불을 여백에 대어 숨은 글씨를 비춘다.',
       '졸던 귀졸이 “흠…” 하며 고개를 들려 하면, Shift 를 누르고 있어 촛불을 손으로 가린다.'
     ],
     keys: [['방향키/WASD', '걷기 · 고르기'], ['Space', '펼치기 · 고르기'], ['Shift (누르고 있기)', '촛불 가리기'], ['마우스', '고르기 · 여백 비추기']],
@@ -118,6 +146,9 @@ export const registry = {
     const b = buf.getContext('2d', { willReadFrequently: true }); b.imageSmoothingEnabled = false;
     const lut = paletteLUT();
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
+    const A = artReady(...ARTS);
+    const board = A ? makeHud(ctx.root, { hint: '', sayTop: true, bars: [{ id: 'candle', label: '남은 초', low: true }] }) : null;
+    if (board) ctx.cleanups.push(() => board.remove());
 
     // 예시 영상은 단서를 다 아는 셈 치고 보여 준다
     const knowYear = ctx.demo || ctx.has({ clue: 'C13' }), vagueYear = !knowYear && ctx.has({ clue: 'C07' });
@@ -128,6 +159,7 @@ export const registry = {
     const shelves = order.map((pi, k) => ({ x: COLS[k % 4], y: ROWS[Math.floor(k / 4)], pi, place: PLACES[pi][0], years: PLACES[pi][1], target: pi === TARGET }));
     const crestImgs = CRESTS.map(([sd, , d]) => crest(sd, d));
     const markImg = crest(MARK, 0);
+    const crestArts = CRESTS.map(([sd, , d]) => crestArt(sd, d)), markArt = crestArt(MARK, 0);
     const crestOrder = shuffle([...CRESTS.keys()]);
     const me = { x: 160, y: 162, face: 'r', anim: 0, fr: frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' }) };
     const guardFr = frames({ robe: 'guard', head: 'towel', ribbon: 'none', carry: 'none' });
@@ -147,9 +179,9 @@ export const registry = {
     // ---- 마우스 (장 안에서만 쓴다) ----
     const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width / S, (e.clientY - r.top) / r.height * cv.height / S]; };
     cv.addEventListener('pointermove', e => { mouse = toBuf(e); if (mode === 'margin') cand = mouse.slice(); if (mode === 'crest') { const k = crestAt(...mouse); if (k >= 0) sel = k; } });
-    cv.addEventListener('pointerdown', e => { mouse = toBuf(e); if (mode === 'crest') { const k = crestAt(...mouse); if (k >= 0) { sel = k; pickCrest(); } } });
+    cv.addEventListener('pointerdown', e => { mouse = toBuf(e); if (mode === 'margin') cand = mouse.slice(); if (mode === 'crest') { const k = crestAt(...mouse); if (k >= 0) { sel = k; pickCrest(); } } });
 
-    const crestPos = k => [22 + (k % 3) * 46, k < 3 ? 30 : 92];   // 왼쪽 장에 셋씩 두 줄
+    const crestPos = k => [22 + (k % 3) * 46, (k < 3 ? 30 : 92) + (A ? 18 : 0)];   // 그림 판은 정보판에 안 가리게 조금 아래로   // 왼쪽 장에 셋씩 두 줄
     function crestAt(x, y) { for (let k = 0; k < 6; k++) { const [cx, cy] = crestPos(k); if (x > cx - 2 && x < cx + 32 && y > cy - 2 && y < cy + 32) return k; } return -1; }
 
     function openShelf(s) {
@@ -190,8 +222,8 @@ export const registry = {
     // ---- 처음 따라 하기 말풍선 ----
     // 걷기 · 펼치기 말풍선은 귀졸이 처음 깨면 비켜 주고(Shift 말풍선이 먼저), 아직 못 했으면 그 뒤에 다시 뜬다
     let moved = false, opened = false, warned = false, marginTip = false;
-    const tipWalk = esc => ctx.tip('방향키로 걸어 서가를 비춰라', { at: () => [me.x * S, (me.y - 24) * S], until: () => moved || (esc && guard.st !== 'doze'), min: 0 });
-    const tipFacts = esc => ctx.tip('아는 것과 맞는 서가 앞에서 Space', { at: [230, 556], until: () => opened || mode !== 'walk' || (esc && guard.st !== 'doze'), min: 0 });
+    const tipWalk = esc => ctx.tip('방향키로 걸어 서가를 비춰라', { at: () => [me.x * S, (me.y - 24) * S], until: () => moved || mode !== 'walk' || (esc && guard.st !== 'doze'), min: 0 });
+    const tipFacts = esc => ctx.tip('아는 것과 맞는 서가 앞에서 Space', { at: A ? [300, 130] : [230, 556], until: () => opened || mode !== 'walk' || (esc && guard.st !== 'doze'), min: 0 });
     const tipGuard = () => ctx.tip('귀졸이 깬다! Shift 를 누르고 있어라', {
       at: () => mode === 'walk' ? [1170, 520] : [640, 622], until: () => covered || guard.st === 'doze', min: 0.3
     });
@@ -225,13 +257,14 @@ export const registry = {
         let dx = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), dy = (k.has('down') ? 1 : 0) - (k.has('up') ? 1 : 0);
         if (dx && dy) { dx *= 0.707; dy *= 0.707; }
         if (dx) me.face = dx > 0 ? 'r' : 'l';
+        if (dx || dy) me.dir = Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 1 : 0) : dx < 0 ? 2 : 3;
         if (dx || dy) { me.anim += dt * 7; moved = true; }
         const nx = Math.max(6, Math.min(314, me.x + dx * sp * dt)); if (!blocked(nx, me.y)) me.x = nx;
         const ny = Math.max(24, Math.min(166, me.y + dy * sp * dt)); if (!blocked(me.x, ny)) me.y = ny;
       } else if (mode === 'entry') {
         book.t -= dt;
         if (book.t <= 0) { mode = 'margin'; book = { rev: 0, cells: new Float32Array(6 * 14) }; cand = [200, 80]; say('과양생이 집안의 장… 아들 셋 자리가 비어 있다. 여백에 촛불을 대 보라.', 3.2);
-          if (!marginTip) { marginTip = true; ctx.tip('마우스로 촛불을 여백에 대라', { at: [1160, 340], until: () => book.rev > 0.15 }); }
+          if (!marginTip) { marginTip = true; ctx.tip({ pc: '마우스로 촛불을 여백에 대라', m: '손가락으로 여백을 짚어 촛불을 대라' }, { at: [1160, 340], until: () => book.rev > 0.15 }); }
         }
       } else if (mode === 'margin') {
         const k = ctx.keys, sp = 70;
@@ -255,8 +288,166 @@ export const registry = {
       draw();
     });
 
+    // ================= 그림 판 =================
+    // 서고 배경(비스듬히 내려다본 그림)에서 서가 · 벽 · 바닥을 잘라 정면으로 펴서 쓴다 (세로 띠마다 기울기만큼 올려 붙인다)
+    var hb, h, dk, dq, ART;
+    function sheared(x0, y0, w, hh, sl) {
+      const c = document.createElement('canvas'); c.width = w; c.height = hh;
+      const q = c.getContext('2d'), im = art('bg_registry');
+      for (let i = 0; i < w; i++) q.drawImage(im, x0 + i, Math.round(y0 + sl * i), 1, hh, i, 0, 1, hh);
+      return c;
+    }
+    function buildArt() {
+      hb = document.createElement('canvas'); hb.width = 640; hb.height = 336; h = hb.getContext('2d'); h.imageSmoothingEnabled = false;
+      dk = document.createElement('canvas'); dk.width = 640; dk.height = 336; dq = dk.getContext('2d');
+      const shelf = sheared(32, 140, 116, 92, 0.38);
+      // 서가 윗면 위로 비친 뒷배경(바닥)은 지운다: 맨 윗줄 몇 도트
+      shelf.getContext('2d').clearRect(0, 0, 116, 3);
+      const floor = sheared(90, 290, 100, 36, 0.38), wall = sheared(0, 65, 150, 66, -0.4);
+      // 바닥 · 뒤 벽을 판 하나로 깔아 둔다
+      const base = document.createElement('canvas'); base.width = 640; base.height = 336;
+      const q = base.getContext('2d'); q.imageSmoothingEnabled = false;
+      for (let y = 0; y < 336; y += 36) for (let x = -((y / 36) % 2) * 50; x < 640; x += 100) {
+        const f = ((x / 100 + y / 36) & 1);
+        q.save(); q.translate(x + (f ? 100 : 0), y); q.scale(f ? -1 : 1, 1); q.drawImage(floor, 0, 0); q.restore();
+      }
+      for (let x = 0, k = 0; x < 640; x += 150, k++) { q.save(); q.translate(x + (k % 2 ? 150 : 0), -8); q.scale(k % 2 ? -1 : 1, 1); q.drawImage(wall, 0, 0); q.restore(); }
+      const gr = q.createLinearGradient(0, 50, 0, 70); gr.addColorStop(0, 'rgba(10,8,12,.55)'); gr.addColorStop(1, 'rgba(10,8,12,0)'); q.fillStyle = gr; q.fillRect(0, 50, 640, 20);
+      const desk = document.createElement('canvas'); desk.width = 72; desk.height = 50;
+      desk.getContext('2d').drawImage(art('bg_registry'), 300, 311, 72, 50, 0, 0, 72, 50);
+      ART = { shelf, base, desk };
+    }
+    function drawHallArt() {
+      if (!hb) buildArt();
+      h.drawImage(ART.base, 0, 0);
+      const ents = [];
+      for (const s of shelves) ents.push({ y: s.y, d: () => {
+        h.drawImage(ART.shelf, s.x * 2 - 2, s.y * 2 - 92);
+        if (checked.includes(s.pi)) { h.fillStyle = 'rgba(178,58,38,.85)'; h.fillRect(s.x * 2 + 48, s.y * 2 - 90, 16, 3); }   // 펼쳐 본 서가: 붉은 띠
+      } });
+      ents.push({ y: 160, d: () => {
+        const dy = guard.st === 'look' ? 0 : guard.st === 'stir' ? 6 : 12;
+        cell(h, 'cast', 8, 7, 562, 304 + dy);
+        h.drawImage(ART.desk, 548, 282);
+      } });
+      ents.push({ y: me.y, d: () => {
+        h.fillStyle = 'rgba(7,6,10,.5)'; h.fillRect(Math.round(me.x * 2) - 9, Math.round(me.y * 2) - 2, 18, 3);
+        cell(h, 'gangrim_top', 4, me.dir ?? 1, Math.round(me.x * 2) - 17, Math.round(me.y * 2) + 1 - (Math.floor(me.anim) % 2));
+      } });
+      ents.sort((a, c) => a.y - c.y).forEach(e => e.d());
+      // 어둠 · 촛불 하나 + 귀졸 책상의 등잔
+      const r = (covered ? 10 : 24 + 40 * (left() / T)) * 2;
+      const fl = 0.94 + Math.sin(t * 13) * 0.04 + Math.sin(t * 29) * 0.02;
+      const cx = (me.x + (me.dir === 2 ? -5 : 5)) * 2, cy = (me.y - 20) * 2;
+      dark(h, 640, 336, [[cx, cy, r * fl * 1.15, 1], [584, 290, 46, 0.8]], 0.93);
+      if (!covered) {
+        h.fillStyle = '#ece4d0'; h.fillRect(Math.round(cx), Math.round(cy) + 2, 2, 6);
+        h.fillStyle = '#fcd47c'; h.fillRect(Math.round(cx), Math.round(cy) - 2, 2, 4); h.fillStyle = '#fbe7a5'; h.fillRect(Math.round(cx), Math.round(cy) - 3, 2, 2);
+      }
+      g.drawImage(hb, 0, 0, BW * S, BH * S);
+    }
+    // 어둠을 깔고 빛 자리만 둥글게 걷는다. lights: [x, y, r, 세기]
+    function dark(q, w, hh, lights, a) {
+      dq.setTransform(w / 640, 0, 0, hh / 336, 0, 0); dq.globalCompositeOperation = 'source-over';
+      dq.clearRect(0, 0, 640, 336); dq.fillStyle = `rgba(6,5,12,${a})`; dq.fillRect(0, 0, 640, 336);
+      dq.setTransform(1, 0, 0, 1, 0, 0);
+      dq.globalCompositeOperation = 'destination-out';
+      const sx = 640 / w, sy = 336 / hh;
+      for (const [x, y, r, i] of lights) {
+        const gr = dq.createRadialGradient(x * sx, y * sy, 0, x * sx, y * sy, r * sx);
+        gr.addColorStop(0, `rgba(0,0,0,${i})`); gr.addColorStop(0.55, `rgba(0,0,0,${i * 0.8})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        dq.fillStyle = gr; dq.fillRect(0, 0, 640, 336);
+      }
+      dq.globalCompositeOperation = 'source-over';
+      q.save(); q.imageSmoothingEnabled = true; q.drawImage(dk, 0, 0, w, hh);
+      q.globalCompositeOperation = 'lighter';
+      for (const [x, y, r, i] of lights) { const gr = q.createRadialGradient(x, y, 0, x, y, r * 0.8); gr.addColorStop(0, `rgba(120,70,20,${0.22 * i})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = gr; q.fillRect(x - r, y - r, r * 2, r * 2); }
+      q.restore();
+    }
+    // 펼친 장: 판 크기(1280×674)에 바로 그린다. 한지 · 먹 · 붉은 인
+    function drawBookArt() {
+      if (!hb) buildArt();
+      g.fillStyle = '#0c0a10'; g.fillRect(0, 0, 1280, 674);
+      g.fillStyle = '#2a1810'; g.fillRect(40, 24, 1200, 632);
+      g.strokeStyle = '#120a06'; g.lineWidth = 4; g.strokeRect(40, 24, 1200, 632);
+      paper(g, 56, 32, 576, 608, 0.04); paper(g, 648, 32, 576, 608, 0.04);
+      const sg = g.createLinearGradient(612, 0, 668, 0); sg.addColorStop(0, 'rgba(60,40,20,0)'); sg.addColorStop(0.45, 'rgba(60,40,20,.45)'); sg.addColorStop(0.55, 'rgba(60,40,20,.45)'); sg.addColorStop(1, 'rgba(60,40,20,0)');
+      g.fillStyle = sg; g.fillRect(612, 32, 56, 608);
+      g.strokeStyle = 'rgba(60,40,24,.25)'; g.lineWidth = 1.5;
+      for (let y = 80; y < 624; y += 40) { g.beginPath(); g.moveTo(680, y); g.lineTo(1080, y); g.stroke(); }
+      g.imageSmoothingEnabled = false;
+      if (mode === 'crest' || mode === 'entry') {
+        g.font = font(15); g.textAlign = 'center';
+        for (let k = 0; k < 6; k++) {
+          const [cx, cy] = crestPos(k);
+          g.strokeStyle = 'rgba(154,42,30,.85)'; g.lineWidth = 3; g.strokeRect(cx * S - 4, cy * S - 4, 128, 128); g.lineWidth = 1; g.strokeRect(cx * S - 8, cy * S - 8, 136, 136);
+          g.drawImage(crestArts[crestOrder[k]], cx * S, cy * S, 120, 120);
+          if (mode === 'crest' && k === sel) { g.strokeStyle = 'rgba(178,58,38,.9)'; g.lineWidth = 4; g.strokeRect(cx * S - 10, cy * S - 10, 140, 140); g.lineWidth = 1.5; g.strokeRect(cx * S - 15, cy * S - 14, 150, 148); }
+          if (mode === 'crest') { g.fillStyle = '#2a2420'; g.fillText(CRESTS[crestOrder[k]][1], (cx + 15) * S, (cy + 40) * S); }
+        }
+        g.textAlign = 'left';
+      }
+      if (mode === 'margin') { g.fillStyle = 'rgba(60,40,24,.35)'; g.fillRect(279 * S, 48, 2, 584); }   // 여백 경계
+      const r = (covered ? 8 : 18 + 20 * (left() / T)) * S;
+      if (mode === 'margin') dark(g, 1280, 674, [[cand[0] * S, cand[1] * S, r * 1.2, 1]], 0.55);
+      else dark(g, 1280, 674, [[344, 304, 440 * Math.max(0.6, left() / T), 1]], 0.5);
+      if (mode === 'margin' && !covered) {
+        const x = cand[0] * S, y = cand[1] * S;
+        g.fillStyle = '#ece4d0'; g.fillRect(x - 3, y + 2, 6, 22); g.fillStyle = '#fcd47c'; g.fillRect(x - 3, y - 10, 6, 12); g.fillStyle = '#fbe7a5'; g.fillRect(x - 1, y - 14, 3, 8);
+      }
+    }
+    function hudArt() {
+      const ids = new Set(), tag = (id, o) => { ids.add(id); board.tag(id, o); };
+      const T2 = ctx.touch;
+      const status = mode === 'walk' ? ['서고 — 맞는 서가를 찾아라', ''] : mode === 'crest' ? ['어느 집안인가', ''] : mode === 'entry' ? ['삼형제의 장', 'hot'] : [`여백 ${Math.round(book.rev / 0.85 * 100)}%`, 'hot'];
+      const know = '아는 것 — 과양 고을 (과양생이가 사는 고을) · ' + (knowYear ? '열여덟 해 전 (행기못 넋의 말)' : vagueYear ? '‘몇 해 전’ (주모의 말, 정확한 해는 모른다)' : '언제 일인지 모른다');
+      const hint = mode === 'walk' ? know + (T2 ? '\n방향 패드로 걷고, 서가 앞에서 ‘펼치기’' : '\n방향키로 걷고, 서가 앞에서 Space 로 펼친다') + (caught ? `\n귀졸 눈에 띌 뻔함 ${caught} / 2` : '')
+        : mode === 'crest' ? (knowMark ? '은그릇 밑에서 본 문양과 같은 집안을 골라라' : '문양을 모른다 — 동경국에서 온 집안을 찾아라') + (T2 ? '\n문양을 눌러 고른다' : '\n방향키 · Space 또는 클릭')
+        : mode === 'margin' ? (T2 ? '손가락이나 방향 패드로 촛불을 오른쪽 여백에 댄다' : '마우스나 방향키로 촛불을 오른쪽 여백에 댄다') : '';
+      board.set({ status, hint, bars: { candle: left() / T }, say: msgT > 0 && msg && !ctx.demo ? msg : '' });
+      board.el.querySelector('.hud-say').classList.toggle('top', mode === 'walk' || mode === 'crest');   // 장을 펼치면 오른쪽 위 여백을 가리지 않게 아래로
+      // 귀졸 기척
+      if (guard.st !== 'doze' || mode === 'walk') {
+        const [gx, gy] = mode === 'walk' ? [1170, 520] : [640, 636];
+        const txt = guard.st === 'look' ? '귀졸이 고개를 들었다!' : guard.st === 'stir' ? '귀졸: 흠……?' : '드르렁…';
+        tag('guard', { x: gx, y: gy, key: guard.st !== 'doze' && !T2 ? 'Shift' : null, text: guard.st !== 'doze' && T2 ? txt + ' — ‘촛불 가리기’' : txt, cls: guard.st === 'look' ? 'warn pulse' : guard.st === 'stir' ? 'pulse' : 'dim' });
+      }
+      if (mode === 'walk') {
+        const r = covered ? 10 : 24 + 40 * (left() / T);
+        for (const s of shelves) {
+          const cx = s.x + SW / 2, cy = s.y - 46;
+          if (covered || Math.hypot(cx - me.x, s.y - 30 - (me.y - 20)) > r * 1.1) continue;
+          tag('s' + s.pi, { x: cx * S, y: (s.y - 27) * S, text: `${s.place} · ${s.years}`, cls: checked.includes(s.pi) ? 'dim' : '' });
+        }
+        const s = front();
+        if (s && !ending) tag('open', { x: me.x * S, y: (me.y + 9) * S, key: 'Space', text: '펼친다', cls: 'pulse', onClick: () => openShelf(s) });
+        if (knowMark) markBox(20, 548);
+      } else if (mode === 'crest' && knowMark) markBox(690, 420);
+      if (mode === 'entry' || mode === 'margin') {
+        g.fillStyle = '#1c1a1e'; g.font = font(mode === 'entry' ? 21 : 19);
+        (mode === 'entry' ? ['동경국 버무왕의 아들 삼형제.', '수명 아직 다하지 않았음.', '혼, 이승 주천강 물속에 묶여 있음.'] : ['과양 고을 과양생이 집안', '과양생이 · 그 처', '아들 —', '아들 —', '아들 —'])
+          .forEach((l, i) => g.fillText(l, 690, (mode === 'entry' ? 150 : 116) + i * (mode === 'entry' ? 48 : 44)));
+      }
+      if (mode === 'margin') {
+        g.save(); g.beginPath();
+        for (let i = 0; i < book.cells.length; i++) if (book.cells[i] > 0.5) g.rect((282 + (i % 6) * 3 - 1) * S, (16 + Math.floor(i / 6) * 10) * S, 3 * S + 2, 10 * S + 1);
+        g.clip();
+        g.fillStyle = '#7a1c12'; g.font = font(17); g.textAlign = 'center';
+        const chars = [...MARGIN.replace(/\s/g, '')], per = Math.ceil(chars.length / 2);
+        [chars.slice(0, per), chars.slice(per)].forEach((col, ci) => col.forEach((ch, i) => g.fillText(ch, (296 - ci * 10) * S, 78 + i * (520 / per))));
+        g.restore(); g.textAlign = 'left';
+      }
+      board.tagsOnly(ids);
+    }
+    function markBox(x, y) {
+      paper(g, x, y, 330, 104, 0.04); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(x, y, 330, 104);
+      g.imageSmoothingEnabled = false; g.drawImage(markArt, x + 14, y + 12, 80, 80);
+      g.fillStyle = '#1c1a1e'; g.font = font(17); g.fillText('은그릇 밑의 문양', x + 112, y + 44);
+      g.fillStyle = '#4a4038'; g.font = font(15); g.fillText('이 문양의 집안을 찾는다', x + 112, y + 72);
+    }
     // ---------- 그리기 ----------
     function draw() {
+      if (A) { if (mode === 'walk') drawHallArt(); else drawBookArt(); return hudArt(); }
       if (mode === 'walk' || (ending && !book && mode === 'walk')) drawHall(); else drawBook();
       g.drawImage(buf, 0, 0, BW * S, BH * S);
       hud();

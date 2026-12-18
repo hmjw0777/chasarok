@@ -156,7 +156,7 @@ function resultCard(panel, scene, game, grade, offerRetry) {
 // ---------- 게임 한 판 ----------
 // ---------- 휴대폰 안내 문구 ----------
 // 휴대폰에는 마우스가 없다: 안내 글의 '마우스 · 클릭'을 손가락 말로 바꿔 보여 준다 (캔버스 글씨 포함)
-const isTouch = () => screenMode.touch || new URLSearchParams(location.search).has('touch');
+export const isTouch = () => screenMode.touch || new URLSearchParams(location.search).has('touch');
 const TOUCH_WORDS = [[/마우스를 올려 두라/g, '손가락으로 짚어 두라'], [/마우스를 올리면/g, '손가락으로 짚으면'], [/마우스를 대면/g, '손가락으로 짚으면'], [/마우스를 대어/g, '손가락으로 짚어'],
   [/마우스를 대 보라/g, '손가락으로 짚어 보라'], [/마우스를 이리저리 대 보라/g, '손가락으로 이리저리 짚어 보라'], [/마우스를 댄/g, '손가락으로 짚은'], [/마우스를 누르고 있어도/g, '화면을 누르고 있어도'],
   [/마우스가/g, '손가락이'], [/마우스를/g, '손가락을'], [/마우스 대기/g, '손가락 대기'], [/마우스/g, '손가락'],
@@ -174,7 +174,7 @@ const FLOWER_WORDS = [
 const ROOF_WORDS = [
   [/굴뚝 연기가 위 길로 흘러가면 ↑, 아래 길로 흘러가면 ↓ \(길을 클릭해도 된다\)/g, '굴뚝 연기가 흘러가는 쪽 길을 눌러 고른다'],
   [/종이도 위로\. ↑/g, '종이도 위로. 위 길을 누른다'], [/종이도 아래로\. ↓/g, '종이도 아래로. 아래 길을 누른다'],
-  [/↑ 언덕 지붕/g, '▲ 언덕 지붕'], [/↓ 바닷가 담장/g, '▼ 바닷가 담장']];
+  [/↑ 언덕 지붕/g, '▲ 언덕 지붕'], [/↓ 바닷가 담장/g, '▼ 바닷가 담장'], [/ 마우스를 대면 마당이 크게 보인다\./g, '']];   // 휴대폰엔 마우스 올리기가 없다
 // 길찾기: 휴대폰은 끌어서 살피고, 같은 가닥을 한 번 더 눌러야 간다
 const THREAD_WORDS = [[/갈 가닥을 클릭한다/g, '갈 가닥을 누르고, 한 번 더 눌러 간다'], [/가닥 고르기/g, '가닥 고르기 (같은 가닥 두 번)'], [/갈 가닥 위를 클릭하라/g, '갈 가닥 위를 눌러라']];
 const MARKET_WORDS = [
@@ -354,7 +354,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
     // 처음 따라 하기: 화면의 한 곳을 가리키는 말풍선. until() 이 참이 되면 다음 것으로 넘어간다. 다시 할 때 · 예시 영상에서는 띄우지 않는다
     tip(text, { at = null, until = () => false, min = 0.8, gap = 58 } = {}) {
       if (demo || retried) return;
-      tips.push({ text: touchText(text), at, until, min, gap, t: 0 });
+      tips.push({ text: text && typeof text === 'object' ? (isTouch() ? text.m : text.pc) : touchText(text), at, until, min, gap, t: 0 });
     },
     // 프레임 반복: fn(dt) 이 undefined 가 아닌 값을 돌려주면 끝
     loop(fn) {

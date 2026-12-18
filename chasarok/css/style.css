@@ -1588,6 +1588,7 @@ body.phone .mg-hud .hud-panel { zoom: 1.5; }
 .hud-say { position: absolute; left: 14px; bottom: 74px; max-width: 520px; padding: 9px 16px; font-size: 17px; font-weight: 700; line-height: 1.45;
   color: #f4ead4; background: rgba(23,19,15,.92) var(--tex-ink) center / 260px; border-left: 5px solid #b23a26; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
 body.phone .mg-hud .hud-say { zoom: 1.5; bottom: 78px; }
+.mg-hud.right .hud-top { left: auto; right: 14px; }
 .mg-hud .hud-say.top { left: auto; right: 14px; top: 12px; bottom: auto; }
 body.phone .mg-hud .hud-say.top { bottom: auto; max-width: 440px; }
 .hud-card { right: 14px; bottom: 12px; padding: 4px 14px 4px 8px; display: flex; align-items: center; gap: 12px; }
@@ -1603,5 +1604,10 @@ button.hud-tag { pointer-events: auto; cursor: pointer; }
 button.hud-tag:hover { --s: 1.06; }
 body.phone .mg-hud .hud-tag { --s: 1.35; }
 .hud-tag kbd { border-radius: 3px; padding: 2px 9px 3px; background: #17130f var(--tex-ink) center / 200px; color: #f1e8d6; font-family: inherit; font-weight: 700; font-size: 17px; }
+.hud-tag.warn { color: #a3291b; }
+.hud-tag.dim { opacity: .72; font-size: 16px; }
 .hud-tag.pulse { animation: hudTagBob 1.1s ease-in-out infinite; }
 @keyframes hudTagBob { 50% { transform: translate(-50%, calc(-50% - 5px)) scale(var(--s)); } }
+/* 정보판이 오른쪽에 있는 판(매복)은 예시 표시를 왼쪽으로 비킨다 */
+.mg-demo:has(.mg-hud.right) .mg-demo-tag { right: auto; left: 8px; }
+.mg-demo:has(.mg-hud.right) .mg-demo-key { right: auto; left: 8px; }

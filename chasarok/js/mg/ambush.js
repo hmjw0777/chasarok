@@ -2,9 +2,15 @@
 // 가마꾼이 교대하는 동안 가마가 길에 내려앉아 있다. 그 사이에 각도(↑↓)와 힘(Space 를 눌렀다 뗀다)으로 던진다.
 // 판마다 가마 자리 · 바람 · 장애물(소나무 · 깃발 · 바위 · 늘어진 가지 · 창끝)이 달라진다. 오랏줄은 세 번.
 // 빗나간 줄의 길은 점선으로 남는다. 그걸 보고 고쳐 던진다.
-import { makeCanvas } from '../minigame.js';
-import { paletteLUT, lightPass } from './pixel.js';
+import { makeCanvas, isTouch } from '../minigame.js';
+import { paletteLUT, lightPass, art, artReady, cell, shadePass } from './pixel.js';
 import { frames } from './market.js';
+import { makeHud } from './hud.js';
+import { paper, stroke } from './ink.js';
+
+// 그림 판: 고갯마루 · 길 배경(낮 그림에 밤을 씌운다) · 검은 옷 사령(귀졸 · 가마꾼) · 강림
+const ARTS = ['bg_ambush', 'cast', 'gangrim_side'];
+ARTS.forEach(n => art(n));
 
 const BW = 320, BH = 168, S = 4;
 const ROAD = 132, HAND = [30, 66];
@@ -23,11 +29,11 @@ export const ambush = {
     goal: '각도와 힘을 맞춰, 교대가 끝나기 전에 오랏줄로 가마를 묶어라.',
     desc: '고갯마루 갈대숲. 가마꾼이 교대하는 동안, 염라의 가마가 길에 내려앉았다.',
     how: [
-      '↑ ↓ 로 던질 각도를 정하고, Space 를 누르고 있다가 떼면 그 힘으로 오랏줄을 던진다.',
-      '바람(위쪽 화살표)이 줄을 민다. 소나무 · 깃발 · 바위 · 늘어진 가지에 걸리면 빗나간다.',
+      isTouch() ? '▲ ▼ 로 던질 각도를 정하고, ‘던지기’를 누르고 있다가 떼면 그 힘으로 오랏줄을 던진다.' : '↑ ↓ 로 던질 각도를 정하고, Space 를 누르고 있다가 떼면 그 힘으로 오랏줄을 던진다.',
+      '바람(오른쪽 위 화살표)이 줄을 민다. 소나무 · 깃발 · 바위 · 늘어진 가지에 걸리면 빗나간다.',
       '오랏줄은 세 번. 빗나간 줄의 길은 점선으로 남는다. 보고 고쳐 던져라. 교대가 끝나기 전에 가마를 묶어야 한다.'
     ],
-    keys: [['↑ ↓', '각도'], ['Space (누르고 있다가 떼기)', '힘 · 던지기']],
+    keys: isTouch() ? [['▲ ▼', '각도'], ['‘던지기’ (누르고 있다가 떼기)', '힘 · 던지기']] : [['↑ ↓', '각도'], ['Space (누르고 있다가 떼기)', '힘 · 던지기']],
     grade: '첫 줄에 묶으면 대성공 · 세 줄 안에 묶으면 성공'
   }),
 
@@ -126,6 +132,9 @@ export const ambush = {
     const windK = 1 - Math.min(0.3, ctx.stat('str') * 0.03);        // 힘이 셀수록 바람을 덜 탄다
     const WINDOW = (hint ? 70 : 55) * (ctx.easy ? 1.3 : 1);          // 교대가 끝날 때까지
     const guideLen = ctx.easy ? 46 : 26;
+    const A = artReady(...ARTS);
+    const board = A ? makeHud(ctx.root, { right: true, hint: '', bars: [{ id: 'time', label: '교대', low: true }, { id: 'pow', label: '힘' }] }) : null;
+    if (board) ctx.cleanups.push(() => board.remove());
 
     const guardFr = frames({ robe: 'guard', head: 'gat', ribbon: 'none', carry: 'none' });
     const bearerFr = frames({ robe: 'stone', head: 'towel', ribbon: 'none', carry: 'none' });
@@ -210,9 +219,9 @@ export const ambush = {
     });
 
     // 처음 따라 하기
-    ctx.tip('↑ ↓ 로 던질 각도를 정하라', { at: () => [HAND[0] * S + 40, HAND[1] * S - 30], until: () => ang !== 45 || shots < 3 });
-    ctx.tip('Space 를 누르고 있다가 떼라', { at: [250, 618], until: () => shots < 3 || !!ending });
-    ctx.tip('바람을 보라. 줄이 옆으로 밀린다', { at: [660, 52], until: () => ghosts.length > 0 || !!ending, min: 1.5 });
+    ctx.tip({ pc: '↑ ↓ 로 던질 각도를 정하라', m: '▲ ▼ 로 던질 각도를 정하라' }, { at: () => A ? [340, 250] : [HAND[0] * S + 40, HAND[1] * S - 30], until: () => ang !== 45 || shots < 3 });
+    ctx.tip({ pc: 'Space 를 누르고 있다가 떼라', m: '‘던지기’를 누르고 있다가 떼라' }, { at: A ? [340, 250] : [250, 618], until: () => shots < 3 || !!ending });
+    ctx.tip('바람을 보라. 줄이 옆으로 밀린다', { at: A ? [590, 84] : [660, 52], until: () => ghosts.length > 0 || !!ending, min: 1.5 });
     ctx.tip('점선을 보고 고쳐 던져라', { at: null, until: () => shots < 2 || !!ending });
 
     return ctx.loop(dt => {
@@ -234,8 +243,158 @@ export const ambush = {
       draw();
     });
 
+    // ================= 그림 판 =================
+    // 낮 그림(고갯마루 · 길)에 밤을 씌우고 횃불만 밝힌다. 장애물 · 가마는 그림 점으로 윤곽 · 빛 · 그늘을 넣어 만든다
+    var hb, h, OBS_SPR, KAGO;
+    function nz(x, y) { return (((x * 73856093) ^ (y * 19349663)) >>> 0) % 100 / 100; }
+    function pixCanvas(w, hh, fn) {
+      const c = document.createElement('canvas'); c.width = w; c.height = hh;
+      const q = c.getContext('2d'), im = q.createImageData(w, hh), d = im.data;
+      for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue; const i = (y * w + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; }
+      q.putImageData(im, 0, 0); return c;
+    }
+    function hex(s) { return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); }
+    // 잎 뭉치 (타원, 가장자리가 들쭉날쭉): 위는 밝고 아래는 어둡다. 테두리 한 점은 짙게
+    function padsFn(pads, pal) {
+      const inside = (x, y) => pads.some(([cx, cy, rx, ry]) => { const a = Math.atan2(y - cy, x - cx), k = 1 + (nz(Math.round(a * 6), cx) - 0.5) * 0.35; return ((x - cx) / (rx * k)) ** 2 + ((y - cy) / (ry * k)) ** 2 <= 1; });
+      return (x, y) => {
+        if (!inside(x, y)) return null;
+        if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) return pal[0];
+        const up = !inside(x, y - 2), dn = !inside(x, y + 2), r = nz(x, y);
+        return up ? pal[r < 0.5 ? 4 : 3] : dn ? pal[1] : pal[r < 0.18 ? 3 : r < 0.6 ? 2 : r < 0.85 ? 1 : 3];
+      };
+    }
+    var PINE, BARK, ROCK, flagK = 0;
+    function initArt() { PINE = ['#101a10', '#1e3020', '#2e4a2c', '#4a6a3a', '#6a8a4a'].map(hex), BARK = ['#24160e', '#3a2418', '#5a3a24', '#7a5234'].map(hex);
+      ROCK = ['#1e201a', '#3a3e36', '#565a4e', '#72766a', '#8e927e'].map(hex); }
+    function pineSpr(hh) {   // 소나무: 휜 줄기 + 층층이 납작한 잎 뭉치(아래로 갈수록 넓다)
+      const w = 64, n = Math.max(2, Math.round(hh / 34)), pads = [], tx = y => 32 + Math.round(Math.sin(y / hh * 3.2) * 5);
+      for (let i = 0; i < n; i++) { const y = 8 + i * (hh * 0.5 / n), side = i % 2 ? 1 : -1, rw = 12 + i * 5; pads.push([tx(y) + side * (i ? 7 : 0), y, rw, 6 + i]); }
+      const fol = padsFn(pads, PINE), fy = 8 + hh * 0.5 + 8;
+      return pixCanvas(w, hh, (x, y) => {
+        const f = y < fy ? fol(x, y) : null; if (f) return f;
+        const cx = tx(y), half = y > hh - 6 ? 3 : 2;
+        if (y > 6 && Math.abs(x - cx) <= half) return Math.abs(x - cx) === half ? BARK[0] : x < cx ? BARK[3] : nz(x, y >> 1) < 0.3 ? BARK[1] : BARK[2];
+        return null;
+      });
+    }
+    function bannerSpr(hh, k) {   // 깃발: 나무 장대 + 붉은 천(물결) + 금빛 둥근 표
+      const RED = ['#3a0c08', '#6b1f24', '#9a2a1e', '#c0402c'].map(hex), POLE = ['#24160e', '#5a3a24', '#8a6040'].map(hex), GOLD = hex('#e0b050');
+      return pixCanvas(28, hh, (x, y) => {
+        if (x <= 2) return x === 0 ? POLE[0] : x === 1 ? POLE[2] : POLE[1];
+        const wy = Math.round(Math.sin((x + k) * 0.5) * 1.5), fy = y - 2 - wy;
+        if (x < 26 && fy >= 0 && fy < 30) {
+          if (fy === 0 || fy === 29 || x === 25) return RED[0];
+          if (Math.hypot(x - 13, fy - 14) < 5) return Math.hypot(x - 13, fy - 14) > 3.6 ? RED[0] : GOLD;
+          const fold = Math.sin((x + k) * 0.5); return fold > 0.4 ? RED[3] : fold < -0.4 ? RED[1] : RED[2];
+        }
+        return null;
+      });
+    }
+    function rockSpr(hh) {
+      const pads = [[22, hh * 0.58, 21, hh * 0.44], [16, hh * 0.42, 13, hh * 0.38]];
+      const ins = (x, y) => pads.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1);
+      return pixCanvas(44, hh, (x, y) => {
+        if (!ins(x, y)) return null;
+        if (!ins(x - 1, y) || !ins(x + 1, y) || !ins(x, y - 1) || !ins(x, y + 1)) return ROCK[0];
+        const lit = (22 - x) * 0.6 + (hh * 0.5 - y), crack = (x * 3 + y * 5) % 23 === 0;
+        return crack ? ROCK[1] : lit > 14 ? ROCK[4] : lit > 4 ? ROCK[3] : lit > -8 ? ROCK[2] : ROCK[1];
+      });
+    }
+    function branchSpr(low) {   // 늘어진 소나무 가지: 위에서 비스듬히 내려온 가지 끝에 납작한 솔잎 뭉치
+      const hh = low * 2, by = hh - 9, pads = [[30, by - 18, 22, 6], [60, by - 8, 26, 7], [40, by, 24, 7]], fol = padsFn(pads, PINE);
+      return pixCanvas(96, hh, (x, y) => {
+        const f = fol(x, y); if (f) return f;
+        const cx = 70 - y * (24 / hh);   // 가지 (위 → 아래로 비스듬히)
+        if (Math.abs(x - cx) <= 2 && y < by) return Math.abs(x - cx) === 2 ? BARK[0] : x < cx ? BARK[3] : BARK[2];
+        return null;
+      });
+    }
+    function kagoSpr() {   // 가마: 지붕(금 테) · 붉은 옻칠 몸 · 창살 창 · 메는 채
+      const RED = ['#2a0a08', '#5a1a14', '#8a2a1e', '#b23a26'].map(hex), ROOF = ['#140a08', '#3a1a14', '#5a2a1e'].map(hex), GOLD = ['#8a5a20', '#e0b050'].map(hex), PAPER = ['#a89878', '#d8ccb0'].map(hex), WOOD = ['#24160e', '#5a3a24', '#8a6040'].map(hex);
+      return pixCanvas(64, 56, (x, y) => {
+        if (y >= 44 && y <= 47) return y === 44 ? WOOD[2] : y === 47 ? WOOD[0] : WOOD[1];   // 채
+        if (y < 2) return x >= 30 && x <= 33 ? GOLD[1] : null;
+        if (y < 12) { const ins = 6 - Math.floor((y - 2) * 0.6); if (x < ins || x > 63 - ins) return null; if (y === 11) return GOLD[1]; return x === ins || x === 63 - ins || y === 2 ? ROOF[0] : y < 5 ? ROOF[2] : ROOF[1]; }
+        if (y < 52 && x >= 8 && x <= 55) {
+          if (x === 8 || x === 55 || y === 51) return RED[0];
+          if (x >= 20 && x <= 43 && y >= 17 && y <= 38) { if (x === 20 || x === 43 || y === 17 || y === 38) return WOOD[0]; return (x - 20) % 6 === 0 || (y - 17) % 6 === 0 ? WOOD[1] : PAPER[y < 22 ? 0 : 1]; }
+          if ((x === 10 || x === 53) && (y === 14 || y === 48)) return GOLD[1];
+          return x < 12 ? RED[3] : x > 50 ? RED[1] : nz(x >> 1, y >> 2) < 0.15 ? RED[3] : RED[2];
+        }
+        return null;
+      });
+    }
+    function obsSpr(o) {
+      const key = o.type + (o.top ?? '') + (o.low ?? '') + (o.h ?? '');
+      if (!OBS_SPR.has(key)) OBS_SPR.set(key, o.type === 'pine' ? pineSpr(Math.round((o.gy - o.top) * 2) + 2) : o.type === 'rock' ? rockSpr(Math.round(o.h * 2) + 4) : o.type === 'branch' ? branchSpr(o.low) : null);
+      return OBS_SPR.get(key);
+    }
+    function drawArt() {
+      if (!hb) { hb = document.createElement('canvas'); hb.width = 640; hb.height = 336; h = hb.getContext('2d'); h.imageSmoothingEnabled = false; initArt(); OBS_SPR = new Map(); KAGO = kagoSpr(); }
+      h.drawImage(art('bg_ambush'), 0, 12, 640, 336, 0, 0, 640, 336);
+      h.fillStyle = 'rgba(20,24,60,.35)'; h.fillRect(0, 0, 640, 336);   // 밤빛
+      const lights = [{ x: 600, y: 10, r: 260, i: 0.22, warm: 0 }];
+      for (const o of obs) {
+        if (o.type === 'pine') h.drawImage(obsSpr(o), o.x * 2 - 32, Math.round(o.top * 2) - 2);
+        if (o.type === 'rock') h.drawImage(obsSpr(o), o.x * 2 - 22, Math.round((o.gy - o.h) * 2) - 2);
+        if (o.type === 'branch') h.drawImage(obsSpr(o), o.x * 2 - 48, 0);
+        if (o.type === 'banner') { flagK = Math.floor(t * 6); const bh = Math.round((ROAD - o.top) * 2), bk = bh + '|' + (flagK % 12); if (!OBS_SPR.has(bk)) OBS_SPR.set(bk, bannerSpr(bh, (flagK % 12) * 4 * Math.PI / 12)); h.drawImage(OBS_SPR.get(bk), o.x * 2 - 1, Math.round(o.top * 2)); }
+        if (o.type === 'spears') for (const sx of [o.x, o.x + 48]) cell(h, 'cast', 8, 7, sx * 2 - 16, ROAD * 2 + 2, sx > kx);
+      }
+      // 가마 · 쉬는 가마꾼 · 횃불
+      const x = kx - 20;
+      h.fillStyle = 'rgba(10,8,12,.45)'; h.fillRect(kx * 2 - 34, ROAD * 2 - 2, 68, 4);
+      h.drawImage(KAGO, kx * 2 - 32, ROAD * 2 - 54);
+      cell(h, 'cast', 8, 6, (x - 22) * 2 - 4, ROAD * 2 + 2, false);
+      cell(h, 'cast', 8, 6, (x + 48) * 2 + Math.round(Math.sin(t) * 6), ROAD * 2 + 2, true);
+      const torches = [x - 30, x + 64].filter(tx => tx >= 124 && tx < BW);
+      for (const tx of torches) { h.fillStyle = '#3a2418'; h.fillRect(tx * 2, ROAD * 2 - 52, 2, 52); h.fillStyle = '#5a3a24'; h.fillRect(tx * 2 - 2, ROAD * 2 - 54, 6, 3); lights.push({ x: tx * 2, y: ROAD * 2 - 58, r: 96, i: 1.1, warm: 1 }); }
+      lights.push({ x: kx * 2, y: ROAD * 2 - 28, r: 56, i: 0.5, warm: 1 });
+      // 강림 (고갯마루 갈대숲에 몸을 낮췄다)
+      lights.push({ x: HAND[0] * 2, y: HAND[1] * 2, r: 60, i: 0.35, warm: 0 });
+      cell(h, 'gangrim_side', 6, charging || shot ? 0 : 5, HAND[0] * 2 - 30, 142, true);
+      for (let rx = 0; rx < 112; rx += 2) { const hh = 14 + ((rx * 37) % 11), sw = Math.round(Math.sin(t * 2 + rx * 0.2) * 2); h.fillStyle = rx % 6 ? '#5a4a2a' : '#8a7040'; h.fillRect(rx + sw, 142 - hh, 1, hh); h.fillStyle = '#c0a060'; h.fillRect(rx + sw + (sw > 0 ? 1 : -1), 142 - hh, 1, 3); }
+      shadePass(h, 640, 336, lights, 0.42);
+      // 빛 위에: 불꽃 · 지난 줄 · 날아가는 줄 · 조준
+      for (const tx of torches) { const f = Math.floor(t * 10) % 3; h.fillStyle = '#f08030'; h.fillRect(tx * 2 - 3, ROAD * 2 - 62 - f, 8, 8 + f); h.fillStyle = '#fcd47c'; h.fillRect(tx * 2 - 1, ROAD * 2 - 60 - f, 4, 6); h.fillStyle = '#fff4c8'; h.fillRect(tx * 2, ROAD * 2 - 58, 2, 3); }
+      for (const gp of ghosts) { h.fillStyle = 'rgba(200,193,196,.75)'; gp.forEach(([px, py], i) => { if (i % 3 === 0) h.fillRect(Math.round(px * 2), Math.round(py * 2), 2, 2); }); }
+      if (shot && shot.res) {
+        const n = Math.min(shot.res.path.length, Math.floor(shot.t));
+        h.fillStyle = '#c8a060'; for (let i = 1; i < n; i++) { const [px, py] = shot.res.path[i]; h.fillRect(Math.round(px * 2), Math.round(py * 2), 2, 2); }
+        if (n > 0) { const [px, py] = shot.res.path[n - 1]; h.fillStyle = '#f0b358'; h.fillRect(Math.round(px * 2) - 3, Math.round(py * 2) - 3, 6, 6); h.fillStyle = '#5a3a24'; h.fillRect(Math.round(px * 2) - 1, Math.round(py * 2) - 1, 2, 2); }
+      }
+      if (!shot && !ending) {
+        const r = ang * Math.PI / 180;
+        h.fillStyle = '#f0b358';
+        for (let d = 6; d < guideLen; d += 2) h.fillRect(Math.round((HAND[0] + Math.cos(r) * d) * 2), Math.round((HAND[1] - Math.sin(r) * d) * 2), 2, 2);
+      }
+      g.drawImage(hb, 0, 0, BW * S, BH * S);
+      hudArt();
+    }
+    function hudArt() {
+      board.set({
+        status: [`오랏줄 ${shots} / 3  ·  각도 ${Math.round(ang)}°`, shots <= 1 ? 'warn' : ''],
+        bars: { time: Math.max(0, timeLeft) / WINDOW, pow },
+        hint: (charging ? '떼면 던진다' : { pc: '↑ ↓ 로 각도 · Space 를 누르고 있다가 떼면 던진다', m: '▲ ▼ 로 각도 · ‘던지기’를 누르고 있다가 떼면 던진다' }),
+        say: msgT > 0 && msg && !ctx.demo ? msg : ''
+      });
+      // 바람: 한지 띠 위에 붓 화살표
+      const bx = 470, by = 14;
+      paper(g, bx, by, 240, 54, 0.04); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(bx, by, 240, 54);
+      g.fillStyle = '#1c1a1e'; g.font = font(17); g.fillText('바람', bx + 14, by + 34);
+      if (wind) {
+        const dir = Math.sign(wind), len = 20 + Math.abs(wind) * 110, cx = bx + 140;
+        g.save(); g.translate(cx, by + 27); g.scale(dir, 1);
+        stroke(g, -len / 2, -9, len, 18, 0.95, true);
+        g.fillStyle = '#17130f'; g.beginPath(); g.moveTo(len / 2 + 14, 0); g.lineTo(len / 2 - 4, -13); g.lineTo(len / 2 - 4, 13); g.fill();
+        g.restore();
+      } else { g.fillStyle = '#5a5048'; g.fillText('잔잔함', bx + 112, by + 34); }
+      if (ghosts.length) board.tag('legend', { x: 900, y: 40, text: '점선 = 지난 줄', cls: 'dim' });
+    }
     // ---------- 그리기 ----------
     function draw() {
+      if (A) return drawArt();
       for (let y = 0; y < 70; y++) { b.fillStyle = y < 16 ? C.skyR : C.sky; b.fillRect(0, y, BW, 1); }
       b.fillStyle = C.hillL; for (let x = 0; x < BW; x++) b.fillRect(x, 44 + Math.sin(x * 0.03) * 8 + Math.sin(x * 0.11) * 3, 1, 90);
       b.fillStyle = C.hill; for (let x = 0; x < BW; x++) b.fillRect(x, 74 + Math.sin(x * 0.05 + 2) * 6, 1, 90);

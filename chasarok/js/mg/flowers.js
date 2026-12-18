@@ -5,9 +5,33 @@
 // place (결말, 행기못 가): 연못에서 나온 삼형제의 흩어진 뼈. 꽃을 집어(클릭 / ← →) 뼈 위에 놓는다(클릭 / Space).
 //   맞으면 그 자리에서 뼈가 모이고 → 살이 오르고 → 숨이 돌아 일어선다. 틀리면 그 꽃의 힘이 흩어지고
 //   몸이 한 번 떨리고 멎은 뒤 뼈가 다시 흩어지고 꽃이 손으로 돌아온다. 한 번에 맞히면 대성공.
-import { makeCanvas } from '../minigame.js';
+import { makeCanvas, isTouch } from '../minigame.js';
 import { frames, person } from './market.js';
 import { test } from '../state.js';
+import { art, artReady, cell, puff } from './pixel.js';
+import { makeHud } from './hud.js';
+import { talk } from './ink.js';
+
+// 그림 판: 꽃밭 · 행기못 배경, 꽃은 소품 그림(흰 · 붉은 · 푸른 꽃), 꽃감관(지팡이 든 노인) · 염라 · 강림 · 참새
+const ARTS_L = ['bg_flowers', 'props', 'cast', 'gangrim_side', 'birds'], ARTS_P = ['bg_pond', 'props', 'cast', 'gangrim_side'];
+[...ARTS_L, ...ARTS_P].forEach(n => art(n));
+const FLOWER_CELL = { bone: 9, flesh: 10, breath: 11 };
+const sprites = new Map();
+// 꽃 그림 (섞인 꽃은 붉은 꽃을 그 꽃 빛으로 물들인다)
+function flowerSprite(f) {
+  if (sprites.has(f.id)) return sprites.get(f.id);
+  const im = art('props'), w = im.naturalWidth / 12, c = document.createElement('canvas'); c.width = w; c.height = im.naturalHeight;
+  const q = c.getContext('2d'); q.drawImage(im, (FLOWER_CELL[f.id] ?? 10) * w, 0, w, c.height, 0, 0, w, c.height);
+  if (!(f.id in FLOWER_CELL)) {
+    const d = q.getImageData(0, 0, c.width, c.height), px = d.data, to = [1, 3, 5].map(i => parseInt(f.petal.slice(i, i + 2), 16));
+    for (let i = 0; i < px.length; i += 4) {
+      const [r, g, b] = [px[i], px[i + 1], px[i + 2]];
+      if (px[i + 3] && r > g + 40 && r > b + 30) { const l = (r + g + b) / 3 / 120; px[i] = Math.min(255, to[0] * l); px[i + 1] = Math.min(255, to[1] * l); px[i + 2] = Math.min(255, to[2] * l); }
+    }
+    q.putImageData(d, 0, 0);
+  }
+  sprites.set(f.id, c); return c;
+}
 
 // 결말 꽃 놓기의 기회: params.maxMistakes 번, 수사가 넉넉하면(params.moreIf) params.more 번 더
 const tries = (p, has = test) => (p?.maxMistakes ? p.maxMistakes + (p.moreIf && has(p.moreIf) ? (p.more || 1) : 0) : 0);
@@ -72,7 +96,7 @@ export const flowers = {
       goal: '세 송이 꽃을 알맞은 차례로 뼈 위에 놓아라.' + (decoyCount(s.params) ? ' 쓰지 말아야 할 꽃도 섞여 있다.' : '') + (tries(s.params) === 1 ? ' 기회는 한 번뿐이다.' : tries(s.params) ? ` ${['', '한', '두', '세'][tries(s.params)] || tries(s.params)} 번 어긋나면 끝난다.` : ''),
       desc: '염라대왕: “어느 꽃부터 놓겠느냐.” 연못에서 나온 삼형제의 뼈 앞에 섰다.',
       how: [
-        '손에 든 꽃 세 송이 중 하나를 집어(클릭, 또는 ← →) 돗자리의 뼈 위에 놓는다(클릭, 또는 Space).',
+        isTouch() ? '손에 든 꽃 중 하나를 눌러 집고, 돗자리의 뼈를 눌러 그 위에 놓는다.' : '손에 든 꽃 세 송이 중 하나를 집어(클릭, 또는 ← →) 돗자리의 뼈 위에 놓는다(클릭, 또는 Space).',
         tries(s.params) === 1
           ? '맞는 꽃이면 그 자리에서 뼈가 모이고, 살이 오르고, 숨이 돈다. 기회는 한 번뿐 — 순서가 어긋나면 몸이 버티지 못한다.'
           : tries(s.params)
@@ -140,17 +164,30 @@ export const flowers = {
 };
 
 // ---------- 함께 쓰는 그리기 ----------
-function stage(ctx, BW = 320, BH = 168, S = 4) {
+// 휴대폰은 정보판이 1.5배라 말 상자를 그만큼 오른쪽으로 비킨다
+const TALK = () => document.body.classList.contains('phone') ? [548, 16, 716] : [372, 16, 890];
+function stage(ctx, BW = 320, BH = 168, S = 4, A = false) {
   const g = makeCanvas(ctx.root);
   g.imageSmoothingEnabled = false;
   const cv = g.canvas;
-  const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
+  // 그림 판은 판 점 하나를 그림 점 K 개로 (그림 · 사람은 그림 점, 코드로 그리는 뼈 · 기운은 판 점)
+  const K = A ? S / 2 : 1;
+  const buf = document.createElement('canvas'); buf.width = BW * K; buf.height = BH * K;
   const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
+  if (A) b.setTransform(K, 0, 0, K, 0, 0);
+  const hiDo = f => { b.save(); b.setTransform(1, 0, 0, 1, 0, 0); f(); b.restore(); };
+  const puffs = new Map();
+  const glowAt = (x, y, r, a = 0.55) => { b.save(); b.globalCompositeOperation = 'lighter'; const gr = b.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,214,120,${a})`); gr.addColorStop(1, 'rgba(255,214,120,0)'); b.fillStyle = gr; b.fillRect(x - r, y - r, r * 2, r * 2); b.restore(); };
   const R = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), w, h); };
   const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
   const toBuf = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH]; };
   // 꽃 한 송이 (밑동이 x, y). k = 크기, glow = 금빛 테
   function flower(x, y, f, k = 1, glow = false, sway = 0) {
+    if (A) {
+      const sp = flowerSprite(f);
+      hiDo(() => { const X = Math.round((x + sway) * K - sp.width / 2), Y = Math.round(y * K - sp.height + 2); if (glow) glowAt(X + sp.width / 2, Y + 9, 20); b.drawImage(sp, X, Y); });
+      return;
+    }
     const h = Math.round(12 * k), hx = Math.round(x + sway), hy = y - h;
     R(x, hy + 2, 1, h - 2, C.grassD); R(x - 2 * k, y - 5 * k, 2 * k, 1, C.grassL); R(x + 1, y - 7 * k, 2 * k, 1, C.grassL);
     const p = Math.max(2, Math.round(2.5 * k));
@@ -163,6 +200,17 @@ function stage(ctx, BW = 320, BH = 168, S = 4) {
   }
   // 흩어지는 / 깃드는 기운 (꽃의 색 안개)
   function mist(x, y, col, k, mode) {
+    if (A) {   // 기운: 테두리 없는 작은 연기 뭉치
+      if (!puffs.has(col)) { const c = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)), t = (m, a) => `rgba(${c.map(v => Math.min(255, Math.round(v * m))).join(',')},${a})`; puffs.set(col, puff(3, [t(0.75, 0.8), t(1, 0.9), t(1.15, 1)])); }
+      const p = puffs.get(col);
+      hiDo(() => { for (let i = 0; i < 18; i++) {
+        const a = i * 2.4, r = mode === 'out' ? 4 + k * 26 : (1 - k) * 22;
+        const px = x + Math.cos(a) * r * (1 + (i % 3) * 0.2), py = y + Math.sin(a) * r * 0.5 - (mode === 'out' ? k * 14 : 0);
+        b.globalAlpha = mode === 'out' ? Math.max(0, 1 - k) : Math.min(1, k * 1.5);
+        b.drawImage(p, Math.round(px * K) - 4, Math.round(py * K) - 4);
+      } b.globalAlpha = 1; });
+      return;
+    }
     for (let i = 0; i < 18; i++) {
       const a = i * 2.4, r = mode === 'out' ? 4 + k * 26 : (1 - k) * 22;
       const px = x + Math.cos(a) * r * (1 + (i % 3) * 0.2), py = y + Math.sin(a) * r * 0.5 - (mode === 'out' ? k * 14 : 0);
@@ -173,6 +221,7 @@ function stage(ctx, BW = 320, BH = 168, S = 4) {
   }
   function wrap(text, w) { const out = []; let cur = ''; for (const word of text.split(' ')) { const tt = cur ? cur + ' ' + word : word; if (g.measureText(tt).width > w && cur) { out.push(cur); cur = word; } else cur = tt; } if (cur) out.push(cur); return out; }
   function talkBox(x, y, w, who, text, col = C.paper) {
+    if (A) return talk(g, x, y, w, who, text, font, col === C.paper ? '#1c1a1e' : '#9a2a1c');
     g.font = font(19); const lines = wrap(text, w - 40);
     const h = 52 + lines.length * 28;
     g.fillStyle = 'rgba(12,10,16,.86)'; g.fillRect(x, y, w, h);
@@ -182,13 +231,28 @@ function stage(ctx, BW = 320, BH = 168, S = 4) {
     return h;
   }
   function blit() { g.fillStyle = C.ink; g.fillRect(0, 0, BW * S, BH * S); g.drawImage(buf, 0, 0, BW * S, BH * S); }
-  return { g, cv, b, R, font, toBuf, flower, mist, talkBox, blit, wrap };
+  return { g, cv, b, R, font, toBuf, flower, mist, talkBox, blit, wrap, hiDo, K, glowAt };
 }
 
 // ---------- learn: 서천꽃밭 ----------
 function learn(ctx) {
-  const { g, cv, b, R, font, toBuf, flower, mist, talkBox, blit } = stage(ctx);
-  const GY = 116;
+  const A = artReady(...ARTS_L);
+  const { g, cv, b, R, font, toBuf, flower, mist, talkBox, blit, hiDo } = stage(ctx, 320, 168, 4, A);
+  const GY = A ? 132 : 116;   // 그림 판은 꽃밭 앞 흙길 위
+  const BS = A ? 1 : 2;       // 참새 크기 (그림 판은 참새 그림과 같은 굵기로)
+  const board = A ? makeHud(ctx.root, { hint: '' }) : null;
+  if (board) ctx.cleanups.push(() => board.remove());
+  // 참새 그림의 점 목록 (살이 오를 때 한 점씩 채운다): 발끝 가운데가 원점
+  const SPARROW = (() => {
+    if (!A) return [];
+    const im = art('birds'), c = document.createElement('canvas'); c.width = 32; c.height = 26;
+    const q = c.getContext('2d'); q.drawImage(im, 6 * 32, 0, 32, 26, 0, 0, 32, 26);
+    const d = q.getImageData(0, 0, 32, 26).data, out = [];
+    let x0 = 99, x1 = 0, y1 = 0;
+    for (let y = 0; y < 26; y++) for (let x = 0; x < 32; x++) if (d[(y * 32 + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    for (let y = 0; y < 26; y++) for (let x = 0; x < 32; x++) { const i = (y * 32 + x) * 4; if (d[i + 3] > 40) out.push([x - Math.round((x0 + x1) / 2) + 6, y - y1 - 1, `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`]); }
+    return out;
+  })();
   const keeper = person({ robe: 'stone', head: 'gat', ribbon: 'none', carry: 'jar' }, 0);
   const meFr = frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' });
   const BEDS = FLOWERS.map((f, i) => ({ f, x: 118 + i * 72, seen: false, anim: 0, done: false, bird: null }));
@@ -214,7 +278,7 @@ function learn(ctx) {
     if (i >= 0) target = i;
   });
 
-  ctx.tip('← → 로 걸어 꽃 앞에서 Space — 꽃을 클릭해도 된다', { at: [BEDS[0].x * S, (GY - 34) * S], until: () => BEDS.some(d => d.seen) || busy, min: 1 });
+  ctx.tip('← → 로 걸어 꽃 앞에서 Space — 꽃을 클릭해도 된다', { at: [BEDS[0].x * S, (GY - (A ? 30 : 34)) * S], until: () => BEDS.some(d => d.seen) || busy, min: 1 });
 
   ctx.expose({
     mode: 'learn',
@@ -223,7 +287,7 @@ function learn(ctx) {
   });
 
   function drawBird(d, k) {
-    b.save(); b.translate(d.x + 12, GY); b.scale(2, 2);   // 참새는 두 배로 크게
+    b.save(); b.translate(d.x + 12, GY); b.scale(BS, BS);   // 참새는 크게
     drawBird1(d, k);
     b.restore();
   }
@@ -237,20 +301,55 @@ function learn(ctx) {
       });
     } else if (id === 'flesh') {   // 모인 뼈 → 몸
       BIRD_BONES.forEach(([bx, by, w, h, c]) => R(x + bx, y + by, w, h, c === 'beak' ? C.boneD : C.bone));
-      for (const [px, py, col] of BIRD_BODY) if (hash(px, py) < k) R(x + px, y + py, 1, 1, col);
+      for (const [px, py, col] of (A ? SPARROW : BIRD_BODY)) if (hash(px + 20, py + 20) < k) R(x + px, y + py, 1, 1, col);
     } else {                       // 숨 없는 몸 → 날아간다
       if (k < 0.45) {
-        for (const [px, py, col] of BIRD_BODY) R(x + px + (k > 0.3 ? Math.round(Math.sin(clock * 40)) : 0), y + py, 1, 1, col);
+        for (const [px, py, col] of (A ? SPARROW : BIRD_BODY)) R(x + px + (k > 0.3 ? Math.round(Math.sin(clock * 40)) : 0), y + py, 1, 1, col);
         if (k > 0.2) mist(x + 6, y - 4, d.f.mist, (k - 0.2) / 0.25, 'in');
       } else {
         const q = (k - 0.45) / 0.55, fx = x + 6 + q * 70, fy = y - 4 - q * 70 + Math.sin(q * 9) * 3;
         const up = Math.floor(clock * 14) % 2;
+        if (A) { b.drawImage(art('birds'), (up ? 7 : 6) * 32, 0, 32, 26, Math.round(fx) - 16, Math.round(fy) - 18, 32, 26); return; }
         R(fx - 3, fy, 7, 3, C.bird); R(fx + 3, fy - 1, 3, 3, C.birdD); R(fx + 6, fy, 2, 1, C.beak);
         if (up) R(fx - 2, fy - 4, 4, 4, C.birdL); else R(fx - 2, fy + 2, 4, 3, C.birdL);
       }
     }
   }
+  function drawArt() {
+    hiDo(() => b.drawImage(art('bg_flowers'), 0, 12, 640, 336, 0, 0, 640, 336));
+    // 꽃감관 (지팡이 든 노인) · 순서를 보여 줄 작은 뼈 무더기
+    hiDo(() => { b.fillStyle = 'rgba(40,50,20,.35)'; b.fillRect(30, GY * 2 - 1, 30, 3); cell(b, 'cast', 8, 4, 28, GY * 2 + 2); });
+    if (lesson) {
+      const k = lesson.t;
+      b.save(); b.translate(44, GY);
+      BIRD_BONES.forEach(([bx, , w, h], j) => R(bx + scatter[j][0] * 0.5, -h, w, h, j % 3 ? C.bone : C.boneD));
+      b.restore();
+      if (k > 1.2 && k < 2.4) flower(40, GY - 2, FID.breath, 0.8, false);
+      if (k > 1.6 && k < 4.2) mist(56, GY - 6, FID.breath.mist, Math.min(1, (k - 1.6) / 2.2), 'out');
+    }
+    BEDS.forEach((d, i) => {
+      const glow = i === near && !busy && !lesson;
+      flower(d.x, GY, d.f, 1.6, glow, 0);
+      const k = busy && busy.i === i ? ez((busy.t - 0.5) / 1.3) : d.done ? 1 : 0;
+      drawBird(d, d.f.id === 'breath' && d.done ? 1.2 : k);
+      if (busy && busy.i === i && busy.t < 0.6) mist(d.x, GY - 18, d.f.mist, busy.t / 0.6, 'out');
+    });
+    const walking = ctx.keys.has('left') || ctx.keys.has('right') || target != null;
+    hiDo(() => { b.fillStyle = 'rgba(40,50,20,.35)'; b.fillRect(Math.round(me * 2) - 11, GY * 2 - 1, 22, 3); cell(b, 'gangrim_side', 6, walking ? 1 + Math.floor(clock * 8) % 4 : 0, Math.round(me * 2) - 17, GY * 2 + 2, dir > 0); });
+    for (const p of petals) R(p[0], p[1], 1, 1, '#f8d0d8');
+  }
+  function hudArt() {
+    const ids = new Set(), tag = (id, o) => { ids.add(id); board.tag(id, o); };
+    board.set({ status: [`서천꽃밭 — 본 꽃 ${BEDS.filter(d => d.seen).length} / 3`, ''], hint: { pc: '← → 로 걷다 꽃 앞에서 Space · 꽃을 클릭해도 된다\n꽃감관이 옆의 참새에게 써 보인다', m: '꽃 이름표를 누르면 강림이 걸어가 살펴본다\n꽃감관이 옆의 참새에게 써 보인다' } });
+    BEDS.forEach((d, i) => {
+      tag('n' + i, { x: d.x * 4, y: (GY + 11) * 4, text: d.f.name + (d.seen ? ' ✓' : ''), cls: d.seen ? 'dim' : '', onClick: () => { if (!busy && !lesson) target = i; } });
+      if (i === near && !busy && !lesson && !d.seen && !ctx.touch) tag('k' + i, { x: d.x * 4, y: (GY - 26) * 4, key: 'Space', cls: 'pulse' });
+    });
+    board.tagsOnly(ids);
+    talkBox(...TALK(), line.who, line.text);
+  }
   function draw() {
+    if (A) return drawArt();
     // 노을 하늘 · 서천의 먼 산 · 울타리 · 꽃밭
     const bands = ['#3a2f5c', '#4e3a6a', '#6e4a78', '#9a5a80', '#c87a88', '#e8a0a0'];
     bands.forEach((c, i) => R(0, i * 14, BW, 14, c));
@@ -323,7 +422,7 @@ function learn(ctx) {
       if (lesson.t > 4.4 && lesson.t < 4.5) { line = { who: '꽃감관', text: '뼈, 살, 숨 — 이 차례를 잊지 마시오. (꽃감관이 세 송이를 꺾어 건넸다)' }; ctx.sfx('chime'); }
       if (lesson.t > 7.2) result = 'great';
     }
-    draw(); blit(); hud();
+    draw(); blit(); A ? hudArt() : hud();
     if (result) { endT += dt; if (endT > 0.8) return result; }
     return undefined;
   });
@@ -332,9 +431,22 @@ function learn(ctx) {
 // ---------- place: 행기못 가, 삼형제의 뼈 ----------
 function place(ctx) {
   const W = 214, H = 112, SS = 6;   // 꽃 놓기는 가까이: 6배
-  const { g, cv, b, R, font, toBuf, flower, mist, talkBox, blit } = stage(ctx, W, H, SS);
+  const A = artReady(...ARTS_P);
+  const { g, cv, b, R, font, toBuf, flower, mist, talkBox, blit, hiDo } = stage(ctx, W, H, SS, A);
   const knows = ctx.has({ flag: 'know_flowers' });
-  const GY = 86, MAT = [58, 160], PILES = [80, 109, 138], MID = 109;
+  // 그림 판: 행기못 나루(나무 덧마루) 위에 돗자리를 편다
+  const GY = A ? 90 : 86, MAT = A ? [42, 110] : [58, 160], PILES = A ? [54, 76, 98] : [80, 109, 138], MID = A ? 76 : 109;
+  const board = A ? makeHud(ctx.root, { hint: '' }) : null;
+  if (board) ctx.cleanups.push(() => board.remove());
+  // 삼형제 (검은 옷 젊은이 그림): 선 몸 · 누운 몸 · 숨 없는 창백한 몸
+  const ART_BRO = A ? (() => {
+    const im = art('cast'), w = im.naturalWidth / 8, hh = im.naturalHeight;
+    const up = [0.0, 0.18, -0.12].map(tint => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const q = c.getContext('2d'); q.drawImage(im, 6 * w, 0, w, hh, 0, 0, w, hh);
+      if (tint) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = tint > 0 ? `rgba(230,220,200,${tint})` : `rgba(40,50,90,${-tint})`; q.fillRect(0, 0, w, hh); } return c; });
+    const lie = up.map(c => { const d = document.createElement('canvas'); d.width = hh; d.height = w; const q = d.getContext('2d'); q.translate(0, w); q.rotate(-Math.PI / 2); q.drawImage(c, 0, 0); return d; });
+    const pale = lie.map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const q = d.getContext('2d'); q.drawImage(c, 0, 0); const im2 = q.getImageData(0, 0, d.width, d.height); for (let i = 0; i < im2.data.length; i += 4) { const v = (im2.data[i] + im2.data[i + 1] + im2.data[i + 2]) / 3; im2.data[i] = v * 0.7 + 60; im2.data[i + 1] = v * 0.72 + 62; im2.data[i + 2] = v * 0.8 + 74; } q.putImageData(im2, 0, 0); return d; });
+    return { up, lie, pale };
+  })() : null;
   const kingFr = frames({ robe: 'guard', head: 'gat', ribbon: 'none', carry: 'none' });
   const meFr = frames({ robe: 'ink', head: 'gat', ribbon: 'none', carry: 'none' });
   const bro = [{ robe: 'paper', head: 'gat' }, { robe: 'indigo', head: 'gat' }, { robe: 'stone', head: 'gat' }].map(l => ({ ...l, ribbon: 'none', carry: 'none' }));
@@ -352,7 +464,7 @@ function place(ctx) {
     ? (knows ? '내 소매의 꽃이 여럿 섞여 있다. 꽃밭에서 본 것이 있다면 가려낼 수 있겠지.' : '내 소매의 꽃이 여럿 섞여 있다. 이름도 모르는 꽃들이니, 가려내는 것은 네 몫이다.')
     : knows ? '어느 꽃부터 놓겠느냐. 꽃밭에서 본 것이 있겠지.' : '꽃밭에 들르지 않았구나. 꽃마다 쓰임이 다르다. 잘 보고 놓아라.' };
   let keyPicked = false; // 화살표로 고르기 시작하면 고른 꽃의 쓰임을 보인다
-  const trayX = i => MID - (tray.length - 1) * 11 + i * 22, TRAY_Y = 108;
+  const trayX = i => MID - (tray.length - 1) * 11 + i * 22, TRAY_Y = A ? 103 : 108;
   const nameOf = f => (hideNames ? '이름 모를 꽃' : f.name);
   const avail = () => tray.map((t, i) => i).filter(i => !tray[i].used);
 
@@ -381,8 +493,8 @@ function place(ctx) {
     if (held != null && onMat(mouse)) put(held);
   });
 
-  ctx.tip('꽃을 클릭해 집고 — ← → 로 골라도 된다', { at: [trayX(1) * SS, (TRAY_Y - 18) * SS], until: () => held != null || anim || vis > 0, min: 1 });
-  ctx.tip('뼈 위를 클릭해 놓는다 — Space 로 놓아도 된다', { at: [MID * SS, (GY - 26) * SS], until: () => anim || vis > 0 || mistakes > 0, min: 1 });
+  ctx.tip({ pc: '꽃을 클릭해 집고 — ← → 로 골라도 된다', m: '아래 꽃을 눌러 집는다' }, { at: [trayX(1) * SS, (TRAY_Y - 18) * SS], until: () => held != null || anim || vis > 0, min: 1 });
+  ctx.tip({ pc: '뼈 위를 클릭해 놓는다 — Space 로 놓아도 된다', m: '돗자리의 뼈 위를 눌러 놓는다' }, { at: [MID * SS, (GY - 26) * SS], until: () => anim || vis > 0 || mistakes > 0, min: 1 });
 
   ctx.expose({
     mode: 'place',
@@ -391,7 +503,53 @@ function place(ctx) {
     get matAt() { return [MID * SS, (GY - 8) * SS]; }
   });
 
+  function remainsArt(v, k, dx) {
+    PILES.forEach((px, n) => {
+      const x = px + dx, y = GY - 4, L = ART_BRO.lie[n], P = ART_BRO.pale[n], U = ART_BRO.up[n];
+      const lieAt = (im, a = 1) => hiDo(() => { b.globalAlpha = a; b.drawImage(im, Math.round(x * 3 - im.width / 2), Math.round(y * 3 - im.height + 8)); b.globalAlpha = 1; });
+      if (v === 0 || v === 1) {
+        const kk = v === 0 ? ez(k) : 1;
+        MAN_BONES.forEach(([bx, by, w, h], j) => boneR(x + lerp(bx + scatter[n][j][0], bx, kk), y + lerp(scatter[n][j][1] + 2 - h, by, kk), w, h, j % 3));
+        if (v === 1 && k > 0) lieAt(P, ez(k));
+      } else if (v === 2) {
+        if (k < 0.5) { lieAt(P); lieAt(L, ez(k * 2)); }
+        else { const q = ez((k - 0.5) * 2); hiDo(() => { const hgt = Math.round(lerp(L.height, U.height, q)); b.drawImage(U, Math.round(x * 3 - U.width / 2), Math.round(GY * 3 + 2 - hgt), U.width, hgt); }); }
+      } else hiDo(() => cell(b, 'cast', 8, 6, Math.round(x * 3 - 16), GY * 3 + 2));
+    });
+  }
+  // 뼈 한 토막: 그림 점으로 테 · 빛 · 그늘을 넣는다 (밋밋한 흰 네모 대신)
+  function boneR(x, y, w, h, tone) {
+    hiDo(() => {
+      const X = Math.round(x * 3), Y = Math.round(y * 3), Wd = w * 3, Hd = h * 3;
+      b.fillStyle = '#4a4238'; b.fillRect(X - 1, Y - 1, Wd + 2, Hd + 2);
+      b.fillStyle = tone ? '#e6dccb' : '#c9bda6'; b.fillRect(X, Y, Wd, Hd);
+      b.fillStyle = '#f8f2e6'; b.fillRect(X, Y, Wd, 1); if (Hd > 4) b.fillRect(X, Y, 1, Hd);
+      b.fillStyle = '#9a8e7a'; b.fillRect(X, Y + Hd - 1, Wd, 1);
+      if (Wd > 9) { b.fillStyle = tone ? '#e6dccb' : '#c9bda6'; b.fillRect(X - 1, Y - 1, 2, 2); b.fillRect(X + Wd - 1, Y - 1, 2, 2); b.fillRect(X - 1, Y + Hd - 1, 2, 2); b.fillRect(X + Wd - 1, Y + Hd - 1, 2, 2); }   // 뼈마디
+    });
+  }
+  // 짚 돗자리: 세로 짚 가닥 · 가로 묶음 · 가장자리 단 (윷판 멍석과 같은 결)
+  let matC = null;
+  function matArt(x0, x1, y0, y1) {
+    if (!matC) {
+      const PAL = [[120, 90, 54], [150, 112, 70], [163, 125, 79], [176, 138, 87], [196, 157, 102], [210, 172, 110], [224, 187, 128]];
+      const w = (x1 - x0) * 3, hh = (y1 - y0) * 3;
+      matC = document.createElement('canvas'); matC.width = w; matC.height = hh;
+      const q = matC.getContext('2d'), im = q.createImageData(w, hh), d = im.data;
+      for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+        const si = x >> 1, n = ((si * 2654435761) >>> 0) % 4;
+        let v = 3 + n - 1 + ((x & 1) ? -1 : 0);
+        if (y % 9 < 1) v -= 2;
+        if (x < 2 || x >= w - 2 || y < 2 || y >= hh - 2) v = 0;
+        const c = PAL[Math.max(0, Math.min(6, v))], i = (y * w + x) * 4;
+        d[i] = c[0] * 0.8; d[i + 1] = c[1] * 0.8; d[i + 2] = c[2] * 0.86; d[i + 3] = 255;   // 달밤이라 조금 어둡고 푸르게
+      }
+      q.putImageData(im, 0, 0);
+    }
+    hiDo(() => { b.fillStyle = 'rgba(10,12,20,.5)'; b.fillRect(x0 * 3 + 3, y1 * 3, (x1 - x0) * 3, 4); b.drawImage(matC, x0 * 3, y0 * 3); });
+  }
   function remains(v, k, dx) {
+    if (A) return remainsArt(v, k, dx);
     // v: 0 흩어진 뼈 · 1 모인 뼈 · 2 숨 없는 몸 · 3 일어섰다. k: 다음 모습으로 가는 정도
     PILES.forEach((px, n) => {
       const x = px + dx, y = GY - 4;
@@ -407,7 +565,44 @@ function place(ctx) {
       }
     });
   }
+  function drawArtPlace() {
+    hiDo(() => { b.drawImage(art('bg_pond'), 0, 12, 640, 336, 0, 0, 642, 336); });
+    matArt(MAT[0], MAT[1], GY - 12, GY + 3);
+    if (held != null && onMat(mouse) && !anim) hiDo(() => { b.strokeStyle = 'rgba(251,231,165,.9)'; b.lineWidth = 2; b.strokeRect(MAT[0] * 3 - 3, (GY - 12) * 3 - 3, (MAT[1] - MAT[0]) * 3 + 6, 15 * 3 + 6); });
+    // 염라 (왼쪽 물가) · 강림 (나루 끝)
+    hiDo(() => { b.fillStyle = 'rgba(10,12,20,.45)'; b.fillRect(26, GY * 3 - 1, 30, 3); cell(b, 'cast', 8, 5, 22, GY * 3 + 2); cell(b, 'gangrim_side', 6, 0, 336, GY * 3 + 2, false); });
+    const dx = shake > 0 ? Math.round(Math.sin(clock * 60) * 1.5) : 0;
+    if (anim && anim.ok) remains(anim.from, ez((anim.t - 0.5) / 1.2), dx);
+    else if (anim && !anim.ok && anim.from > 0 && anim.t > 1.8) remains(0, 1 - ez((anim.t - 1.8) / 0.8), dx);
+    else remains(vis, 0, dx);
+    if (anim) {
+      const f = anim.f, k = Math.min(1, anim.t / 0.5);
+      if (anim.t < 0.6) flower(lerp(trayX(anim.i), MID, ez(k)), lerp(TRAY_Y, GY - 18, ez(k)) - Math.sin(k * Math.PI) * 20, f, 1.2, true);
+      if (anim.ok && anim.t > 0.4 && anim.t < 1.6) PILES.forEach(px => mist(px, GY - 8, f.mist, (anim.t - 0.4) / 1.2, 'in'));
+      if (!anim.ok && anim.t > 0.5 && anim.t < 1.8) PILES.forEach(px => mist(px, GY - 8, f.mist, (anim.t - 0.5) / 1.3, 'out'));
+    }
+    tray.forEach((t, i) => { if (t.used || held === i) return; flower(trayX(i), TRAY_Y, t.f, 1.1, i === sel && !anim && Math.floor(clock * 3) % 2); });
+    if (held != null && !anim) flower(mouse[0], mouse[1] + 8, tray[held].f, 1.1, true);
+  }
+  function hudArt() {
+    const ids = new Set(), tag = (id, o) => { ids.add(id); board.tag(id, o); };
+    const maxM = tries(ctx.p, ctx.has) ? tries(ctx.p, ctx.has) + (ctx.easy ? 1 : 0) : 0;
+    board.set({ status: [`놓은 꽃 ${vis} / 3` + (maxM ? `  ·  어긋남 ${mistakes} / ${maxM}` : ''), mistakes ? 'warn' : ''],
+      hint: { pc: '꽃을 집어(클릭 · ← →) 뼈 위에 놓는다(클릭 · Space)', m: '아래 꽃을 눌러 집고, 돗자리의 뼈를 눌러 놓는다' } });
+    talkBox(...TALK(), line.who, line.text, anim && !anim.ok && anim.t > 1.2 ? C.redL : C.paper);
+    const one = document.body.classList.contains('phone');   // 휴대폰: 이름표가 겹치니 고른 꽃 하나만 (꽃 그림을 바로 누른다)
+    tray.forEach((t, i) => { if (!t.used && (!one || i === held || (held == null && i === sel && keyPicked))) tag('t' + i, { x: trayX(i) * SS, y: 652, text: nameOf(t.f), cls: i === sel || i === held ? '' : 'dim', onClick: () => { if (anim || result) return; held = held === i ? null : i; sel = i; ctx.sfx('tick'); } }); });
+    const hov = trayAt(mouse);
+    const fi = anim || result ? -1 : held != null ? held : hov >= 0 ? hov : keyPicked ? sel : -1;
+    if (fi >= 0 && !tray[fi].used) {
+      const f = tray[fi].f, txt = knows ? `${f.name} — ${f.use} (꽃감관의 말)` : hideNames ? '이름도 쓰임도 알 수 없는 꽃이다 — 꽃밭에서 보았더라면…' : `${f.name} — ${f.guess}`;
+      tag('use', { x: Math.min(1280 - 330, Math.max(330, MID * SS + 420)), y: 600, text: txt });
+    }
+    if (held != null && !anim && ctx.touch) tag('put', { x: MID * SS, y: (GY - 22) * SS, text: '뼈 위를 눌러 놓는다', cls: 'pulse', onClick: () => put(held) });
+    board.tagsOnly(ids);
+  }
   function draw() {
+    if (A) return drawArtPlace();
     // 밤 하늘 · 달 · 행기못
     for (let y = 0; y < 56; y++) R(0, y, W, 1, y < 20 ? '#141a2e' : y < 40 ? '#1a2238' : '#22304a');
     for (let i = 0; i < 24; i++) R((i * 53) % W, (i * 29) % 44, 1, 1, i % 4 ? '#5a6a8a' : '#c8d0e8');
@@ -492,7 +687,7 @@ function place(ctx) {
         }
       }
     }
-    draw(); blit(); hud();
+    draw(); blit(); A ? hudArt() : hud();
     if (result) { endT += dt; if (endT > 2.4) return result; }
     return undefined;
   });

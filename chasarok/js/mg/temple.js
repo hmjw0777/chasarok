@@ -6,6 +6,14 @@
 //   "과 양 땅 에 묵 지 마 라". 놓친 박은 빈칸으로 남는다. (다음 장면에서 둘째가 이 말을 되새긴다)
 import { makeCanvas } from '../minigame.js';
 import { frames } from './market.js';
+import { art, artReady, cell } from './pixel.js';
+import { makeHud } from './hud.js';
+import { paper, seal, stroke } from './ink.js';
+// 그림: bg_temple(새벽 종각 — 범종 · 당목은 그림의 것을 오려 흔든다) · brother(삼형제: 0 목탁 · 1 합장) · cast(2 대사).
+// 판 좌표 320×168, 그림은 두 배 판(640×336). 바탕 그림 좌표 = 두 배 판 좌표 + 위 12줄.
+const ARTS = ['bg_temple', 'brother', 'cast'];
+ARTS.forEach(n => art(n));
+const BELL = [276, 176, 58, 84], LOG = [330, 222, 52, 22];     // 바탕 그림에서 범종 · 당목 자리 (x, y, w, h)
 
 const BW = 320, BH = 168, S = 4;
 const C = {
@@ -20,7 +28,7 @@ const YEARS = [
   { name: '3년 차', len: 4.6, show: false, beats: [[0, 'b'], [0.5, 'm'], [1.25, 'b'], [1.75, 'm'], [2.6, 'b'], [3.1, 'm'], [3.85, 'b'], [4.35, 'b']], words: ['과', '양', '땅', '에', '묵', '지', '마', '라'] }
 ];
 const SX0 = 34, SX1 = 300, LEAD = 0.6;        // 두루마리 위 박자 자리 (도트 x)
-const SCROLL_Y = 132;                          // 두루마리 가운데 줄
+const SCROLL_Y = 150;                          // 두루마리 가운데 줄 (사람들 발밑 아래)
 
 export const temple = {
   info: () => ({
@@ -63,8 +71,17 @@ export const temple = {
   play(ctx) {
     const g = makeCanvas(ctx.root);
     g.imageSmoothingEnabled = false;
-    const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
-    const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
+    const A = artReady(...ARTS);
+    const buf = document.createElement('canvas'); buf.width = BW * 2; buf.height = BH * 2;
+    const b = buf.getContext('2d'); b.imageSmoothingEnabled = false; b.setTransform(2, 0, 0, 2, 0, 0);
+    const hiDo = f => { b.save(); b.setTransform(1, 0, 0, 1, 0, 0); f(); b.restore(); };
+    // 바탕에서 범종 · 당목을 오려 둔다 (흔들 때 위에 다시 그린다)
+    const crop = ([x, y, w, h]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(art('bg_temple'), x, y, w, h, 0, 0, w, h); return c; };
+    const bellImg = A ? crop(BELL) : null, logImg = A ? crop(LOG) : null, logBack = A ? crop([LOG[0], LOG[1] - LOG[3], LOG[2], LOG[3]]) : null;
+    // 소리 물결이 퍼지는 자리 (판 좌표)
+    const AT = A ? { bell: [152, 108], me: [206, 112], monk: [236, 114], bro: [90, 116] } : { bell: [116, 66], me: [52, 100], monk: [262, 104], bro: [180, 104] };
+    const board = makeHud(ctx.root, { bars: [{ id: 'rate', label: '맞은 박' }], hint: '', sayTop: true });
+    ctx.cleanups.push(() => board.remove());
     const font = s => `700 ${Math.round(s * (document.body.classList.contains('phone') ? 1.2 : 1))}px "Noto Serif KR", serif`;
     const brush = s => `${s}px "East Sea Dokdo", "ChosunGs", serif`;
     const hitWin = 0.15 * ctx.ease, okWin = 0.3 * ctx.ease;
@@ -86,13 +103,13 @@ export const temple = {
     // ---- 소리 ----
     function strikeBell(by = 'me') {
       ctx.sfx('bell'); bellSwing = 1; if (by === 'me') logK = 1;
-      rings.push({ x: 116, y: 66, r: 6, a: 1, c: by === 'me' ? C.gold : C.paper });
+      rings.push({ x: AT.bell[0], y: AT.bell[1], r: 6, a: 1, c: by === 'me' ? C.gold : C.paper });
     }
     function strikeMok(by) {
       ctx.sfx('mok');
-      if (by === 'monk') { monkK = 1; rings.push({ x: 262, y: 104, r: 3, a: 0.8, c: C.paper, small: true }); }
-      else if (by === 'bro') { broK = 1; rings.push({ x: 180, y: 104, r: 3, a: 0.7, c: C.grey, small: true }); }
-      else rings.push({ x: 52, y: 100, r: 3, a: 0.9, c: C.gold, small: true });
+      if (by === 'monk') { monkK = 1; rings.push({ x: AT.monk[0], y: AT.monk[1], r: 3, a: 0.8, c: C.paper, small: true }); }
+      else if (by === 'bro') { broK = 1; rings.push({ x: AT.bro[0], y: AT.bro[1], r: 3, a: 0.7, c: C.grey, small: true }); }
+      else rings.push({ x: AT.me[0], y: AT.me[1], r: 3, a: 0.9, c: C.gold, small: true });
     }
 
     // ---- 맏이의 손 ----
@@ -126,7 +143,7 @@ export const temple = {
     function reveal(i, clean) { sky[i] = { a: 0, rise: 1, clean }; }
 
     // ---- 처음 따라 하기 ----
-    ctx.tip('대사가 먼저 친다 — 보고 들어라', { at: [262 * S, 78 * S], until: () => state === 'follow' });
+    ctx.tip('대사가 먼저 친다 — 보고 들어라', { at: [AT.monk[0] * S, (AT.monk[1] - 30) * S], until: () => state === 'follow' });
     ctx.tip('붓이 먹점에 닿을 때 Space(종) · J(목탁)', { at: () => [xOf(Y(), Math.max(-LEAD, t)) * S, (SCROLL_Y - 10) * S], until: () => judged.some(v => v !== null) || state !== 'follow', min: 0.5 });
 
     ctx.expose({
@@ -194,6 +211,7 @@ export const temple = {
       for (const s of sky) if (s) { s.a = Math.min(1, s.a + dt * 2.5); s.rise = Math.max(0, s.rise - dt * 1.8); }
       // 새벽하늘: 해마다 조금씩 밝아진다
       const dawn = Math.min(1, (yi + Math.max(0, Math.min(1, (t + 1) / 6))) / years.length);
+      if (A) { drawArt(dawn); return; }
       const bands = [C.night, C.dusk, C.dawn, C.rose];
       for (let y = 0; y < 110; y++) {
         const k = y / 110 + dawn * 0.45, i = Math.min(bands.length - 1, Math.floor(k * bands.length * 0.9));
@@ -261,6 +279,64 @@ export const temple = {
       hud();
     }
 
+    // 그림 판: 바탕 · 범종 흔들림 · 당목 · 사람들 · 소리 물결 · 새벽 어스름 → 두루마리(한지 · 먹) → 정보판
+    function drawArt(dawn) {
+      hiDo(() => {
+        b.drawImage(art('bg_temple'), 0, 12, 640, 336, 0, 0, 640, 336);
+        // 당목: 칠 때 범종 쪽으로 밀려 나간다 (본래 자리는 바로 위 하늘로 덮는다)
+        const push = Math.round(logK * 7);
+        if (push) { b.drawImage(logBack, LOG[0], LOG[1] - 12); b.drawImage(logImg, LOG[0] - push, LOG[1] - 12); }
+        // 범종: 맞으면 떨며 빛난다
+        if (bellSwing > 0.02) {
+          const sw = Math.round(Math.sin(clock * 34) * bellSwing * 2);
+          b.drawImage(bellImg, BELL[0] + sw, BELL[1] - 12);
+          b.save(); b.globalCompositeOperation = 'lighter'; b.globalAlpha = bellSwing * 0.22; b.drawImage(bellImg, BELL[0] + sw, BELL[1] - 12); b.restore();
+        }
+        // 동생 둘 (목탁, 조금 작게) · 맏이 (당목 옆) · 대사 (마당에서 목탁)
+        const br = art('brother'), bw = br.naturalWidth / 2, bh = br.naturalHeight;
+        for (const [x, d] of [[166, broK > 0.5 ? 1 : 0], [192, 0]]) b.drawImage(br, 0, 0, bw, bh, x - 12, 266 - 46 + d, 25, 46);
+        cell(b, 'brother', 2, 1, 398 - (logK > 0.4 ? 3 : 0), 268);
+        cell(b, 'cast', 8, 2, 448, 272 + (monkK > 0.4 ? 1 : 0));
+        // 새벽 전 어스름 (해마다 걷힌다)
+        b.fillStyle = `rgba(22,20,48,${((1 - dawn) * 0.5).toFixed(3)})`; b.fillRect(0, 0, 640, 336);
+      });
+      for (let i = 0; i < 30; i++) { if (i / 30 < dawn) continue; const x = (i * 83) % BW, y = (i * 37) % 44; b.fillStyle = (i + Math.floor(clock * 2)) % 7 ? C.paperD : C.paper; b.fillRect(x, y, 1, 1); }
+      for (const r of rings) {
+        b.fillStyle = r.c; const n = Math.max(12, Math.floor(r.r * 1.6));
+        for (let k = 0; k < n; k++) { if ((k + Math.floor(r.r)) % 3 === 0) continue; const a = k / n * Math.PI * 2; const x = Math.round(r.x + Math.cos(a) * r.r), y = Math.round(r.y + Math.sin(a) * r.r * 0.7); if (Math.random() < r.a) b.fillRect(x, y, 1, 1); }
+      }
+      g.fillStyle = C.ink; g.fillRect(0, 0, BW * S, BH * S);
+      g.drawImage(buf, 0, 0, BW * S, BH * S);
+      scrollInk();
+      hud();
+    }
+    // 장단 두루마리 (한지 · 먹점 · 도장): 판 좌표를 4배로 그린다
+    function scrollInk() {
+      const y = Y(), y0 = (SCROLL_Y - 12) * S, y1 = (SCROLL_Y + 14) * S, x0 = (SX0 - 12) * S, x1 = (SX1 + 10) * S, cy = SCROLL_Y * S;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = '#000'; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.restore();
+      paper(g, x0, y0, x1 - x0, y1 - y0);
+      for (const x of [x0 - 14, x1]) { g.fillStyle = '#3a2418'; g.fillRect(x, y0 - 8, 14, y1 - y0 + 16); g.fillStyle = '#6b4530'; g.fillRect(x + 3, y0 - 8, 4, y1 - y0 + 16); g.fillStyle = '#1e120c'; g.fillRect(x - 2, y0 - 12, 18, 6); g.fillRect(x - 2, y1 + 6, 18, 6); }
+      stroke(g, x0 + 20, cy - 3, x1 - x0 - 40, 6, 0.12, true);                                   // 장단 줄
+      if (state === 'follow') for (const bt of y.brother || []) seal(g, 'square', '#8a8078', xOf(y, bt) * S, cy + 30, 16, 0.85);   // 동생들 목탁
+      g.font = font(15); g.textAlign = 'center';
+      marks.forEach(m => {
+        const x = xOf(y, m.t) * S;
+        if (m.shown || m.res) { seal(g, m.k === 'b' ? 'round' : 'square', '#1c1a1e', x, cy, m.k === 'b' ? 34 : 26, 0.92); g.fillStyle = '#4a3a2a'; g.fillText(m.k === 'b' ? '종' : '목', x, cy + 46); }
+        else if (m.dry) seal(g, 'round', '#6a5a48', x, cy, 30, 0.22);
+        if (m.res === 'perfect') seal(g, 'round', '#c0392b', x + 20, cy - 22, 22, 0.95);
+        else if (m.res === 'ok') seal(g, 'round', '#d7722c', x + 20, cy - 22, 18, 0.85);
+        else if (m.res === 'wrong') stroke(g, x - 24, cy - 6, 48, 12, 0.9);
+        else if (m.res === 'miss') stroke(g, x - 22, cy - 4, 44, 8, 0.35);
+      });
+      g.textAlign = 'left';
+      if (state === 'show' || state === 'follow') {                                            // 붓: 대나무 대 · 먹 묻은 끝
+        const x = Math.round(xOf(y, Math.max(-LEAD, t)) * S);
+        g.fillStyle = state === 'follow' ? 'rgba(178,40,30,.55)' : 'rgba(28,26,30,.35)'; g.fillRect(x - 1, y0 + 4, 3, y1 - y0 - 8);
+        g.fillStyle = '#2a1c12'; g.fillRect(x - 5, y0 - 46, 10, 36); g.fillStyle = '#c8a060'; g.fillRect(x - 3, y0 - 46, 3, 36);
+        g.fillStyle = '#17130f'; g.beginPath(); g.moveTo(x - 6, y0 - 10); g.lineTo(x + 6, y0 - 10); g.lineTo(x, y0 + 6); g.closePath(); g.fill();
+      }
+    }
+
     function drawMonk(x, y) {
       // 회색 장삼 · 붉은 가사 · 민머리, 왼쪽(종)을 본다. 목탁 친 순간 채가 내려온다
       const R = (xx, yy, w, h, c) => { b.fillStyle = c; b.fillRect(x + xx, y + yy, w, h); };
@@ -301,25 +377,24 @@ export const temple = {
 
     function hud() {
       const y = Y();
-      g.fillStyle = 'rgba(7,6,10,.72)'; g.fillRect(20, 16, 330, 62);
-      g.font = font(20); g.fillStyle = C.gold; g.fillText(`${y.name}  ·  ${years.length}해 중 ${yi + 1}`, 36, 44);
-      g.font = font(15); g.fillStyle = C.paper;
-      g.fillText(state === 'show' ? '대사가 친다 — 보고 들어라' : state === 'follow' ? (t < -LEAD ? '셋 · 둘 · 하나…' : '따라 쳐라!') : '', 36, 68);
-      if (counted) { g.textAlign = 'right'; g.fillText(`맞은 박 ${Math.round(total / counted * 100)}%`, 334, 68); g.textAlign = 'left'; }
-      // 두루마리 글자 (종 · 목)
-      g.font = font(13); g.textAlign = 'center';
-      for (const m of marks) if (m.shown || m.res) { g.fillStyle = '#4a3a2a'; g.fillText(m.k === 'b' ? '종' : '목', xOf(y, m.t) * S, (SCROLL_Y + 12) * S); }
-      g.textAlign = 'left';
-      // 쓰는 키
-      g.font = font(15);
-      const keyBox = (x, k, lab, on) => { g.fillStyle = on ? 'rgba(240,179,88,.95)' : 'rgba(236,228,208,.9)'; g.fillRect(x, 610, 74, 34); g.strokeStyle = '#1c1a28'; g.lineWidth = 2; g.strokeRect(x, 610, 74, 34); g.fillStyle = '#1c1a28'; g.textAlign = 'center'; g.fillText(k, x + 37, 633); g.textAlign = 'left'; g.fillStyle = C.paper; g.fillText(lab, x + 84, 633); };
-      if (!ctx.touch) { keyBox(140, 'Space', '종', ctx.keys.has('space')); keyBox(300, 'J', '목탁', ctx.keys.has('j')); }   // 휴대폰은 화면 밖 단추가 대신한다
+      // 정보판: 몇 해째 · 지금 할 일 · 맞은 박
+      board.set({
+        status: [`${y.name} · 세 해 중 ${yi + 1}`, state === 'follow' && t >= -LEAD ? 'warn' : ''],
+        hint: state === 'show' ? '대사가 친다 — 보고 들어라' : state === 'follow' ? (t < -LEAD ? '셋 · 둘 · 하나… 붓이 먹점에 닿을 때 친다' : '따라 쳐라! 종은 Space · 목탁은 J') : '종은 Space · 목탁은 J',
+        bars: { rate: counted ? total / counted : 0 },
+        say: sayT > 0 && !ctx.demo ? say : ''
+      });
+      if (!A) {
+        g.font = font(13); g.textAlign = 'center';
+        for (const m of marks) if (m.shown || m.res) { g.fillStyle = '#4a3a2a'; g.fillText(m.k === 'b' ? '종' : '목', xOf(y, m.t) * S, (SCROLL_Y + 12) * S); }
+        g.textAlign = 'left';
+      }
       // 하늘 글자 (3년 차)
       if (y.words) {
         // 종각 오른쪽 빈 하늘에 한 줄로
         const n = y.words.length, gap = 64, x0 = 1236 - (n - 1) * gap;
         y.words.forEach((w, i) => {
-          const s = sky[i], x = x0 + i * gap, yy = 214;
+          const s = sky[i], x = x0 + i * gap, yy = A ? 150 : 214;
           if (s) {
             g.globalAlpha = s.a; g.font = brush(66); g.textAlign = 'center';
             g.fillStyle = 'rgba(7,6,10,.55)'; g.fillText(w, x + 3, yy + 3 + s.rise * 40);
@@ -333,11 +408,6 @@ export const temple = {
       }
       // 큰 글자 · 알림
       if (bigT > 0 && big) { g.globalAlpha = Math.min(1, bigT * 2); g.font = brush(64); g.textAlign = 'center'; g.fillStyle = 'rgba(7,6,10,.6)'; g.fillText(big, 643, 263); g.fillStyle = C.paper; g.fillText(big, 640, 260); g.textAlign = 'left'; g.globalAlpha = 1; }
-      if (sayT > 0 && say && !ctx.demo) {
-        g.font = font(18); const w = g.measureText(say).width + 40;
-        g.fillStyle = 'rgba(28,26,40,.88)'; g.fillRect(640 - w / 2, 404, w, 38);
-        g.fillStyle = C.paper; g.textAlign = 'center'; g.fillText(say, 640, 430); g.textAlign = 'left';
-      }
     }
 
     // 프레임마다 그리기 (게임 흐름과 따로)
