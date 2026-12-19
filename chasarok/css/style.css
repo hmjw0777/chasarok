@@ -753,9 +753,14 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 }
 .top-buttons button:hover { background: rgba(239,230,210,.12); border-color: rgba(239,230,210,.6); }
 /* 켜고 끄는 단추: 앞의 작은 불이 켜짐 · 꺼짐을 알린다 */
-#btn-skip::before, #btn-sound::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; background: rgba(239,230,210,.25); }
-#btn-skip.on::before, #btn-sound.on::before { background: #e3b553; box-shadow: 0 0 6px #e3b553; }
-#btn-skip.on { border-color: rgba(227,181,83,.7); }
+/* 아이콘 단추: 빨리 넘기기(▶▶) · 설정(톱니바퀴, 맨 오른쪽 구석) */
+.top-buttons .icon-btn { position: relative; width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.top-buttons .icon-btn svg { width: 18px; height: 18px; fill: rgba(239,230,210,.75); }
+#btn-skip svg { width: 17px; height: 17px; }
+#btn-skip.on { border-color: rgba(227,181,83,.8); }
+#btn-skip.on svg { fill: #e3b553; filter: drop-shadow(0 0 4px rgba(227,181,83,.8)); }
+#btn-sound .mute-x { display: none; position: absolute; right: 3px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%; background: #b8433a; box-shadow: 0 0 0 1.5px #17130f; }
+#btn-sound:not(.on) .mute-x { display: block; }   /* 소리를 끄면 톱니 아래에 붉은 점 */
 #btn-log.on { background: rgba(239,230,210,.16); border-color: rgba(239,230,210,.7); }
 #btn-log .badge { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #14110e; }
 
@@ -1415,7 +1420,9 @@ body.phone #stats .stat { padding: 6px 5px; }
 body.phone .top-buttons { gap: 5px; }
 body.phone .top-buttons button { font-size: 0; padding: 0 11px; height: 38px; }
 body.phone .top-buttons button::after { content: attr(data-short); font-size: 15px; }
-body.phone #btn-skip::before, body.phone #btn-sound::before { vertical-align: 3px; }
+body.phone .top-buttons .icon-btn { width: 40px; padding: 0; }
+body.phone .top-buttons .icon-btn::after { content: none; }
+body.phone .top-buttons .icon-btn svg { width: 20px; height: 20px; }
 /* 대화 · 선택지 */
 body.phone #dialog { height: 236px; padding: 74px 150px 0 150px; }
 body.phone #speaker { left: 150px; top: 16px; font-size: 42px; }

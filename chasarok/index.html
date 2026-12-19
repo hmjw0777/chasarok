@@ -34,12 +34,12 @@
       <div id="chapter"></div>
       <div id="stats"></div>
       <div class="top-buttons">
-        <button id="btn-skip" type="button" data-short="빨리" data-tip="이미 본 장면의 대사를 저절로 빠르게 넘긴다. 처음 보는 장면은 그대로 읽는다.">빨리 넘기기</button>
-        <button id="btn-sound" type="button" data-short="소리" data-tip="소리 설정: 전체 · 배경음악 · 효과음 음량과 소리 끄기. 앞의 불이 켜져 있으면 소리가 난다.">소리</button>
+        <button id="btn-skip" class="icon-btn" type="button" aria-label="빨리 넘기기" data-tip="빨리 넘기기: 이미 본 장면의 대사를 저절로 빠르게 넘긴다. 처음 보는 장면은 그대로 읽는다. 켜지면 금빛."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z"/></svg></button>
         <button id="btn-guide" type="button" data-short="길잡이" data-tip="막힐 때 까막이에게 묻는다. 지금 장면을 보고 미리 써 둔 귀띔을 1~2단계로 알려 준다.">길잡이</button>
         <button id="btn-log" type="button" data-short="기록" data-tip="오른쪽 위에 잠깐 떴다 사라진 알림(단서 · 능력치 · 엽전 등)을 다시 본다. 붉은 숫자는 아직 안 본 알림 수.">기록<span class="badge" hidden></span></button>
         <button id="btn-notebook" type="button" data-short="수첩" data-tip="모은 단서와 아직 못 찾은 단서 수를 본다. 심문에서 이 단서들을 증거로 쓴다.">단서 수첩</button>
         <button id="btn-title" type="button" data-short="처음" data-tip="첫 화면으로 돌아간다. 진행은 장면마다 저장되어 이어하기로 돌아올 수 있다.">타이틀</button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="설정" data-tip="설정: 전체 · 배경음악 · 효과음 음량과 소리 끄기."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg><i class="mute-x" aria-hidden="true"></i></button>
       </div>
       <div id="stat-tip" hidden></div>
     </header>
