@@ -48,7 +48,7 @@ scenes/ch1_hub/locations/6/name	ch1_hub	(name)	과양생이 (전생의 기억)
 scenes/ch1_hub/locations/6/desc	ch1_hub	(desc)	돌담 밖에서 곰방대만 빠는 과양생이. 왈패를 보낸 것이 그였다.
 scenes/ch1_hub/exitText	ch1_hub	(exitText)	이만하면 되었다. 관아로 돌아간다.
 scenes/ch1_hub/chapter	ch1_hub	(장 제목)	1장 · 과양 고을
-scenes/ch1_house/lines/0/text	ch1_house	과양생이 처	아이고, 내 새끼들아! 사령님, 우리 아이들 원수를 꼭 갚아 주시오!
+scenes/ch1_house/lines/0/text	ch1_house	과양생이 처	아이고, 내 새끼들아! 사령님, 우리 아이들 원수를 꼭 갚아 줍서!
 scenes/ch1_house/lines/1/text	ch1_house		곡소리는 컸지만, 강림은 그녀의 눈가가 말라 있다는 것을 알아챘다.
 scenes/ch1_house/lines/2/text	ch1_house		벽에는 세 아들의 홍패가 나란히 걸려 있다. (단서 수첩에 기록되었다)
 scenes/ch1_house/lines/3	ch1_house		강림은 조문하는 척 대청을 둘러보았다. 곡을 하면서도, 저 여인의 눈길은 자꾸 어딘가로 간다.
@@ -316,7 +316,7 @@ scenes/ch4_pond/choices/1/text	ch4_pond		염라대왕께 맡기고 한 걸음 �
 scenes/ch4_pond/chapter	ch4_pond	(장 제목)	4장 · 주천강 연못
 scenes/ch4_trial_intro/lines/0/text	ch4_trial_intro		관아 마당에 횃불이 밝혀졌다. 과양생이 처가 끌려와 무릎을 꿇었다.
 scenes/ch4_trial_intro/lines/1/text	ch4_trial_intro		대청 위에는 염라대왕이, 그 곁에는 겨우 체면을 차린 원님이 앉았다.
-scenes/ch4_trial_intro/lines/2/text	ch4_trial_intro	과양생이 처	억울하오! 자식 잃은 어미를 이렇게 끌고 오다니, 하늘이 무섭지도 않소!
+scenes/ch4_trial_intro/lines/2/text	ch4_trial_intro	과양생이 처	억울하우다! 자식 잃은 어미를 이렇게 끌고 오다니, 하늘이 무섭지도 않소!
 scenes/ch4_trial_intro/lines/3/text	ch4_trial_intro		(과양생이 처의 진술을 한 줄씩 골라 캐물어라. 거짓을 찾으면 단서 수첩에서 어긋나는 증거 하나를 대라. 틀리면 신뢰의 향이 하나 꺾인다.)
 scenes/ch4_trial_intro/lines/4/text	ch4_trial_intro		(막히면 향 옆의 ‘힌트’를 눌러라. 어디서 얻은 증거인지, 어느 카드인지 차례로 알려 준다. 맞는 증거를 아예 지니지 않았다면 ‘추리로 몰아붙인다’로 지혜 주사위를 굴릴 수 있다.)
 scenes/ch4_trial_intro/chapter	ch4_trial_intro	(장 제목)	4장 · 대질 심문
@@ -380,12 +380,13 @@ scenes/trial_main/rounds/2/steps/2/success/2/text	trial_main	과양생이 처	�
 scenes/trial_main/rounds/3/name	trial_main	(name)	은그릇
 scenes/trial_main/rounds/3/steps/0/intro/0/text	trial_main		염라대왕이 손짓하자, 과양생이 집에서 가져온 은그릇이 대청 위에 놓였다.
 scenes/trial_main/rounds/3/steps/0/lines/0/text	trial_main		이 은그릇은 내가 시집올 때 친정에서 가져온 것이오.
-scenes/trial_main/rounds/3/steps/0/lines/0/hint	trial_main	(hint)	처는 밑바닥 문양이 친정 문양이라 했다. 그 문양을 어디서 보았던가? 저승 명부전.
+scenes/trial_main/rounds/3/steps/0/lines/0/hint	trial_main	(hint)	처는 밑바닥 문양이 친정 문양이라 했다. 그 문양을 어디서 보았던가? 저승 명부전. 아니면 그 은그릇을 처음 들고 온 이들을 본 사람.
 scenes/trial_main/rounds/3/steps/0/lines/0/press/0/text	trial_main	강림	친정이 어디요?
 scenes/trial_main/rounds/3/steps/0/lines/0/press/1/text	trial_main	과양생이 처	바닷가 이름난 집안이오. 밑바닥 문양도 우리 친정 문양이오!
 scenes/trial_main/rounds/3/steps/0/lines/1/text	trial_main		초가 살림이라고 은그릇 하나 없으란 법 있소?
 scenes/trial_main/rounds/3/steps/0/lines/1/press/0/text	trial_main	과양생이 처	가난해도 체면은 있소.
 scenes/trial_main/rounds/3/steps/0/success/0/text	trial_main	강림	그 문양은 저승 명부에서 동경국 버무왕 집안 이름 옆에 찍혀 있었소. 당신 친정이 언제부터 동경국 왕실이었소?
+scenes/trial_main/rounds/3/steps/0/success/1/text	trial_main	강림	주막 주모가 보았소. 스무 해 가까이 전, 비단옷 입은 청년 셋이 은그릇을 지니고 이 집에 들었소. 그 은그릇이 어찌 당신 친정 살림이 되었소?
 scenes/trial_main/rounds/4/name	trial_main	(name)	아들들
 scenes/trial_main/rounds/4/steps/0/lines/0/text	trial_main		내 아들들은 내가 열 달 품어 낳은 자식이오!
 scenes/trial_main/rounds/4/steps/0/lines/0/press/0/text	trial_main	강림	언제 태기가 있었소?
@@ -416,7 +417,7 @@ scenes/trial_main/rounds/4/thread/slots/4/tell	trial_main	(tell)	그 넋은 연�
 scenes/trial_main/rounds/4/thread/slots/4/hint	trial_main	(hint)	이승의 물에 몸이 묶여 돌아간 넋들. 행기못에서 들은 증언.
 scenes/trial_main/rounds/4/thread/success/0/text	trial_main	강림	당신이 연못의 꽃을 태워 나온 구슬을 삼켰고, 그 구슬이 아들 셋이 되었소. 그 아이들은 버무왕 삼형제의 넋이었소. 원수의 집에 태어나 한날 떠나는 것으로 억울함을 알린 것이오.
 scenes/trial_main/rounds/4/thread/success/1/text	trial_main		과양생이 처가 바닥에 털썩 주저앉았다. 긴 침묵 끝에, 그녀가 입을 열었다.
-scenes/trial_main/rounds/4/thread/success/2/text	trial_main	과양생이 처	……비단옷이 너무 고왔소. 은그릇이 너무 반짝였소. 술을 먹여 재우고…… 그다음은…… 기억하고 싶지 않소.
+scenes/trial_main/rounds/4/thread/success/2/text	trial_main	과양생이 처	……비단옷이 너무 고왔수다. 은그릇이 너무 반짝였수다. 술을 먹여 재우고…… 그다음은…… 기억하고 싶지 않소.
 scenes/trial_main/sharp/lines/0/text	trial_main	염라대왕	한 번도 헛짚지 않았구나. 네 눈은 저승 판관 못지않다.
 scenes/trial_main/wrong/0/text	trial_main	과양생이 처	그게 무슨 증좌요? 생사람 잡지 마시오!
 scenes/trial_main/wrong/1/text	trial_main	과양생이 처	흥, 그런 걸로 사람을 모는 거요?
@@ -564,7 +565,7 @@ scenes/old_05/chooser	old_05	(chooser)	맏이
 scenes/old_05/choices/0/text	old_05		“고맙지만 갈 길이 바쁩니다.” 사양한다
 scenes/old_05/choices/1/text	old_05		“신세 좀 지겠습니다.” 여인을 따라간다
 scenes/old_05/chapter	old_05	(장 제목)	옛이야기 · 그날 밤
-scenes/old_05b/lines/0/text	old_05b	과양생이 처	바닷바람이 얼마나 매운지 아시오. 청주 한 잔에 몸만 녹이고 가시오. 누가 잡아먹기라도 한답디까.
+scenes/old_05b/lines/0/text	old_05b	과양생이 처	바닷바람이 얼마나 매운지 아시오. 아껴 둔 청주가 있으니, 한 잔에 몸만 녹이고 가시오. 누가 잡아먹기라도 한답디까.
 scenes/old_05b/lines/1/text	old_05b		셋째의 다리가 휘청였다. 맏이는 동생을 부축한 채 끝내 그 집 문턱을 넘었다.
 scenes/old_05b/lines/2/text	old_05b		이야기는 처음부터 그렇게 정해져 있었는지도 모른다.
 scenes/old_05b/chapter	old_05b	(장 제목)	옛이야기 · 그날 밤
@@ -1005,40 +1006,58 @@ scenes/ch4_summon/lines/8/text	ch4_summon	강림	(……저승길 삼 년을 다
 scenes/ch4_summon/chapter	ch4_summon	(장 제목)	4장 · 돌아온 사령
 clues/C01/name	clues	(name)	과양생이 처의 소지
 clues/C01/desc	clues	(desc)	아흔아홉 번째 소지. ‘우리 아들 삼형제가 한날한시에 죽었으니 원수를 밝혀 주십시오.’ 글씨가 반듯하다. 슬픔에 떠는 손으로 쓴 글씨 같지 않다.
+clues/C01/from	clues	(from)	관아 · 원님이 건넨 소지
 clues/C02/name	clues	(name)	세 아들의 검안 기록
 clues/C02/desc	clues	(desc)	과거 급제 잔치 사흘 뒤, 삼형제가 한날한시에 숨졌다. 외상도 독 기운도 없었다.
+clues/C02/from	clues	(from)	관아 · 원님이 건넨 검안 기록
 clues/C03/name	clues	(name)	홍패 세 장
 clues/C03/desc	clues	(desc)	과양생이 집 벽에 걸린 삼형제의 홍패. 셋이 같은 해, 같은 날 급제했다. 형제라도 이렇게 똑같기는 어렵다.
+clues/C03/from	clues	(from)	과양생이 집 · 벽에 걸린 것
 clues/C04/name	clues	(name)	출처를 알 수 없는 은그릇
 clues/C04/desc	clues	(desc)	과양생이 집 초가 살림에 어울리지 않는 고운 은그릇. 밑바닥에 바다 건너 큰 집안의 문양이 새겨져 있다. 과양생이 처는 친정에서 가져왔다고 했다.
+clues/C04/from	clues	(from)	과양생이 집 · 살림 속에서
 clues/C05/name	clues	(name)	가벼운 관
 clues/C05/desc	clues	(desc)	세 아들의 관은 셋 다 깃털처럼 가벼웠다. 관 속에 사람의 몸이 있었을까?
+clues/C05/from	clues	(from)	무덤 · 산지기의 말
 clues/C06/name	clues	(name)	울던 꽃
 clues/C06/desc	clues	(desc)	열여덟 해 전 주천강 연못에 꽃 세 송이가 피어 밤마다 울었다. 과양생이 처가 꺾어 간 뒤로 울음이 그쳤다.
+clues/C06/from	clues	(from)	주천강 연못 · 마을 아이의 말
 clues/C07/name	clues	(name)	주모의 증언
 clues/C07/desc	clues	(desc)	스무 해 가까이 전, 비단옷에 은그릇을 지닌 청년 셋이 과양생이 집에서 묵는다며 들어갔다. 그 뒤로 그들을 본 사람이 없다.
+clues/C07/from	clues	(from)	주막 · 주모의 말
 clues/C08/name	clues	(name)	구슬 세 알
 clues/C08/desc	clues	(desc)	하녀 옥단의 증언. 과양생이 처가 연못 꽃을 태우자 재에서 구슬 세 알이 나왔고, 그것을 삼킨 뒤 아들 셋을 낳았다.
+clues/C08/from	clues	(from)	물통가 · 하녀 옥단의 말
 clues/C09/name	clues	(name)	버무왕 집안의 문양
 clues/C09/desc	clues	(desc)	저승 명부에서 동경국 버무왕 삼형제의 이름 옆에 찍힌 집안 문양.
+clues/C09/from	clues	(from)	저승 명부전 · 명부 서고
 clues/C10/name	clues	(name)	저승 명부의 기록
 clues/C10/desc	clues	(desc)	버무왕 삼형제는 수명이 다하지 않았고 혼이 주천강 물속에 묶여 있다. 과양생이 아들 삼형제의 이름은 명부 어디에도 없다.
+clues/C10/from	clues	(from)	저승 명부전 · 명부 서고
 clues/C11/name	clues	(name)	연못 바닥의 뼈
 clues/C11/desc	clues	(desc)	염라대왕이 연못 물을 가르자 드러난 세 사람의 뼈. 썩은 비단 자락이 감겨 있었다. 연못은 과양생이 집 바로 뒤편이다.
+clues/C11/from	clues	(from)	과양생이 집 뒤 연못 · 염라대왕이 물을 가름
 clues/C12/name	clues	(name)	과양생이의 침묵
 clues/C12/desc	clues	(desc)	그날 밤 과양생이는 취해 잠들었다. 아침에 손님 셋은 사라졌고, 아내의 치마에는 진흙이 묻어 있었다. 그는 묻지 않았고, 두려워서 왈패를 보냈다.
+clues/C12/from	clues	(from)	과양생이 집 · 과양생이의 말
 clues/C13/name	clues	(name)	행기못 넋의 증언
 clues/C13/desc	clues	(desc)	열여덟 해 전, 비단옷 입은 젊은이 셋의 넋이 행기못에 왔다가 이승의 물소리에 끌려 돌아갔다. 몸이 이승의 물속에 묶인 넋은 저승 문을 넘지 못한다.
+clues/C13/from	clues	(from)	저승 행기못 · 떠도는 넋의 말
 clues/C14/name	clues	(name)	옛 머슴 돌쇠의 고백
 clues/C14/desc	clues	(desc)	열여덟 해 전 그 밤, 과양생이 처는 머슴과 함께 비단 자락이 삐져나온 무거운 자루 셋을 연못으로 끌고 갔다.
+clues/C14/from	clues	(from)	저승 옥사 · 옛 머슴 돌쇠의 말
 clues/C15/name	clues	(name)	명부 여백의 적바림
 clues/C15/desc	clues	(desc)	과양생이 처가 아들 셋을 낳은 해, 저승 명부에는 사람 대신 ‘꽃 세 송이, 구슬 세 알’이 이승에 났다고 적혀 있다.
+clues/C15/from	clues	(from)	저승 명부전 · 녹사의 적바림
 clues/S1/name	clues	(name)	백정의 증언
 clues/S1/desc	clues	(desc)	적패지는 바람을 타고 동쪽 바닷가로 날아갔다.
+clues/S1/from	clues	(from)	백정의 말
 clues/S2/name	clues	(name)	물통가의 소문
 clues/S2/desc	clues	(desc)	바닷가 잠녀네 지붕에 붉은 종이가 붙었고, 그 집 새댁이 아침부터 앓고 있다.
+clues/S2/from	clues	(from)	물통가 아낙의 말
 clues/S3/name	clues	(name)	아이들의 목격
 clues/S3/desc	clues	(desc)	저승 까마귀 떼가 잠녀네 지붕에 몰려 붉은 종이를 두고 다툰다.
+clues/S3/from	clues	(from)	마을 아이들의 말
 endings/true/title	endings	(title)	진(眞) · 저승차사 강림
 endings/true/condition	endings	(condition)	심문 성공 + 결말 꽃 놓기 성공 (수사가 모자라면 다른 꽃이 섞이고 기회는 한 번, 넉넉하면 섞이지 않고 한 번 더: 인덕 두터움 + 선택 단서 6개, 또는 서천꽃 씨앗 + 선택 단서 4개)
 endings/true/summary	endings	(summary)	버무왕 삼형제가 되살아나고, 강림은 저승차사가 된다.
