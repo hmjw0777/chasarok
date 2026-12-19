@@ -9,7 +9,7 @@ scenes/prologue_01/lines/1/text	prologue_01		과양생이네 아들 삼형제가
 scenes/prologue_01/lines/2/text	prologue_01		칼자국도 없고 독 기운도 없었다. 세 아들은 잠들듯 누워 다시는 눈을 뜨지 않았다.
 scenes/prologue_01/lines/3/text	prologue_01		그날부터 과양생이 처는 날마다 관아 문을 두드리며 소지를 올렸다.
 scenes/prologue_01/chapter	prologue_01	(장 제목)	서(序) · 아흔아홉 장의 소지
-scenes/prologue_02/lines/0/text	prologue_02	원님	강림아, 이 종이 더미가 보이느냐. 아흔아홉 장이다. 한 장만 더 오면 꼭 백 장이야.
+scenes/prologue_02/lines/0/text	prologue_02	원님	강림아, 이 종이 더미가 보이느냐. 아흔아홉 장이다. 한 장만 더 오면 꼭 백 장이다.
 scenes/prologue_02/lines/1/text	prologue_02	원님	세 젊은이가 한날 죽었는데 사인이 없다니, 내가 무슨 수로 판결을 내린단 말이냐.
 scenes/prologue_02/lines/2/text	prologue_02	원님	고을 사람들은 벌써 관아가 무능하다고 수군거린다. 소문이 제주목까지 올라가면 내 자리도 위태롭다.
 scenes/prologue_02/lines/3/text	prologue_02	원님	사흘을 주마. 과양 고을을 샅샅이 뒤져 무엇이든 캐내 오너라.
@@ -160,7 +160,7 @@ scenes/ch1_report/lines/3/text	ch1_report	강림	과양생이 처의 집에 그 
 scenes/ch1_report/lines/4/text	ch1_report	강림	연못에서 꽃 세 송이가 울었고, 그 꽃이 구슬이 되어 과양생이 처의 배로 들어갔다 합니다.
 scenes/ch1_report/lines/5/text	ch1_report	강림	과양생이가 왈패를 시켜 저를 막으려 했습니다.
 scenes/ch1_report/lines/6/text	ch1_report	원님	……꽃이 울고, 관이 비고, 사라진 청년들이라.
-scenes/ch1_report/lines/7/text	ch1_report	원님	이건 산 사람의 일이 아니다. 산 사람의 법으로는 죽은 자를 불러 심문할 수가 없어.
+scenes/ch1_report/lines/7/text	ch1_report	원님	이건 산 사람의 일이 아니다. 산 사람의 법으로는 죽은 자를 불러 심문할 수가 없다.
 scenes/ch1_report/chapter	ch1_report	(장 제목)	1장 · 관아
 scenes/ch1_order/lines/0/text	ch1_order	원님	강림아. 저승에 가서 염라대왕을 잡아 오너라.
 scenes/ch1_order/lines/1/text	ch1_order		관아 마당이 쥐 죽은 듯 조용해졌다.
@@ -296,7 +296,7 @@ scenes/ch4_return/lines/3/text	ch4_return		날이 밝기가 무섭게 관아에�
 scenes/ch4_return/chapter	ch4_return	(장 제목)	4장 · 돌아온 사령
 scenes/ch4_report/lines/0/text	ch4_report		천둥이 그치자 관아 마당 한가운데에 염라대왕이 서 있었다. 기둥 뒤로 원님의 갓 끝만 바르르 떨렸다.
 scenes/ch4_report/lines/1/text	ch4_report	염라대왕	사또는 숨고, 사령이 나를 맞는구나. 좋다, 너에게 듣겠다. 무슨 일로 나를 이승까지 불렀느냐?
-scenes/ch4_report/lines/2/text	ch4_report	강림	과양 고을 과양생이 처가 아흔아홉 장의 소지를 올렸습니다. 세 아들이 한날한시에 죽었으니 원수를 밝혀 달라고요.
+scenes/ch4_report/lines/2/text	ch4_report	강림	과양 고을 과양생이 처가 아흔아홉 장의 소지를 올렸습니다. 세 아들이 한날한시에 죽었으니 원수를 밝혀 달라 하였습니다.
 scenes/ch4_report/lines/3/text	ch4_report	강림	주모 말로는, 스무 해 가까이 전 비단옷 입은 청년 셋이 그 집에 묵겠다며 들어간 뒤로 아무도 그들을 다시 보지 못했답니다.
 scenes/ch4_report/lines/4/text	ch4_report	강림	고을 사람들 말로는, 스무 해 가까이 전 그 집에 묵어 간 길손들이 있었는데 떠나는 걸 본 이가 없다 합니다.
 scenes/ch4_report/lines/5/text	ch4_report	강림	저승 명부에는, 동경국 버무왕 삼형제의 혼이 수명이 남은 채 주천강 물속에 묶여 있다고 적혀 있었습니다.
@@ -481,7 +481,7 @@ scenes/ending_scatter/lines/9	ending_scatter		(이 이야기에는 다른 결말
 scenes/ending_scatter/lines/10	ending_scatter		(타이틀 화면에 ‘외전 · 까마귀의 적패지’가 열렸다.)
 scenes/ending_scatter/chapter	ending_scatter	(장 제목)	결(結) · 흩어진 세 송이
 scenes/prologue_drill/lines/0/text	prologue_drill		명을 받은 이튿날 새벽, 관아 마당. 고참 사령이 목검 두 자루를 들고 서 있었다.
-scenes/prologue_drill/lines/1/text	prologue_drill	고참 사령	강림이, 이번 일은 예사롭지 않다. 사또께서 괜히 너를 고르신 게 아니야.
+scenes/prologue_drill/lines/1/text	prologue_drill	고참 사령	강림이, 이번 일은 예사롭지 않다. 사또께서 괜히 너를 고르신 게 아니다.
 scenes/prologue_drill/lines/2/text	prologue_drill	고참 사령	과양 고을에 들어가면 험한 꼴을 볼 게다. 떠나기 전에 한판 겨뤄 보자. 몸이 굳었으면 거기서 끝이니까.
 scenes/prologue_drill/lines/3/text	prologue_drill		(대련은 연습이다. 져도 이야기는 이어진다. 안내에 따라 전투의 기본을 익혀 보자.)
 scenes/prologue_drill/choices/0/text	prologue_drill		목검을 받아 든다
@@ -526,9 +526,9 @@ scenes/ch2_iwon_memory/chapter	ch2_iwon_memory	(장 제목)	2장 · 이원사자
 scenes/old_01/lines/0/text	old_01		아주 먼 옛날, 바다 건너 동경국에 버무왕이라는 임금이 살았다.
 scenes/old_01/lines/1/text	old_01		버무왕에게는 아들이 일곱 있었다. 위로 넷은 장성했으나, 아래로 셋은 늘 약했다.
 scenes/old_01/lines/2/text	old_01		어느 날 시주를 받으러 온 동관음절의 늙은 대사가 세 아들의 얼굴을 오래 들여다보았다.
-scenes/old_01/lines/3/text	old_01	대사	이 아이들은 명이 짧습니다. 열다섯 해를 넘기기 어렵겠소.
+scenes/old_01/lines/3/text	old_01	대사	이 아이들은 명이 짧습니다. 열다섯 해를 넘기기 어렵겠습니다.
 scenes/old_01/lines/4/text	old_01	버무왕	대사, 무슨 방도가 없겠소? 무엇이든 하겠소.
-scenes/old_01/lines/5/text	old_01	대사	절에 보내 삼 년 동안 공을 들이게 하시오. 정성이 닿으면 명을 이을 수 있소.
+scenes/old_01/lines/5/text	old_01	대사	절에 보내 삼 년 동안 공을 들이게 하십시오. 정성이 닿으면 명을 이을 수 있습니다.
 scenes/old_01/lines/6/text	old_01		(사건이 일어나기 전의 옛이야기다. 버무왕의 세 아들 중 맏이가 되어 그날들을 따라간다.)
 scenes/old_01/chooser	old_01	(chooser)	맏이
 scenes/old_01/choices/0/text	old_01		“아버님, 저희가 가겠습니다.” 동생들의 손을 잡는다
@@ -967,11 +967,11 @@ scenes/prologue_lesson/choices/2/text	prologue_lesson		“한 잔 사겠습니�
 scenes/prologue_lesson/choices/3/text	prologue_lesson		(2회차) 아는 이야기다. 창고는 건너뛰고 새벽 대련으로 간다 (창고의 부적은 챙긴다)
 scenes/prologue_lesson/chapter	prologue_lesson	(장 제목)	서(序) · 관아 형방
 scenes/prologue_lesson_ok/lines/0/text	prologue_lesson_ok		철컥. 녹슨 자물쇠가 풀리고 창고 문이 열렸다.
-scenes/prologue_lesson_ok/lines/1/text	prologue_lesson_ok	형방 서리	오, 제법일세. 옜네, 지난 굿 때 심방이 두고 간 부적이야. 잡귀가 붙으면 한 번은 막아 줄 걸세.
+scenes/prologue_lesson_ok/lines/1/text	prologue_lesson_ok	형방 서리	오, 제법일세. 옜네, 지난 굿 때 심방이 두고 간 부적일세. 잡귀가 붙으면 한 번은 막아 줄 걸세.
 scenes/prologue_lesson_ok/lines/2/text	prologue_lesson_ok		(판정에 성공했다. 부적을 얻었다.)
 scenes/prologue_lesson_ok/chapter	prologue_lesson_ok	(장 제목)	서(序) · 관아 형방
 scenes/prologue_lesson_fail/lines/0/text	prologue_lesson_fail		자물쇠는 꿈쩍도 하지 않았다.
-scenes/prologue_lesson_fail/lines/1/text	prologue_lesson_fail	형방 서리	허허, 비키게. 이건 요령이야. …자, 열렸네. 대신 쓸 만한 건 벌써 다른 사령들이 챙겨 갔구먼.
+scenes/prologue_lesson_fail/lines/1/text	prologue_lesson_fail	형방 서리	허허, 비키게. 이건 요령일세. …자, 열렸네. 대신 쓸 만한 건 벌써 다른 사령들이 챙겨 갔구먼.
 scenes/prologue_lesson_fail/lines/2/text	prologue_lesson_fail		(판정에 실패했다. 문은 열렸지만 얻은 것이 없다. 실패해도 이야기는 이렇게 이어진다.)
 scenes/prologue_lesson_fail/chapter	prologue_lesson_fail	(장 제목)	서(序) · 관아 형방
 scenes/prologue_lesson_2/lines/0/text	prologue_lesson_2	형방 서리	그리고 이 치부책. 들은 말, 본 물건은 빠짐없이 여기 적게. 나중에 대질할 때 이게 칼이 되네.
