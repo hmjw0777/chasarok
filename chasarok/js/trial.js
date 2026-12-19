@@ -346,6 +346,7 @@ export async function runTrial(id, scene) {
     setHint(null);
     sfx('brush');
     for (const step of round.steps) {
+      if (step.if && !test(step.if)) continue;   // 예: 남편 증언(C12)이 없으면 그 단계를 건너뛴다
       const c = await runStep(round, step);
       if (!c) return lose();
       await talk(byCard(step.success, c));
