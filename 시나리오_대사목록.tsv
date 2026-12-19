@@ -164,7 +164,7 @@ scenes/ch1_report/lines/7/text	ch1_report	원님	이건 산 사람의 일이 아
 scenes/ch1_report/chapter	ch1_report	(장 제목)	1장 · 관아
 scenes/ch1_order/lines/0/text	ch1_order	원님	강림아. 저승에 가서 염라대왕을 잡아 오너라.
 scenes/ch1_order/lines/1/text	ch1_order		관아 마당이 쥐 죽은 듯 조용해졌다.
-scenes/ch1_order/lines/2/text	ch1_order	원님	죽은 자의 일은 염라가 안다. 그를 이 자리에 앉혀야 이 사건을 판결할 수 있다.
+scenes/ch1_order/lines/2/text	ch1_order	원님	죽은 자의 일은 염라가 안다. 그를 이 자리에 앉혀야 이 옥사를 판결할 수 있다.
 scenes/ch1_order/lines/3/text	ch1_order	원님	내일 아침까지 떠나지 않으면, 명을 어긴 죄로 네 목을 치겠다.
 scenes/ch1_order/choices/0/text	ch1_order		“……분부 받들겠습니다.”
 scenes/ch1_order/choices/1/text	ch1_order		“산 사람더러 저승에 가라니, 죽으라는 말씀이십니까!”
@@ -424,7 +424,7 @@ scenes/trial_main/wrong/2/text	trial_main	과양생이 처	그 말에 무슨 잘
 scenes/trial_main/threadWrong/0/text	trial_main	염라대왕	그것이 어찌 그 자리에 이어진단 말이냐. 다시 생각해 보아라.
 scenes/trial_main/chapter	trial_main	(장 제목)	4장 · 대질 심문
 scenes/ch4_verdict/lines/0/text	ch4_verdict		모든 것이 드러났다. 과양생이 처의 자백에 과양생이도 고개를 떨구었다.
-scenes/ch4_verdict/lines/1/text	ch4_verdict	염라대왕	진실은 밝혀졌다. 강림, 이 사건을 연 것은 너다. 마지막으로 네 뜻을 묻겠다.
+scenes/ch4_verdict/lines/1/text	ch4_verdict	염라대왕	진실은 밝혀졌다. 강림, 이 옥사를 연 것은 너다. 마지막으로 네 뜻을 묻겠다.
 scenes/ch4_verdict/choices/0/text	ch4_verdict		“저승의 법대로 엄히 다스려 주십시오.”
 scenes/ch4_verdict/choices/1/text	ch4_verdict		“죄는 무거우나, 뉘우칠 기회를 주십시오.”
 scenes/ch4_verdict/choices/2/text	ch4_verdict		“이 모든 것은 사또의 공입니다. 판결도 사또께 맡기십시오.”
@@ -448,7 +448,7 @@ scenes/ending_true/lines/4/text	ending_true		(타이틀 화면에 ‘외전 · �
 scenes/ending_true/chapter	ending_true	(장 제목)	결(結) · 저승차사 강림
 scenes/ending_dark/lines/0/text	ending_dark		판결이 끝난 뒤, 염라대왕이 강림을 조용히 불렀다.
 scenes/ending_dark/lines/1/text	ending_dark	염라대왕	명부에서 먹 냄새가 나더구나. 갓 쓴 먹 냄새가.
-scenes/ending_dark/lines/2/text	ending_dark	염라대왕	사건은 풀었다만, 네가 남긴 발자국이 너무 어둡구나.
+scenes/ending_dark/lines/2/text	ending_dark	염라대왕	옥사는 풀었다만, 네가 남긴 발자국이 너무 어둡구나.
 scenes/ending_dark/lines/3/text	ending_dark	염라대왕	너는 저승의 질서를 어지럽혔다. 그 값으로 영원히 저승의 심부름을 하거라.
 scenes/ending_dark/lines/4/text	ending_dark		강림은 차사가 되었으나, 벌을 받는 차사였다.
 scenes/ending_dark/lines/5/text	ending_dark		어느 날 강림은 죽을 사람의 이름을 적은 적패지를 까마귀에게 맡겨 이승에 보냈다. 까마귀는 길에서 그것을 잃고 아무 집 지붕에서나 울었다.
