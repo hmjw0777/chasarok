@@ -161,6 +161,9 @@ button { font-family: inherit; cursor: pointer; }
 .nb-item .tag { font-size: 12px; color: var(--red); margin-left: 6px; }
 .nb-item p { margin: 0; line-height: 1.5; }
 .nb-item.unknown { opacity: .45; }
+.nb-item .nb-from { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
+button.nb-item:hover .nb-from { color: inherit; opacity: .8; }
+.ks-info .ks-from { opacity: .75; }
 button.nb-item:hover { background: var(--ink); color: var(--paper); }
 .nb-foot { margin-top: 14px; display: flex; justify-content: flex-end; gap: 10px; }
 

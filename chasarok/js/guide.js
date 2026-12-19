@@ -96,7 +96,22 @@ function build() {
     e.stopImmediatePropagation();
   }, true);
 }
-function pose(p) {
+// 대화창이 열릴 때 까막이가 날갯짓하며 날아 들어온다(fly1 ↔ fly2). 그동안 들어온 자세는 날갯짓이 끝난 뒤에 보인다.
+let flapT = null, flapNext = null;
+function flyIn() {
+  const have = G.art?.have || [];
+  if (!have.includes('fly1') || !have.includes('fly2')) return;
+  clearInterval(flapT); flapT = null; flapNext = null;
+  const art = $('.gd-art'); pose('fly1');
+  art.classList.remove('flyin'); void art.offsetWidth; art.classList.add('flyin');
+  let n = 0;
+  flapT = setInterval(() => {
+    if (++n < 7) return pose(n % 2 ? 'fly2' : 'fly1', true);
+    clearInterval(flapT); flapT = null; art.classList.remove('flyin'); pose(flapNext || 'hello');
+  }, 110);
+}
+function pose(p, flap) {
+  if (flapT && !flap) { flapNext = p; return; }
   const a = G.art || {}, name = (a.have || []).includes(p) ? p : a.fallback;
   const img = $('.gd-art img'); img.hidden = false; $('.gd-noart').hidden = true;
   const src = (a.dir || 'assets/mascot/') + 'mascot_' + name + '.webp';
@@ -201,6 +216,7 @@ export async function openGuide() {
   if (!root) build();
   $('.gd-log').innerHTML = '';
   root.hidden = false; document.body.classList.add('guide-on');
+  flyIn();
   const T = G.talk, s = read();
   busy = true; await acct.check().catch(() => false); busy = false;   // 장부(서버)가 닿는 주소인지, 펼친 장부가 아직 살아 있는지
   tag();

@@ -15,6 +15,8 @@
 #guide .gd-art[data-pose="idea"] img { transform: translateY(-4px) rotate(-3deg); }
 #guide .gd-art[data-pose="sorry"] img { transform: translateY(4px) rotate(2deg); filter: saturate(.8); }
 #guide .gd-art[data-pose="point"] img { transform: rotate(-2deg); }
+#guide .gd-art.flyin img { animation: gdFlyIn .77s cubic-bezier(.2,.8,.3,1) both; }   /* 날갯짓하며 오른쪽 위에서 날아 들어옴 */
+@keyframes gdFlyIn { from { transform: translate(140px, -60px) scale(.8); opacity: 0; } 30% { opacity: 1; } to { transform: none; } }
 #guide .gd-noart { width: 132px; height: 132px; border-radius: 50%; background: #1d1a16; color: #efe5cf; display: grid; place-items: center;
   font: 64px "East Sea Dokdo", "Noto Serif KR", serif; box-shadow: inset 0 -10px 0 #a3291b; }
 #guide .gd-name { margin-top: 10px; font: 30px "ChosunGs", "Noto Serif KR", serif; }

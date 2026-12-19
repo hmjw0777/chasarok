@@ -3,9 +3,7 @@
   "art": {
     "_note": "그림요청_마스코트.md 의 파일 이름. have 에 적은 것만 불러온다(없는 파일을 찾다가 오류가 나지 않게). 그림이 오면 have 에 이름만 더한다.",
     "dir": "assets/mascot/",
-    "have": [
-      "think"
-    ],
+    "have": ["think", "point", "idea", "sorry", "hello", "fly1", "fly2"],
     "poses": [
       "idle",
       "icon",
