@@ -276,7 +276,7 @@
   },
   "portraits": {
     "강림": "char_gangrim",
-    "선임 사령": "char_senior",
+    "고참 사령": "char_senior",
     "과양생이": "char_husband",
     "원님": "char_wonnim",
     "과양생이 처": "char_gwayang_wife",
@@ -298,12 +298,12 @@
     "셋째": "char_brother_3",
     "작은부인": "char_minor_wife",
     "떠도는 넋": "enemy_wraith",
-    "서기": "char_clerk",
+    "녹사": "char_clerk",
     "옛 머슴의 넋": "enemy_wraith",
     "꽃감관": "char_flowerkeeper",
     "까마귀": "enemy_crow",
     "백정": "char_butcher",
-    "우물가 아낙": "char_well_woman",
+    "물통가 아낙": "char_well_woman",
     "노인": "char_old_man"
   },
   "assetExt": [

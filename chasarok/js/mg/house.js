@@ -24,7 +24,7 @@ const SPOTS_OLD = [
   { id: 'bowl', name: '은그릇', r: [88, 126, 30, 18], key: true, worry: true, kind: 'tilt' },
   { id: 'door', name: '뒷문 문지방', r: [282, 122, 36, 16], key: true, worry: true, kind: 'scrub' },
   { id: 'silk', name: '장롱 틈', r: [228, 92, 30, 18], worry: true, kind: 'hold' },
-  { id: 'cert', name: '급제 증서', r: [110, 20, 100, 26], kind: 'hold' },
+  { id: 'cert', name: '홍패', r: [110, 20, 100, 26], kind: 'hold' },
   { id: 'tablet', name: '위패 상', r: [134, 50, 52, 26], kind: 'hold' },
   { id: 'stove', name: '부엌 아궁이', r: [6, 88, 44, 40], kind: 'hold' },
   { id: 'sleeve', name: '과양생이 처', r: [WX - 26, FY - 70, 52, 70], key: true, kind: 'watch' }
@@ -40,7 +40,7 @@ const SPOTS_ART = [
   { id: 'bowl', name: '은그릇', r: [100, 98, 22, 14], key: true, worry: true, kind: 'tilt' },
   { id: 'door', name: '뒷문 문지방', r: [288, 128, 32, 16], key: true, worry: true, kind: 'scrub' },
   { id: 'silk', name: '반닫이 틈', r: [202, 94, 34, 28], worry: true, kind: 'hold' },
-  { id: 'cert', name: '급제 증서', r: [128, 52, 66, 14], kind: 'hold' },
+  { id: 'cert', name: '홍패', r: [128, 52, 66, 14], kind: 'hold' },
   { id: 'tablet', name: '위패 상', r: [136, 92, 48, 22], kind: 'hold' },
   { id: 'stove', name: '부엌 아궁이', r: [14, 92, 30, 30], kind: 'hold' },
   { id: 'sleeve', name: '과양생이 처', r: [WX - 14, FYA - 24, 30, 26], key: true, kind: 'watch' }
@@ -315,7 +315,7 @@ export const house = {
     function nz2(x, y) { return (((x * 73856093) ^ (y * 19349663)) >>> 0) % 100 / 100; }
     var PROP;
     function makeProps() {
-      // 급제 증서: 나무 액자 · 한지 · 세로 글줄 · 붉은 도장
+      // 홍패: 나무 액자 · 한지 · 세로 글줄 · 붉은 도장
       const cert = k => pix(32, 22, (x, y) => {
         if (y < 2) return x === 15 || x === 16 ? '#3a2418' : null;                       // 거는 끈
         const yy = y - 2;
@@ -379,7 +379,7 @@ export const house = {
         return;
       }
       if (!PROP) makeProps();
-      for (let i = 0; i < 3; i++) hi.drawImage(PROP.certs[i], 264 + i * 40, 106);          // 급제 증서 세 장 (병풍 위 돌벽)
+      for (let i = 0; i < 3; i++) hi.drawImage(PROP.certs[i], 264 + i * 40, 106);          // 홍패 세 장 (병풍 위 돌벽)
       for (const [x, hh] of [[303, 14], [315, 18], [327, 14]]) hi.drawImage(PROP.tab[hh], x, 214 - hh);   // 위패 셋 (가운데가 맏이)
       if (!found.includes('silk')) hi.drawImage(PROP.silk, 431, 205);                       // 반닫이 틈의 비단 자락
       const scraped = prog.door || 0;                                                        // 뒷문 문지방 진흙 (긁을수록 걷힌다)
@@ -424,7 +424,7 @@ export const house = {
       b.fillStyle = C.ink; b.fillRect(20, 110, 16, 10);
       b.fillStyle = C.ember; b.fillRect(23, 116, 2, 2); b.fillRect(29, 117, 3, 1); b.fillStyle = C.ash; b.fillRect(21, 119, 14, 1);
       if (found.includes('stove')) { b.fillStyle = C.paperD; b.fillRect(26, 114, 1, 4); }
-      // 급제 증서 세 장
+      // 홍패 세 장
       for (let i = 0; i < 3; i++) {
         const x = 116 + i * 32;
         b.fillStyle = C.beamD; b.fillRect(x, 22, 26, 22); b.fillStyle = C.paper; b.fillRect(x + 2, 24, 22, 18);

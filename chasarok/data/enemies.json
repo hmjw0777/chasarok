@@ -1,7 +1,7 @@
 {
   "_설명": "pattern은 차례대로 반복된다. type: attack(피해) / heavy(강한 피해, 방어 추천) / guard(다음 턴 받는 피해 절반) / buff(공격력 +30%, 2턴) / weaken(강림 공격력 -30%, 2턴) / restore(보스 위엄 회복). persuadeDC가 null이면 설득 불가. kind: human / ghost / god. xp·coin은 이겼을 때 받는 수련치와 엽전.",
   "senior": {
-    "name": "선임 사령",
+    "name": "고참 사령",
     "xp": 3,
     "coin": 0,
     "image": ["enemy_senior", "char_senior"],

@@ -69,14 +69,14 @@ const THROWS = [['도', 1, 0.2], ['개', 2, 0.34], ['걸', 3, 0.29], ['윷', 4, 
 // ---- 노인들의 입 ----
 // place: 1장 수사 허브의 장소 id. 이미 다녀온 곳의 귀띔은 건너뛴다.
 const RUMORS = [
-  { flag: 'gossip_maid', place: 'maid', label: '우물가의 하녀 · 정성 판정 −2', text: '옥단이 말이여? 해 질 녘마다 물허벅 지고 연못가 가서 울고 온다. 겁 많은 아이니, 다정하게 달래면 다 털어놓을 거여.' },
-  { flag: 'gossip_tavern', place: 'tavern', label: '길목 주막 · 지혜 판정 −2', text: '여기 주모는 막걸리 한 사발만 시키면, 묻지도 않은 말까지 술술 한다게.' },
+  { flag: 'gossip_maid', place: 'maid', label: '물통가의 하녀 · 정성 판정 −2', text: '옥단이 말이라? 해 질 녘마다 물허벅 지고 연못가 가서 울고 온다. 겁 많은 아이니, 다정하게 달래면 다 털어놓을 거우다.' },
+  { flag: 'gossip_tavern', place: 'tavern', label: '길목 주막 · 지혜 판정 −2', text: '여기 주모는 탁배기 한 사발만 시키면, 묻지도 않은 말까지 술술 한다게.' },
   { flag: 'gossip_grave', place: 'grave', label: '세 아들의 무덤 · 정성 판정 −2', text: '무덤 지키는 산지기 영감? 술 한 잔 올리고 예를 갖추는 사람한텐 입이 헤퍼지주.' },
   { flag: 'gossip_pond', place: 'pond', label: '주천강 연못 · 지혜 판정 −2', text: '연못가 아이들은 엿 한 가락이면 뭐든 다 불어. 그 연못 얘기라면 애들이 제일 잘 알주.' },
   { flag: 'gossip_husband', place: 'husband', label: '과양생이 · 정성 판정 −2', if: { cycle: 1 }, text: '과양 영감은 요새 밤마다 술독이여. 곰방대에 불이나 붙여 주고 곁에 앉아 있으면 모를까.' }
 ];
 const GLOAT = [
-  '허허, 잡혔구먼! 윷은 손목이라니까.',
+  '허허, 잡혔네! 윷은 손목이라니까.',
   '말이 잡히는 건 한순간이주.',
   '업고 가다 잡히면 둘 다 돌아가는 법이여.',
   '옛날엔 이 주막에 바다 건너 손님들도 꽤 들렀주. 비단옷에 은그릇 든 도련님들도. 요샌 통 없어.'
@@ -263,7 +263,7 @@ export const yutpan = {
       // 윷 · 모를 던지면 노인이 놀라 무심코 한 마디
       if (side === 'me' && result[1] >= 4 && !ctx.demo) {
         const r = nextRumor();
-        if (r) { tell(r, Math.random() < 0.5 ? 0 : 1, result[0] === '모' ? '허, 모라니! …' : '윷이여? 손목 한번 좋구먼. …'); await ctx.wait(1400); }
+        if (r) { tell(r, Math.random() < 0.5 ? 0 : 1, result[0] === '모' ? '허, 모라니! …' : '윷이라? 손목 한번 좋수다. …'); await ctx.wait(1400); }
       }
       return result;
     }
@@ -324,7 +324,7 @@ export const yutpan = {
           caught = true;
           const r = nextRumor();
           if (r) tell(r, Math.random() < 0.5 ? 0 : 1);
-          else bubble = { text: heard.length ? '에잇, 또 잡혔구먼! 이번 판엔 입 다물 거여.' : '에잇, 잡혔구먼! …더 해 줄 얘기도 없어.', who: 0, t: 3.2 };
+          else bubble = { text: heard.length ? '에잇, 또 잡혔네! 이번 판엔 입 다물쿠다.' : '에잇, 잡혔네! …더 해 줄 얘기도 없어.', who: 0, t: 3.2 };
           await ctx.wait(1400);
         } else {
           bubble = { text: GLOAT[Math.floor(Math.random() * GLOAT.length)], who: Math.random() < 0.5 ? 0 : 1, t: 3.6 };
@@ -785,7 +785,7 @@ export const yutpan = {
     ctx.loop(dt => { draw(dt); return alive ? undefined : true; });
 
     return (async () => {
-      toast('노인: “사령 나리도 한 판 하시겠소?”', 2.2);
+      toast('노인: “사령님도 한 판 하시겠소?”', 2.2);
       await ctx.wait(900);
       while (!ctx.dead) {
         if (await playTurn('me')) { winner = 'me'; break; }
@@ -803,8 +803,8 @@ export const yutpan = {
         ctx.sfx('victory');
         const r = nextRumor(true);
         await ctx.wait(700);
-        if (r) { tell(r, 1, flip ? '허허, 저 양반 성질하고는. 판은 엎어도 진 건 진 거여. …' : ''); await ctx.wait(3600); } else await ctx.wait(1200);
-      } else { bubble = { text: '허허, 이번엔 내가 이겼구먼. 윷은 손목이라니까.', who: 0, t: 3 }; await ctx.wait(2600); }
+        if (r) { tell(r, 1, flip ? '허허, 저 양반 성질하고는. 판은 엎어도 진 건 진 거우다. …' : ''); await ctx.wait(3600); } else await ctx.wait(1200);
+      } else { bubble = { text: '허허, 이번엔 내가 이겼수다. 윷은 손목이라니까.', who: 0, t: 3 }; await ctx.wait(2600); }
       alive = false;
       return winner === 'me' ? 'great' : 'fail';
     })();

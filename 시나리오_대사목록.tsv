@@ -13,7 +13,7 @@ scenes/prologue_02/lines/0/text	prologue_02	원님	강림아, 이 종이 더미�
 scenes/prologue_02/lines/1/text	prologue_02	원님	세 젊은이가 한날 죽었는데 사인이 없다니, 내가 무슨 수로 판결을 내린단 말이냐.
 scenes/prologue_02/lines/2/text	prologue_02	원님	고을 사람들은 벌써 관아가 무능하다고 수군거린다. 소문이 제주목까지 올라가면 내 자리도 위태롭다.
 scenes/prologue_02/lines/3/text	prologue_02	원님	사흘을 주마. 과양 고을을 샅샅이 뒤져 무엇이든 캐내 오너라.
-scenes/prologue_02/lines/4/text	prologue_02		소지 한 장과 세 아들의 사망 기록이 강림의 손에 쥐어졌다. (단서 수첩에 기록되었다)
+scenes/prologue_02/lines/4/text	prologue_02		소지 한 장과 세 아들의 검안 기록이 강림의 손에 쥐어졌다. (단서 수첩에 기록되었다)
 scenes/prologue_02/choices/0/text	prologue_02		“분부 받들겠습니다.”
 scenes/prologue_02/choices/1/text	prologue_02		“사흘은 너무 짧습니다, 사또.”
 scenes/prologue_02/chapter	prologue_02	(장 제목)	서(序) · 아흔아홉 장의 소지
@@ -42,15 +42,15 @@ scenes/ch1_hub/locations/3/name	ch1_hub	(name)	길목 주막
 scenes/ch1_hub/locations/3/desc	ch1_hub	(desc)	오가는 나그네의 이야기가 모이는 곳.
 scenes/ch1_hub/locations/4/name	ch1_hub	(name)	주막 윷판
 scenes/ch1_hub/locations/4/desc	ch1_hub	(desc)	주막 마당에서 노인 둘이 윷판을 벌였다. 노인 말을 잡으면 약이 올라 고을 소문을 흘린다.
-scenes/ch1_hub/locations/5/name	ch1_hub	(name)	우물가의 하녀
+scenes/ch1_hub/locations/5/name	ch1_hub	(name)	물통가의 하녀
 scenes/ch1_hub/locations/5/desc	ch1_hub	(desc)	과양생이 집 하녀가 물을 긷고 있다.
 scenes/ch1_hub/locations/6/name	ch1_hub	(name)	과양생이 (전생의 기억)
 scenes/ch1_hub/locations/6/desc	ch1_hub	(desc)	돌담 밖에서 곰방대만 빠는 과양생이. 왈패를 보낸 것이 그였다.
 scenes/ch1_hub/exitText	ch1_hub	(exitText)	이만하면 되었다. 관아로 돌아간다.
 scenes/ch1_hub/chapter	ch1_hub	(장 제목)	1장 · 과양 고을
-scenes/ch1_house/lines/0/text	ch1_house	과양생이 처	아이고, 내 새끼들아! 사령 나리, 우리 아이들 원수를 꼭 갚아 주시오!
+scenes/ch1_house/lines/0/text	ch1_house	과양생이 처	아이고, 내 새끼들아! 사령님, 우리 아이들 원수를 꼭 갚아 주시오!
 scenes/ch1_house/lines/1/text	ch1_house		곡소리는 컸지만, 강림은 그녀의 눈가가 말라 있다는 것을 알아챘다.
-scenes/ch1_house/lines/2/text	ch1_house		벽에는 세 아들의 급제 증서가 나란히 걸려 있다. (단서 수첩에 기록되었다)
+scenes/ch1_house/lines/2/text	ch1_house		벽에는 세 아들의 홍패가 나란히 걸려 있다. (단서 수첩에 기록되었다)
 scenes/ch1_house/lines/3	ch1_house		강림은 조문하는 척 대청을 둘러보았다. 곡을 하면서도, 저 여인의 눈길은 자꾸 어딘가로 간다.
 scenes/ch1_house/chapter	ch1_house	(장 제목)	1장 · 과양생이의 집
 scenes/ch1_house_press/lines/0/text	ch1_house_press	과양생이 처	뭐라고? 자식 셋을 한꺼번에 묻은 어미한테 할 소리요, 그게!
@@ -61,17 +61,17 @@ scenes/ch1_house_press/chapter	ch1_house_press	(장 제목)	1장 · 과양생이
 scenes/ch1_house_leave/lines/0/text	ch1_house_leave	강림	얼마나 원통하시겠소. 반드시 까닭을 밝혀 드리리다.
 scenes/ch1_house_leave/lines/1/text	ch1_house_leave		과양생이 처는 대답 대신 은그릇이 놓인 상을 슬며시 안쪽으로 밀었다.
 scenes/ch1_house_leave/chapter	ch1_house_leave	(장 제목)	1장 · 과양생이의 집
-scenes/ch1_grave/lines/0/text	ch1_grave		검은 현무암 산담에 둘러싸인 봉분 셋이 나란히 솟아 있다. 흙이 아직 마르지 않았다.
+scenes/ch1_grave/lines/0/text	ch1_grave		먹돌 산담에 둘러싸인 봉분 셋이 나란히 솟아 있다. 흙이 아직 마르지 않았다.
 scenes/ch1_grave/lines/1/text	ch1_grave		산지기 노인이 무덤가에 앉아 곰방대를 물고 있다.
-scenes/ch1_grave/lines/2/text	ch1_grave	산지기	사령 나리가 여긴 웬일이우꽈. 죽은 사람은 말이 없는디.
+scenes/ch1_grave/lines/2/text	ch1_grave	산지기	사령님이 여긴 웬일이우꽈. 죽은 사람은 말이 없는 법이오.
 scenes/ch1_grave/choices/0/text	ch1_grave		무덤 앞에 술 한 잔을 올리고 예를 갖춘 뒤 노인에게 묻는다
 scenes/ch1_grave/choices/0/check/ease/0/why	ch1_grave	(why)	윷판 귀띔
 scenes/ch1_grave/choices/1/text	ch1_grave		봉분 흙을 직접 헤쳐 관을 들어 본다
 scenes/ch1_grave/choices/2/text	ch1_grave		괜히 망자를 건드리지 말자. 돌아선다
 scenes/ch1_grave/chapter	ch1_grave	(장 제목)	1장 · 세 아들의 무덤
 scenes/ch1_grave_rite/lines/0/text	ch1_grave_rite		강림이 무릎을 꿇고 잔을 올리자, 노인의 눈빛이 조금 누그러졌다.
-scenes/ch1_grave_rite/lines/1/text	ch1_grave_rite	산지기	예를 아는 양반이구먼. 내 하나 말해 주리다.
-scenes/ch1_grave_rite/lines/2/text	ch1_grave_rite	산지기	상여를 멘 장정들이 그럽디다. 관이 셋인디, 셋 다 깃털처럼 가볍더라우. 사람 든 관이 그리 가벼울 수가 없는디…….
+scenes/ch1_grave_rite/lines/1/text	ch1_grave_rite	산지기	예를 아는 양반이우다. 내 하나 말해 주리다.
+scenes/ch1_grave_rite/lines/2/text	ch1_grave_rite	산지기	상여를 멘 장정들이 그럽디다. 관이 셋인데, 셋 다 깃털처럼 가볍댄 햄수다. 사람 든 관이 그리 가벼울 수가 없는데…….
 scenes/ch1_grave_rite/lines/3/text	ch1_grave_rite		(단서 수첩에 기록되었다)
 scenes/ch1_grave_rite/chapter	ch1_grave_rite	(장 제목)	1장 · 세 아들의 무덤
 scenes/ch1_grave_dig/lines/0/text	ch1_grave_dig	산지기	이, 이보시오! 망자 무덤에 무슨 짓이우!
@@ -93,52 +93,52 @@ scenes/ch1_pond_rite/lines/2/text	ch1_pond_rite		눈을 뜨니 연못은 다시 
 scenes/ch1_pond_rite/lines/3/text	ch1_pond_rite	강림	이 연못에서 세 사람이 울고 있다. 과양생이 아들들은 아니다. 집으로 돌아가지 못한 누군가다.
 scenes/ch1_pond_rite/lines/4/text	ch1_pond_rite		(단서 수첩에 기록되었다)
 scenes/ch1_pond_rite/chapter	ch1_pond_rite	(장 제목)	1장 · 주천강 연못
-scenes/ch1_pond_kids/lines/0/text	ch1_pond_kids	마을 아이	몇 해 전에 저 연못에 꽃 세 송이가 피었수다. 근디 그 꽃이 밤마다 울었수다.
-scenes/ch1_pond_kids/lines/1/text	ch1_pond_kids	마을 아이	과양 댁 아지망이 그 꽃을 꺾어 갔는디, 그 뒤로 우는 소리가 그쳤수다.
+scenes/ch1_pond_kids/lines/0/text	ch1_pond_kids	마을 아이	어른들 말이, 열여덟 해 전에 저 연못에 꽃 세 송이가 피었는데, 그 꽃이 밤마다 울었수다.
+scenes/ch1_pond_kids/lines/1/text	ch1_pond_kids	마을 아이	과양 댁 아지망이 그 꽃을 꺾어 갔는데, 그 뒤로 우는 소리가 그쳤수다.
 scenes/ch1_pond_kids/lines/2/text	ch1_pond_kids		(단서 수첩에 기록되었다)
 scenes/ch1_pond_kids/chapter	ch1_pond_kids	(장 제목)	1장 · 주천강 연못
 scenes/ch1_pond_fail/lines/0/text	ch1_pond_fail		연못은 아무 대답도 하지 않았다. 아이들은 어느새 흩어지고 없었다.
 scenes/ch1_pond_fail/chapter	ch1_pond_fail	(장 제목)	1장 · 주천강 연못
-scenes/ch1_tavern/lines/0/text	ch1_tavern	주모	혼저 옵서예. 사령 나리가 대낮부터 웬일이우꽈?
-scenes/ch1_tavern/lines/1/text	ch1_tavern		주막 안에는 장사꾼 몇이 막걸리를 들이켜고 있다. 주모는 고을 사정을 모르는 게 없어 보인다.
+scenes/ch1_tavern/lines/0/text	ch1_tavern	주모	혼저 옵서예. 사령님이 대낮부터 웬일이우꽈?
+scenes/ch1_tavern/lines/1/text	ch1_tavern		주막 안에는 장사꾼 몇이 탁배기를 들이켜고 있다. 주모는 고을 사정을 모르는 게 없어 보인다.
 scenes/ch1_tavern/lines/2/text	ch1_tavern	주모	그러고 보니 그 셋 중 막내가 은그릇에 국밥을 받아 먹었지요. 그렇게 고운 그릇은 처음 봤수다.
-scenes/ch1_tavern/choices/0/text	ch1_tavern		막걸리 한 사발을 시키고 넌지시 말을 붙인다
+scenes/ch1_tavern/choices/0/text	ch1_tavern		탁배기 한 사발을 시키고 넌지시 말을 붙인다
 scenes/ch1_tavern/choices/0/check/ease/0/why	ch1_tavern	(why)	윷판 귀띔
 scenes/ch1_tavern/choices/1/text	ch1_tavern		관아의 이름으로 아는 것을 모두 대라고 다그친다
 scenes/ch1_tavern/chapter	ch1_tavern	(장 제목)	1장 · 길목 주막
 scenes/ch1_tavern_ok/lines/0/text	ch1_tavern_ok	주모	과양 댁 이야기라마씸? 경 허난 생각나는 게 이수다.
-scenes/ch1_tavern_ok/lines/1/text	ch1_tavern_ok	주모	한 몇 해 전인가, 귀티 나는 청년 셋이 이 앞을 지나갔수다. 절에서 공부 마치고 집에 간다고. 비단옷에 은그릇까지 챙겨 갔지.
+scenes/ch1_tavern_ok/lines/1/text	ch1_tavern_ok	주모	한 스무 해 가까이 됐나, 귀티 나는 청년 셋이 이 앞을 지나갔수다. 절에서 공부 마치고 집에 간다고. 비단옷에 은그릇까지 챙겨 갔지.
 scenes/ch1_tavern_ok/lines/2/text	ch1_tavern_ok	주모	날이 저물어 과양 댁에서 하룻밤 묵는다더니, 그다음엔 아무도 그 청년들을 못 봤수다.
 scenes/ch1_tavern_ok/lines/3/text	ch1_tavern_ok		(단서 수첩에 기록되었다)
 scenes/ch1_tavern_ok/chapter	ch1_tavern_ok	(장 제목)	1장 · 길목 주막
 scenes/ch1_tavern_force/lines/0/text	ch1_tavern_force		강림이 탁자를 내려치자 주막 안이 조용해졌다. 주모의 얼굴이 하얗게 질렸다.
-scenes/ch1_tavern_force/lines/1/text	ch1_tavern_force	주모	마, 말하쿠다……. 몇 해 전에 청년 셋이 과양 댁에서 묵는다고 갔는디, 그 뒤로 본 사람이 없수다. 그게 다우다!
+scenes/ch1_tavern_force/lines/1/text	ch1_tavern_force	주모	마, 말하쿠다……. 스무 해 가까이 전에 청년 셋이 과양 댁에서 묵는다고 갔는데, 그 뒤로 본 사람이 없수다. 그게 다우다!
 scenes/ch1_tavern_force/lines/2/text	ch1_tavern_force		장사꾼들이 슬금슬금 자리를 떴다. 주모는 다시는 강림과 눈을 맞추지 않았다. (단서 수첩에 기록되었다)
 scenes/ch1_tavern_force/chapter	ch1_tavern_force	(장 제목)	1장 · 길목 주막
 scenes/ch1_tavern_fail/lines/0/text	ch1_tavern_fail	주모	남의 집 일은 몰라마씸. 술이나 더 드십서.
 scenes/ch1_tavern_fail/lines/1/text	ch1_tavern_fail		주모는 웃으며 말을 돌렸다. 강림은 빈 사발만 남기고 일어섰다.
 scenes/ch1_tavern_fail/chapter	ch1_tavern_fail	(장 제목)	1장 · 길목 주막
 scenes/ch1_maid/lines/0/text	ch1_maid		물허벅을 진 과양생이 집 하녀 옥단이가 인기척에 놀라 걸음을 멈췄다.
-scenes/ch1_maid/lines/1/text	ch1_maid	하녀	사, 사령 나리…… 소인은 아무것도 모릅니다.
+scenes/ch1_maid/lines/1/text	ch1_maid	하녀	사, 사령 나리…… 쇤네는 아무것도 모릅니다.
 scenes/ch1_maid/lines/2/text	ch1_maid		묻기도 전에 모른다고 한다. 무언가 알고 있는 얼굴이다.
 scenes/ch1_maid/choices/0/text	ch1_maid		물허벅을 대신 들어 주며 천천히 달랜다
 scenes/ch1_maid/choices/0/check/ease/0/why	ch1_maid	(why)	윷판 귀띔
 scenes/ch1_maid/choices/1/text	ch1_maid		“사실대로 말하지 않으면 너도 한패로 엮겠다.”
 scenes/ch1_maid/choices/2/text	ch1_maid		겁먹은 아이다. 그냥 보내 준다
-scenes/ch1_maid/chapter	ch1_maid	(장 제목)	1장 · 우물가
-scenes/ch1_maid_kind/lines/0/text	ch1_maid_kind	하녀	……마님이 연못에서 꽃 세 송이를 꺾어 오셨어요. 그런데 그 꽃이 문간에 꽂아 두면 지나가는 마님 머리채를 잡아당기는 거예요.
-scenes/ch1_maid_kind/lines/1/text	ch1_maid_kind	하녀	마님이 화가 나서 꽃을 아궁이에 넣고 태우셨는데, 재 속에서 구슬 세 알이 나왔어요.
-scenes/ch1_maid_kind/lines/2/text	ch1_maid_kind	하녀	마님이 그 구슬을 입에 넣고 굴리다가 그만 삼키셨지요. 그러고 얼마 안 되어 태기가 있으셨어요. 도련님 셋이 한꺼번에…….
-scenes/ch1_maid_kind/lines/3/text	ch1_maid_kind	하녀	제가 말했다는 건 비밀로 해 주세요, 나리.
+scenes/ch1_maid/chapter	ch1_maid	(장 제목)	1장 · 물통가
+scenes/ch1_maid_kind/lines/0/text	ch1_maid_kind	하녀	……마님이 연못에서 꽃 세 송이를 꺾어 오셨습니다. 그런데 그 꽃을 문간에 꽂아 두면, 지나가는 마님 머리채를 잡아당겼수다.
+scenes/ch1_maid_kind/lines/1/text	ch1_maid_kind	하녀	마님이 화가 나서 꽃을 아궁이에 넣고 태우셨는데, 재 속에서 구슬 세 알이 나왔습니다.
+scenes/ch1_maid_kind/lines/2/text	ch1_maid_kind	하녀	마님이 그 구슬을 입에 넣고 굴리다가 그만 삼키셨지요. 그러고 얼마 안 되어 태기가 있으셨수다. 도련님 셋이 한꺼번에…….
+scenes/ch1_maid_kind/lines/3/text	ch1_maid_kind	하녀	쇤네가 말했다는 건 비밀로 해 주십시오, 나리.
 scenes/ch1_maid_kind/lines/4/text	ch1_maid_kind		(단서 수첩에 기록되었다)
-scenes/ch1_maid_kind/chapter	ch1_maid_kind	(장 제목)	1장 · 우물가
+scenes/ch1_maid_kind/chapter	ch1_maid_kind	(장 제목)	1장 · 물통가
 scenes/ch1_maid_threat/lines/0/text	ch1_maid_threat		옥단이는 물허벅을 떨어뜨렸다. 물이 발치에 쏟아졌다.
-scenes/ch1_maid_threat/lines/1/text	ch1_maid_threat	하녀	꼬, 꽃이요! 마님이 연못 꽃을 태웠더니 구슬 세 알이 나왔어요. 그걸 삼키고 도련님 셋을 낳으셨어요! 제발 살려 주세요!
+scenes/ch1_maid_threat/lines/1/text	ch1_maid_threat	하녀	꼬, 꽃입니다! 마님이 연못 꽃을 태웠더니 구슬 세 알이 나왔습니다. 그걸 삼키고 도련님 셋을 낳으셨수다! 제발 살려 주십시오!
 scenes/ch1_maid_threat/lines/2/text	ch1_maid_threat		옥단이는 울면서 달아났다. 원하는 말은 들었지만 마음이 개운하지 않다. (단서 수첩에 기록되었다)
-scenes/ch1_maid_threat/chapter	ch1_maid_threat	(장 제목)	1장 · 우물가
-scenes/ch1_maid_fail/lines/0/text	ch1_maid_fail	하녀	괜찮습니다, 나리. 소인이 들겠습니다.
+scenes/ch1_maid_threat/chapter	ch1_maid_threat	(장 제목)	1장 · 물통가
+scenes/ch1_maid_fail/lines/0/text	ch1_maid_fail	하녀	괜찮습니다, 나리. 쇤네가 들겠습니다.
 scenes/ch1_maid_fail/lines/1/text	ch1_maid_fail		옥단이는 고개를 숙이고 종종걸음으로 사라졌다.
-scenes/ch1_maid_fail/chapter	ch1_maid_fail	(장 제목)	1장 · 우물가
+scenes/ch1_maid_fail/chapter	ch1_maid_fail	(장 제목)	1장 · 물통가
 scenes/ch1_ambush/lines/0/text	ch1_ambush		해가 지고 관아로 돌아가는 길. 좁은 돌담 골목에서 그림자 둘이 길을 막았다.
 scenes/ch1_ambush/lines/1/text	ch1_ambush	왈패	사령 나리, 과양 댁 일에 너무 참견하시는 것 같수다.
 scenes/ch1_ambush/lines/2/text	ch1_ambush	왈패	오늘은 몸으로 좀 배우고 가시지.
@@ -155,7 +155,7 @@ scenes/ch1_ambush_win/lines/3/text	ch1_ambush_win	강림	자식을 잃은 아비
 scenes/ch1_ambush_win/chapter	ch1_ambush_win	(장 제목)	1장 · 뒷골목
 scenes/ch1_report/lines/0/text	ch1_report	원님	그래, 무엇을 알아 왔느냐.
 scenes/ch1_report/lines/1/text	ch1_report	강림	관이 깃털처럼 가벼웠다 합니다. 세 아들의 몸이 관 속에 없을지도 모릅니다.
-scenes/ch1_report/lines/2/text	ch1_report	강림	몇 해 전, 귀한 집 청년 셋이 과양생이 집에 묵은 뒤로 사라졌습니다.
+scenes/ch1_report/lines/2/text	ch1_report	강림	스무 해 가까이 전, 귀한 집 청년 셋이 과양생이 집에 묵은 뒤로 사라졌습니다.
 scenes/ch1_report/lines/3/text	ch1_report	강림	과양생이 처의 집에 그 살림에 어울리지 않는 은그릇이 있었습니다.
 scenes/ch1_report/lines/4/text	ch1_report	강림	연못에서 꽃 세 송이가 울었고, 그 꽃이 구슬이 되어 과양생이 처의 배로 들어갔다 합니다.
 scenes/ch1_report/lines/5/text	ch1_report	강림	과양생이가 왈패를 시켜 저를 막으려 했습니다.
@@ -174,7 +174,7 @@ scenes/ch1_order_protest/lines/1/text	ch1_order_protest	원님	나라고 모를 
 scenes/ch1_order_protest/lines/2/text	ch1_order_protest		강림은 대답 없이 관아를 나섰다.
 scenes/ch1_order_protest/chapter	ch1_order_protest	(장 제목)	1장 · 관아
 scenes/ch2_home/lines/0/text	ch2_home		큰부인의 초가는 낡았지만 마당은 정갈했다. 그녀는 강림을 보고도 놀라지 않았다.
-scenes/ch2_home/lines/1/text	ch2_home	큰부인	이제야 오셨소. 사연은 들었습니다.
+scenes/ch2_home/lines/1/text	ch2_home	큰부인	이제야 오셨소. 사연은 들었소.
 scenes/ch2_home/choices/0/text	ch2_home		“면목이 없소. 그동안 당신을 너무 외롭게 했소.”
 scenes/ch2_home/choices/1/text	ch2_home		말없이 마당에 무릎을 꿇는다
 scenes/ch2_home/choices/2/text	ch2_home		“사정이 급하오. 도와줄 수 있겠소?”
@@ -214,7 +214,7 @@ scenes/ch2_iwon/choices/2/text	ch2_iwon		떡은 길에서 먹을 내 몫이다. 
 scenes/ch2_iwon/choices/3/text	ch2_iwon		“염라대왕의 명으로 왔소.” 거짓말로 길을 묻는다
 scenes/ch2_iwon/chapter	ch2_iwon	(장 제목)	2장 · 이원사자
 scenes/ch2_iwon_share/lines/0/text	ch2_iwon_share		이원사자는 떡을 받아 천천히, 아주 천천히 먹었다.
-scenes/ch2_iwon_share/lines/1/text	ch2_iwon_share	이원사자	산 사람이 저승 차사에게 떡을 나눠 주다니. 오래 살다 보니 별일이 다 있군. 아, 나는 이미 죽었지.
+scenes/ch2_iwon_share/lines/1/text	ch2_iwon_share	이원사자	산 사람이 저승 차사에게 떡을 나눠 주다니. 오래 살다 보니 별일이 다 있군.
 scenes/ch2_iwon_share/lines/2/text	ch2_iwon_share	이원사자	염라대왕을 잡으러 왔다고? 미쳤군. 좋다, 미친 사람한테는 이게 필요하겠지.
 scenes/ch2_iwon_share/lines/3/text	ch2_iwon_share		그가 붉은 글씨가 적힌 종이 한 장을 내밀었다. 저승 차사가 혼을 부를 때 쓰는 적패지다. (기술 ‘적패지’ 습득)
 scenes/ch2_iwon_share/lines/4/text	ch2_iwon_share	이원사자	염라 행차는 저 고개를 넘을 때 가마꾼이 바뀐다. 그때가 틈이다.
@@ -291,14 +291,14 @@ scenes/ch3_after/lines/4/text	ch3_after	염라대왕	다만, 저승의 하루는
 scenes/ch3_after/chapter	ch3_after	(장 제목)	3장 · 염라대왕
 scenes/ch4_return/lines/0/text	ch4_return		강림이 이승에 돌아오니 삼 년이 흘러 있었다.
 scenes/ch4_return/lines/1/text	ch4_return		큰부인은 강림이 죽은 줄 알고 해마다 제사를 지내고 있었다. 제삿날 밤, 강림이 대문을 열고 들어서자 제상 앞의 사람들이 모두 얼어붙었다.
-scenes/ch4_return/lines/2/text	ch4_return	큰부인	……돌아오겠다 하셨지요. 삼 년 내내, 옷깃의 바늘이 대문 쪽만 가리켰소.
+scenes/ch4_return/lines/2/text	ch4_return	큰부인	……돌아오겠다 하셨소. 삼 년 내내, 옷깃의 바늘이 대문 쪽만 가리켰소.
 scenes/ch4_return/lines/3/text	ch4_return		날이 밝기가 무섭게 관아에서 사령들이 달려왔다. 강림이 살아 돌아왔다는 소문이 벌써 원님 귀에 들어간 것이다.
 scenes/ch4_return/chapter	ch4_return	(장 제목)	4장 · 돌아온 사령
 scenes/ch4_report/lines/0/text	ch4_report		천둥이 그치자 관아 마당 한가운데에 염라대왕이 서 있었다. 기둥 뒤로 원님의 갓 끝만 바르르 떨렸다.
 scenes/ch4_report/lines/1/text	ch4_report	염라대왕	사또는 숨고, 사령이 나를 맞는구나. 좋다, 너에게 듣겠다. 무슨 일로 나를 이승까지 불렀느냐?
 scenes/ch4_report/lines/2/text	ch4_report	강림	과양 고을 과양생이 처가 아흔아홉 장의 소지를 올렸습니다. 세 아들이 한날한시에 죽었으니 원수를 밝혀 달라고요.
-scenes/ch4_report/lines/3/text	ch4_report	강림	주모 말로는, 몇 해 전 비단옷 입은 청년 셋이 그 집에 묵겠다며 들어간 뒤로 아무도 그들을 다시 보지 못했답니다.
-scenes/ch4_report/lines/4/text	ch4_report	강림	고을 사람들 말로는, 몇 해 전 그 집에 묵어 간 길손들이 있었는데 떠나는 걸 본 이가 없다 합니다.
+scenes/ch4_report/lines/3/text	ch4_report	강림	주모 말로는, 스무 해 가까이 전 비단옷 입은 청년 셋이 그 집에 묵겠다며 들어간 뒤로 아무도 그들을 다시 보지 못했답니다.
+scenes/ch4_report/lines/4/text	ch4_report	강림	고을 사람들 말로는, 스무 해 가까이 전 그 집에 묵어 간 길손들이 있었는데 떠나는 걸 본 이가 없다 합니다.
 scenes/ch4_report/lines/5/text	ch4_report	강림	저승 명부에는, 동경국 버무왕 삼형제의 혼이 수명이 남은 채 주천강 물속에 묶여 있다고 적혀 있었습니다.
 scenes/ch4_report/lines/6/text	ch4_report	강림	그리고 주천강 연못은 과양생이 집 바로 뒤편에 있습니다.
 scenes/ch4_report/lines/7/text	ch4_report	염라대왕	……사람 셋이 사라진 집. 그 집 뒤의 연못. 물속에 묶인 혼 셋이라.
@@ -346,7 +346,7 @@ scenes/trial_main/rounds/1/steps/0/lines/2/text	trial_main		그날 밤 나는 �
 scenes/trial_main/rounds/1/steps/0/lines/2/press/0/text	trial_main	강림	누가 그것을 알겠소?
 scenes/trial_main/rounds/1/steps/0/lines/2/press/1/text	trial_main	과양생이 처	남편이 곁에 있었으니 남편에게 물으시오.
 scenes/trial_main/rounds/1/steps/0/success/0/text	trial_main	강림	물어보았소. 길목 주막 주모가 똑똑히 보았다 하오. 비단옷에 은그릇을 지닌 청년 셋이 이 집에서 묵겠다며 들어가는 것을. 그 뒤로 그들을 본 사람은 없소.
-scenes/trial_main/rounds/1/steps/0/success/1/text	trial_main	과양생이 처	……그, 그래요. 묵기야 했지요. 하룻밤.
+scenes/trial_main/rounds/1/steps/0/success/1/text	trial_main	과양생이 처	……그, 그렇수다. 묵기야 했지요. 하룻밤.
 scenes/trial_main/rounds/2/name	trial_main	(name)	그 밤
 scenes/trial_main/rounds/2/steps/0/lines/0/text	trial_main		청년들은 이튿날 아침 일찍 길을 떠났소.
 scenes/trial_main/rounds/2/steps/0/lines/0/press/0/text	trial_main	강림	누가 그것을 보았소?
@@ -363,7 +363,7 @@ scenes/trial_main/rounds/2/steps/1/lines/0/text	trial_main		새벽에 나 혼자
 scenes/trial_main/rounds/2/steps/1/lines/0/hint	trial_main	(hint)	처는 머슴을 진작 내보냈다고 했다. 그 머슴이 그 밤 일을 털어놓은 곳이 있다. 저승 옥사.
 scenes/trial_main/rounds/2/steps/1/lines/0/press/0/text	trial_main	강림	혼자였소?
 scenes/trial_main/rounds/2/steps/1/lines/0/press/1/text	trial_main	과양생이 처	혼자지 누가 따라왔겠소. 머슴도 진작 내보냈다 하지 않았소!
-scenes/trial_main/rounds/2/steps/1/lines/1/text	trial_main		빨래터는 마을 아래 냇가요.
+scenes/trial_main/rounds/2/steps/1/lines/1/text	trial_main		빨래터는 바닷가 산물 터요.
 scenes/trial_main/rounds/2/steps/1/lines/1/press/0/text	trial_main	강림	집 뒤 연못 쪽은?
 scenes/trial_main/rounds/2/steps/1/lines/1/press/1/text	trial_main	과양생이 처	연못엔 얼씬도 안 했소. 물이 깊어 아무도 안 가는 곳이오.
 scenes/trial_main/rounds/2/steps/1/success/0/text	trial_main	강림	혼자가 아니었소. 진작 내보냈다던 머슴 돌쇠가 저승 옥사에서 다 털어놓았소. 그 밤 당신과 함께, 비단 자락이 삐져나온 무거운 자루 셋을 연못으로 끌고 갔다고.
@@ -398,13 +398,13 @@ scenes/trial_main/rounds/4/steps/0/lines/2/press/0/text	trial_main	과양생이 
 scenes/trial_main/rounds/4/steps/0/success/0/text	trial_main	강림	저승 명부 어디에도 당신 아들들의 이름은 없었소. 태어난 기록도, 죽은 기록도.
 scenes/trial_main/rounds/4/steps/0/success/1/text	trial_main	과양생이 처	그럼 내 아이들은 어디서 왔단 말이오! 하늘에서 떨어지기라도 했단 말이오!
 scenes/trial_main/rounds/4/thread/intro/0/text	trial_main		강림이 대청 바닥에 붉은 실을 길게 펼쳤다.
-scenes/trial_main/rounds/4/thread/intro/1/text	trial_main	강림	그 아이들이 어디서 왔는지, 증거로 하나씩 이어 보이겠소.
+scenes/trial_main/rounds/4/thread/intro/1/text	trial_main	강림	그 아이들이 어디서 왔는지, 증좌로 하나씩 이어 보이겠소.
 scenes/trial_main/rounds/4/thread/slots/0/ask	trial_main	(ask)	연못에 무엇이 피었나?
 scenes/trial_main/rounds/4/thread/slots/0/tell	trial_main	(tell)	주천강 연못에 꽃 세 송이가 피어 밤마다 울었다.
 scenes/trial_main/rounds/4/thread/slots/0/hint	trial_main	(hint)	연못에 피어 밤마다 울던 것. 1장 주천강 연못에서 들은 이야기다.
 scenes/trial_main/rounds/4/thread/slots/1/ask	trial_main	(ask)	처는 그 꽃을 어찌했나?
 scenes/trial_main/rounds/4/thread/slots/1/tell	trial_main	(tell)	처가 꽃을 꺾어 태우자 재에서 구슬 세 알이 나왔다. 처는 그것을 삼켰다.
-scenes/trial_main/rounds/4/thread/slots/1/hint	trial_main	(hint)	그 꽃이 무엇으로 바뀌었는지 본 사람. 우물가 하녀 옥단의 말.
+scenes/trial_main/rounds/4/thread/slots/1/hint	trial_main	(hint)	그 꽃이 무엇으로 바뀌었는지 본 사람. 물통가 하녀 옥단의 말.
 scenes/trial_main/rounds/4/thread/slots/2/ask	trial_main	(ask)	그 뒤 무엇이 태어났다 적혔나?
 scenes/trial_main/rounds/4/thread/slots/2/tell	trial_main	(tell)	아들 셋이 태어났다. 허나 저승 명부엔 사람이 아니라 ‘꽃 세 송이, 구슬 세 알’이 났다고 적혔다.
 scenes/trial_main/rounds/4/thread/slots/2/hint	trial_main	(hint)	그해 이승에 난 것을 적은 저승의 글. 명부 여백.
@@ -418,7 +418,7 @@ scenes/trial_main/rounds/4/thread/success/0/text	trial_main	강림	당신이 연
 scenes/trial_main/rounds/4/thread/success/1/text	trial_main		과양생이 처가 바닥에 털썩 주저앉았다. 긴 침묵 끝에, 그녀가 입을 열었다.
 scenes/trial_main/rounds/4/thread/success/2/text	trial_main	과양생이 처	……비단옷이 너무 고왔소. 은그릇이 너무 반짝였소. 술을 먹여 재우고…… 그다음은…… 기억하고 싶지 않소.
 scenes/trial_main/sharp/lines/0/text	trial_main	염라대왕	한 번도 헛짚지 않았구나. 네 눈은 저승 판관 못지않다.
-scenes/trial_main/wrong/0/text	trial_main	과양생이 처	그게 무슨 증거요? 생사람 잡지 마시오!
+scenes/trial_main/wrong/0/text	trial_main	과양생이 처	그게 무슨 증좌요? 생사람 잡지 마시오!
 scenes/trial_main/wrong/1/text	trial_main	과양생이 처	흥, 그런 걸로 사람을 모는 거요?
 scenes/trial_main/wrong/2/text	trial_main	과양생이 처	그 말에 무슨 잘못이 있단 말이오! 트집 잡지 마시오!
 scenes/trial_main/threadWrong/0/text	trial_main	염라대왕	그것이 어찌 그 자리에 이어진단 말이냐. 다시 생각해 보아라.
@@ -455,12 +455,12 @@ scenes/ending_dark/lines/5/text	ending_dark		어느 날 강림은 죽을 사람�
 scenes/ending_dark/lines/6/text	ending_dark		그 뒤로 이승에서는 늙은이보다 젊은이가, 어버이보다 자식이 먼저 가는 일이 생겼다고 한다.
 scenes/ending_dark/lines/7/text	ending_dark		(타이틀 화면에 ‘외전 · 까마귀의 적패지’가 열렸다. 그 까마귀의 이야기다.)
 scenes/ending_dark/chapter	ending_dark	(장 제목)	결(結) · 명부를 고친 자
-scenes/ending_fail/lines/0/text	ending_fail	과양생이 처	보시오, 사또! 증거 하나 제대로 못 대지 않소!
+scenes/ending_fail/lines/0/text	ending_fail	과양생이 처	보시오, 사또! 증좌 하나 제대로 못 대지 않소!
 scenes/ending_fail/lines/1/text	ending_fail	염라대왕	사령 강림. 나를 불러 놓고 진실 하나 세우지 못하는구나.
 scenes/ending_fail/lines/2/text	ending_fail		염라대왕은 노하여 천둥과 함께 저승으로 돌아갔다. 원님은 체면을 잃은 죄를 물어 강림을 관아에서 내쫓았다.
 scenes/ending_fail/lines/3/text	ending_fail		연못 바닥의 세 넋은 다시 물속에 잠겼다. 사람들은 곧 그 일을 잊었다.
 scenes/ending_fail/lines/4/text	ending_fail		(단서를 다시 살피고, 진술의 거짓을 찾아보라.)
-scenes/ending_fail/chapter	ending_fail	(장 제목)	결(結) · 미제 사건
+scenes/ending_fail/chapter	ending_fail	(장 제목)	결(結) · 묻힌 옥사
 scenes/ending_fallen/lines/0	ending_fallen		오랏줄이 강림의 손에서 미끄러졌다. 무릎이 먼저 땅에 닿았고, 이어 온몸이 무너졌다.
 scenes/ending_fallen/lines/1/text	ending_fallen	염라대왕	이승의 사령치고는 질겼다. 허나 산 자의 줄로 나를 묶을 수는 없다.
 scenes/ending_fallen/lines/2/text	ending_fallen	염라대왕	저승의 하루는 이승의 한 해다. 네가 여기 누워 있는 동안, 네 고을의 날들은 흘러가겠지.
@@ -480,9 +480,9 @@ scenes/ending_scatter/lines/8/text	ending_scatter		강림은 이승에 남아 �
 scenes/ending_scatter/lines/9	ending_scatter		(이 이야기에는 다른 결말이 남아 있다.)
 scenes/ending_scatter/lines/10	ending_scatter		(타이틀 화면에 ‘외전 · 까마귀의 적패지’가 열렸다.)
 scenes/ending_scatter/chapter	ending_scatter	(장 제목)	결(結) · 흩어진 세 송이
-scenes/prologue_drill/lines/0/text	prologue_drill		명을 받은 이튿날 새벽, 관아 마당. 선임 사령이 목검 두 자루를 들고 서 있었다.
-scenes/prologue_drill/lines/1/text	prologue_drill	선임 사령	강림이, 이번 일은 예사롭지 않다. 사또께서 괜히 너를 고르신 게 아니야.
-scenes/prologue_drill/lines/2/text	prologue_drill	선임 사령	과양 고을에 들어가면 험한 꼴을 볼 게다. 떠나기 전에 한판 겨뤄 보자. 몸이 굳었으면 거기서 끝이니까.
+scenes/prologue_drill/lines/0/text	prologue_drill		명을 받은 이튿날 새벽, 관아 마당. 고참 사령이 목검 두 자루를 들고 서 있었다.
+scenes/prologue_drill/lines/1/text	prologue_drill	고참 사령	강림이, 이번 일은 예사롭지 않다. 사또께서 괜히 너를 고르신 게 아니야.
+scenes/prologue_drill/lines/2/text	prologue_drill	고참 사령	과양 고을에 들어가면 험한 꼴을 볼 게다. 떠나기 전에 한판 겨뤄 보자. 몸이 굳었으면 거기서 끝이니까.
 scenes/prologue_drill/lines/3/text	prologue_drill		(대련은 연습이다. 져도 이야기는 이어진다. 안내에 따라 전투의 기본을 익혀 보자.)
 scenes/prologue_drill/choices/0/text	prologue_drill		목검을 받아 든다
 scenes/prologue_drill/chapter	prologue_drill	(장 제목)	서(序) · 관아 마당
@@ -491,10 +491,10 @@ scenes/battle_00/tutorial/1/text	battle_00		⚠ 붉은 글씨는 강한 공격 �
 scenes/battle_00/tutorial/2/text	battle_00		기력(노란 구슬)이 모였다. [기술] → [오랏줄 던지기]로 상대의 다음 행동을 막아라.
 scenes/battle_00/tutorial/3/text	battle_00		이제 마음대로 싸워 보라. 체력이 낮으면 [부적]으로 회복할 수 있다. 사람에게는 [설득]이 통하기도 한다.
 scenes/battle_00/chapter	battle_00	(장 제목)	서(序) · 관아 마당
-scenes/prologue_drill_after/lines/0/text	prologue_drill_after	선임 사령	허허, 녹슬지는 않았구나.
-scenes/prologue_drill_after/lines/1/text	prologue_drill_after	선임 사령	몸이 덜 풀렸구먼. 그래도 눈빛은 살아 있다.
-scenes/prologue_drill_after/lines/2/text	prologue_drill_after	선임 사령	싸움에서 얻은 깨달음은 ‘수련치’로 쌓인다. 쉴 참에 그걸로 몸과 기술을 다듬어라.
-scenes/prologue_drill_after/lines/3/text	prologue_drill_after	선임 사령	그리고 이건 사또께서 내리신 수사비다. 장터에서 부적이나 쓸 만한 물건을 갖춰 가거라.
+scenes/prologue_drill_after/lines/0/text	prologue_drill_after	고참 사령	허허, 녹슬지는 않았구나.
+scenes/prologue_drill_after/lines/1/text	prologue_drill_after	고참 사령	몸이 덜 풀렸구먼. 그래도 눈빛은 살아 있다.
+scenes/prologue_drill_after/lines/2/text	prologue_drill_after	고참 사령	싸움에서 얻은 깨달음은 ‘수련치’로 쌓인다. 쉴 참에 그걸로 몸과 기술을 다듬어라.
+scenes/prologue_drill_after/lines/3/text	prologue_drill_after	고참 사령	그리고 이건 사또께서 내리신 노잣돈이다. 장터에서 부적이나 쓸 만한 물건을 갖춰 가거라.
 scenes/prologue_drill_after/lines/4/text	prologue_drill_after		(엽전 12냥을 받았다)
 scenes/prologue_drill_after/chapter	prologue_drill_after	(장 제목)	서(序) · 관아 마당
 scenes/prep_01/lines/0/text	prep_01		(출전 준비: 수련치로 능력치와 기술을 올리고, 엽전으로 장터에서 부적과 장비를 살 수 있다. 큰 싸움을 앞두면 이 화면이 다시 열린다.)
@@ -505,12 +505,12 @@ scenes/prep_03/lines/0/text	prep_03		멀리서 징 소리가 들린다. 염라�
 scenes/prep_03/lines/1/text	prep_03		강림은 명부전 뒤뜰에서 숨을 고르며 마지막으로 몸과 마음을 가다듬었다. (저승에는 장터가 없다. 수련만 할 수 있다.)
 scenes/prep_03/chapter	prep_03	(장 제목)	2장 · 명부전 뒤뜰
 scenes/ch1_husband/lines/0/text	ch1_husband		과양생이는 집 밖 돌담에 기대어 곰방대만 빨고 있었다. 아들 셋을 한꺼번에 잃은 아비치고는 지나치게 조용했다.
-scenes/ch1_husband/lines/1/text	ch1_husband	과양생이	……사령 나리. 나는 할 말이 없수다.
+scenes/ch1_husband/lines/1/text	ch1_husband	과양생이	……사령님. 나는 할 말이 없수다.
 scenes/ch1_husband/choices/0/text	ch1_husband		“뒷골목 왈패들, 당신이 보낸 것 아니오?” 넌지시 떠본다
 scenes/ch1_husband/choices/1/text	ch1_husband		곰방대에 불을 붙여 주며 곁에 말없이 앉는다
 scenes/ch1_husband/choices/1/check/ease/0/why	ch1_husband	(why)	윷판 귀띔
 scenes/ch1_husband/chapter	ch1_husband	(장 제목)	1장 · 돌담 밖
-scenes/ch1_husband_ok/lines/0/text	ch1_husband_ok	과양생이	……몇 해 전 그날 밤, 나는 술에 취해 자고 있었수다. 아침에 일어나 보니 손님들이 없고, 집사람 치마에 진흙이 묻어 있었지.
+scenes/ch1_husband_ok/lines/0/text	ch1_husband_ok	과양생이	……열여덟 해 전 그날 밤, 나는 술에 취해 자고 있었수다. 아침에 일어나 보니 손님들이 없고, 집사람 치마에 진흙이 묻어 있었지.
 scenes/ch1_husband_ok/lines/1/text	ch1_husband_ok	과양생이	묻지 않았수다. 묻기가 무서웠수다. 사령이 캐고 다닌다기에…… 겁이 나서 그만.
 scenes/ch1_husband_ok/lines/2/text	ch1_husband_ok		과양생이는 고개를 떨군 채 다시는 입을 열지 않았다. (단서 수첩에 기록되었다)
 scenes/ch1_husband_ok/chapter	ch1_husband_ok	(장 제목)	1장 · 돌담 밖
@@ -564,7 +564,7 @@ scenes/old_05/chooser	old_05	(chooser)	맏이
 scenes/old_05/choices/0/text	old_05		“고맙지만 갈 길이 바쁩니다.” 사양한다
 scenes/old_05/choices/1/text	old_05		“신세 좀 지겠습니다.” 여인을 따라간다
 scenes/old_05/chapter	old_05	(장 제목)	옛이야기 · 그날 밤
-scenes/old_05b/lines/0/text	old_05b	과양생이 처	바닷바람이 얼마나 매운데요. 청주 한 잔에 몸만 녹이고 가시오. 누가 잡아먹기라도 한답디까.
+scenes/old_05b/lines/0/text	old_05b	과양생이 처	바닷바람이 얼마나 매운지 아시오. 청주 한 잔에 몸만 녹이고 가시오. 누가 잡아먹기라도 한답디까.
 scenes/old_05b/lines/1/text	old_05b		셋째의 다리가 휘청였다. 맏이는 동생을 부축한 채 끝내 그 집 문턱을 넘었다.
 scenes/old_05b/lines/2/text	old_05b		이야기는 처음부터 그렇게 정해져 있었는지도 모른다.
 scenes/old_05b/chapter	old_05b	(장 제목)	옛이야기 · 그날 밤
@@ -632,30 +632,30 @@ scenes/ch2_haenggi_cross/lines/2/text	ch2_haenggi_cross		눈을 뜨니 붉은 �
 scenes/ch2_haenggi_cross/chapter	ch2_haenggi_cross	(장 제목)	2장 · 행기못
 scenes/ch2_under_hub/lines/0/text	ch2_under_hub		저승 문은 염라대왕의 행차가 지날 때에만 열린다고 했다. 그때까지 이 마을을 살필 수 있다.
 scenes/ch2_under_hub/lines/1/text	ch2_under_hub		(저승 수사: 행동력 2. 세 곳 중 두 곳을 살필 수 있다.)
-scenes/ch2_under_hub/locations/0/name	ch2_under_hub	(name)	명부전 서기
-scenes/ch2_under_hub/locations/0/desc	ch2_under_hub	(desc)	명부를 베껴 적는 하급 서기. 붓보다 엽전을 좋아한다는 소문이다.
+scenes/ch2_under_hub/locations/0/name	ch2_under_hub	(name)	명부전 녹사
+scenes/ch2_under_hub/locations/0/desc	ch2_under_hub	(desc)	명부를 베껴 적는 하급 녹사. 붓보다 엽전을 좋아한다는 소문이다.
 scenes/ch2_under_hub/locations/1/name	ch2_under_hub	(name)	저승 옥사
 scenes/ch2_under_hub/locations/1/desc	ch2_under_hub	(desc)	죄지은 넋을 가두는 곳. 과양 고을에서 온 넋이 있다고 한다.
 scenes/ch2_under_hub/locations/2/name	ch2_under_hub	(name)	서천꽃밭 울타리
 scenes/ch2_under_hub/locations/2/desc	ch2_under_hub	(desc)	사람을 살리고 죽이는 꽃이 핀다는 꽃밭. 늙은 꽃감관이 지킨다.
 scenes/ch2_under_hub/exitText	ch2_under_hub	(exitText)	징 소리가 들린다. 저승 문으로 간다.
 scenes/ch2_under_hub/chapter	ch2_under_hub	(장 제목)	2장 · 저승 마을
-scenes/ch2_clerk/lines/0/text	ch2_clerk	서기	산 사람이 명부를 보겠다고? 허허, 그건 내 목이 달아날 일이지.
-scenes/ch2_clerk/lines/1/text	ch2_clerk	서기	……물론 세상에 공짜로 달아나는 목은 없소만.
+scenes/ch2_clerk/lines/0/text	ch2_clerk	녹사	산 사람이 명부를 보겠다고? 허허, 그건 내 목이 달아날 일이지.
+scenes/ch2_clerk/lines/1/text	ch2_clerk	녹사	……물론 세상에 공짜로 달아나는 목은 없소만.
 scenes/ch2_clerk/choices/0/text	ch2_clerk		엽전 5냥을 슬쩍 쥐여 준다
 scenes/ch2_clerk/choices/1/text	ch2_clerk		“명부 앞뒤가 맞지 않는 곳이 있지 않소?” 날카롭게 짚는다
-scenes/ch2_clerk/choices/2/text	ch2_clerk		“저승 서기가 산 사람 엽전을 탐하느냐!” 사령의 일갈로 몰아세운다
+scenes/ch2_clerk/choices/2/text	ch2_clerk		“저승 녹사가 산 사람 엽전을 탐하느냐!” 사령의 일갈로 몰아세운다
 scenes/ch2_clerk/choices/3/text	ch2_clerk		뇌물은 쓰지 않는다. 그냥 돌아선다
-scenes/ch2_clerk/chapter	ch2_clerk	(장 제목)	2장 · 명부전 서기
-scenes/ch2_clerk_ok/lines/0/text	ch2_clerk_ok		서기는 주위를 둘러보더니 두꺼운 장부 한 권을 펼쳤다.
-scenes/ch2_clerk_ok/lines/1/text	ch2_clerk_ok	서기	과양 고을이라…… 아, 이거. 내가 베끼다가 이상해서 여백에 적어 둔 거요.
-scenes/ch2_clerk_ok/lines/2/text	ch2_clerk_ok	서기	과양생이 처가 아들 셋을 낳은 해에, 명부에는 사람이 아니라 ‘꽃 세 송이, 구슬 세 알’이 이승에 났다고 적혀 있소. 사람 이름은 없고.
-scenes/ch2_clerk_ok/lines/3/text	ch2_clerk_ok	서기	저승 붓은 거짓말을 못 하오. 그 셋은 사람으로 난 게 아니란 말이지.
+scenes/ch2_clerk/chapter	ch2_clerk	(장 제목)	2장 · 명부전 녹사
+scenes/ch2_clerk_ok/lines/0/text	ch2_clerk_ok		녹사는 주위를 둘러보더니 두꺼운 장부 한 권을 펼쳤다.
+scenes/ch2_clerk_ok/lines/1/text	ch2_clerk_ok	녹사	과양 고을이라…… 아, 이거. 내가 베끼다가 이상해서 여백에 적어 둔 거요.
+scenes/ch2_clerk_ok/lines/2/text	ch2_clerk_ok	녹사	과양생이 처가 아들 셋을 낳은 해에, 명부에는 사람이 아니라 ‘꽃 세 송이, 구슬 세 알’이 이승에 났다고 적혀 있소. 사람 이름은 없고.
+scenes/ch2_clerk_ok/lines/3/text	ch2_clerk_ok	녹사	저승 붓은 거짓말을 못 하오. 그 셋은 사람으로 난 게 아니란 말이지.
 scenes/ch2_clerk_ok/lines/4/text	ch2_clerk_ok		(단서 수첩에 기록되었다)
-scenes/ch2_clerk_ok/chapter	ch2_clerk_ok	(장 제목)	2장 · 명부전 서기
-scenes/ch2_clerk_fail/lines/0/text	ch2_clerk_fail	서기	무슨 소리를 하는지 모르겠구려. 바쁘니 가 보시오.
-scenes/ch2_clerk_fail/lines/1/text	ch2_clerk_fail		서기는 장부를 덮고 붓을 들어 버렸다.
-scenes/ch2_clerk_fail/chapter	ch2_clerk_fail	(장 제목)	2장 · 명부전 서기
+scenes/ch2_clerk_ok/chapter	ch2_clerk_ok	(장 제목)	2장 · 명부전 녹사
+scenes/ch2_clerk_fail/lines/0/text	ch2_clerk_fail	녹사	무슨 소리를 하는지 모르겠구려. 바쁘니 가 보시오.
+scenes/ch2_clerk_fail/lines/1/text	ch2_clerk_fail		녹사는 장부를 덮고 붓을 들어 버렸다.
+scenes/ch2_clerk_fail/chapter	ch2_clerk_fail	(장 제목)	2장 · 명부전 녹사
 scenes/ch2_prison/lines/0/text	ch2_prison		어두운 옥사 한구석에, 허리 굽은 넋 하나가 쇠사슬에 묶여 있었다.
 scenes/ch2_prison/lines/1/text	ch2_prison	옛 머슴의 넋	……과양 고을 사령이라고? 나는 과양생이네 집에서 머슴을 살았던 돌쇠요. 죽어서 여기 갇혔소.
 scenes/ch2_prison/lines/2/text	ch2_prison	옛 머슴의 넋	내가 무슨 죄를 지었는지, 나는 알고 있소. 그래서 말을 못 하겠소.
@@ -687,11 +687,11 @@ scenes/ch2_flower_ask/chapter	ch2_flower_ask	(장 제목)	2장 · 서천꽃밭
 scenes/ch5_flowers/lines/0/text	ch5_flowers		판결이 끝나자, 염라대왕은 연못에서 나온 뼈 앞에 섰다.
 scenes/ch5_flowers/lines/1/text	ch5_flowers	강림	대왕님, 서천꽃밭의 꽃감관이 이 씨앗을 주었습니다. 때를 놓치지 않으면 다시 일으킬 수 있다고.
 scenes/ch5_flowers/lines/2/text	ch5_flowers	염라대왕	꽃감관이 이승 사람에게 씨앗을 내주었다고? ……허, 네가 정말 꽃밭에 물을 길었구나.
-scenes/ch5_flowers/lines/3/text	ch5_flowers	염라대왕	네 수사가 여기까지 닿았구나. 고을 사람들의 말도, 흩어진 증거도 네 손에 모였다.
+scenes/ch5_flowers/lines/3/text	ch5_flowers	염라대왕	네 발걸음이 여기까지 닿았구나. 고을 사람들의 말도, 흩어진 증좌도 네 손에 모였다.
 scenes/ch5_flowers/lines/4/text	ch5_flowers	염라대왕	그러니 한 번은 어긋나도 기다려 주마. 몸이 두 번까지는 버틸 것이다.
-scenes/ch5_flowers/lines/5/text	ch5_flowers	염라대왕	네 수사는 거의 닿았다. 다만 이승 어딘가에, 네가 미처 듣지 못한 이야기가 한둘 남아 있었다.
+scenes/ch5_flowers/lines/5/text	ch5_flowers	염라대왕	네 추궁은 거의 닿았다. 다만 이승 어딘가에, 네가 미처 듣지 못한 이야기가 한둘 남아 있었다.
 scenes/ch5_flowers/lines/6/text	ch5_flowers	염라대왕	이들의 사연은 과양 고을 곳곳에 흩어져 있었다. 너는 그중 몇 조각만 주워 들었을 뿐이다.
-scenes/ch5_flowers/lines/7/text	ch5_flowers	염라대왕	네 곁에는 마음을 열어 준 사람이 적었다. 사람을 얻지 못한 수사는 끝내 한 걸음이 모자라는 법이다.
+scenes/ch5_flowers/lines/7/text	ch5_flowers	염라대왕	네 곁에는 마음을 열어 준 사람이 적었다. 사람을 얻지 못한 추궁은 끝내 한 걸음이 모자라는 법이다.
 scenes/ch5_flowers/lines/8/text	ch5_flowers	염라대왕	그러니 기회는 한 번뿐이다. 그리고 내 소매의 꽃도 가려 주지 않겠다. 서천꽃밭의 꽃이 여럿 섞여 있으니, 살리는 꽃을 가려내는 것도 네 몫이다.
 scenes/ch5_flowers/lines/9/text	ch5_flowers	염라대왕	꽃은 네가 놓아라. 여기까지 온 것은 너니까.
 scenes/ch5_flowers/chapter	ch5_flowers	(장 제목)	결(結) · 몸과 혼
@@ -737,7 +737,7 @@ scenes/side_02/chapter	side_02	(장 제목)	외전 · 과양 고을
 scenes/side_hub/lines/0/text	side_hub		해가 기울고 있다. 어디부터 찾을까.
 scenes/side_hub/locations/0/name	side_hub	(name)	백정네 마당
 scenes/side_hub/locations/0/desc	side_hub	(desc)	까마귀가 적패지를 떨어뜨린 곳. 아직 피 냄새가 난다.
-scenes/side_hub/locations/1/name	side_hub	(name)	마을 우물
+scenes/side_hub/locations/1/name	side_hub	(name)	마을 물통
 scenes/side_hub/locations/1/desc	side_hub	(desc)	아낙들이 모여 빨래를 하며 수다를 떤다.
 scenes/side_hub/locations/2/name	side_hub	(name)	바닷가 언덕
 scenes/side_hub/locations/2/desc	side_hub	(desc)	마을 아이들이 연을 날리고 있다.
@@ -747,41 +747,41 @@ scenes/side_butcher/lines/0/text	side_butcher	백정	붉은 글씨 쓴 종이? �
 scenes/side_butcher/lines/1/text	side_butcher	백정	그런데 그 종이, 이상하게 무겁게 날더이다. 꼭 가야 할 데를 아는 것처럼.
 scenes/side_butcher/lines/2/text	side_butcher		(단서 수첩에 기록되었다)
 scenes/side_butcher/chapter	side_butcher	(장 제목)	외전 · 백정네 마당
-scenes/side_well/lines/0/text	side_well	우물가 아낙	못 들었소? 바닷가 해녀네 지붕에 붉은 종이가 붙었다는구먼. 그 집 새댁이 오늘 아침부터 열이 펄펄 끓는다지 뭐요.
-scenes/side_well/lines/1/text	side_well	우물가 아낙	아직 서른도 안 된 사람인디, 쯧쯧.
+scenes/side_well/lines/0/text	side_well	물통가 아낙	못 들었소? 바닷가 잠녀네 지붕에 붉은 종이가 붙었댄 햄수다. 그 집 새댁이 오늘 아침부터 열이 펄펄 끓는다지 뭐요.
+scenes/side_well/lines/1/text	side_well	물통가 아낙	아직 서른도 안 된 사람인데, 쯧쯧.
 scenes/side_well/lines/2/text	side_well		(단서 수첩에 기록되었다)
-scenes/side_well/chapter	side_well	(장 제목)	외전 · 마을 우물
-scenes/side_kids/lines/0/text	side_kids	마을 아이	까마귀 아저씨들이 해녀 이모네 지붕에 잔뜩 앉아 있어요. 붉은 종이를 서로 물어뜯으려고 싸워요.
-scenes/side_kids/lines/1/text	side_kids	마을 아이	이모 아들이 울면서 돌을 던지는데도 안 가우다.
+scenes/side_well/chapter	side_well	(장 제목)	외전 · 마을 물통
+scenes/side_kids/lines/0/text	side_kids	마을 아이	까마귀들이 잠녀 삼촌네 지붕에 잔뜩 앉아 있수다. 붉은 종이를 서로 물어뜯으려고 싸웁디다.
+scenes/side_kids/lines/1/text	side_kids	마을 아이	삼촌네 아들이 울면서 돌을 던지는데도 안 가우다.
 scenes/side_kids/lines/2/text	side_kids		(단서 수첩에 기록되었다)
 scenes/side_kids/chapter	side_kids	(장 제목)	외전 · 바닷가 언덕
 scenes/side_router/chapter	side_router	(장 제목)	외전 · 바닷가
-scenes/side_roof/lines/0	side_roof		해녀의 초가 지붕 위에서, 강림은 마침내 까마귀의 부리에서 적패지를 낚아챘다.
+scenes/side_roof/lines/0	side_roof		잠녀의 초가 지붕 위에서, 강림은 마침내 까마귀의 부리에서 적패지를 낚아챘다.
 scenes/side_roof/lines/1/text	side_roof		방 안에서 앓는 소리가 들렸다. 아직 늦지 않았다.
 scenes/side_roof/lines/2/text	side_roof	까마귀	까악! 형님들, 그건 차사님 거라니까!
 scenes/side_roof/lines/3/text	side_roof		떼 지어 앉은 까마귀들이 붉은 눈으로 강림을 내려다보았다.
 scenes/side_roof/choices/0/text	side_roof		적패지를 지킨다
-scenes/side_roof/chapter	side_roof	(장 제목)	외전 · 해녀의 집
-scenes/side_roof_late/lines/0/text	side_roof_late		강림이 바닷가 해녀의 집을 찾아냈을 때, 해는 이미 수평선에 걸려 있었다.
+scenes/side_roof/chapter	side_roof	(장 제목)	외전 · 잠녀의 집
+scenes/side_roof_late/lines/0/text	side_roof_late		강림이 바닷가 잠녀의 집을 찾아냈을 때, 해는 이미 수평선에 걸려 있었다.
 scenes/side_roof_late/lines/1/text	side_roof_late		지붕 위 적패지 주위로 까마귀 떼가 몰려 있었다. 방 안의 앓는 소리는 거의 들리지 않았다.
 scenes/side_roof_late/lines/2/text	side_roof_late	강림	……늦었을지도 모른다. 그래도.
 scenes/side_roof_late/choices/0/text	side_roof_late		적패지를 되찾는다
-scenes/side_roof_late/chapter	side_roof_late	(장 제목)	외전 · 해녀의 집
-scenes/battle_side/chapter	battle_side	(장 제목)	외전 · 해녀의 집
+scenes/side_roof_late/chapter	side_roof_late	(장 제목)	외전 · 잠녀의 집
+scenes/battle_side/chapter	battle_side	(장 제목)	외전 · 잠녀의 집
 scenes/side_after/lines/0/text	side_after		까마귀 떼가 흩어지자, 강림은 품 안의 적패지를 다시 확인했다.
 scenes/side_after/lines/1/text	side_after		까마귀 떼가 흩어지자, 강림은 지붕에서 적패지를 떼어 냈다.
-scenes/side_after/lines/2/text	side_after		방 안에서 해녀가 길게 숨을 내쉬었다. 열이 내리기 시작했다.
-scenes/side_after/lines/3/text	side_after		방 안은 조용했다. 해녀는 숨을 쉬고 있었지만, 눈을 뜨지 못했다. 강림은 그녀의 이름을 명부에 적힌 순서대로 되돌려 놓을 수 있기를 빌었다.
+scenes/side_after/lines/2/text	side_after		방 안에서 잠녀가 길게 숨을 내쉬었다. 열이 내리기 시작했다.
+scenes/side_after/lines/3/text	side_after		방 안은 조용했다. 잠녀는 숨을 쉬고 있었지만, 눈을 뜨지 못했다. 강림은 그녀의 이름을 명부에 적힌 순서대로 되돌려 놓을 수 있기를 빌었다.
 scenes/side_after/lines/4/text	side_after	까마귀	까악…… 차사님, 잘못했수다.
 scenes/side_after/choices/0/text	side_after		노인의 집으로 가서 적패지를 제대로 전한다
 scenes/side_after/choices/1/text	side_after		까마귀를 용서하고, 염라대왕께는 모든 것을 사실대로 아뢴다
-scenes/side_after/chapter	side_after	(장 제목)	외전 · 해녀의 집
+scenes/side_after/chapter	side_after	(장 제목)	외전 · 잠녀의 집
 scenes/side_oldman/lines/0/text	side_oldman		동쪽 마을 끝, 여든 넘은 노인은 마루에 앉아 해 지는 바다를 보고 있었다.
 scenes/side_oldman/lines/1/text	side_oldman	노인	차사님이시오? 기다렸소. 어째 오늘 하루가 이리 길더라니.
 scenes/side_oldman/lines/2/text	side_oldman	노인	내 손자 장가가는 것까지 봤으니, 이제 여한이 없소.
 scenes/side_oldman/lines/3/text	side_oldman		강림은 노인의 손을 잡고 천천히 일으켰다. 노인의 넋은 가벼웠다.
 scenes/side_oldman/chapter	side_oldman	(장 제목)	외전 · 노인의 집
-scenes/ending_side/lines/0/text	ending_side		염라대왕은 강림의 말을 끝까지 듣고 까마귀를 저승 문지기로 쫓아냈다. 그리고 해녀의 이름에 붉은 줄을 그어 지웠다.
+scenes/ending_side/lines/0/text	ending_side		염라대왕은 강림의 말을 끝까지 듣고 까마귀를 저승 문지기로 쫓아냈다. 그리고 잠녀의 이름에 붉은 줄을 그어 지웠다.
 scenes/ending_side/lines/1/text	ending_side		그러나 그날 바람에 날린 적패지가 그 한 장만은 아니었다고 한다.
 scenes/ending_side/lines/2/text	ending_side		그 뒤로 이승에서는 늙은이보다 젊은이가, 어버이보다 자식이 먼저 가는 일이 생겼다.
 scenes/ending_side/lines/3/text	ending_side		제주 사람들은 지금도 까마귀가 지붕에서 울면 불길하게 여기고, 사람이 죽으면 지붕에 그 옷을 올려 차사를 부른다.
@@ -808,8 +808,8 @@ scenes/mg_bell/results/fail/lines/1/text	mg_bell	맏이	……종이 무거워�
 scenes/mg_bell/chapter	mg_bell	(장 제목)	옛이야기 · 동관음절
 scenes/mg_house/params/spots/0/name	mg_house	(name)	은그릇
 scenes/mg_house/params/spots/0/text	mg_house		그릇 밑바닥에 낯선 문양이 새겨져 있다. 바다 건너 큰 집안에서나 쓸 법한 문양이다.
-scenes/mg_house/params/spots/1/name	mg_house	(name)	급제 증서
-scenes/mg_house/params/spots/1/text	mg_house		세 장의 급제 증서. 날짜도, 글씨체도 꼭 같다.
+scenes/mg_house/params/spots/1/name	mg_house	(name)	홍패
+scenes/mg_house/params/spots/1/text	mg_house		세 장의 홍패. 날짜도, 글씨체도 꼭 같다.
 scenes/mg_house/params/spots/2/name	mg_house	(name)	상복 소매
 scenes/mg_house/params/spots/2/text	mg_house		곡을 하는 소매 끝이 보송하다. 눈물을 훔친 자국이 하나도 없다.
 scenes/mg_house/params/spots/3/name	mg_house	(name)	위패 상
@@ -834,34 +834,34 @@ scenes/ch1_house_after/lines/4/text	ch1_house_after	강림	(뒷문 진흙은 연
 scenes/ch1_house_after/choices/0/text	ch1_house_after		과양생이 처를 다그친다. “당신, 뭔가 숨기고 있지?”
 scenes/ch1_house_after/choices/1/text	ch1_house_after		위로의 말을 건네고 조용히 물러난다
 scenes/ch1_house_after/chapter	ch1_house_after	(장 제목)	1장 · 과양생이의 집
-scenes/ch1_maid_intro/lines/0	ch1_maid_intro		과양생이 집 하녀 옥단이가 물허벅을 지고 쪽문을 나선다. 우물과는 반대쪽, 해 질 녘 장터를 가로질러 마을 밖으로 가는 걸음이다.
+scenes/ch1_maid_intro/lines/0	ch1_maid_intro		과양생이 집 하녀 옥단이가 물허벅을 지고 쪽문을 나선다. 물통과는 반대쪽, 해 질 녘 장터를 가로질러 마을 밖으로 가는 걸음이다.
 scenes/ch1_maid_intro/lines/1/text	ch1_maid_intro	강림	(어디로 가는 걸까. 말을 걸면 입을 닫을 얼굴이다.)
 scenes/ch1_maid_intro/choices/0/text	ch1_maid_intro		들키지 않게 뒤를 밟는다
 scenes/ch1_maid_intro/choices/1/text	ch1_maid_intro		바로 다가가 말을 건다
-scenes/ch1_maid_intro/chapter	ch1_maid_intro	(장 제목)	1장 · 우물가
+scenes/ch1_maid_intro/chapter	ch1_maid_intro	(장 제목)	1장 · 물통가
 scenes/mg_maid/gradeText/great	mg_maid	(great)	옥단은 끝까지 강림의 눈을 벗어나지 못했다.
 scenes/mg_maid/gradeText/good	mg_maid	(good)	몇 번 놓칠 뻔했지만, 옥단을 따라 연못가까지 왔다.
 scenes/mg_maid/gradeText/fail	mg_maid	(fail)	인파 속에서 옥단을 놓치고 말았다.
-scenes/mg_maid/results/fail/lines/0/text	mg_maid	하녀	나, 나리? 왜 저를 따라오십니까……
+scenes/mg_maid/results/fail/lines/0/text	mg_maid	하녀	나, 나리? 왜 쇤네를 따라오십니까……
 scenes/mg_maid/chapter	mg_maid	(장 제목)	1장 · 장터
 scenes/ch1_maid_pond/lines/0	ch1_maid_pond		옥단이는 연못가에 물허벅을 내려놓고, 아무도 없는 줄 알고 혼잣말을 하며 울었다.
-scenes/ch1_maid_pond/lines/1/text	ch1_maid_pond	하녀	연못 꽃이 우는 소리가 아직도 귀에 남았어요……. 마님이 그 꽃을 꺾어다 태웠더니, 재 속에서 구슬 세 알이 나왔지요.
-scenes/ch1_maid_pond/lines/2/text	ch1_maid_pond	하녀	마님이 그걸 입에 굴리다 삼키시고, 도련님 셋을 낳으셨어요. 그 뒤로 마님은 연못 쪽은 쳐다보지도 않으셔요.
+scenes/ch1_maid_pond/lines/1/text	ch1_maid_pond	하녀	연못 꽃이 우는 소리가 아직도 귀에 남았수다……. 마님이 그 꽃을 꺾어다 태웠더니, 재 속에서 구슬 세 알이 나왔지요.
+scenes/ch1_maid_pond/lines/2/text	ch1_maid_pond	하녀	마님이 그걸 입에 굴리다 삼키시고, 도련님 셋을 낳으셨습니다. 그 뒤로 마님은 연못 쪽은 쳐다보지도 않으십니다.
 scenes/ch1_maid_pond/lines/3/text	ch1_maid_pond	하녀	그런데 왜 나는 자꾸 여기 오고 싶은지 몰라. 꽃한테 미안해서 그런가 봐.
 scenes/ch1_maid_pond/lines/4	ch1_maid_pond		강림은 돌담 그림자 속에서 숨을 죽인 채 그 말을 모두 들었다. (단서 수첩에 기록되었다)
 scenes/ch1_maid_pond/choices/0/text	ch1_maid_pond		모습을 드러내 옥단을 다독인다
 scenes/ch1_maid_pond/choices/1/text	ch1_maid_pond		들은 것으로 충분하다. 조용히 자리를 뜬다
 scenes/ch1_maid_pond/chapter	ch1_maid_pond	(장 제목)	1장 · 주천강 연못
-scenes/ch1_maid_comfort/lines/0/text	ch1_maid_comfort	하녀	나, 나리! ……다 들으셨어요?
+scenes/ch1_maid_comfort/lines/0/text	ch1_maid_comfort	하녀	나, 나리! ……다 들으셨습니까?
 scenes/ch1_maid_comfort/lines/1/text	ch1_maid_comfort	강림	네 탓이 아니다. 네가 말했다는 것은 아무도 모를 것이다.
 scenes/ch1_maid_comfort/lines/2	ch1_maid_comfort		옥단이는 한참을 울다가, 처음으로 고개를 끄덕였다.
 scenes/ch1_maid_comfort/chapter	ch1_maid_comfort	(장 제목)	1장 · 주천강 연못
-scenes/mg_yut/lines/0/text	mg_yut	노인	사령 나리도 한 판 하실라우? 지면 막걸리 한 사발이우다.
+scenes/mg_yut/lines/0/text	mg_yut	노인	사령님도 한 판 하시겠소? 지면 막걸리 한 사발이우다.
 scenes/mg_yut/gradeText/great	mg_yut	(great)	노인들이 혀를 차며 엽전을 내놓았다. 진 노인이 한 마디 더 흘렸다.
 scenes/mg_yut/gradeText/fail	mg_yut	(fail)	노인들이 껄껄 웃었다. 사령 나리 손목이 아직 멀었다고.
 scenes/mg_yut/gradeText/good	mg_yut	(good)	한 판은 이기고 한 판은 졌다. 노인들이 엽전 몇 닢을 밀어 주었다.
-scenes/mg_yut/results/great/lines/0/text	mg_yut	노인	허허, 손목이 좋구먼. 또 오시오.
-scenes/mg_yut/results/good/lines/0/text	mg_yut	노인	허, 엎치락뒤치락했구먼. 비긴 셈 치고 막걸리 값은 내가 내리다.
+scenes/mg_yut/results/great/lines/0/text	mg_yut	노인	허허, 손목이 좋수다. 또 오시오.
+scenes/mg_yut/results/good/lines/0/text	mg_yut	노인	허, 엎치락뒤치락했수다. 비긴 셈 치고 막걸리 값은 내가 내리다.
 scenes/mg_yut/results/fail/lines/0/text	mg_yut	노인	사령 나리, 윷은 손목이라니까.
 scenes/mg_yut/chapter	mg_yut	(장 제목)	1장 · 길목 주막
 scenes/mg_road/gradeText/great	mg_road	(great)	거의 헤매지 않고 저승길을 지났다.
@@ -944,18 +944,18 @@ scenes/ch5_flowers_b/lines/8/text	ch5_flowers_b		손목에 감은 염주는, 알
 scenes/ch5_flowers_b/lines/9/text	ch5_flowers_b	셋째	형님, 집에 가오. 아버님이 기다리실 거요.
 scenes/ch5_flowers_b/lines/10/text	ch5_flowers_b		세 형제는 강림에게 세 번 절하고, 그리운 부모가 기다리는 동경국으로 돌아갔다.
 scenes/ch5_flowers_b/chapter	ch5_flowers_b	(장 제목)	결(結) · 몸과 혼
-scenes/mg_chase/lines/0	mg_chase		바닷가 초가지붕 위로 까마귀 한 마리가 붉은 종이를 물고 날아간다. 해녀네 쪽이다!
+scenes/mg_chase/lines/0	mg_chase		바닷가 초가지붕 위로 까마귀 한 마리가 붉은 종이를 물고 날아간다. 잠녀네 쪽이다!
 scenes/mg_chase/lines/1/text	mg_chase	강림	거기 서라!
 scenes/mg_chase/gradeText/great	mg_chase	(great)	새댁의 열이 오르기 전에 적패지를 낚아챘다.
-scenes/mg_chase/gradeText/good	mg_chase	(good)	해가 지기 전에 해녀 집 지붕 위에서 적패지를 되찾았다.
-scenes/mg_chase/gradeText/fail	mg_chase	(fail)	까마귀가 해녀 집 지붕에 먼저 내려앉았다.
+scenes/mg_chase/gradeText/good	mg_chase	(good)	해가 지기 전에 잠녀 집 지붕 위에서 적패지를 되찾았다.
+scenes/mg_chase/gradeText/fail	mg_chase	(fail)	까마귀가 잠녀 집 지붕에 먼저 내려앉았다.
 scenes/mg_chase/chapter	mg_chase	(장 제목)	외전 · 바닷가 지붕
-scenes/side_roof_early/lines/0	side_roof_early		까마귀가 해녀 집 지붕에 적패지를 붙이기 직전, 강림의 손이 적패지 끝을 낚아챘다.
+scenes/side_roof_early/lines/0	side_roof_early		까마귀가 잠녀 집 지붕에 적패지를 붙이기 직전, 강림의 손이 적패지 끝을 낚아챘다.
 scenes/side_roof_early/lines/1	side_roof_early		방 안에서 앓던 새댁의 숨소리가 금세 고르게 돌아왔다.
 scenes/side_roof_early/lines/2/text	side_roof_early	까마귀	까악! 형님들, 차사님이 우리 걸 뺏었다!
 scenes/side_roof_early/lines/3	side_roof_early		지붕마다 앉아 있던 까마귀 떼가 한꺼번에 날아올랐다.
 scenes/side_roof_early/choices/0/text	side_roof_early		적패지를 품에 넣고 오랏줄을 푼다
-scenes/side_roof_early/chapter	side_roof_early	(장 제목)	외전 · 해녀의 집
+scenes/side_roof_early/chapter	side_roof_early	(장 제목)	외전 · 잠녀의 집
 scenes/prologue_lesson/lines/0/text	prologue_lesson		명을 받은 그날 저녁, 강림은 관아 형방에 들렀다. 수사에 쓸 것을 챙겨 가기 위해서였다.
 scenes/prologue_lesson/lines/1/text	prologue_lesson	형방 서리	강림이, 사또 명이 떨어졌다며? 창고에서 쓸 만한 걸 꺼내 가게. 다만 저 자물쇠가 영 말을 안 듣네.
 scenes/prologue_lesson/lines/2/text	prologue_lesson		(이제부터 자주 만날 ‘주사위 판정’이다.)
@@ -974,11 +974,11 @@ scenes/prologue_lesson_fail/lines/0/text	prologue_lesson_fail		자물쇠는 꿈�
 scenes/prologue_lesson_fail/lines/1/text	prologue_lesson_fail	형방 서리	허허, 비키게. 이건 요령이야. …자, 열렸네. 대신 쓸 만한 건 벌써 다른 사령들이 챙겨 갔구먼.
 scenes/prologue_lesson_fail/lines/2/text	prologue_lesson_fail		(판정에 실패했다. 문은 열렸지만 얻은 것이 없다. 실패해도 이야기는 이렇게 이어진다.)
 scenes/prologue_lesson_fail/chapter	prologue_lesson_fail	(장 제목)	서(序) · 관아 형방
-scenes/prologue_lesson_2/lines/0/text	prologue_lesson_2	형방 서리	그리고 이 수첩. 들은 말, 본 물건은 빠짐없이 여기 적게. 나중에 대질할 때 이게 칼이 되네.
+scenes/prologue_lesson_2/lines/0/text	prologue_lesson_2	형방 서리	그리고 이 치부책. 들은 말, 본 물건은 빠짐없이 여기 적게. 나중에 대질할 때 이게 칼이 되네.
 scenes/prologue_lesson_2/lines/1/text	prologue_lesson_2		(찾은 단서는 단서 수첩에 쌓인다. 화면 위 ‘단서 수첩’ 단추로 언제든 열어 볼 수 있다. 마지막 대질 심문에서 이 단서를 증거로 내민다.)
 scenes/prologue_lesson_2/lines/2/text	prologue_lesson_2	형방 서리	몸으로 부딪혀야 할 일도 있을 걸세. 뒤를 밟거나, 남의 집을 뒤지거나.
 scenes/prologue_lesson_2/lines/3/text	prologue_lesson_2		(‘미니게임’ 꼬리표가 붙은 선택지는 직접 손으로 하는 놀이로 이어진다. 시작 전에 예시 영상이 돌고, 하다가 Esc 를 누르면 하는 법을 다시 볼 수 있다. 어려우면 ‘쉽게 하기’를 켜거나 건너뛸 수 있다.)
-scenes/prologue_lesson_2/lines/4/text	prologue_lesson_2		(‘전투’ 꼬리표는 싸움이다. 내일 새벽, 선임 사령과의 대련에서 익힌다.)
+scenes/prologue_lesson_2/lines/4/text	prologue_lesson_2		(‘전투’ 꼬리표는 싸움이다. 내일 새벽, 고참 사령과의 대련에서 익힌다.)
 scenes/prologue_lesson_2/lines/5/text	prologue_lesson_2	형방 서리	사흘이라…… 몸조심하게, 강림이.
 scenes/prologue_lesson_2/chapter	prologue_lesson_2	(장 제목)	서(序) · 관아 형방
 scenes/ch2_haenggi_push/lines/0/text	ch2_haenggi_push		떡 한 덩이를 삼키자 온몸에 더운 기운이 돌았다. 강림은 매달리는 손들을 떼어 내며 못으로 걸어 들어갔다.
@@ -1005,18 +1005,18 @@ scenes/ch4_summon/lines/8/text	ch4_summon	강림	(……저승길 삼 년을 다
 scenes/ch4_summon/chapter	ch4_summon	(장 제목)	4장 · 돌아온 사령
 clues/C01/name	clues	(name)	과양생이 처의 소지
 clues/C01/desc	clues	(desc)	아흔아홉 번째 소지. ‘우리 아들 삼형제가 한날한시에 죽었으니 원수를 밝혀 주십시오.’ 글씨가 반듯하다. 슬픔에 떠는 손으로 쓴 글씨 같지 않다.
-clues/C02/name	clues	(name)	세 아들의 사망 기록
+clues/C02/name	clues	(name)	세 아들의 검안 기록
 clues/C02/desc	clues	(desc)	과거 급제 잔치 사흘 뒤, 삼형제가 한날한시에 숨졌다. 외상도 독 기운도 없었다.
-clues/C03/name	clues	(name)	급제 증서 세 장
-clues/C03/desc	clues	(desc)	과양생이 집 벽에 걸린 삼형제의 급제 증서. 셋이 같은 해, 같은 날 급제했다. 형제라도 이렇게 똑같기는 어렵다.
+clues/C03/name	clues	(name)	홍패 세 장
+clues/C03/desc	clues	(desc)	과양생이 집 벽에 걸린 삼형제의 홍패. 셋이 같은 해, 같은 날 급제했다. 형제라도 이렇게 똑같기는 어렵다.
 clues/C04/name	clues	(name)	출처를 알 수 없는 은그릇
 clues/C04/desc	clues	(desc)	과양생이 집 초가 살림에 어울리지 않는 고운 은그릇. 밑바닥에 바다 건너 큰 집안의 문양이 새겨져 있다. 과양생이 처는 친정에서 가져왔다고 했다.
 clues/C05/name	clues	(name)	가벼운 관
 clues/C05/desc	clues	(desc)	세 아들의 관은 셋 다 깃털처럼 가벼웠다. 관 속에 사람의 몸이 있었을까?
 clues/C06/name	clues	(name)	울던 꽃
-clues/C06/desc	clues	(desc)	몇 해 전 주천강 연못에 꽃 세 송이가 피어 밤마다 울었다. 과양생이 처가 꺾어 간 뒤로 울음이 그쳤다.
+clues/C06/desc	clues	(desc)	열여덟 해 전 주천강 연못에 꽃 세 송이가 피어 밤마다 울었다. 과양생이 처가 꺾어 간 뒤로 울음이 그쳤다.
 clues/C07/name	clues	(name)	주모의 증언
-clues/C07/desc	clues	(desc)	몇 해 전, 비단옷에 은그릇을 지닌 청년 셋이 과양생이 집에서 묵는다며 들어갔다. 그 뒤로 그들을 본 사람이 없다.
+clues/C07/desc	clues	(desc)	스무 해 가까이 전, 비단옷에 은그릇을 지닌 청년 셋이 과양생이 집에서 묵는다며 들어갔다. 그 뒤로 그들을 본 사람이 없다.
 clues/C08/name	clues	(name)	구슬 세 알
 clues/C08/desc	clues	(desc)	하녀 옥단의 증언. 과양생이 처가 연못 꽃을 태우자 재에서 구슬 세 알이 나왔고, 그것을 삼킨 뒤 아들 셋을 낳았다.
 clues/C09/name	clues	(name)	버무왕 집안의 문양
@@ -1031,21 +1031,21 @@ clues/C13/name	clues	(name)	행기못 넋의 증언
 clues/C13/desc	clues	(desc)	열여덟 해 전, 비단옷 입은 젊은이 셋의 넋이 행기못에 왔다가 이승의 물소리에 끌려 돌아갔다. 몸이 이승의 물속에 묶인 넋은 저승 문을 넘지 못한다.
 clues/C14/name	clues	(name)	옛 머슴 돌쇠의 고백
 clues/C14/desc	clues	(desc)	열여덟 해 전 그 밤, 과양생이 처는 머슴과 함께 비단 자락이 삐져나온 무거운 자루 셋을 연못으로 끌고 갔다.
-clues/C15/name	clues	(name)	명부 여백의 메모
+clues/C15/name	clues	(name)	명부 여백의 적바림
 clues/C15/desc	clues	(desc)	과양생이 처가 아들 셋을 낳은 해, 저승 명부에는 사람 대신 ‘꽃 세 송이, 구슬 세 알’이 이승에 났다고 적혀 있다.
 clues/S1/name	clues	(name)	백정의 증언
 clues/S1/desc	clues	(desc)	적패지는 바람을 타고 동쪽 바닷가로 날아갔다.
-clues/S2/name	clues	(name)	우물가의 소문
-clues/S2/desc	clues	(desc)	바닷가 해녀네 지붕에 붉은 종이가 붙었고, 그 집 새댁이 아침부터 앓고 있다.
+clues/S2/name	clues	(name)	물통가의 소문
+clues/S2/desc	clues	(desc)	바닷가 잠녀네 지붕에 붉은 종이가 붙었고, 그 집 새댁이 아침부터 앓고 있다.
 clues/S3/name	clues	(name)	아이들의 목격
-clues/S3/desc	clues	(desc)	저승 까마귀 떼가 해녀네 지붕에 몰려 붉은 종이를 두고 다툰다.
+clues/S3/desc	clues	(desc)	저승 까마귀 떼가 잠녀네 지붕에 몰려 붉은 종이를 두고 다툰다.
 endings/true/title	endings	(title)	진(眞) · 저승차사 강림
 endings/true/condition	endings	(condition)	심문 성공 + 결말 꽃 놓기 성공 (수사가 모자라면 다른 꽃이 섞이고 기회는 한 번, 넉넉하면 섞이지 않고 한 번 더: 인덕 두터움 + 선택 단서 6개, 또는 서천꽃 씨앗 + 선택 단서 4개)
 endings/true/summary	endings	(summary)	버무왕 삼형제가 되살아나고, 강림은 저승차사가 된다.
 endings/dark/title	endings	(title)	흑(黑) · 명부를 고친 자
 endings/dark/condition	endings	(condition)	심문 성공 + (명부 조작 또는 인덕 -5 이하)
 endings/dark/summary	endings	(summary)	강림은 벌을 받는 차사가 되고, 까마귀가 적패지를 잃어버린다.
-endings/fail/title	endings	(title)	패(敗) · 미제 사건
+endings/fail/title	endings	(title)	패(敗) · 묻힌 옥사
 endings/fail/condition	endings	(condition)	심문 실패 (신뢰도 0)
 endings/fail/summary	endings	(summary)	사건은 묻히고 강림은 관아에서 쫓겨난다.
 endings/fallen/title	endings	(title)	몰(沒) · 저승길에 쓰러진 사령

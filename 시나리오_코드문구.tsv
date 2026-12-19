@@ -254,13 +254,13 @@ js/mg/flowers.js:688	서두르지 마라. 순서가 어긋나면 혼이 깃들 �
 js/mg/flowers.js:689	서두르지 마라. 순서가 어긋나면 혼이 깃들 자리가 없다. 다시 놓아라.
 js/mg/house.js:25	뒷문 문지방
 js/mg/house.js:26	장롱 틈
-js/mg/house.js:27	급제 증서
+js/mg/house.js:27	홍패
 js/mg/house.js:28	위패 상
 js/mg/house.js:29	부엌 아궁이
 js/mg/house.js:30	과양생이 처
 js/mg/house.js:41	뒷문 문지방
 js/mg/house.js:42	반닫이 틈
-js/mg/house.js:43	급제 증서
+js/mg/house.js:43	홍패
 js/mg/house.js:44	위패 상
 js/mg/house.js:45	부엌 아궁이
 js/mg/house.js:46	과양생이 처
@@ -432,7 +432,7 @@ js/mg/registry.js:132	여백에 촛불을 대면 숨은 글씨가 떠오른다
 js/mg/registry.js:137	아들 셋의 정체가 드러났다
 js/mg/registry.js:150	남은 초
 js/mg/registry.js:172	열여덟 해 전, 과양 고을. 그 해의 장적을 찾자.
-js/mg/registry.js:172	‘몇 해 전’이라 했다. 과양 고을 서가를 좁혀 가며 뒤지자.
+js/mg/registry.js:172	‘스무 해 가까이 전’이라 했다. 과양 고을 서가를 좁혀 가며 뒤지자.
 js/mg/registry.js:172	언제 일인지 모른다. 과양 고을 서가를 하나씩 뒤져야 한다.
 js/mg/registry.js:190	${s.place} · ${s.years} — 여기가 아니다. (초가 더 탔다)
 js/mg/registry.js:192	버무왕 집안의 문양은? 은그릇 밑에서 본 것과 같은 문양을 골라라.
@@ -459,7 +459,7 @@ js/mg/registry.js:402	삼형제의 장
 js/mg/registry.js:402	] : [`여백 ${Math.round(book.rev / 0.85 * 100)}%`, 
 js/mg/registry.js:403	아는 것 — 과양 고을 (과양생이가 사는 고을) · 
 js/mg/registry.js:403	열여덟 해 전 (행기못 넋의 말)
-js/mg/registry.js:403	‘몇 해 전’ (주모의 말, 정확한 해는 모른다)
+js/mg/registry.js:403	‘스무 해 가까이 전’ (주모의 말, 정확한 해는 모른다)
 js/mg/registry.js:403	언제 일인지 모른다
 js/mg/registry.js:404	\n방향 패드로 걷고, 서가 앞에서 ‘펼치기’
 js/mg/registry.js:404	\n방향키로 걷고, 서가 앞에서 Space 로 펼친다
@@ -503,7 +503,7 @@ js/mg/registry.js:560	아들 —
 js/mg/registry.js:570	여백 ${Math.round(book.rev / 0.85 * 100)}%  ·  마우스나 방향키로 촛불을 옮긴다
 js/mg/registry.js:575	과양 고을 — 과양생이가 사는 고을
 js/mg/registry.js:576	열여덟 해 전 — 행기못 넋의 말
-js/mg/registry.js:576	‘몇 해 전’ — 주모의 말 (정확한 해는 모른다)
+js/mg/registry.js:576	‘스무 해 가까이 전’ — 주모의 말 (정확한 해는 모른다)
 js/mg/registry.js:576	언제 일인지 모른다
 js/mg/registry.js:577	은그릇 밑의 문양 →
 js/mg/registry.js:577	문양은 모른다 — 동경국 집안을 찾아라
@@ -513,19 +513,19 @@ js/mg/roof.js:45	지붕을 달려 까마귀를 쫓고, 해 지기 전에 적패�
 js/mg/roof.js:46	적패지를 문 까마귀가 바닷가 초가지붕 위로 달아난다. 해 지기 전에 붙잡아라.
 js/mg/roof.js:48	강림은 저절로 달린다. Space 로 지붕 틈 · 항아리를 뛰어넘고, ↓ 로 빨랫대 · 낮게 나는 까마귀를 피한다.
 js/mg/roof.js:49	갈림 지붕의 팽나무 앞에서 강림이 멈춰 선다. 종이는 바람을 탄다 — 굴뚝 연기가 위 길로 흘러가면 ↑, 아래 길로 흘러가면 ↓ (길을 클릭해도 된다). 고르는 동안에도 해는 기운다.
-js/mg/roof.js:50	바닷가에서 까마귀는 적패지를 해녀 집 지붕에 붙이려 한다. 초가 세 채 중 해녀 집을 클릭해 먼저 건너가라. 마우스를 대면 마당이 크게 보인다.
-js/mg/roof.js:51	해녀 집 지붕에 오르면 까마귀가 종이를 붙이려 내려온다. ← → 로 다니다 종이가 반짝일 때 Space 로 뛰어 낚아챈다.
+js/mg/roof.js:50	바닷가에서 까마귀는 적패지를 잠녀 집 지붕에 붙이려 한다. 초가 세 채 중 잠녀 집을 클릭해 먼저 건너가라. 마우스를 대면 마당이 크게 보인다.
+js/mg/roof.js:51	잠녀 집 지붕에 오르면 까마귀가 종이를 붙이려 내려온다. ← → 로 다니다 종이가 반짝일 때 Space 로 뛰어 낚아챈다.
 js/mg/roof.js:53	뛰기 · 낚아채기
 js/mg/roof.js:53	몸 낮추기 · 아래 길
 js/mg/roof.js:53	갈림길 고르기
 js/mg/roof.js:53	지붕 위에서 움직이기
-js/mg/roof.js:53	해녀 집 고르기
+js/mg/roof.js:53	잠녀 집 고르기
 js/mg/roof.js:54	해가 기울어 새댁의 열이 오르기 전에 잡으면 대성공 · 해 지기 전에 잡으면 성공
 js/mg/roof.js:62	강림은 저절로 달린다. 틈 · 항아리는 Space, 빨랫대 · 까마귀는 ↓
 js/mg/roof.js:67	굴뚝 연기가 위 길로 흘러간다 — 종이도 위로. ↑
 js/mg/roof.js:67	굴뚝 연기가 아래 길로 흘러간다 — 종이도 아래로. ↓
-js/mg/roof.js:82	까마귀가 적패지를 해녀 집 지붕에 붙이려 한다 — 먼저 건너가자
-js/mg/roof.js:85	테왁 · 망사리, 까마귀 떼, 돌 던지는 아이 — 해녀 집이다
+js/mg/roof.js:82	까마귀가 적패지를 잠녀 집 지붕에 붙이려 한다 — 먼저 건너가자
+js/mg/roof.js:85	테왁 · 망사리, 까마귀 떼, 돌 던지는 아이 — 잠녀 집이다
 js/mg/roof.js:88	까마귀가 붙이려 내려올 때 밑에서 Space!
 js/mg/roof.js:277	↑ 언덕 지붕으로!
 js/mg/roof.js:277	↓ 바닷가 담장으로!
@@ -540,16 +540,16 @@ js/mg/roof.js:737	종이는 바람을 탄다 — 굴뚝 연기가 흘러가는 �
 js/mg/roof.js:739	해가 기운다 — 새댁의 열이 오른다
 js/mg/roof.js:739	바닷가 지붕길 — 까마귀를 쫓아라
 js/mg/roof.js:740	Space 틈 · 항아리 넘기 · ↓ 빨랫대 · 까마귀 피하기
-js/mg/roof.js:742	까마귀가 해녀 집 지붕에 내려앉았다 — 서둘러라
-js/mg/roof.js:742	해녀 집 지붕으로 먼저 건너가라
+js/mg/roof.js:742	까마귀가 잠녀 집 지붕에 내려앉았다 — 서둘러라
+js/mg/roof.js:742	잠녀 집 지붕으로 먼저 건너가라
 js/mg/roof.js:743	집을 클릭해 그 지붕으로 건너간다 · 마우스를 대면 마당이 크게 보인다
 js/mg/roof.js:743	집을 누르면 그 지붕으로 건너간다 · 마당을 잘 보고 골라라
-js/mg/roof.js:744	\n우물가 아낙: “해녀네 지붕에 붉은 종이가” — 테왁을 보라
-js/mg/roof.js:744	\n아이들: “까마귀가 잔뜩, 이모 아들이 돌을 던져요”
-js/mg/roof.js:744	\n해녀네 마당에는 무엇이 걸려 있을까
+js/mg/roof.js:744	\n물통가 아낙: “잠녀네 지붕에 붉은 종이가” — 테왁을 보라
+js/mg/roof.js:744	\n아이들: “까마귀가 잔뜩, 삼촌네 아들이 돌을 던진다”
+js/mg/roof.js:744	\n잠녀네 마당에는 무엇이 걸려 있을까
 js/mg/roof.js:746	해가 졌다
 js/mg/roof.js:746	적패지를 되찾았다
-js/mg/roof.js:746	해녀 집 지붕 위 — 종이가 반짝이면 Space
+js/mg/roof.js:746	잠녀 집 지붕 위 — 종이가 반짝이면 Space
 js/mg/roof.js:747	← → 로 다니며 까마귀 밑으로 · 떼까마귀는 ↓
 js/mg/roof.js:758	 집 마당
 js/mg/roof.js:758	 — 아니었다
@@ -561,9 +561,9 @@ js/mg/roof.js:798	막혔다! 종이는 저쪽 길로 갔다 — 굴뚝 연기가
 js/mg/roof.js:798	아래 길로
 js/mg/roof.js:798	위 길로
 js/mg/roof.js:798	 흘러갔었다
-js/mg/roof.js:804	강림: “까마귀가 바닷가 지붕으로 내려간다 — 해녀 집에 붙이려는구나!”
-js/mg/roof.js:807	까마귀가 해녀 집 지붕에 내려앉았다 — 종이를 붙이기 전에!
-js/mg/roof.js:815	해녀 집 지붕!
+js/mg/roof.js:804	강림: “까마귀가 바닷가 지붕으로 내려간다 — 잠녀 집에 붙이려는구나!”
+js/mg/roof.js:807	까마귀가 잠녀 집 지붕에 내려앉았다 — 종이를 붙이기 전에!
+js/mg/roof.js:815	잠녀 집 지붕!
 js/mg/roof.js:816	강림이 올라서자 까마귀가 종이를 문 채 날아올랐다!
 js/mg/roof.js:816	먼저 건너왔다! 까마귀 떼가 날아오른다
 js/mg/roof.js:820	여기가 아니다 — 빨래만 널렸고 테왁이 없다.
@@ -574,7 +574,7 @@ js/mg/roof.js:849	새댁의 열이 오르기 전에 적패지를 되찾았다!
 js/mg/roof.js:849	해가 지기 전에 적패지를 되찾았다.
 js/mg/roof.js:857	떼까마귀가 덮쳤다! (↓ 로 숙여라)
 js/mg/roof.js:864	해가 졌다…
-js/mg/roof.js:864	까마귀가 해녀 집 지붕에 먼저 내려앉았다.
+js/mg/roof.js:864	까마귀가 잠녀 집 지붕에 먼저 내려앉았다.
 js/mg/temple.js:28	셋째 해
 js/mg/temple.js:35	새벽 종
 js/mg/temple.js:36	대사의 장단을 보고, 붓이 먹점에 닿을 때 똑같이 쳐라.
@@ -755,17 +755,17 @@ js/mg/tug.js:461	올 터짐
 js/mg/tug.js:463	감는 중 (떼면 풀어 준다)
 js/mg/tug.js:463	풀어 주는 중 (Space 를 누르면 감는다)
 js/mg/tug.js:465	염라대왕
-js/mg/yutpan.js:72	우물가의 하녀 · 정성 판정 −2
-js/mg/yutpan.js:72	옥단이 말이여? 해 질 녘마다 물허벅 지고 연못가 가서 울고 온다. 겁 많은 아이니, 다정하게 달래면 다 털어놓을 거여.
+js/mg/yutpan.js:72	물통가의 하녀 · 정성 판정 −2
+js/mg/yutpan.js:72	옥단이 말이라? 해 질 녘마다 물허벅 지고 연못가 가서 울고 온다. 겁 많은 아이니, 다정하게 달래면 다 털어놓을 거우다.
 js/mg/yutpan.js:73	길목 주막 · 지혜 판정 −2
-js/mg/yutpan.js:73	여기 주모는 막걸리 한 사발만 시키면, 묻지도 않은 말까지 술술 한다게.
+js/mg/yutpan.js:73	여기 주모는 탁배기 한 사발만 시키면, 묻지도 않은 말까지 술술 한다게.
 js/mg/yutpan.js:74	세 아들의 무덤 · 정성 판정 −2
 js/mg/yutpan.js:74	무덤 지키는 산지기 영감? 술 한 잔 올리고 예를 갖추는 사람한텐 입이 헤퍼지주.
 js/mg/yutpan.js:75	주천강 연못 · 지혜 판정 −2
 js/mg/yutpan.js:75	연못가 아이들은 엿 한 가락이면 뭐든 다 불어. 그 연못 얘기라면 애들이 제일 잘 알주.
 js/mg/yutpan.js:76	과양생이 · 정성 판정 −2
 js/mg/yutpan.js:76	과양 영감은 요새 밤마다 술독이여. 곰방대에 불이나 붙여 주고 곁에 앉아 있으면 모를까.
-js/mg/yutpan.js:79	허허, 잡혔구먼! 윷은 손목이라니까.
+js/mg/yutpan.js:79	허허, 잡혔네! 윷은 손목이라니까.
 js/mg/yutpan.js:80	말이 잡히는 건 한순간이주.
 js/mg/yutpan.js:81	업고 가다 잡히면 둘 다 돌아가는 법이여.
 js/mg/yutpan.js:82	옛날엔 이 주막에 바다 건너 손님들도 꽤 들렀주. 비단옷에 은그릇 든 도련님들도. 요샌 통 없어.
@@ -800,15 +800,15 @@ js/mg/yutpan.js:260	노인의 윷가락이 튀었다 — 무효
 js/mg/yutpan.js:261	손목이 좋다! 노린 수가 나왔다
 js/mg/yutpan.js:261	손목이 좋다!
 js/mg/yutpan.js:266	허, 모라니! …
-js/mg/yutpan.js:266	윷이여? 손목 한번 좋구먼. …
+js/mg/yutpan.js:266	윷이라? 손목 한번 좋수다. …
 js/mg/yutpan.js:308	나간다!
 js/mg/yutpan.js:308	노인 말이 나갔다
 js/mg/yutpan.js:316	에잇, 업은 말을 통째로?! 이딴 판 안 혀!
 js/mg/yutpan.js:317	판이 엎어졌다!
 js/mg/yutpan.js:322	업은 말째 잡았다!
 js/mg/yutpan.js:322	잡았다!
-js/mg/yutpan.js:327	에잇, 또 잡혔구먼! 이번 판엔 입 다물 거여.
-js/mg/yutpan.js:327	에잇, 잡혔구먼! …더 해 줄 얘기도 없어.
+js/mg/yutpan.js:327	에잇, 또 잡혔네! 이번 판엔 입 다물쿠다.
+js/mg/yutpan.js:327	에잇, 잡혔네! …더 해 줄 얘기도 없어.
 js/mg/yutpan.js:335	말을 업었다 — 함께 간다
 js/mg/yutpan.js:335	노인이 말을 업었다
 js/mg/yutpan.js:659	강림이 이겼다!
@@ -847,10 +847,10 @@ js/mg/yutpan.js:745	판에 올린다
 js/mg/yutpan.js:756	들은 귀띔
 js/mg/yutpan.js:758	말을 잡거나 윷 · 모가 나오면 흘린다
 js/mg/yutpan.js:772	→ 귀띔: 
-js/mg/yutpan.js:788	노인: “사령 나리도 한 판 하시겠소?”
+js/mg/yutpan.js:788	노인: “사령님도 한 판 하시겠소?”
 js/mg/yutpan.js:795	노인 말을 잡거나 윷 · 모를 던지면 노인이 소문을 흘린다
-js/mg/yutpan.js:806	허허, 저 양반 성질하고는. 판은 엎어도 진 건 진 거여. …
-js/mg/yutpan.js:807	허허, 이번엔 내가 이겼구먼. 윷은 손목이라니까.
+js/mg/yutpan.js:806	허허, 저 양반 성질하고는. 판은 엎어도 진 건 진 거우다. …
+js/mg/yutpan.js:807	허허, 이번엔 내가 이겼수다. 윷은 손목이라니까.
 js/minigame.js:24	알 수 없는 미니게임: ${scene.game}
 js/minigame.js:83	"<p class=""mg-goal"">${esc(info.goal)}</p><details class=""mg-more""><summary>규칙 자세히</summary><ul class=""mg-how"">${info.how.map(h => "
 js/minigame.js:89	시작 (Space)

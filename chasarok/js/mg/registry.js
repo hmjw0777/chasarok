@@ -169,7 +169,7 @@ export const registry = {
     const guard = { st: 'doze', t: 6 + Math.random() * 3 };   // doze → stir(예고) → look → doze
     const say = (s, d = 2.2) => { msg = s; msgT = d; };
     const left = () => Math.max(0, T - burnt);
-    say(knowYear ? '열여덟 해 전, 과양 고을. 그 해의 장적을 찾자.' : vagueYear ? '‘몇 해 전’이라 했다. 과양 고을 서가를 좁혀 가며 뒤지자.' : '언제 일인지 모른다. 과양 고을 서가를 하나씩 뒤져야 한다.', 3);
+    say(knowYear ? '열여덟 해 전, 과양 고을. 그 해의 장적을 찾자.' : vagueYear ? '‘스무 해 가까이 전’이라 했다. 과양 고을 서가를 좁혀 가며 뒤지자.' : '언제 일인지 모른다. 과양 고을 서가를 하나씩 뒤져야 한다.', 3);
 
     const foot = s => [s.x, s.y - 8, s.x + SW, s.y];
     const blocked = (x, y) => shelves.some(s => { const [a, c, z, d] = foot(s); return x > a - 3 && x < z + 3 && y > c && y < d + 3; })
@@ -400,7 +400,7 @@ export const registry = {
       const ids = new Set(), tag = (id, o) => { ids.add(id); board.tag(id, o); };
       const T2 = ctx.touch;
       const status = mode === 'walk' ? ['서고 — 맞는 서가를 찾아라', ''] : mode === 'crest' ? ['어느 집안인가', ''] : mode === 'entry' ? ['삼형제의 장', 'hot'] : [`여백 ${Math.round(book.rev / 0.85 * 100)}%`, 'hot'];
-      const know = '아는 것 — 과양 고을 (과양생이가 사는 고을) · ' + (knowYear ? '열여덟 해 전 (행기못 넋의 말)' : vagueYear ? '‘몇 해 전’ (주모의 말, 정확한 해는 모른다)' : '언제 일인지 모른다');
+      const know = '아는 것 — 과양 고을 (과양생이가 사는 고을) · ' + (knowYear ? '열여덟 해 전 (행기못 넋의 말)' : vagueYear ? '‘스무 해 가까이 전’ (주모의 말, 정확한 해는 모른다)' : '언제 일인지 모른다');
       const hint = mode === 'walk' ? know + (T2 ? '\n방향 패드로 걷고, 서가 앞에서 ‘펼치기’' : '\n방향키로 걷고, 서가 앞에서 Space 로 펼친다') + (caught ? `\n귀졸 눈에 띌 뻔함 ${caught} / 2` : '')
         : mode === 'crest' ? (knowMark ? '은그릇 밑에서 본 문양과 같은 집안을 골라라' : '문양을 모른다 — 동경국에서 온 집안을 찾아라') + (T2 ? '\n문양을 눌러 고른다' : '\n방향키 · Space 또는 클릭')
         : mode === 'margin' ? (T2 ? '손가락이나 방향 패드로 촛불을 오른쪽 여백에 댄다' : '마우스나 방향키로 촛불을 오른쪽 여백에 댄다') : '';
@@ -573,7 +573,7 @@ export const registry = {
       // 아는 것
       if (mode === 'walk' || mode === 'crest') {
         const lines = ['과양 고을 — 과양생이가 사는 고을',
-          knowYear ? '열여덟 해 전 — 행기못 넋의 말' : vagueYear ? '‘몇 해 전’ — 주모의 말 (정확한 해는 모른다)' : '언제 일인지 모른다',
+          knowYear ? '열여덟 해 전 — 행기못 넋의 말' : vagueYear ? '‘스무 해 가까이 전’ — 주모의 말 (정확한 해는 모른다)' : '언제 일인지 모른다',
           knowMark ? '은그릇 밑의 문양 →' : '문양은 모른다 — 동경국 집안을 찾아라'];
         const x0 = mode === 'crest' ? 680 : 20, y0 = mode === 'crest' ? 400 : 556;   // 장을 펼쳤을 땐 오른쪽 장 위에
         g.fillStyle = 'rgba(7,6,10,.82)'; g.fillRect(x0, y0, 420, 100);

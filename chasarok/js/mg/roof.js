@@ -4,15 +4,15 @@
 // 2) 갈림 지붕(두 번): 까마귀가 팽나무 뒤로 사라진다. "종이는 바람을 탄다" — 갈림목 굴뚝 연기가
 //    위 길로 흘러가면 ↑ 언덕 지붕, 아래 길로 흘러가면 ↓ 바닷가 담장. 틀린 길은 막혀서 시간을 잃는다.
 //    백정 단서(S1: 종이가 무겁게 바람을 타고 날았다)가 있으면 까마귀가 팽나무에 들기 전 기우는 쪽이 끝까지 보인다.
-// 3) 해녀 집 찾기: 바닷가 초가 세 채. 마우스를 대면 마당이 크게 보이고, 클릭해 그 지붕으로 건너뛴다.
-//    해녀 집 = 돌담에 테왁 · 망사리, 지붕에 까마귀 떼, 돌 던지는 아이.
-//    우물가 단서(S2)가 있으면 테왁이, 아이들 단서(S3)가 있으면 아이와 까마귀 떼가 반짝인다.
+// 3) 잠녀 집 찾기: 바닷가 초가 세 채. 마우스를 대면 마당이 크게 보이고, 클릭해 그 지붕으로 건너뛴다.
+//    잠녀 집 = 돌담에 테왁 · 망사리, 지붕에 까마귀 떼, 돌 던지는 아이.
+//    물통가 단서(S2)가 있으면 테왁이, 아이들 단서(S3)가 있으면 아이와 까마귀 떼가 반짝인다.
 // 4) 낚아채기: 지붕 위에서 ← → 로 다니다 까마귀가 낮게 지날 때 Space 로 뛰어 종이를 잡는다. 떼까마귀는 ↓ 로 피한다.
 import { makeCanvas } from '../minigame.js';
 import { frames, person } from './market.js';
 import { art, artReady, cell, dots, puff } from './pixel.js';
 import { makeHud } from './hud.js';
-// 그림: assets/mg/bg_roof(해 질 녘 바닷가 마을 — 달리기의 먼 배경이자 해녀 집 고르기 화면) · roof_side(지붕길 초가 한 채)
+// 그림: assets/mg/bg_roof(해 질 녘 바닷가 마을 — 달리기의 먼 배경이자 잠녀 집 고르기 화면) · roof_side(지붕길 초가 한 채)
 //       gangrim_side(강림 옆모습: 0 섬 · 1~4 걷기 · 5 숙임) · birds(0~3 날기 · 4~5 앉기) · villagers · props(3 테왁).
 // 판 좌표는 320×168, 그림은 두 배 판(640×336)에 그린다. 코드 그림은 두 배로 늘려 같은 판에 그린다.
 const ARTS = ['bg_roof', 'roof_side', 'gangrim_side', 'birds', 'villagers', 'props'];
@@ -47,14 +47,14 @@ export const roof = {
     how: [
       '강림은 저절로 달린다. Space 로 지붕 틈 · 항아리를 뛰어넘고, ↓ 로 빨랫대 · 낮게 나는 까마귀를 피한다.',
       '갈림 지붕의 팽나무 앞에서 강림이 멈춰 선다. 종이는 바람을 탄다 — 굴뚝 연기가 위 길로 흘러가면 ↑, 아래 길로 흘러가면 ↓ (길을 클릭해도 된다). 고르는 동안에도 해는 기운다.',
-      '바닷가에서 까마귀는 적패지를 해녀 집 지붕에 붙이려 한다. 초가 세 채 중 해녀 집을 클릭해 먼저 건너가라. 마우스를 대면 마당이 크게 보인다.',
-      '해녀 집 지붕에 오르면 까마귀가 종이를 붙이려 내려온다. ← → 로 다니다 종이가 반짝일 때 Space 로 뛰어 낚아챈다.'
+      '바닷가에서 까마귀는 적패지를 잠녀 집 지붕에 붙이려 한다. 초가 세 채 중 잠녀 집을 클릭해 먼저 건너가라. 마우스를 대면 마당이 크게 보인다.',
+      '잠녀 집 지붕에 오르면 까마귀가 종이를 붙이려 내려온다. ← → 로 다니다 종이가 반짝일 때 Space 로 뛰어 낚아챈다.'
     ],
-    keys: [['Space', '뛰기 · 낚아채기'], ['↓', '몸 낮추기 · 아래 길'], ['↑', '위 길'], ['클릭', '갈림길 고르기'], ['← →', '지붕 위에서 움직이기'], ['마우스', '해녀 집 고르기']],
+    keys: [['Space', '뛰기 · 낚아채기'], ['↓', '몸 낮추기 · 아래 길'], ['↑', '위 길'], ['클릭', '갈림길 고르기'], ['← →', '지붕 위에서 움직이기'], ['마우스', '잠녀 집 고르기']],
     grade: '해가 기울어 새댁의 열이 오르기 전에 잡으면 대성공 · 해 지기 전에 잡으면 성공'
   }),
 
-  // 예시 영상: 짧은 길 — 틈을 넘고, 빨랫줄을 숙여 피하고, 바람을 읽어 갈림길을 고르고, 해녀 집을 찾아 종이를 잡는다
+  // 예시 영상: 짧은 길 — 틈을 넘고, 빨랫줄을 숙여 피하고, 바람을 읽어 갈림길을 고르고, 잠녀 집을 찾아 종이를 잡는다
   demo: {
     max: 40,
     async script(api) {
@@ -79,10 +79,10 @@ export const roof = {
         await api.wait(0.04);
       }
       await api.until(() => D.state === 'house', 6);
-      api.say('까마귀가 적패지를 해녀 집 지붕에 붙이려 한다 — 먼저 건너가자');
+      api.say('까마귀가 적패지를 잠녀 집 지붕에 붙이려 한다 — 먼저 건너가자');
       for (const h of D.houses) { await api.glide(h.at[0], h.at[1], 0.6); await api.wait(0.7); }
       const right = D.houses.find(h => h.right);
-      api.say('테왁 · 망사리, 까마귀 떼, 돌 던지는 아이 — 해녀 집이다');
+      api.say('테왁 · 망사리, 까마귀 떼, 돌 던지는 아이 — 잠녀 집이다');
       await api.glide(right.at[0], right.at[1], 0.5); await api.wait(0.5); await api.click(right.at[0], right.at[1]);
       await api.until(() => D.state === 'grab', 4);
       api.say('까마귀가 붙이려 내려올 때 밑에서 Space!');
@@ -184,11 +184,11 @@ export const roof = {
     const STOP = 30;                                       // 팽나무 앞 몇 도트에서 멈춰 서나
     const forkStop = () => FORKS.find(f => !f.chosen && pos >= f.x - STOP - 0.5);
 
-    // 해녀 집 (세 채 중 하나)
+    // 잠녀 집 (세 채 중 하나)
     const kinds = ['haenyeo', 'laundry', 'fisher'].sort(() => Math.random() - 0.5);
     const HOUSES = kinds.map((k, i) => (A ? { k, ...SPOT_ART[i], wrong: false } : { k, cx: 128 + i * 72, gy: 90, hw: 32, wrong: false }));
     let hoverH = -1, leap = null, perchH = -1, houseT = 0, landed = false;
-    let GY = 90;                                           // 지금 선 지붕의 마루 높이 (낚아채기 판에선 해녀 집 지붕)
+    let GY = 90;                                           // 지금 선 지붕의 마루 높이 (낚아채기 판에선 잠녀 집 지붕)
     const VX = HX - PX, EDGE = 70;                         // 마을 화면의 왼쪽 끝 (달리던 카메라가 멈추는 자리) · 마지막 지붕 끝
     // 그림 지붕길의 집 자리: 마지막 집이 마을 화면 72 도트에서 처마로 끝나게 맞춘다
     const LAST = VX + 72, SO = A ? (((LAST - RW / 2) % PER) + PER) % PER : 0;
@@ -625,7 +625,7 @@ export const roof = {
       }
     }
     function crowInHouse() {
-      // 고르는 동안: 세 지붕 위를 돌다가 차츰 해녀 집 지붕으로 내려가 앉는다
+      // 고르는 동안: 세 지붕 위를 돌다가 차츰 잠녀 집 지붕으로 내려가 앉는다
       const hc = HC(), a = clock * 1.4, GY = HOUSES.find(h => h.k === 'haenyeo').gy;
       if (houseT < 3.5) { const ring = [200 + Math.cos(a) * 80, 36 + Math.sin(a * 2) * 8], k = Math.min(1, houseT / 1.2);
         return [runCrow[0] + (ring[0] - runCrow[0]) * k, runCrow[1] + (ring[1] - runCrow[1]) * k, false]; }
@@ -739,11 +739,11 @@ export const roof = {
         status = late ? ['해가 기운다 — 새댁의 열이 오른다', 'hot'] : ['바닷가 지붕길 — 까마귀를 쫓아라', ''];
         hint = 'Space 틈 · 항아리 넘기 · ↓ 빨랫대 · 까마귀 피하기';
       } else if (state === 'house') {
-        status = landed ? ['까마귀가 해녀 집 지붕에 내려앉았다 — 서둘러라', 'hot'] : ['해녀 집 지붕으로 먼저 건너가라', 'warn'];
+        status = landed ? ['까마귀가 잠녀 집 지붕에 내려앉았다 — 서둘러라', 'hot'] : ['잠녀 집 지붕으로 먼저 건너가라', 'warn'];
         hint = { pc: '집을 클릭해 그 지붕으로 건너간다 · 마우스를 대면 마당이 크게 보인다', m: '집을 누르면 그 지붕으로 건너간다 · 마당을 잘 보고 골라라' };
-        hint = (h => ({ pc: hint.pc + h, m: hint.m + h }))((hasS2 ? '\n우물가 아낙: “해녀네 지붕에 붉은 종이가” — 테왁을 보라' : '') + (hasS3 ? '\n아이들: “까마귀가 잔뜩, 이모 아들이 돌을 던져요”' : '') + (!hasS2 && !hasS3 ? '\n해녀네 마당에는 무엇이 걸려 있을까' : ''));
+        hint = (h => ({ pc: hint.pc + h, m: hint.m + h }))((hasS2 ? '\n물통가 아낙: “잠녀네 지붕에 붉은 종이가” — 테왁을 보라' : '') + (hasS3 ? '\n아이들: “까마귀가 잔뜩, 삼촌네 아들이 돌을 던진다”' : '') + (!hasS2 && !hasS3 ? '\n잠녀네 마당에는 무엇이 걸려 있을까' : ''));
       } else {
-        status = result ? [result === 'fail' ? '해가 졌다' : '적패지를 되찾았다', result === 'fail' ? 'hot' : 'calm'] : ['해녀 집 지붕 위 — 종이가 반짝이면 Space', late ? 'hot' : ''];
+        status = result ? [result === 'fail' ? '해가 졌다' : '적패지를 되찾았다', result === 'fail' ? 'hot' : 'calm'] : ['잠녀 집 지붕 위 — 종이가 반짝이면 Space', late ? 'hot' : ''];
         hint = '← → 로 다니며 까마귀 밑으로 · 떼까마귀는 ↓';
       }
       board.set({ status, hint, bars: { sun: Math.min(1, t / T_END) }, say: sayT > 0 && !ctx.demo ? say : '' });
@@ -801,10 +801,10 @@ export const roof = {
           if (hit && inv <= 0) { o.hit = true; hitKind = o.kind; stun = 1.2 / ease; inv = 1.2; flash = 0.7; ctx.sfx('hit'); toast(why, 1.4); }
           else if (hit) o.hit = true;
         }
-        if (pos >= HX) { pos = HX; state = 'house'; houseT = 0; toast('강림: “까마귀가 바닷가 지붕으로 내려간다 — 해녀 집에 붙이려는구나!”', 3); ctx.sfx('tick'); }
+        if (pos >= HX) { pos = HX; state = 'house'; houseT = 0; toast('강림: “까마귀가 바닷가 지붕으로 내려간다 — 잠녀 집에 붙이려는구나!”', 3); ctx.sfx('tick'); }
       } else if (state === 'house') {
         houseT += dt;
-        if (!landed && houseT >= 9) { landed = true; ctx.sfx('bad'); toast('까마귀가 해녀 집 지붕에 내려앉았다 — 종이를 붙이기 전에!', 2.2); }
+        if (!landed && houseT >= 9) { landed = true; ctx.sfx('bad'); toast('까마귀가 잠녀 집 지붕에 내려앉았다 — 종이를 붙이기 전에!', 2.2); }
         if (leap) {
           leap.t += dt;
           if (leap.t >= 0.75) {
@@ -812,7 +812,7 @@ export const roof = {
             if (h.k === 'haenyeo') {
               const [x, y] = crowInHouse();
               state = 'grab'; me = h.cx - 14; GY = h.gy; crow = { x, y, phase: 'high', t: ctx.demo ? 0.3 : 0.8, dir: x < h.cx ? 1 : -1 };
-              shout('해녀 집 지붕!', 1.1); ctx.sfx('success'); flockT = 1.2;
+              shout('잠녀 집 지붕!', 1.1); ctx.sfx('success'); flockT = 1.2;
               toast(landed ? '강림이 올라서자 까마귀가 종이를 문 채 날아올랐다!' : '먼저 건너왔다! 까마귀 떼가 날아오른다', 1.8);
             }
             else {
@@ -861,7 +861,7 @@ export const roof = {
       // 빗나간 뛰기 세기 (안내 끝)
       if (state === 'grab' && jy === 0 && vy === 0 && lastJump && !result) { misses++; lastJump = false; }
       if (jy > 0) lastJump = true;
-      if (!result && t >= T_END) { result = 'fail'; ctx.sfx('bad'); shout('해가 졌다…', 2); toast('까마귀가 해녀 집 지붕에 먼저 내려앉았다.', 2.4); }
+      if (!result && t >= T_END) { result = 'fail'; ctx.sfx('bad'); shout('해가 졌다…', 2); toast('까마귀가 잠녀 집 지붕에 먼저 내려앉았다.', 2.4); }
       if (result) endT += dt;
     }
     let lastJump = false;
