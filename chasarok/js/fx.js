@@ -7,6 +7,28 @@ let ctx = null;
 export const sound = { muted: localStorage.getItem(MUTE_KEY) === '1' };
 
 export const muteHooks = [];   // 배경음악이 소리 끄기 · 켜기를 듣는다
+
+// ---------- 음량: 전체 · 배경음악 · 효과음 (0~1, 기기에 저장) ----------
+// 소리 판마다 전체 → (배경음악 · 효과음) 갈래를 만든다. 효과음은 sfxOut, 배경음악은 musicOut 으로 나간다.
+const VOL_KEY = 'chasarok_vol';
+export const vol = { master: 1, bgm: 0.8, sfx: 0.9 };
+try { Object.assign(vol, JSON.parse(localStorage.getItem(VOL_KEY) || '{}')); } catch { /* 처음 */ }
+let buses = null;
+const gainOf = v => Math.max(0, Math.min(1, v)) ** 2;   // 귀에 고르게 들리도록 제곱
+function busesOf(c) {
+  if (buses && buses.c === c) return buses;
+  const master = c.createGain(), bgm = c.createGain(), fx = c.createGain();
+  master.gain.value = gainOf(vol.master); bgm.gain.value = gainOf(vol.bgm); fx.gain.value = gainOf(vol.sfx);
+  bgm.connect(master); fx.connect(master); master.connect(c.destination);
+  return (buses = { c, master, bgm, sfx: fx });
+}
+export const sfxOut = c => busesOf(c).sfx;
+export const musicOut = c => busesOf(c).bgm;
+export function setVolume(kind, v) {
+  vol[kind] = Math.max(0, Math.min(1, v));
+  try { localStorage.setItem(VOL_KEY, JSON.stringify(vol)); } catch { /* 저장 막힘 */ }
+  if (buses && ctx === buses.c) buses[kind].gain.setTargetAtTime(gainOf(vol[kind]), ctx.currentTime, 0.03);
+}
 export function setMuted(m) {
   sound.muted = m;
   localStorage.setItem(MUTE_KEY, m ? '1' : '0');
@@ -52,7 +74,7 @@ function tone(c, { freq, type = 'sine', start = 0, dur = 0.3, vol = 0.3, slideTo
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(c.destination);
+  o.connect(g).connect(sfxOut(c));
   o.start(t); o.stop(t + dur + 0.05);
 }
 
@@ -64,7 +86,7 @@ function noise(c, { start = 0, dur = 0.15, vol = 0.2, filter = 1200, q = 1 }) {
   const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
   src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = filter; bp.Q.value = q;
   g.gain.value = vol;
-  src.connect(bp).connect(g).connect(c.destination);
+  src.connect(bp).connect(g).connect(sfxOut(c));
   src.start(t);
 }
 

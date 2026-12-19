@@ -2,7 +2,7 @@
 //  악기: 가야금(뜯는 줄 · Karplus-Strong), 대금(입김 섞인 피리 소리), 해금(활로 켜는 줄), 장구, 징, 꽹과리
 //  선법: 평조(솔 라 도 레 미 · 밝다) / 계면조(라 도 레 미 솔 · 슬프다. 미는 떨고 레는 도로 꺾는다)
 //  장단: 굿거리(마을) · 휘모리(전투) · 느린 진양조풍(타이틀 · 저승 · 엔딩)
-import { audioCtx, rawAudioCtx, sound, muteHooks, reviveAudio, onAudioRevive } from './fx.js';
+import { audioCtx, rawAudioCtx, sound, muteHooks, reviveAudio, onAudioRevive, musicOut } from './fx.js';
 
 const rnd = () => Math.random();
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -30,7 +30,7 @@ function out(c) {
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 3); }
   verb.buffer = ir; wet.gain.value = 0.28;
   master.connect(comp); master.connect(verb).connect(wet).connect(comp);
-  comp.connect(c.destination);
+  comp.connect(musicOut(c));
   return master;
 }
 function noise(c) {
@@ -254,7 +254,7 @@ function start(name) {
   const c = audioCtx();
   stopCurrent(c);
   if (!c || !name || !MOODS[name]) return;
-  const bus = c.createGain(); bus.gain.value = 0.0001; bus.connect(c.destination);
+  const bus = c.createGain(); bus.gain.value = 0.0001; bus.connect(musicOut(c));
   const me = { name, bus, file: true }; cur = me;
   loadFile(c, name).then(buf => {
     if (cur !== me) return;

@@ -2,8 +2,9 @@
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
 import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
 import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
-import { sound, setMuted, sfx } from './fx.js';
+import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
+import { openSoundSettings } from './sound-settings.js';
 import { openNotebook } from './investigate.js';
 
 // 오류 기록 (12-18): 휴대폰에서 '중간에 멈춤'이 생기면 원인을 알 수 있게 마지막 오류 5개를 기기에 남긴다 (키 chasarok_errlog).
@@ -103,10 +104,8 @@ function showTitle() {
       } else if (a === 'credits') {
         showCredits();
       } else if (a === 'sound') {
-        setMuted(!sound.muted);
-        b.classList.toggle('on', !sound.muted);
-        $('#btn-sound').classList.toggle('on', !sound.muted);
         sfx('brush');
+        openSoundSettings(() => { b.classList.toggle('on', !sound.muted); $('#btn-sound').classList.toggle('on', !sound.muted); });
       }
     };
   });
@@ -237,7 +236,7 @@ async function boot() {
   $('#btn-notebook').onclick = () => openNotebook();
   const soundBtn = $('#btn-sound');
   const syncSound = () => { soundBtn.classList.toggle('on', !sound.muted); };
-  soundBtn.onclick = () => { setMuted(!sound.muted); syncSound(); sfx('brush'); };
+  soundBtn.onclick = () => { sfx('brush'); openSoundSettings(syncSound); };   // 음량 설정 창 (전체 · 배경음악 · 효과음 · 소리 끄기)
   syncSound();
   $('#btn-title').onclick = () => showTitle();
   const skipBtn = $('#btn-skip');
