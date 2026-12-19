@@ -159,7 +159,7 @@ export async function runTrial(id, scene) {
           parts.push(h.have ? (h.lie.hint || '이 진술을 깰 증거가 수첩에 있다.') : '이 진술을 깰 증거를 지니고 있지 않다. 아래 ‘추리로 몰아붙인다’를 써라.');
         }
       }
-      if (lv >= 2) { glow(owns([h.lie.lie])); parts.push('빛나는 카드를 대 보라.'); }
+      if (lv >= 2) { glow(owns([h.lie.lie].concat(h.lie.alt || []))); parts.push('빛나는 카드를 대 보라.'); }
     } else {
       if (lv >= 1) parts.push(h.have ? (h.slot.hint || '이 자리에 이어질 증거가 수첩에 있다.') : '이 자리에 이을 증거를 지니고 있지 않다. ‘추리로 잇는다’를 써라.');
       if (lv >= 2) { glow(owns(h.slot.best.concat(h.slot.ok))); parts.push('빛나는 카드를 이어 보라.'); }
@@ -197,13 +197,13 @@ export async function runTrial(id, scene) {
 
   // ---- 증언 한 단계 (12-19 개편: 증언 → 추궁 → 증거 제시) ----
   // 진술이 한 줄씩 공초지에 적힌다. 한 줄을 고르면 '추궁'(캐묻기, 향은 그대로) 또는 '증거를 댄다'.
-  // 정답은 거짓 진술(lie) 한 줄과 그 증거 한 장뿐이다. 숨은 진술(hidden)은 다른 줄을 추궁하면(reveal) 드러난다.
+  // 정답은 거짓 진술(lie) 한 줄과 그 증거(lie, 대안이 있으면 alt)다. 숨은 진술(hidden)은 다른 줄을 추궁하면(reveal) 드러난다.
   const runStep = (round, step) => new Promise(resolve => { (async () => {
     if (step.intro) await talk(step.intro);
     $lines.querySelectorAll('.ks-line').forEach(l => l.classList.add('old'));
     const L = step.lines.map((ln, i) => ({ ...ln, i, shown: !ln.hidden, pressed: false, el: null }));
     const lie = L.find(l => l.lie), rev = L.find(l => l.reveal != null && L[l.reveal] === lie);
-    const have = cards.includes(lie.lie);
+    const okCards = [lie.lie].concat(lie.alt || []), have = okCards.some(c => cards.includes(c));   // alt: 똑같이 받는 다른 증거
     let pick = null, busy = false, done = false;
     const mk = ln => {
       const d = document.createElement('div');
@@ -269,7 +269,7 @@ export async function runTrial(id, scene) {
       if (busy || done || t.dataset.kind !== 'say') return;
       const ln = L[+t.dataset.i]; if (!ln) return;
       busy = true; pendingSay = null;
-      if (ln === lie && c === lie.lie) {
+      if (ln === lie && okCards.includes(c)) {
         await breakWith(ln, data.clues[c].name);
         const nm = data.clues[c].name;
         await talk([{ speaker: '강림', text: `그 말은 거짓이오! “${ln.text}” — 이 ‘${nm}’${eul(nm).slice(-1)} 보시오.` }]);
