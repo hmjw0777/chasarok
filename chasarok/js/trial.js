@@ -8,7 +8,7 @@ import { sfx } from './fx.js';
 import { touchText } from './minigame.js';
 import { runScene, playLines } from './story.js';
 
-const ROUND_NAMES = ['첫째 물음', '둘째 물음', '셋째 물음', '넷째 물음'];
+const ROUND_NAMES = ['첫째 물음', '둘째 물음', '셋째 물음', '넷째 물음', '다섯째 물음'];
 // 받침에 따라 을/를
 const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c <= 11171 && c % 28 ? '을' : '를'); };
 
@@ -68,12 +68,12 @@ export async function runTrial(id, scene) {
   };
 
   // ---- 증거 카드 ----
-  let selected = null, onDrop = null;
+  let selected = null, onDrop = null, onPick = null, pendingSay = null;   // onPick: 진술 줄을 눌렀을 때 · pendingSay: '증거를 댄다' 뒤 카드를 기다리는 줄
   $tray.innerHTML = cards.length
     ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${esc(data.clues[c].name)}</button>`).join('')
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
-  const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 카드를 거짓 진술(또는 실의 빈칸)에 끌어다 댄다.');
+  const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 진술을 누르면 캐묻거나 증거를 댈 수 있다. 붉은 실에서는 카드를 빈칸에 끌어다 댄다.');
   const info = c => { $info.innerHTML = c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}` : INFO0; };
   info(selected);
   $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
@@ -100,7 +100,7 @@ export async function runTrial(id, scene) {
       const up = ev => {
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
         card.classList.remove('lifted'); over?.classList.remove('over');
-        if (!ghost) { selectCard(c); return; }
+        if (!ghost) { if (pendingSay && onDrop) { const t = pendingSay; pendingSay = null; return onDrop(c, t); } selectCard(c); return; }
         ghost.remove();
         const t = targetAt(ev.clientX, ev.clientY);
         if (t && onDrop) onDrop(c, t);
@@ -112,6 +112,7 @@ export async function runTrial(id, scene) {
     const t = e.target.closest('.ks-target');
     if (!t || panel.classList.contains('talking')) return;
     if (selected) { const c = selected; selectCard(null); onDrop?.(c, t); }
+    else if (onPick) onPick(t);
     else { toast('아래 증거 카드를 이 자리에 끌어다 대시오. (카드를 누른 뒤 여기를 눌러도 된다)'); $tray.classList.remove('pulse'); void $tray.offsetWidth; $tray.classList.add('pulse'); }
   });
 
@@ -147,12 +148,18 @@ export async function runTrial(id, scene) {
     const h = hintT, lv = h.level;
     const parts = [];
     if (h.kind === 'step') {
+      panel.querySelectorAll('.ks-ph.suspect').forEach(e => e.classList.remove('suspect'));
       if (lv >= 1) {
-        h.phEl?.classList.add('suspect');
-        parts.push(`수상한 구절: “${h.ph.text}”`);
-        parts.push(h.have ? (h.ph.hint || '이 구절을 무너뜨릴 증거가 수첩에 있다.') : '이 진술을 깰 증거를 지니고 있지 않다. 아래 ‘추리로 몰아붙인다’를 써라.');
+        if (!h.lie.shown && h.rev) {   // 거짓은 아직 숨어 있다: 캐물을 줄을 짚는다
+          h.rev.el?.querySelector('.ks-ph').classList.add('suspect');
+          parts.push(`캐물어 볼 진술: “${h.rev.text}”`, '이 줄을 추궁하면 처가 말을 덧붙인다.');
+        } else {
+          h.lie.el?.querySelector('.ks-ph').classList.add('suspect');
+          parts.push(`수상한 진술: “${h.lie.text}”`);
+          parts.push(h.have ? (h.lie.hint || '이 진술을 깰 증거가 수첩에 있다.') : '이 진술을 깰 증거를 지니고 있지 않다. 아래 ‘추리로 몰아붙인다’를 써라.');
+        }
       }
-      if (lv >= 2) { glow(owns(h.ph.correct)); parts.push('빛나는 카드를 대 보라.'); }
+      if (lv >= 2) { glow(owns([h.lie.lie])); parts.push('빛나는 카드를 대 보라.'); }
     } else {
       if (lv >= 1) parts.push(h.have ? (h.slot.hint || '이 자리에 이어질 증거가 수첩에 있다.') : '이 자리에 이을 증거를 지니고 있지 않다. ‘추리로 잇는다’를 써라.');
       if (lv >= 2) { glow(owns(h.slot.best.concat(h.slot.ok))); parts.push('빛나는 카드를 이어 보라.'); }
@@ -188,67 +195,92 @@ export async function runTrial(id, scene) {
 
   const wrongLine = () => { const w = scene.wrong || [{ speaker: '과양생이 처', text: '그게 무슨 증거요?' }]; return [w[wrongN++ % w.length]]; };
 
-  // ---- 진술 한 단계: 거짓 구절에 맞는 증거를 댈 때까지 ----
-  const runStep = (round, step, lineEl) => new Promise(resolve => {
-    $do.textContent = '거짓 진술에, 그 말을 무너뜨릴 증거를 끌어다 댄다.';
-    // 문장 전체가 과녁이다. 어느 구절의 거짓이든, 그 구절을 무너뜨리는 증거면 맞는다.
-    const fits = c => step.phrases.find(p => p.correct && p.correct.includes(c));
-    let left = step.timer || 0, busy = false;
-    burn = 1; drawIncense();
-    const timer = left ? setInterval(async () => {
-      if (busy || panel.classList.contains('talking') || !$('#notebook').hidden || !$('#dice').hidden) return;
-      left -= 0.25; burn = Math.max(0, left / step.timer); drawIncense();
-      if (left <= 0) {
-        busy = true; sfx('alert');
-        if (await loseTrust([{ speaker: round.speaker, text: step.timeoutText || '거보시오, 아무 말도 못 하지 않소!' }])) { clearInterval(timer); return resolve(null); }
-        left = step.timer; burn = 1; drawIncense(); busy = false;
-      }
-    }, 250) : null;
-    if (left) $do.textContent += ' 향이 빨리 탄다. 서둘러라!';
-    const phEls = [...lineEl.querySelectorAll('.ks-ph')];
-    const lies = step.phrases.filter(p => p.correct);
-    const have = lies.find(p => owns(p.correct).length);
-    const target = have || lies[0];
-    setHint({ kind: 'step', ph: target, phEl: phEls[step.phrases.indexOf(target)], have: !!have, max: have ? 2 : 1 });
-    const breakWith = async (ph, name) => {
-      clearInterval(timer); onDrop = null; setHint(null);
-      sfx('clang');
-      const t = lineEl.querySelector('.ks-say');
-      phEls.forEach((el, i) => el.classList.toggle('struck', step.phrases[i] === ph)); t.classList.add('broken'); t.classList.remove('ks-target'); // 무너뜨린 줄은 더 이상 대는 곳이 아니다 (예전엔 여기 대도 지금 진술로 판정돼 향이 꺾였다) t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(name)}</em>`); react('과양생이 처', 'hit');
-      lineEl.classList.add('done');
+  // ---- 증언 한 단계 (12-19 개편: 증언 → 추궁 → 증거 제시) ----
+  // 진술이 한 줄씩 공초지에 적힌다. 한 줄을 고르면 '추궁'(캐묻기, 향은 그대로) 또는 '증거를 댄다'.
+  // 정답은 거짓 진술(lie) 한 줄과 그 증거 한 장뿐이다. 숨은 진술(hidden)은 다른 줄을 추궁하면(reveal) 드러난다.
+  const runStep = (round, step) => new Promise(resolve => { (async () => {
+    if (step.intro) await talk(step.intro);
+    $lines.querySelectorAll('.ks-line').forEach(l => l.classList.add('old'));
+    const L = step.lines.map((ln, i) => ({ ...ln, i, shown: !ln.hidden, pressed: false, el: null }));
+    const lie = L.find(l => l.lie), rev = L.find(l => l.reveal != null && L[l.reveal] === lie);
+    const have = cards.includes(lie.lie);
+    let pick = null, busy = false, done = false;
+    const mk = ln => {
+      const d = document.createElement('div');
+      d.className = 'ks-line ks-st';
+      d.innerHTML = `<span class="ks-who">${esc(round.speaker)}</span><span class="ks-say ks-target" data-kind="say" data-i="${ln.i}"><span class="ks-ph">${esc(ln.text)}</span></span>`;
+      ln.el = d; $lines.appendChild(d); sfx('brush');
+      $lines.parentElement.scrollTop = $lines.parentElement.scrollHeight;
     };
-    if (!have) {
-      const rb = document.createElement('button');
-      rb.type = 'button'; rb.className = 'btn ks-reason ks-reason-step';
-      rb.innerHTML = `추리로 몰아붙인다 <span class="check dice">${esc(reasonTag)}</span>`;
-      rb.onclick = async () => {
-        if (busy || panel.classList.contains('talking')) return;
-        busy = true;
-        if (await reasonRoll(`증거 없이 추리로 몰아붙인다 — “${target.text}”`)) {
-          rb.remove(); await breakWith(target, '강림의 추리');
-          await talk([{ speaker: '강림', text: `증거는 없으나 이치는 있소. “${target.text}” — 그 말은 앞뒤가 맞지 않소!` }]);
-          return resolve('reason');
-        }
-        clean = false;
-        if (await loseTrust([{ speaker: round.speaker, text: '말만 번지르르하구려! 증거를 대시오, 증거를!' }])) { clearInterval(timer); rb.remove(); return resolve(null); }
-        busy = false;
-      };
-      $do.appendChild(rb);
-    }
+    L.filter(l => l.shown).forEach(mk);
+    const doMsg = () => {
+      if (done) return;
+      $do.innerHTML = '';
+      if (!pick) { $do.textContent = touchText('진술 한 줄을 누르면 캐묻거나(추궁) 증거를 댈 수 있다. 증거 카드를 진술에 끌어다 대도 된다.'); }
+      else {
+        const s = document.createElement('div'); s.className = 'ks-acts';
+        s.innerHTML = `<button type="button" class="btn ks-press">추궁한다</button><button type="button" class="btn btn-red ks-show">증거를 댄다</button>`;
+        $do.appendChild(s);
+        s.querySelector('.ks-press').onclick = e => { e.stopPropagation(); press(pick); };
+        s.querySelector('.ks-show').onclick = e => { e.stopPropagation(); if (busy) return; pendingSay = pick.el.querySelector('.ks-say'); $do.textContent = '댈 증거 카드를 아래에서 누르시오.'; $tray.classList.remove('pulse'); void $tray.offsetWidth; $tray.classList.add('pulse'); };
+      }
+      if (!have && !done) {
+        const rb = document.createElement('button');
+        rb.type = 'button'; rb.className = 'btn ks-reason ks-reason-step';
+        rb.innerHTML = `추리로 몰아붙인다 <span class="check dice">${esc(reasonTag)}</span>`;
+        rb.onclick = async e => {
+          e.stopPropagation();
+          if (busy || panel.classList.contains('talking')) return;
+          busy = true;
+          if (await reasonRoll(`증거 없이 추리로 몰아붙인다 — “${lie.text}”`)) {
+            if (!lie.shown) { lie.shown = true; mk(lie); }
+            await breakWith(lie, '강림의 추리');
+            await talk([{ speaker: '강림', text: `증거는 없으나 이치는 있소. “${lie.text}” — 그 말은 앞뒤가 맞지 않소!` }]);
+            return finish('reason');
+          }
+          clean = false;
+          if (await loseTrust([{ speaker: round.speaker, text: '말만 번지르르하구려! 증거를 대시오, 증거를!' }])) return finish(null);
+          busy = false;
+        };
+        $do.appendChild(rb);
+      }
+    };
+    const finish = r => { done = true; onDrop = null; onPick = null; pendingSay = null; setHint(null); $do.innerHTML = ''; resolve(r); };
+    const select = ln => { pick = ln; L.forEach(l => l.el?.classList.toggle('picked', l === ln)); doMsg(); };
+    const press = async ln => {
+      if (busy || done) return;
+      busy = true; pendingSay = null;
+      await talk(ln.press || [{ speaker: round.speaker, text: '더 할 말 없소.' }]);
+      ln.pressed = true; ln.el.classList.add('pressed');
+      const nx = ln.reveal != null ? L[ln.reveal] : null;
+      if (nx && !nx.shown) { nx.shown = true; mk(nx); nx.el.classList.add('fresh'); toast('새 진술이 공초지에 적혔다.'); }
+      if (hintT) showHint();
+      busy = false; select(null);
+    };
+    const breakWith = async (ln, name) => {
+      setHint(null); sfx('clang');
+      const t = ln.el.querySelector('.ks-say');
+      ln.el.querySelector('.ks-ph').classList.add('struck'); t.classList.add('broken'); t.classList.remove('ks-target');
+      t.insertAdjacentHTML('beforeend', `<em class="ks-seal">${esc(name)}</em>`); react(round.speaker, 'hit');
+      L.forEach(l => { l.el?.classList.remove('picked'); l.el?.classList.add('done'); });
+    };
+    onPick = t => { if (busy || done || t.dataset.kind !== 'say') return; const ln = L[+t.dataset.i]; if (ln) { sfx('tick'); select(pick === ln ? null : ln); } };
     onDrop = async (c, t) => {
-      if (busy || t.dataset.kind !== 'say') return;
-      const ph = fits(c);
-      busy = true;
-      if (ph) {
-        $do.querySelector('.ks-reason-step')?.remove();
-        await breakWith(ph, data.clues[c].name);
-        await talk([{ speaker: '강림', text: `이의 있소! “${ph.text}” — 이 ‘${data.clues[c].name}’${eul(data.clues[c].name).slice(-1)} 보시오.` }]);
-        return resolve(c);
+      if (busy || done || t.dataset.kind !== 'say') return;
+      const ln = L[+t.dataset.i]; if (!ln) return;
+      busy = true; pendingSay = null;
+      if (ln === lie && c === lie.lie) {
+        await breakWith(ln, data.clues[c].name);
+        const nm = data.clues[c].name;
+        await talk([{ speaker: '강림', text: `그 말은 거짓이오! “${ln.text}” — 이 ‘${nm}’${eul(nm).slice(-1)} 보시오.` }]);
+        return finish(c);
       }
-      if (await loseTrust(wrongLine())) { clearInterval(timer); return resolve(null); }
-      busy = false;
+      if (await loseTrust(wrongLine())) return finish(null);
+      busy = false; select(null);
     };
-  });
+    setHint({ kind: 'step', L, lie, rev, have, max: have ? 2 : 1 });
+    doMsg();
+  })(); });
 
   // ---- 붉은 실: 증거를 순서대로 이어 진실을 엮는다 ----
   const runThread = th => new Promise(resolve => {
@@ -309,19 +341,12 @@ export async function runTrial(id, scene) {
   if (kt.trialTrust) toast(`${karmaName()} ${kt.name} — 마당에 모인 사람들이 강림 편이다. 신뢰의 향이 하나 더 탄다.`);
   for (let r = 0; r < scene.rounds.length; r++) {
     const round = scene.rounds[r];
-    q('.ks-round').textContent = `대질 심문 · ${ROUND_NAMES[r] || `${r + 1}번째 물음`} (${r + 1} / ${scene.rounds.length})`;
+    q('.ks-round').textContent = `대질 심문 · ${ROUND_NAMES[r] || `${r + 1}번째 물음`}${round.name ? ' · ' + round.name : ''} (${r + 1} / ${scene.rounds.length})`;
     $lines.innerHTML = ''; $thread.hidden = true; $thread.innerHTML = ''; q('.ks-paper').classList.remove('small');
     setHint(null);
     sfx('brush');
     for (const step of round.steps) {
-      const lineEl = document.createElement('div');
-      lineEl.className = 'ks-line';
-      lineEl.innerHTML = `<span class="ks-who">${esc(round.speaker)}</span>` +
-        `<span class="ks-say ks-target" data-kind="say">${step.phrases.map(p => `<span class="ks-ph">${esc(p.text)}</span>`).join(' ')}</span>`;
-      $lines.querySelectorAll('.ks-line').forEach(l => l.classList.add('old'));
-      $lines.appendChild(lineEl);
-      sfx('brush');
-      const c = await runStep(round, step, lineEl);
+      const c = await runStep(round, step);
       if (!c) return lose();
       await talk(byCard(step.success, c));
     }
