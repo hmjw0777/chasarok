@@ -231,15 +231,15 @@ export async function runTrial(id, scene) {
         rb.onclick = async e => {
           e.stopPropagation();
           if (busy || panel.classList.contains('talking')) return;
-          busy = true;
+          busy = true; clean = false;
           if (await reasonRoll(`증거 없이 추리로 몰아붙인다 — “${lie.text}”`)) {
             if (!lie.shown) { lie.shown = true; mk(lie); }
             await breakWith(lie, '강림의 추리');
             await talk([{ speaker: '강림', text: `증거는 없으나 이치는 있소. “${lie.text}” — 그 말은 앞뒤가 맞지 않소!` }]);
             return finish('reason');
           }
-          clean = false;
-          if (await loseTrust([{ speaker: round.speaker, text: '말만 번지르르하구려! 증거를 대시오, 증거를!' }])) return finish(null);
+          // 12-19: 추리 실패는 향을 꺾지 않는다(향은 틀린 증거만 꺾는다). 대신 흠 없는 심문에서 빠진다.
+          await talk([{ speaker: round.speaker, text: '말만 번지르르하구려! 증거를 대시오, 증거를!' }]);
           busy = false;
         };
         $do.appendChild(rb);
@@ -306,15 +306,14 @@ export async function runTrial(id, scene) {
         e.stopPropagation();
         if (busy) return;
         const s = th.slots[at];
-        busy = true;
+        busy = true; clean = false;
         if (await reasonRoll(`증거 없이 추리로 잇는다 — “${s.ask}”`)) {
           await talk([{ speaker: '강림', text: '증거는 없으나…… 이치로 따지면 이렇게밖에 이어지지 않소.' }]);
           s.used = '강림의 추리'; at++; sfx('brush'); render(); busy = false;
           if (at >= th.slots.length) { onDrop = null; resolve(true); }
           return;
         }
-        clean = false;
-        if (await loseTrust([{ speaker: '과양생이 처', text: '억지요! 그런 걸 누가 믿겠소!' }])) return resolve(false);
+        await talk([{ speaker: '과양생이 처', text: '억지요! 그런 걸 누가 믿겠소!' }]);   // 추리 실패: 향은 그대로
         busy = false;
       };
       if (at < th.slots.length) { const sl = th.slots[at], hv = owns(sl.best.concat(sl.ok)).length > 0; setHint({ kind: 'slot', slot: sl, have: hv, max: hv ? 2 : 1 }); } else setHint(null);
