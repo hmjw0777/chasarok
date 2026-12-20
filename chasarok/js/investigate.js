@@ -58,7 +58,7 @@ export function openNotebook({ select = false, title } = {}) {
     const close = v => { show(o, false); resolve(v); };
     for (const [id, c] of owned) {
       const item = el(select ? 'button' : 'div', 'nb-item' + (c.kind === 'required' ? ' key' : ''),
-        `<h4>${esc(c.name)}<span class="tag">${c.kind === 'required' ? '핵심' : c.kind === 'side' ? '외전' : ''}</span></h4><p>${esc(c.desc)}</p>${c.from ? `<small class="nb-from">얻은 곳 · ${esc(c.from)}</small>` : ''}`);
+        `${c.img ? `<img class="nb-img" src="${esc(c.img)}" alt="">` : ''}<h4>${esc(c.name)}<span class="tag">${c.kind === 'required' ? '핵심' : c.kind === 'side' ? '외전' : ''}</span></h4><p>${esc(c.desc)}</p>${c.from ? `<small class="nb-from">얻은 곳 · ${esc(c.from)}</small>` : ''}`);
       if (select) { item.type = 'button'; item.onclick = () => close(id); }
       list.appendChild(item);
     }

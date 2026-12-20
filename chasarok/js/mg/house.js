@@ -34,7 +34,7 @@ const ARTS = ['bg_house', 'cast', 'props'];
 const FYA = 140;                               // 그림 판에서 처가 앉은 줄 (제상 바로 앞)
 ARTS.forEach(n => art(n));                     // 미리 받아 둔다
 // Gemini 그림 (2026-12-18): 확대 그림 3장 · 방 소품 4칸 · 진흙 덩이. 없으면 코드 그림으로 그린다
-const HART = ['house_bowl', 'house_door', 'house_sleeve', 'house_props', 'house_mud'];
+const HART = ['house_bowl', 'house_bowl_base', 'house_door', 'house_sleeve', 'house_props', 'house_mud'];
 HART.forEach(n => art(n));
 const SPOTS_ART = [
   { id: 'bowl', name: '은그릇', r: [100, 98, 22, 14], key: true, worry: true, kind: 'tilt' },
@@ -572,24 +572,35 @@ export const house = {
     function gemClose(id, p, VX, VY, VW, VH) {
       g.imageSmoothingEnabled = false;
       if (id === 'bowl') {
-        // 기울이기: 그릇이 실제로 기울고(돌고 · 안쪽이 더 보임), 등잔 빛이 바닥을 쓸고 지나간 자리에 새긴 문양이 드러난다
-        const k = Math.min(1, p), cx = VX + VW * 0.5, cy = VY + VH * 0.555, rx = 52, ry = 30;
-        g.fillStyle = '#3a2618'; g.fillRect(VX, VY, VW, VH);
-        g.save(); g.translate(cx, cy); g.rotate(-0.16 * k); g.scale(1, 1 + 0.12 * k);
-        g.drawImage(art('house_bowl'), -VW * 0.5 * 1.08, -VH * 0.555 * 1.08, VW * 1.08, VH * 1.08);
-        // 바닥 둘레 안에서만
-        g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.clip();
-        const band = 26, bx = -rx - band + (2 * rx + band * 2) * k;           // 빛 띠의 가운데 (왼쪽 → 오른쪽)
-        if (k > 0) {   // 빛이 지나간 자리: 새긴 문양(붉은 칠)이 남는다
-          g.save(); g.beginPath(); g.rect(-rx, -ry, Math.max(0, bx + band * 0.4 + rx), ry * 2); g.clip();
-          g.globalAlpha = 0.85; g.drawImage(markArt, -rx * 0.9, -ry * 0.9, rx * 1.8, ry * 1.8); g.restore();
+        // 기울이기 (12-20 바꿈): 그릇을 기울여 엎으면 바깥 밑바닥(굽 안)이 드러나고, 등잔 빛이 지나간 자리에 새긴 문양이 보인다.
+        // 문양은 명부 판과 같아야 하므로 코드가 얹는다(house_bowl_base 그림의 굽 안은 비워 두었다).
+        const k = Math.min(1, p), tip = Math.min(1, k / 0.35), rev = Math.max(0, (k - 0.35) / 0.65);
+        g.fillStyle = '#efe6d2'; g.fillRect(VX, VY, VW, VH);
+        if (tip < 1) {   // 바로 놓인 그릇이 기울며 사라진다
+          const cx = VX + VW * 0.5, cy = VY + VH * 0.555;
+          g.save(); g.globalAlpha = 1 - tip; g.translate(cx, cy); g.rotate(-0.5 * tip);
+          g.drawImage(art('house_bowl'), -VW * 0.5 * 1.08, -VH * 0.555 * 1.08, VW * 1.08, VH * 1.08); g.restore();
         }
-        if (k > 0 && k < 1) {   // 빛 띠 (기울이는 동안만)
-          const gr = g.createLinearGradient(bx - band, 0, bx + band, 0);
-          gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.5, 'rgba(255,240,200,.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
-          g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(bx - band, -ry, band * 2, ry * 2); g.globalCompositeOperation = 'source-over';
+        if (tip > 0) {   // 엎은 그릇: 굽 안이 보인다
+          g.save(); g.globalAlpha = tip; g.imageSmoothingEnabled = true;
+          g.drawImage(art('house_bowl_base'), 181, 228, 400, 301, VX, VY, VW, VH);
+          const fx = VX + VW * 0.524, fy = VY + VH * 0.49, cs = VW * 0.1;   // 굽 안 가운데 · 문양 크기
+          if (rev > 0) {
+            g.save(); g.translate(fx, fy); g.rotate(0.7); g.scale(0.78, 1);   // 굽 바닥면이 오른쪽 아래를 향해 눌린 모양
+            g.beginPath(); g.arc(0, 0, cs * 1.15, 0, 7); g.clip();
+            const band = cs * 0.7, bx = -cs - band + (2 * cs + band * 2) * rev;   // 빛 띠 (왼쪽 → 오른쪽)
+            g.save(); g.beginPath(); g.rect(-cs, -cs, Math.max(0, bx + band * 0.4 + cs), cs * 2); g.clip();
+            g.imageSmoothingEnabled = false; g.globalAlpha = tip * 0.85; g.drawImage(markArt, -cs, -cs, cs * 2, cs * 2); g.restore();
+            if (rev < 1) {
+              const gr = g.createLinearGradient(bx - band, 0, bx + band, 0);
+              gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.5, 'rgba(255,240,200,.6)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+              g.globalCompositeOperation = 'lighter'; g.fillStyle = gr;
+              g.fillRect(bx - band, -cs * 1.3, band * 2, cs * 2.6); g.globalCompositeOperation = 'source-over';
+            }
+            g.restore();
+          }
+          g.restore();
         }
-        g.restore();
       } else if (id === 'door') {
         g.drawImage(art('house_door'), VX, VY, VW, VH);
         const gp = gemProps();
@@ -608,7 +619,7 @@ export const house = {
       paper(g, X, Y, W, H, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X, Y, W, H);
       const VX = X + 18, VY = Y + 18, VW = W - 36, VH = 214;                                  // 그림 칸
       g.save(); g.beginPath(); g.rect(VX, VY, VW, VH); g.clip();
-      if (artReady('house_bowl', 'house_door', 'house_sleeve', 'house_mud')) gemClose(id, p, VX, VY, VW, VH);
+      if (artReady('house_bowl', 'house_bowl_base', 'house_door', 'house_sleeve', 'house_mud')) gemClose(id, p, VX, VY, VW, VH);
       else if (id === 'bowl') {
         // 은그릇 속: 테두리 금속 빛 · 안쪽 그늘 · 바닥에 문양이 가운데부터 드러난다
         g.fillStyle = '#2a2420'; g.fillRect(VX, VY, VW, VH);
