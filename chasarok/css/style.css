@@ -406,16 +406,23 @@ body.phone .ev img { display: none; }
   background: rgba(239,230,210,.9); animation: tcIn .5s ease-out;
 }
 .title-card.out { animation: tcOut .4s ease-in forwards; }
-.tc-ink {
-  position: absolute; width: 760px; height: 260px; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(29,26,22,.92) 0%, rgba(29,26,22,.75) 45%, rgba(29,26,22,0) 72%);
-  filter: blur(6px); animation: inkSpread .8s ease-out;
+.tc-ink {   /* Gemini 먹 붓질 띠 (그림요청_장제목.md T-1). 왼쪽에서 오른쪽으로 한 번에 그어진다 */
+  position: absolute; left: 50%; top: 50%; width: 920px; height: 277px; margin: -138px 0 0 -460px;
+  background: url(../assets/ui/tc_stroke.webp) center / 100% 100% no-repeat;
+  animation: tcSweep .55s cubic-bezier(.3,.7,.3,1) both;
 }
-.tc-main { position: relative; font-family: var(--font-brush); font-size: 138px; color: var(--paper); line-height: 1; letter-spacing: 6px; }
-.tc-sub { position: relative; font-size: 26px; color: #f1e2c0; margin-top: 8px; letter-spacing: 4px; }
+.tc-seal {   /* 빈 주홍 도장 (T-2). 붓질이 끝나면 찍힌다 */
+  position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -104px 0 0 436px;
+  background: url(../assets/ui/tc_seal.webp) center / contain no-repeat; transform: rotate(-3deg);
+  animation: tcStamp .3s .5s ease-out both;
+}
+.tc-main { position: relative; top: -6px; font-family: var(--font-brush); font-size: 138px; color: var(--paper); line-height: 1; letter-spacing: 6px; }
+.tc-sub { position: absolute; left: 0; right: 0; top: calc(50% + 150px); text-align: center; font-size: 26px; color: var(--ink); letter-spacing: 4px; }   /* 붓질 띠 아래 한지 위에 먹 글씨 */
 @keyframes tcIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tcOut { to { opacity: 0; } }
-@keyframes inkSpread { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+body.phone .tc-sub { font-size: 34px; top: calc(50% + 146px); }
+@keyframes tcSweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tcStamp { from { opacity: 0; transform: rotate(-3deg) scale(1.6); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
 
 /* 판정 결과 강조 */
 .dice-result.ok, .dice-result.ng { animation: stamp .35s ease-out; }

@@ -41,7 +41,7 @@
 #guide .gd-chip.quiet { border-color: transparent; background: transparent; text-decoration: underline; color: #4a443c; }
 #guide .gd-x { position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; background: transparent; font-size: 20px; color: #1d1a16; cursor: pointer; }
 #btn-guide { position: relative; }
-#btn-guide::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #a3291b; vertical-align: 1px; }
+#btn-guide::before { content: ''; display: inline-block; width: 20px; height: 20px; margin: -4px 6px -4px -4px; border-radius: 50%; background: #f4ecda url(../assets/mascot/mascot_icon.webp) center / 118% no-repeat; box-shadow: 0 0 0 1px #a3291b; vertical-align: middle; }   /* 까막이 얼굴 (mascot_icon, 12-20). 휴대폰에선 아래에서 숨긴다 */
 
 /* 휴대폰: 아래쪽 시트, 글자 크게 (무대 1280×720 을 줄여 보이므로 zoom 으로 키운다) */
 body.phone #guide .gd-panel { zoom: 1.45; left: 0; right: 0; bottom: 0; width: calc(1280px / 1.45); height: calc(640px / 1.45); grid-template-columns: 128px 1fr; border-width: 2px 0 0; }

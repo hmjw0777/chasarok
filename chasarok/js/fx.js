@@ -168,7 +168,7 @@ export function titleCard(main, sub = '', { ms = 2000, sound: s = 'gong' } = {})
   return new Promise(resolve => {
     const o = document.createElement('div');
     o.className = 'title-card';
-    o.innerHTML = `<div class="tc-ink"></div><div class="tc-main"></div><div class="tc-sub"></div>`;
+    o.innerHTML = `<div class="tc-ink"></div><div class="tc-seal"></div><div class="tc-main"></div><div class="tc-sub"></div>`;
     o.querySelector('.tc-main').textContent = main;
     o.querySelector('.tc-sub').textContent = sub;
     $('#stage').appendChild(o);

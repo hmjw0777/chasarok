@@ -369,7 +369,7 @@ async function seen() {
       return `<div class="gd-seen-i"><small>${esc(sp?.title || g.spot)} · <em>${g.level}단계</em> · ${esc(when(g.at))}${cnt}</small><p>${esc(h?.text || S.gone)}</p></div>`;
     }).join('');
   }
-  pose('think');
+  pose('idle');   // 받은 귀띔을 다시 보는 중: 가만히 서 있는 모습
   $('.gd-log').appendChild(d); scrollEnd();
   endActs();
 }
