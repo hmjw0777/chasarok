@@ -1680,9 +1680,11 @@ body.phone #trial { padding-top: 28px; padding-bottom: 2px; gap: 4px; } body.pho
 body.phone #logpanel.talk { width: 460px; }
 
 /* 휴대폰 모드: 작은 단추의 '눌리는 자리'만 넓힌다 (모양은 그대로). 12-20 최종 1차 시험: 아이폰 SE 가로에서 상단 단추가 23px · 미니게임 중 17px 로 손가락보다 작았다 */
-body.phone .top-buttons button { position: relative; }
-body.phone .top-buttons button::before { content: ''; position: absolute; inset: -6px -2.5px -10px; }
-body.phone .top-buttons #btn-guide::before { display: block; margin: 0; width: auto; height: auto; border-radius: 0; background: none; }   /* 길잡이는 ::before 를 붉은 점으로 쓰다 휴대폰에선 숨겼다: 다시 살려 눌리는 자리로 쓴다 */
-body.phone .ks-hintbtn, body.phone #logpanel .log-tabs button { position: relative; }
-body.phone .ks-hintbtn::after, body.phone #logpanel .log-tabs button::before { content: ''; position: absolute; inset: -8px -3px; }   /* .btn 의 ::before 는 붓 모양이라 힌트는 ::after 를 쓴다 */
-body.phone #logpanel .log-tabs button { padding: 8px 0; }
+@media (pointer: coarse) {   /* 손가락 기기 전체 (휴대폰 · 태블릿). 태블릿도 상단 단추가 21~23px 였다 */
+  .top-buttons button:not(#btn-guide)::before { content: ''; position: absolute; inset: -6px -2.5px -10px; }   /* 길잡이의 ::before 는 붉은 점이다 */
+  .ks-hintbtn { position: relative; }
+  .ks-hintbtn::after, #logpanel .log-tabs button::before { content: ''; position: absolute; inset: -8px -3px; }   /* .btn 의 ::before 는 붓 모양이라 힌트는 ::after 를 쓴다 */
+  #logpanel .log-tabs button { position: relative; padding: 8px 0; }
+}
+/* 길잡이는 ::before 를 붉은 점으로 쓴다. 휴대폰 모드에선 점을 숨기므로 그 자리를 눌림 영역으로 쓴다 */
+body.phone .top-buttons #btn-guide::before { display: block; position: absolute; inset: -6px -2.5px -10px; margin: 0; width: auto; height: auto; border-radius: 0; background: none; }
