@@ -1668,3 +1668,13 @@ body.phone #trial .ks-round { white-space: nowrap; overflow: hidden; text-overfl
 body.phone #trial .ks-thread { height: 230px; }
 body.phone #trial .ks-ink { width: 84px; height: 50px; }
 body.phone #trial { padding-top: 28px; padding-bottom: 2px; gap: 4px; } body.phone #trial .ks-center { gap: 6px; } /* 휴대폰 상단 바(1.4배)에 신뢰의 향 윗부분이 가리지 않게 */
+
+/* 기록 창 탭 · 대화 기록 (12-20) */
+#logpanel .log-tabs { display: flex; gap: 6px; padding: 8px 12px 4px; }
+#logpanel .log-tabs button { flex: 1; padding: 5px 0; font: inherit; font-size: 14px; color: rgba(239,230,210,.7); background: rgba(239,230,210,.06); border: 1px solid rgba(232,199,122,.3); border-radius: 2px; cursor: pointer; }
+#logpanel .log-tabs button.on { color: #17130f; background: #e8c77a; border-color: #e8c77a; font-weight: 700; }
+#logpanel.talk { width: 520px; }
+#logpanel .talk-row { margin: 2px 10px; padding: 6px 10px; font-size: 15px; line-height: 1.55; border-bottom: 1px dashed rgba(232,199,122,.15); word-break: keep-all; }
+#logpanel .talk-row b { display: block; font-size: 13px; color: #e8c77a; margin-bottom: 1px; }
+#logpanel .talk-row.narr { color: rgba(239,230,210,.72); }
+body.phone #logpanel.talk { width: 460px; }

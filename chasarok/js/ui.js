@@ -197,8 +197,21 @@ export const session = { id: 0 };
 // ---------- 대사 ----------
 let typing = null;
 // 대사 한 줄을 출력하고 클릭을 기다린다
+// 대화 기록 (12-20): 지금 대화의 대사만 메모리에 모은다(저장하지 않음).
+// 대화가 끝나면(조사 지도 · 전투 · 미니게임 · 심문 · 결말 · 타이틀로 넘어가면) endTalk() 로 표시하고, 다음 대사부터 새로 기록한다.
+const TALK_MAX = 200;
+const talk = { lines: [], ended: false };
+export function endTalk() { talk.ended = true; }
+function recordTalk(line) {
+  if (talk.ended) { talk.lines = []; talk.ended = false; }
+  talk.lines.push({ s: line.speaker || '', t: line.text || '' });
+  if (talk.lines.length > TALK_MAX) talk.lines.splice(0, talk.lines.length - TALK_MAX);
+  if (!$('#logpanel').hidden && logTab === 'talk') renderLog();
+}
+
 export function say(line) {
   const sid = session.id;
+  recordTalk(line);
   const box = $('#dialog'), text = $('#text'), speaker = $('#speaker');
   show(box);
   speaker.textContent = line.speaker || '';
@@ -326,7 +339,24 @@ function clueIdOf(text) {
   const name = text.replace(/^단서[^:]*:\s*/, '').trim();
   return Object.keys(data.clues).find(k => data.clues[k].name === name) || null;
 }
+let logTab = 'note';   // 'note' 지난 알림 · 'talk' 대화 기록
+function renderTalk() {
+  const rows = talk.lines.map(l => l.s
+    ? `<li class="talk-row"><b>${esc(l.s)}</b>${esc(l.t)}</li>`
+    : `<li class="talk-row narr">${esc(l.t)}</li>`).join('');
+  return `<ul class="log-list talk-list">${rows || '<li class="log-empty">이번 대화에서 나온 대사가 아직 없다.</li>'}</ul>`;
+}
 function renderLog() {
+  const tabs = `<div class="log-tabs"><button type="button" data-tab="note"${logTab === 'note' ? ' class="on"' : ''}>지난 알림</button><button type="button" data-tab="talk"${logTab === 'talk' ? ' class="on"' : ''}>대화 기록</button></div>`;
+  const p = $('#logpanel');
+  p.classList.toggle('talk', logTab === 'talk');
+  if (logTab === 'talk') {
+    p.innerHTML = `<div class="log-head">대화 기록 <small>지금 대화만 · 대화가 끝나면 비운다</small></div>${tabs}${renderTalk()}`;
+    const ul = p.querySelector('.talk-list'); ul.scrollTop = ul.scrollHeight;   // 최근 대사가 아래
+  } else renderNotes(tabs);
+  p.querySelectorAll('.log-tabs button').forEach(b => { b.onclick = e => { e.stopPropagation(); logTab = b.dataset.tab; sfx('brush'); renderLog(); }; });
+}
+function renderNotes(tabs) {
   const list = [...(state?.log || [])].reverse();
   let lastCh = null;
   const rows = list.map(n => {
@@ -336,7 +366,7 @@ function renderLog() {
     const cid = kind === 'clue' ? clueIdOf(n.t) : null;
     return head + `<li class="log-row ${kind}${cid ? ' has-tip' : ''}"${cid ? ` data-clue="${cid}" tabindex="0"` : ''}>${esc(n.t)}</li>`;
   }).join('');
-  $('#logpanel').innerHTML = `<div class="log-head">지난 알림 <small>최근 ${LOG_MAX}개까지</small></div>
+  $('#logpanel').innerHTML = `<div class="log-head">지난 알림 <small>최근 ${LOG_MAX}개까지</small></div>${tabs}
     <ul class="log-list">${rows || '<li class="log-empty">아직 받은 알림이 없다.</li>'}</ul>`;
 }
 export function toggleLog(on = $('#logpanel').hidden) {

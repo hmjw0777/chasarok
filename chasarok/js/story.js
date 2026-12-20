@@ -1,7 +1,7 @@
 // 장면 실행기: story / hub / battle / trial / router / ending
 import { GAMES } from './mg/index.js';
 import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
-import { $, show, say, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
+import { $, show, say, endTalk, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
 import { runMinigame, isTouch } from './minigame.js';
 import { runHub, hubBackHere, takeHubBack, passHubBack } from './investigate.js';
@@ -58,6 +58,7 @@ export async function runScene(id, { transition = true } = {}) {
     if (my !== running) return;
   }
 
+  if (!['story', 'router', undefined].includes(scene.type)) endTalk();   // 조사 지도 · 전투 · 심문 · 미니게임 · 결말: 앞 대화는 끝났다
   switch (scene.type || 'story') {
     case 'story': return runStory(scene);
     case 'hub': return runHub(id, scene);

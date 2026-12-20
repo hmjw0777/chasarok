@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
-import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
+import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
 import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
 import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
@@ -30,6 +30,7 @@ window.addEventListener('unhandledrejection', e => noteError('약속 실패: ' +
 let introDone = false;
 function showTitle() {
   session.id++; // 진행은 장면마다 이미 저장되어 있다
+  endTalk();
   hideAllPanels();
   setPortrait(null);
   show($('#topbar'), false);
