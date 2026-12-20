@@ -73,7 +73,7 @@ export async function runTrial(id, scene) {
     ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${data.clues[c].img ? `<img src="${esc(data.clues[c].img)}" alt="">` : ''}${esc(data.clues[c].name)}</button>`).join('')
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
-  const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 진술을 누르면 캐묻거나 증거를 댈 수 있다. 붉은 실에서는 카드를 빈칸에 끌어다 댄다.');
+  const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 붉은 실에서는 카드를 빈칸에 끌어다 댄다.');
   const info = c => { $info.innerHTML = c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}${data.clues[c].from ? ` <small class="ks-from">(${esc(data.clues[c].from)})</small>` : ''}` : INFO0; };
   info(selected);
   $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
@@ -216,7 +216,7 @@ export async function runTrial(id, scene) {
     const doMsg = () => {
       if (done) return;
       $do.innerHTML = '';
-      if (!pick) { $do.textContent = touchText('진술 한 줄을 누르면 캐묻거나(추궁) 증거를 댈 수 있다. 증거 카드를 진술에 끌어다 대도 된다.'); }
+      if (!pick) { $do.textContent = touchText('진술을 누르면 캐묻거나(추궁) 증거를 댄다. 카드를 진술에 끌어다 대도 된다.'); }
       else {
         const s = document.createElement('div'); s.className = 'ks-acts';
         s.innerHTML = `<button type="button" class="btn ks-press">추궁한다</button><button type="button" class="btn btn-red ks-show">증거를 댄다</button>`;
