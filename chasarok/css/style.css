@@ -299,6 +299,8 @@ body.trial-on #portrait { visibility: hidden !important; animation: none !import
 .ks-tray.pulse { animation: ksTray .6s; }
 @keyframes ksTray { 50% { transform: translateY(-6px); filter: brightness(1.25); } }
 .ev { padding: 8px 14px; white-space: nowrap; font-size: 15px; font-weight: 700; background: #efe2c2; border: 2px solid var(--ink); border-radius: 4px; box-shadow: 0 3px 0 #6d5a3a, 0 6px 12px rgba(0,0,0,.35); cursor: grab; touch-action: none; }
+.ev img { width: 30px; height: 30px; margin: -6px 8px -6px -6px; vertical-align: middle; mix-blend-mode: multiply; pointer-events: none; }
+body.phone .ev img { display: none; }
 .ev:hover { transform: translateY(-3px); }
 .ev.sel { outline: 3px solid var(--red); transform: translateY(-5px); }
 .ev.lifted { opacity: .35; }

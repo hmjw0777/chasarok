@@ -70,7 +70,7 @@ export async function runTrial(id, scene) {
   // ---- 증거 카드 ----
   let selected = null, onDrop = null, onPick = null, pendingSay = null;   // onPick: 진술 줄을 눌렀을 때 · pendingSay: '증거를 댄다' 뒤 카드를 기다리는 줄
   $tray.innerHTML = cards.length
-    ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${esc(data.clues[c].name)}</button>`).join('')
+    ? cards.map(c => `<button type="button" class="ev" data-c="${c}">${data.clues[c].img ? `<img src="${esc(data.clues[c].img)}" alt="">` : ''}${esc(data.clues[c].name)}</button>`).join('')
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
   const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 진술을 누르면 캐묻거나 증거를 댈 수 있다. 붉은 실에서는 카드를 빈칸에 끌어다 댄다.');
