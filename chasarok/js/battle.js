@@ -1,5 +1,5 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
-import { isMax, masteryCut, firstUseLine, MASTERY_TEXT } from './mastery.js';
+import { isMax, masteryCutin, firstUseLine, MASTERY_TEXT } from './mastery.js';
 import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
@@ -315,7 +315,7 @@ async function doAction(b, cmd, arg) {
     if (b.coach && !b.coach.used && arg === b.coach.skill) { b.coach.used = true; b.coach.usedRound = b.round; try { markSeen(b.coach.id); } catch { /* 저장 막힘(시험) */ } }
     // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
     const mx = isMax(arg);   // 극의(3등급)
-    if (mx) { await bfx.skillCutin(masteryCut(arg)); const t = firstUseLine(arg); if (t) log(b, t); }
+    if (mx) { await masteryCutin(arg, bfx.skillCutin); const t = firstUseLine(arg); if (t) log(b, t); }
     if (arg === 'rope') { sfx('whoosh'); await (mx ? Promise.all(alive(b).map(e => bfx.rope(meAt(), picAt(b, e)))) : bfx.rope(meAt(), picAt(b, tgt))); }
     else if (arg === 'shout') { if (!mx) await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
     else if (arg === 'fire') { sfx('chime'); if (!mx) await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }

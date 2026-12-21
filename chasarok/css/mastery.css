@@ -26,3 +26,24 @@
 .mastery-stamp b { display: block; margin: 0 auto 10px; width: 170px; height: 170px; line-height: 170px; font-family: var(--font-brush); font-size: 130px; font-weight: normal; color: #fff4dc; background: #b8321f; border: 5px double #f1d8a0; border-radius: 10px; transform: rotate(-8deg); box-shadow: 0 0 50px rgba(232,199,122,.7); animation: masteryStamp .45s both; }
 .mastery-stamp span { font-family: var(--font-title, serif); font-size: 30px; color: #f1d8a0; text-shadow: 0 2px 8px #000; }
 @keyframes masteryOut { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 극의 전체 화면 컷인 (12-21 '각성기처럼'). 그림은 cutin_<기술>_full — 가로 16:9 전체 화면 그림, 바탕까지 그린 것 */
+.mx-full { position: absolute; inset: 0; z-index: 45; overflow: hidden; cursor: pointer; background: #000; animation: mxIn .12s both; }
+.mx-full.out { animation: mxOut .38s forwards; }
+.mx-flash { position: absolute; inset: 0; z-index: 3; background: #fff8e6; pointer-events: none; animation: mxFlash .45s ease-out both; }
+.mx-art { position: absolute; inset: -4%; background: center / cover no-repeat; animation: mxArt 2.4s cubic-bezier(.12,.9,.25,1) both; }
+.mx-bar { position: absolute; left: 0; right: 0; height: 92px; z-index: 2; background: #050302; box-shadow: 0 0 0 2px rgba(232,199,122,.55); animation: mxBar .3s .05s cubic-bezier(.2,.9,.2,1) both; }
+.mx-bar.top { top: 0; transform-origin: top; } .mx-bar.bot { bottom: 0; transform-origin: bottom; }
+.mx-name { position: absolute; z-index: 2; right: 70px; bottom: 112px; font-family: var(--font-brush); font-size: 128px; line-height: 1; color: #fff4dc; white-space: nowrap;
+  text-shadow: 0 0 26px rgba(232,199,122,.95), 0 0 6px #e8c77a, 4px 5px 0 #120a06; animation: mxName .42s .55s cubic-bezier(.2,1.5,.3,1) both; }
+.mx-sub { position: absolute; z-index: 2; right: 0; left: 0; bottom: 30px; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: .06em; color: #f1d8a0; animation: boonText .35s .85s both; }
+.mx-seal { position: absolute; z-index: 2; right: 70px; top: 120px; width: 118px; height: 118px; display: grid; place-items: center; font-family: var(--font-brush); font-size: 90px; line-height: 1;
+  color: #fff4dc; background: #b8321f; border: 4px double #f1d8a0; border-radius: 8px; box-shadow: 0 0 30px rgba(232,199,122,.6); animation: masteryStamp .45s .95s both; }
+.mx-full.fire .mx-name { text-shadow: 0 0 26px rgba(255,140,50,.95), 0 0 6px #ff9a3c, 4px 5px 0 #120a06; }
+.mx-full.seal .mx-name { text-shadow: 0 0 26px rgba(200,64,44,.95), 0 0 6px #c8402c, 4px 5px 0 #120a06; }
+@keyframes mxIn { from { opacity: 0; } }
+@keyframes mxOut { to { opacity: 0; filter: blur(6px) brightness(.4); } }
+@keyframes mxFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mxArt { 0% { transform: scale(1.22) translateX(6%); filter: brightness(1.8) contrast(1.2); } 22% { transform: scale(1.08) translateX(0); filter: none; } 100% { transform: scale(1.0); } }
+@keyframes mxBar { from { transform: scaleY(4); } }
+@keyframes mxName { from { opacity: 0; transform: scale(2.2); filter: blur(8px); } }

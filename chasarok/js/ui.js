@@ -153,7 +153,7 @@ export function drawFit(g, img, cx, bottom, h, flip = false) {
   else g.drawImage(img, cx - w / 2, bottom - h, w, h);
   return true;
 }
-async function resolveAny(names) {
+export async function resolveAny(names) {
   for (const n of [].concat(names || []).flat()) { const url = await resolveImage(n); if (url) return { url, name: n }; }
   return null;
 }

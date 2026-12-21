@@ -6,7 +6,7 @@
 // 연출: 극의 컷인(그림 cutin_<기술>_max, 없으면 원래 컷인 그림) + 금빛 띠 + '極' 도장.
 // 안내: 출전 준비에서 기술이 처음 2등급이 되면 까막이가 극의를 알려 준다.
 import { data, skillLv, markSeen, wasSeen } from './state.js';
-import { el, esc } from './ui.js';
+import { el, esc, resolveAny, fast } from './ui.js';
 
 export const MASTERY_TEXT = {
   rope: '극의: 적 전체의 다음 행동을 막는다',
@@ -60,4 +60,26 @@ export function onMastered(sid) {
   const s = el('div', 'mastery-stamp', `<b>極</b><span>${esc(data.config.skills[sid]?.name || '')} 극의</span>`);
   st.appendChild(s);
   setTimeout(() => s.remove(), 1700);
+}
+
+// 극의 전체 화면 컷인 (12-21 작성자: "각성기처럼 멋진 일러스트 연출")
+// 순서: 섬광 → 위아래 검은 띠가 닫힘 → 가로 전체 그림(cutin_<기술>_full)이 확대된 채 밀려 들어와 천천히 당겨짐
+//       → 기술 이름이 내리찍힘 → '極' 도장 → 먹이 번지며 사라짐. 누르면 바로 넘어간다.
+// 그림이 아직 없으면 띠 컷인(battlefx.skillCutin, max)으로 대신한다.
+export async function masteryCutin(sid, bandCutin) {
+  const r = await resolveAny('cutin_' + sid + '_full');
+  if (!r) return bandCutin(masteryCut(sid));
+  const s = data.config.skills[sid] || {};
+  const st = document.querySelector('#stage');
+  const box = el('div', `mx-full ${CUT[sid]?.tone || ''}`, `<div class="mx-flash"></div><div class="mx-art"></div>
+    <div class="mx-bar top"></div><div class="mx-bar bot"></div>
+    <div class="mx-name">${esc(s.name || sid)}</div><div class="mx-sub">${esc(CUT[sid]?.sub || '')}</div><div class="mx-seal">極</div>`);
+  box.querySelector('.mx-art').style.backgroundImage = `url("${r.url}")`;
+  st.appendChild(box);
+  return new Promise(resolve => {
+    let over = false;
+    const done = () => { if (over) return; over = true; box.classList.add('out'); setTimeout(() => box.remove(), 380); resolve(); };
+    box.onclick = done;
+    setTimeout(done, fast.on ? 1100 : 2400);
+  });
 }
