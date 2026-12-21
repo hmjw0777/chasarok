@@ -1,7 +1,7 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
-import { initDisguise, applyForm, peel, redisguise } from './disguise.js';
+import { initDisguise, applyForm, peel, redisguise, disguiseTip } from './disguise.js';
 import { isMax, masteryCutin, firstUseLine, MASTERY_TEXT } from './mastery.js';
-import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, skillLv, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
+import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, skillLv, gearSum, karmaTier, markSeen, wasSeen, meta, saveMeta, skillMax } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx, preloadSfx, popAt, shake, flash, titleCard } from './fx.js';
@@ -100,6 +100,10 @@ function setup(scene) {
   if (isIntro()) for (const e of enemies) {   // 입문: 적 체력 ×0.75 · 염라 위엄 ×0.8
     if (!e.boss) e.hp = e.maxHp = Math.max(1, Math.round(e.maxHp * INTRO.enemyHp));
     else e.dignity = Math.round(e.dignity * INTRO.bossDignity);
+  }
+  if (scene.hard) {   // 미니게임 탭 '염라대왕 포박': 위엄 배수 · 공격력 배수 (js/title-extra.js)
+    b.hardAtk = scene.hard.atk || 1;
+    for (const e of enemies) if (e.boss && scene.hard.dignity) { e.d = { ...e.d, dignity: Math.round(e.d.dignity * scene.hard.dignity) }; e.dignity = e.d.dignity; }
   }
   b.phaseTips = scene.phase2?.tips;
   if (!b.tutorial && scene.coach && !wasSeen(scene.coach.id) && test(scene.coach.if)) b.coach = { ...scene.coach };   // 기술 첫 사용 안내 (이 기기에서 처음 한 번)
@@ -243,7 +247,8 @@ function playerTurn(b) {
       // 튜토리얼: 라운드마다 안내문을 띄우고, 정해진 명령만 누를 수 있게 한다
       const step = b.tutorial && b.tutorial[Math.min(b.round, b.tutorial.length - 1)];
       const lock = k => !!(step && step.only && !step.only.includes(k));
-      const tip = step ? null : (skillCoach(b) || phaseTip(b));   // 기술 첫 사용 안내 · 염라 1페이즈 안내
+      const dgE = alive(b).find(e => e.base);   // 외전 2: 둔갑 푸는 법
+      const tip = step ? null : (skillCoach(b) || phaseTip(b) || (dgE && disguiseTip(dgE, intentOf(dgE), skillLv('redseal') >= skillMax('redseal'))));   // 기술 첫 사용 안내 · 염라 1페이즈 안내 · 둔갑 안내
       const lockC = k => !!(tip?.only && !tip.only.includes(k));
       const guide = step || tip, keys = guide?.only || guide?.point;
       if (guide) box.appendChild(el('div', 'tutor' + (keys ? '' : ' soft'), esc(guide.text)));
@@ -435,6 +440,7 @@ async function enemyPhase(b) {
       if (b.defending) dmg *= cfg.player.defendDamageRate;
       if (isIntro()) dmg *= INTRO.enemyDmg;   // 입문: 적 피해 ×0.7
       else dmg *= e.d.normal?.atk ?? 1;       // 보통: 적마다 공격력 배수 (12-21 · 소머리 귀졸 · 염라)
+      if (b.hardAtk) dmg *= b.hardAtk;
       dmg = Math.max(1, Math.round(dmg - gearSum('def'))); // 누비 전복
       state.hp = Math.max(0, state.hp - dmg);
       log(b, `${e.d.name}의 ${a.name}! 체력 −${dmg}${b.defending ? ' (방어)' : ''}`);
@@ -480,6 +486,7 @@ function finish(b, id, scene, how) {
   }
   state.hp = Math.max(1, state.hp);
   if (scene.practice) addFlag('drill_won');
+  if (how === 'win' && (id === 'battle_04' || id === 'battle_04r')) { const m = meta(); m.mg = { ...m.mg, yeomra: 'good' }; saveMeta(m); }   // 미니게임 탭 '염라대왕 포박' 열림
   // 보상: 수련치·엽전 (설득으로 끝내면 엽전은 없다)
   const xp = b.enemies.reduce((s, e) => s + (e.d.xp || 0), 0);
   // 인덕이 박하면 을러서 엽전을 더 거둔다

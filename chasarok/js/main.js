@@ -6,6 +6,7 @@ import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
 import { openSoundSettings } from './sound-settings.js';
 import { resetCycle } from './reset-cycle.js';
+import { openSidePicker, openArcade, yeomraArcade } from './title-extra.js';
 import { pickLevel, syncLevelClass } from './difficulty.js';
 import { openNotebook } from './investigate.js';
 
@@ -51,10 +52,9 @@ function showTitle() {
       <div class="menu">
         <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
-        ${sideOpen ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>'
-          : '<button class="btn locked" type="button" data-a="side" aria-disabled="true">외전 · 까마귀의 적패지<span class="lock-seal">잠김</span></button>'}
-        ${side2Open ? '<button class="btn" type="button" data-a="side2">외전 2 · 숯 씻는 차사</button>'
-          : '<button class="btn locked" type="button" data-a="side2" aria-disabled="true">외전 2 · 숯 씻는 차사<span class="lock-seal">잠김</span></button>'}
+        ${sideOpen ? '<button class="btn" type="button" data-a="side">외전</button>'
+          : '<button class="btn locked" type="button" data-a="side" aria-disabled="true">외전<span class="lock-seal">잠김</span></button>'}
+        <button class="btn" type="button" data-a="arcade">미니게임</button>
         <button class="btn" type="button" data-a="gallery">엔딩 도감${newEndings().length ? '<span class="new-seal">새 결말</span>' : ''}</button>
         <button class="btn" type="button" data-a="settings">설정</button>
         <button class="btn" type="button" data-a="credits">만든 이 · 참고 자료</button>
@@ -106,8 +106,12 @@ function showTitle() {
         start(() => { clearCheckpoint(); newGame(); });
       } else if (a === 'continue') {
         start(() => loadSave() || newGame());
-      } else if (a === 'side') {
+      } else if (a === 'side') {   // 12-21: 외전 하나로 합치고, 고르기 창에서 외전 1 · 2 를 고른다
         if (!sideOpen) { sfx('bad'); return toast('결말을 하나 보면 외전이 열립니다'); }
+        openSidePicker({ sideOpen, side2Open, onPick: k => { b.dataset.a = k === 'side' ? 'side1' : k; b.onclick(); b.dataset.a = 'side'; } });   // 아래 side1 · side2 처리로 넘긴다
+      } else if (a === 'arcade') {
+        openArcade();
+      } else if (a === 'side1') {
         if (hasSave() && !await askConfirm({ title: '외전을 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '외전 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); startSide(); });
       } else if (a === 'side2') {
@@ -271,11 +275,28 @@ async function boot() {
 // 미니게임 바로 해 보기: index.html?mg=mg_maid
 // 이 창에서는 이어하기 저장과 기록을 남기지 않는다 (지금 하던 이야기를 덮어쓰지 않게)
 async function trialMinigame(id) {
+  const arcade = new URLSearchParams(location.search).has('arcade');   // 타이틀 '미니게임' 탭에서 연 판
+  if (id === 'arcade_yeomra' && arcade) data.scenes.arcade_yeomra = { __yeomra: true };
   const scene = data.scenes[id];
   if (!scene) { showTitle(); return; }
   const setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('chasarok')) return; return setItem.call(this, k, v); };
   newGame();
+  if (arcade) {
+    // 저장이 막힌 창이므로 타이틀로 갈 때는 주소를 깨끗이 해서 새로 연다
+    const home = () => { location.href = location.pathname; };
+    setTitleHandler(home); $('#btn-title').onclick = home;
+    data.scenes.__arcade_exit = { __exit: true };
+  }
+  const endChoices = [{ text: '다시 해 본다', next: '__trial' }, ...(arcade ? [{ text: '타이틀로', next: '__arcade_exit' }] : [])];
+  if (scene.__yeomra) {   // 염라대왕 포박 (미니게임 탭)
+    const sc = yeomraArcade(state);
+    state.hp = maxHp();
+    data.scenes.__trial = { ...sc, win: '__trial_end', lose: '__trial_end' };
+    data.scenes.__arcade_again = { __exit: 'again' };   // 다시 할 때는 체력 · 부적까지 처음부터 (새로 연다)
+    data.scenes.__trial_end = { chapter: sc.chapter, bg: sc.bg, lines: ['염라대왕 포박이 끝났다.'], choices: [{ text: '다시 해 본다', next: '__arcade_again' }, endChoices[1]] };
+    return runScene('__trial');
+  }
   if (scene.type === 'trial') {
     // 심문 시험: 단서는 &clues=C07,C11 처럼 고르거나, 없으면 본편 단서 전부를 쥐고 시작한다
     const pick = new URLSearchParams(location.search).get('clues');
@@ -292,7 +313,7 @@ async function trialMinigame(id) {
   if (skills) for (const kv of skills.split(',')) { const [k, lv] = kv.split(':'); if (!state.skills.includes(k)) state.skills.push(k); state.skillLv[k] = +lv || state.skillLv[k] || 1; }
   if (scene.type !== 'minigame') return runScene(id);
   data.scenes.__trial = { ...scene, lines: [], noRetry: false, results: Object.fromEntries(['great', 'good', 'fail'].map(g => [g, { next: '__trial_end' }])) };
-  data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 플레이가 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };
+  data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: [arcade ? '한 판이 끝났다.' : '시험 플레이가 끝났다.'], choices: endChoices };
   runScene('__trial');
 }
 

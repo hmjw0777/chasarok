@@ -6,3 +6,16 @@
 
 /* 미니게임 멈춤 창의 건너뛰기 (이미 성공한 게임만) */
 .mg-pause-skip { margin-top: 14px; text-align: center; }
+
+/* 타이틀 '외전' · '미니게임' 고르기 창 (js/title-extra.js) — 확인창 틀을 그대로 쓴다 */
+.tx-box { width: 560px; }
+.tx-box:has(.tx-grid) { width: 780px; }
+.tx-box .tx-note { margin: 0 0 14px; font-size: 15px; }
+.tx-list { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
+.tx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tx-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px; font-size: 17px; line-height: 1.3; }
+.tx-item b { font-weight: 400; }
+.tx-item small { font-size: 12.5px; opacity: .75; }
+.tx-grid .tx-item { padding: 7px 8px; font-size: 15.5px; }
+.tx-item.locked { opacity: .5; filter: grayscale(1); border-style: dashed; cursor: not-allowed; }
+body.phone .tx-box:has(.tx-grid) { zoom: 1.3; }

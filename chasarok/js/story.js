@@ -30,6 +30,7 @@ export function resetChapter() { lastChapter = null; }
 export async function runScene(id, { transition = true } = {}) {
   const scene = data.scenes[id];
   if (!scene) { alert(`장면을 찾을 수 없습니다: ${id}`); return; }
+  if (scene.__exit) return scene.__exit === 'again' ? location.reload() : goTitle();   // 미니게임 탭의 '타이틀로' · 염라 '다시 해 본다' (main.js trialMinigame)
   const my = ++running;
   passHubBack(id);
   // 빨리 넘기기: 전 회차까지 포함해 이미 본 장면이면 대사를 빠르게 넘긴다
