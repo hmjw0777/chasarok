@@ -47,3 +47,9 @@
 @keyframes mxArt { 0% { transform: scale(1.22) translateX(6%); filter: brightness(1.8) contrast(1.2); } 22% { transform: scale(1.08) translateX(0); filter: none; } 100% { transform: scale(1.0); } }
 @keyframes mxBar { from { transform: scaleY(4); } }
 @keyframes mxName { from { opacity: 0; transform: scale(2.2); filter: blur(8px); } }
+/* 12-21 받은 그림 적용: 갓 윗부분이 위 띠에 가려 → 띠를 얇게, 그림을 띠 아래부터 */
+.mx-bar { height: 52px; }
+.mx-art { inset: 34px -3% -34px; background-position: center top; }
+.mx-sub { bottom: 14px; }
+.mx-name { bottom: 82px; }
+.mx-seal { top: 78px; }
