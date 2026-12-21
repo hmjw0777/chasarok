@@ -57,6 +57,7 @@ function showTitle() {
       ${screenMode.touch && !screenMode.app ? '<button class="sound-toggle screen-toggle" type="button" data-a="screen">전체 화면</button>' : ''}
       <button class="sound-toggle${sound.muted ? '' : ' on'}" type="button" data-a="sound">소리</button>
     </div>
+    ${screenMode.touch ? '' : `<div class="t-f11"><kbd>${/Mac/.test(navigator.platform) ? '⌃ ⌘ F' : 'F11'}</kbd> 키를 누르면 전체 화면으로 즐길 수 있다</div>`}
 `;
   setImage(t.querySelector('.t-bg'), 'bg_title');
   if (intro) {

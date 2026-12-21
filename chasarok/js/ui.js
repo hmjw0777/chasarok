@@ -24,6 +24,9 @@ export const screenMode = {
   get app() { return matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true; },
   get full() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 };
+// 화면을 꽉 채웠는가(F11 · 전체 화면): body.is-full — PC 타이틀의 'F11' 안내를 숨기는 데 쓴다
+{ const chk = () => document.body.classList.toggle('is-full', screenMode.full || (innerHeight >= screen.height - 1 && innerWidth >= screen.width - 1));
+  addEventListener('resize', chk); document.addEventListener('fullscreenchange', chk); chk(); }
 export function enterFullscreen() {
   if (screenMode.full || !screenMode.canFull) return;
   try { const r = (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl, { navigationUI: 'hide' }); r?.catch?.(() => {}); } catch { /* 막힘 */ }
