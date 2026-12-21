@@ -1710,7 +1710,7 @@ body.phone #logpanel.talk { width: 460px; }
   #logpanel .log-tabs button { position: relative; padding: 8px 0; }
 }
 /* 길잡이는 ::before 를 붉은 점으로 쓴다. 휴대폰 모드에선 점을 숨기므로 그 자리를 눌림 영역으로 쓴다 */
-body.phone .top-buttons #btn-guide::before { display: block; position: absolute; inset: -6px -2.5px -10px; margin: 0; width: auto; height: auto; border-radius: 0; background: none; }
+body.phone .top-buttons #btn-guide::before { display: block; position: absolute; inset: -6px -2.5px -10px; margin: 0; width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; }   /* 까막이 얼굴 테두리가 넓힌 누름 자리에 빨간 상자로 남던 것 */
 
 /* PC 타이틀: 전체 화면 안내 (12-21 작성자 요청). 브라우저가 이미 화면을 꽉 채우면(F11) 숨긴다 — js 의 title 화면 'full' 검사 */
 #title .t-f11 { position: absolute; right: 22px; bottom: 18px; z-index: 2; font-size: 15px; color: #efe3c6; letter-spacing: .5px; background: rgba(14,11,8,.72); border: 1px solid rgba(232,199,122,.35); border-radius: 3px; padding: 5px 12px; }
