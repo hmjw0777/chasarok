@@ -161,7 +161,8 @@ function resultCard(panel, scene, game, grade, offerRetry) {
 // ---------- 게임 한 판 ----------
 // ---------- 휴대폰 안내 문구 ----------
 // 휴대폰에는 마우스가 없다: 안내 글의 '마우스 · 클릭'을 손가락 말로 바꿔 보여 준다 (캔버스 글씨 포함)
-export const isTouch = () => screenMode.touch || new URLSearchParams(location.search).has('touch');
+const TOUCH_Q = new URLSearchParams(location.search).has('touch');   // 주소는 판 도중 바뀌지 않으므로 한 번만 읽는다 (프레임마다 불려서)
+export const isTouch = () => screenMode.touch || TOUCH_Q;
 const TOUCH_WORDS = [[/마우스를 올려 두라/g, '손가락으로 짚어 두라'], [/마우스를 올리면/g, '손가락으로 짚으면'], [/마우스를 대면/g, '손가락으로 짚으면'], [/마우스를 대어/g, '손가락으로 짚어'],
   [/마우스를 대 보라/g, '손가락으로 짚어 보라'], [/마우스를 이리저리 대 보라/g, '손가락으로 이리저리 짚어 보라'], [/마우스를 댄/g, '손가락으로 짚은'], [/마우스를 누르고 있어도/g, '화면을 누르고 있어도'],
   [/마우스가/g, '손가락이'], [/마우스를/g, '손가락을'], [/마우스 대기/g, '손가락 대기'], [/마우스/g, '손가락'],

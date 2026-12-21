@@ -356,7 +356,7 @@ export const registry = {
       for (const [x, y, r, i] of lights) {
         const gr = dq.createRadialGradient(x * sx, y * sy, 0, x * sx, y * sy, r * sx);
         gr.addColorStop(0, `rgba(0,0,0,${i})`); gr.addColorStop(0.55, `rgba(0,0,0,${i * 0.8})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        dq.fillStyle = gr; dq.fillRect(0, 0, 640, 336);
+        dq.fillStyle = gr; dq.fillRect(x * sx - r * sx, y * sy - r * sx, r * sx * 2, r * sx * 2);   // 빛이 닿는 네모만 (밖은 투명이라 그림은 같다 · 프레임 드랍 대책)
       }
       dq.globalCompositeOperation = 'source-over';
       q.save(); q.imageSmoothingEnabled = true; q.drawImage(dk, 0, 0, w, hh);

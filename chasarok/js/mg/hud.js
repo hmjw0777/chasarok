@@ -29,6 +29,10 @@ export function makeHud(root, spec = {}) {
     <div class="hud-say${spec.sayTop ? ' top' : ''}" hidden></div>
     ${spec.end ? `<button type="button" class="btn btn-red hud-end">${esc(tx(spec.end.label))}${spec.end.key && !isTouch() ? ` <small>${esc(spec.end.key)}</small>` : ''}</button>` : ''}`;
   root.appendChild(box);
+  // 판 크기는 바뀔 때만 잰다 (이름표마다 clientWidth 를 읽으면 위치를 쓴 직후라 매번 레이아웃을 다시 계산했다 — 프레임 드랍 대책)
+  let boxW = 0, boxH = 0;
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { boxW = box.clientWidth; boxH = box.clientHeight; }) : null;
+  ro?.observe(box);
   const q = s => box.querySelector(s);
   const say = q('.hud-say'), st = q('.hud-status'), tm = q('.hud-time'), ct = q('.hud-ctitle b'), slots = [...box.querySelectorAll('.hud-slot')];
   const lowIds = new Set(bars.filter(b => b.low).map(b => b.id));   // low: 남은 양 막대 (적을 때 붉게)
@@ -76,7 +80,8 @@ export function makeHud(root, spec = {}) {
       const cls = 'hud-tag' + (o.text ? '' : ' key') + (o.onClick && isTouch() ? ' tap' : '') + (o.cls ? ' ' + o.cls : '');
       if (el.className !== cls) { el.className = cls; el._w = 0; }
       // 화면 가장자리 이름표는 판 안으로 밀어 넣는다 (가운데 정렬이라 반쪽이 밖으로 잘리지 않게). 크기는 글이 바뀔 때만 잰다
-      const bw = box.clientWidth || 1280, bh = box.clientHeight || 674, k = bw / 1280;
+      if (!ro || !boxW) { boxW = box.clientWidth; boxH = box.clientHeight; }
+      const bw = boxW || 1280, bh = boxH || 674, k = bw / 1280;
       if (!el._w) { const sc = parseFloat(getComputedStyle(el).getPropertyValue('--s')) || 1; el._w = el.offsetWidth * sc * 1.06; el._hh = el.offsetHeight * sc * 1.06; }   // 1.06: 깜빡임(pulse) 확대 몫
       const hw = el._w / 2 + 6 * k, hh = el._hh / 2 + 4 * k;
       const px = Math.max(hw, Math.min(bw - hw, o.x * k)), py = Math.max(hh, Math.min(bh - hh, o.y * bh / 674));
@@ -84,6 +89,6 @@ export function makeHud(root, spec = {}) {
     },
     tagsOnly(ids) { for (const id of [...tags.keys()]) if (!ids.has(id)) this.tag(id, null); },
     hide(on = true) { box.hidden = on; },
-    remove() { clearTimeout(foldT); box.remove(); }
+    remove() { clearTimeout(foldT); ro?.disconnect(); box.remove(); }
   };
 }
