@@ -39,6 +39,8 @@ export function meta() {
   m = m || { plays: 0, endings: [], seen: [] };
   // 예전 엔딩 도감 기록 옮기기
   try { for (const e of JSON.parse(localStorage.getItem(GALLERY_KEY)) || []) if (!m.endings.includes(e)) m.endings.push(e); } catch { /* 없음 */ }
+  // 예전 회차 초기화가 shown 을 남긴 기록 바로잡기: 지금 가진 결말만 펼친 것으로 친다
+  if (Array.isArray(m.shown)) m.shown = m.shown.filter(id => m.endings.includes(id));
   return m;
 }
 export function saveMeta(m) { localStorage.setItem(META_KEY, JSON.stringify(m)); }
