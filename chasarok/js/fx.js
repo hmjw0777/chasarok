@@ -128,6 +128,9 @@ const sounds = {
 // 녹음 효과음 (12-21: Suno로 받은 소리를 잘라 넣는다). assets/sfx/<이름>.mp3 가 있으면 그 소리, 없으면 위의 합성 소리.
 //  처음 부를 때 받아 두고(그동안은 합성 소리), 없는 파일은 다시 찾지 않는다.
 const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang']);
+// 파일 효과음 음량 (12-21 측정: 100ms 세기가 합성 소리보다 drum +5 · hit +3 · gong +10 · clang +18 · awaken +3 · victory +15 dB)
+//  → 합성 소리보다 2~4dB 크게 들리도록 줄인다. 귀로 듣고 다시 맞출 값
+const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18 };
 const sfxBuf = new Map();   // 이름 → AudioBuffer | null(없음) | 'loading'
 function sfxFile(c, name) {
   const b = sfxBuf.get(name);
@@ -145,7 +148,7 @@ export function sfx(name) {
   const c = ac();
   if (!c || !sounds[name]) return;
   const buf = SFX_FILES.has(name) ? sfxFile(c, name) : null;
-  if (buf) { const s = c.createBufferSource(); s.buffer = buf; s.connect(sfxOut(c)); s.start(); return; }
+  if (buf) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = SFX_GAIN[name] ?? 1; s.connect(g).connect(sfxOut(c)); s.start(); return; }
   try { sounds[name](c); } catch { /* 소리 실패는 무시 */ }
 }
 
