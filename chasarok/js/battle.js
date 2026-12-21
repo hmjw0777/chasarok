@@ -1,9 +1,11 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
 import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
-import { runScene } from './story.js';
+import { runScene, playLines } from './story.js';
 import { sfx, popAt, shake, flash, titleCard } from './fx.js';
 import * as bfx from './battlefx.js';
+import { isIntro, INTRO } from './difficulty.js';
+import { coachStep, clearCoach } from './coach.js';
 
 const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적', persuade: '설득' };
 
@@ -45,6 +47,7 @@ export async function runBattle(id, scene) {
     const result = await playerTurn(b);          // 'done' | 'persuaded'
     if (result === 'persuaded') return finish(b, id, scene, 'persuaded');
     if (won(b)) return finish(b, id, scene, 'win');
+    if (await phaseTwo(b, scene)) { if (sid !== session.id) return; continue; }   // 염라 각성: 연출 뒤 강림 차례부터 다시
 
     render(b);
     await wait(450);
@@ -81,6 +84,13 @@ function setup(scene) {
       if (e.boss && m.capture) e.capture = clamp(e.capture + m.capture, 0, e.d.captureMax);
     }
   }
+  if (isIntro()) for (const e of enemies) {   // 입문: 적 체력 ×0.75 · 염라 위엄 ×0.8
+    if (!e.boss) e.hp = e.maxHp = Math.max(1, Math.round(e.maxHp * INTRO.enemyHp));
+    else e.dignity = Math.round(e.dignity * INTRO.bossDignity);
+  }
+  b.phaseTips = scene.phase2?.tips;
+  b.phase = scene.phase2 ? 1 : 0;   // 염라: 1페이즈(안내) → 포박 게이지가 반을 넘으면 각성(2페이즈, 자유 전투)
+  if (b.phase && enemies.some(e => e.boss && e.capture >= e.d.captureMax * (scene.phase2.at ?? 0.5))) b.phase = 2;   // 다시 싸우기 등으로 이미 반을 넘었으면 바로 2페이즈
   for (const e of enemies) if (e.boss) {
     if (e.dignity <= 0) { e.dignity = 0; e.broken = true; }
     b.log.push(`${e.d.name}의 위엄이 남아 있는 동안 포박은 절반만 먹힌다. 공격과 기술로 위엄부터 무너뜨려라.`);
@@ -89,6 +99,33 @@ function setup(scene) {
 }
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+// ---------- 염라 1페이즈 안내 · 2페이즈 각성 (장면 값 phase2: { at, dignity, image, lines, tips }) ----------
+function phaseTip(b) {
+  if (b.phase !== 1) return null;
+  const e = b.enemies.find(x => x.boss), T = b.phaseTips || {};
+  if (!e) return null;
+  if (e.dignity > 0 && e.broken) return T.restored || '위엄을 되찾았다! 다시 무너뜨려야 포박이 잘 먹힌다.';
+  if (e.dignity > 0) return T.guarded || '위엄(금빛 줄)이 남아 있으면 포박이 절반만 먹힌다. [공격] · [기술]로 위엄부터 깎아라.';
+  return T.broken || '위엄이 무너졌다! 지금이다 — [기술] → [오랏줄 던지기] · [적패지]로 포박 게이지를 채워라.';
+}
+async function phaseTwo(b, scene) {
+  const P = scene.phase2, e = b.enemies.find(x => x.boss);
+  if (b.phase !== 1 || !P || !e || e.capture < e.d.captureMax * (P.at ?? 0.5)) return false;
+  b.phase = 2;
+  render(b);
+  await wait(500);
+  show($('#battle'), false);
+  await playLines(P.lines || []);
+  hideDialog(); setPortrait(null);
+  if (P.image) e.image = P.image;
+  e.dignity = clamp(Math.max(e.dignity, P.dignity ?? 0), 0, e.d.dignity);   // 각성: 위엄을 조금 되찾는다
+  e.broken = e.dignity <= 0; e.sealed = 0;
+  b.ki = Math.min(data.config.player.kiMax, b.ki + (P.ki ?? 0));
+  show($('#battle'));
+  log(b, P.log || `${e.d.name}이(가) 각성했다! 이제부터는 마음껏 싸워라.`);
+  return true;
+}
 const alive = b => b.enemies.filter(e => (e.boss ? true : e.hp > 0));
 const won = b => b.enemies.every(e => (e.boss ? e.capture >= e.d.captureMax : e.hp <= 0));
 const intentOf = e => e.d.pattern[e.pat % e.d.pattern.length];
@@ -104,7 +141,7 @@ function captureBonus(e) {
   return e.dignity <= 0 ? bc.brokenBonus : bc.guardedRate;
 }
 function addCapture(b, e, amount, quiet = false) {
-  const v = Math.max(1, Math.round(amount * captureBonus(e)));
+  const v = Math.max(1, Math.round(amount * captureBonus(e) * (isIntro() ? INTRO.captureGain : 1)));
   e.capture = clamp(e.capture + v, 0, e.d.captureMax);
   if (!quiet) log(b, `포박 게이지 +${v}${e.dignity <= 0 ? ' (위엄이 무너져 효과 증가!)' : ' (위엄에 막혀 절반)'}`);
   pop(e, `포박 +${v}`, 'capture');
@@ -164,14 +201,16 @@ function playerTurn(b) {
       const step = b.tutorial && b.tutorial[Math.min(b.round, b.tutorial.length - 1)];
       const lock = k => !!(step && step.only && !step.only.includes(k));
       if (step) box.appendChild(el('div', 'tutor', esc(step.text)));
+      else { const tip = phaseTip(b); if (tip) box.appendChild(el('div', 'tutor soft', esc(tip))); }   // 염라 1페이즈: 위엄 · 포박 안내 (명령은 막지 않는다)
       if (mode === 'main') {
-        add(CMD.attack, () => act('attack'), lock('attack'));
-        add(CMD.skill, () => menu('skill'), lock('skill'));
-        add(CMD.defend, () => act('defend'), lock('defend'));
+        const tA = add(CMD.attack, () => act('attack'), lock('attack'));
+        const tS = add(CMD.skill, () => menu('skill'), lock('skill'));
+        const tD = add(CMD.defend, () => act('defend'), lock('defend'));
         add(CMD.item, () => menu('item'), lock('item') || Object.values(state.items).every(n => !n));
         const canPersuade = alive(b).some(e => e.d.persuadeDC != null);
         add(CMD.persuade, () => act('persuade'), lock('persuade') || !canPersuade);
         box.appendChild(el('div', 'hint', alive(b).length > 1 ? `대상: <b>${esc(tgt.d.name)}</b> (적을 눌러 대상을 바꾼다)` : ''));
+        coachStep(box, step, step?.only ? [step.only.includes('attack') && tA, step.only.includes('skill') && tS, step.only.includes('defend') && tD] : []);
       } else if (mode === 'skill') {
         for (const sid of state.skills) {
           const s = cfg.skills[sid];
@@ -180,6 +219,7 @@ function playerTurn(b) {
         }
         add('← 뒤로', () => menu('main'), false, 'btn back');
         box.appendChild(el('div', 'hint', '기술에 손을 올리면 설명이 보인다'));
+        if (step?.only?.includes('skill')) { coachStep(box, step, [...box.querySelectorAll('button:not(.back)')].filter(x => !x.disabled).slice(0, 1)); }
       } else if (mode === 'item') {
         for (const [iid, n] of Object.entries(state.items)) {
           if (!n) continue;
@@ -202,6 +242,7 @@ function playerTurn(b) {
       over = true;
       window.removeEventListener('keydown', onKey);
       box.innerHTML = '';
+      clearCoach();
       const r = await doAction(b, cmd, arg);
       resolve(r);
     };
@@ -323,6 +364,7 @@ async function enemyPhase(b) {
       if (e.buff > 0) dmg *= cfg.enemy.buffRate;
       if (e.weak > 0) dmg *= cfg.enemy.weakenRate;
       if (b.defending) dmg *= cfg.player.defendDamageRate;
+      if (isIntro()) dmg *= INTRO.enemyDmg;   // 입문: 적 피해 ×0.7
       dmg = Math.max(1, Math.round(dmg - gearSum('def'))); // 누비 전복
       state.hp = Math.max(0, state.hp - dmg);
       log(b, `${e.d.name}의 ${a.name}! 체력 −${dmg}${b.defending ? ' (방어)' : ''}`);
@@ -422,7 +464,7 @@ function render(b) {
     }
     card.appendChild(head);
     const pic = el('div', 'pic');
-    setImage(pic, e.d.image);
+    setImage(pic, e.image || e.d.image);
     card.appendChild(pic);
     card.appendChild(el('div', 'b-mark', '<i>的</i>'));
     if (!dead) {

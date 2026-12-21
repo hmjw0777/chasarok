@@ -3,6 +3,7 @@ import { data, state, save, formula, maxHp, skillLv, skillKi, priceOf, karmaTier
 import { $, el, esc, show, hideDialog, setPortrait, setImage, renderTop, toast } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx } from './fx.js';
+import { recommendTraining, recommendGear } from './recommend.js';
 
 export async function runPrep(id, scene) {
   await playLines(scene.lines);
@@ -29,6 +30,10 @@ export async function runPrep(id, scene) {
 
   const render = () => {
     panel.innerHTML = '';
+    // 입문: 제작자 추천 하나씩 (수련치 · 엽전)
+    const recT = recommendTraining(sid => skillLv(sid) >= g.skillMaxLv || skillCost(sid) == null);
+    const recG = scene.market ? recommendGear(cfg.market.gear) : null;
+    const recMark = on => (on ? '<span class="rec-badge">제작자 추천</span>' : '');
     const sheet = el('div', 'pp' + (scene.market ? '' : ' no-market'));
 
     // ----- 머리: 제목과 주머니 -----
@@ -49,7 +54,8 @@ export async function runPrep(id, scene) {
       const maxed = v >= g.statMax;
       const effect = { str: '공격 · 최대 체력', wis: '수사 · 설득 · 심문 힌트(7↑)', sin: '의례 · 불씨 · 부적' }[s];
       const row = el('div', 'pp-stat');
-      row.innerHTML = `<span class="pp-stat-k">${cfg.statNames[s]}</span><b>${v}</b><small>${effect}</small>`;
+      row.innerHTML = `<span class="pp-stat-k">${cfg.statNames[s]}</span><b>${v}</b><small>${effect}${recMark(recT === 'stat:' + s)}</small>`;
+      if (recT === 'stat:' + s) row.classList.add('rec');
       row.appendChild(btn(maxed ? '최고' : `+1<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
         spend('xp', cost);
         const before = maxHp();
@@ -73,8 +79,8 @@ export async function runPrep(id, scene) {
       const cost = skillCost(sid);
       const maxed = lv >= g.skillMaxLv || cost == null;
       const next = lv + 1 >= g.skillMaxLv ? `다음 3등급: 효과 +${Math.round(g.skillPowerPerLv * 200)}%, 기력 −${g.skillKiDiscountAtMax}` : `다음 ${lv + 1}등급: 효과 +${Math.round(g.skillPowerPerLv * lv * 100)}%`;
-      const card = el('div', 'pp-skill' + (maxed ? ' maxed' : ''));
-      card.innerHTML = `<div class="pp-skill-top"><b>${esc(sk.name)}</b><span class="pp-lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(g.skillMaxLv - lv)}</span><span class="pp-ki">기력 ${skillKi(sid)}</span></div>
+      const card = el('div', 'pp-skill' + (maxed ? ' maxed' : '') + (recT === 'skill:' + sid ? ' rec' : ''));
+      card.innerHTML = `<div class="pp-skill-top"><b>${esc(sk.name)}</b><span class="pp-lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(g.skillMaxLv - lv)}</span><span class="pp-ki">기력 ${skillKi(sid)}</span></div>${recMark(recT === 'skill:' + sid)}
         <p>${esc(sk.desc)}</p>${maxed ? '' : `<p class="pp-next">${esc(next)}</p>`}`;
       card.appendChild(btn(maxed ? '최고 등급' : `강화<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
         spend('xp', cost);
@@ -99,9 +105,9 @@ export async function runPrep(id, scene) {
         : `${karmaName()} ${kt.name} — 장사꾼이 눈치를 보며 값을 더 부른다.`)));
       const grid = el('div', 'pp-goods');
       const good = ({ id, name, desc, kind, own, price, base, owned, buy }) => {
-        const card = el('div', 'pp-good' + (owned ? ' owned' : ''));
+        const card = el('div', 'pp-good' + (owned ? ' owned' : '') + (id === recG ? ' rec' : ''));
         card.innerHTML = `<span class="pp-mark">${MARK[id] || name[0]}</span>
-          <div class="pp-good-body"><b>${esc(name)}</b><span class="pp-kind">${kind}${own ? ` · ${own}` : ''}</span><p>${esc(desc)}</p></div>`;
+          <div class="pp-good-body"><b>${esc(name)}</b>${recMark(id === recG)}<span class="pp-kind">${kind}${own ? ` · ${own}` : ''}</span><p>${esc(desc)}</p></div>`;
         card.appendChild(btn(owned ? '갖춤' : `${price}냥${price !== base ? `<s>${base}</s>` : ''}`, 'buy', owned || state.coin < price, buy));
         grid.appendChild(card);
       };

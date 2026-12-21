@@ -5,6 +5,7 @@ import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js
 import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
 import { openSoundSettings } from './sound-settings.js';
+import { pickLevel, syncLevelClass } from './difficulty.js';
 import { openNotebook } from './investigate.js';
 
 // 오류 기록 (12-18): 휴대폰에서 '중간에 멈춤'이 생기면 원인을 알 수 있게 마지막 오류 5개를 기기에 남긴다 (키 chasarok_errlog).
@@ -96,6 +97,7 @@ function showTitle() {
         return;
       }
       if (a === 'new') {
+        if (!await pickLevel()) return;   // 난이도 (입문 · 보통) 먼저 고른다
         if (hasSave() && !await askConfirm({ title: '새 이야기를 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '새로 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); newGame(); });
       } else if (a === 'continue') {
@@ -231,6 +233,7 @@ async function boot() {
   window.addEventListener('resize', fitStage);
   try {
     await loadData();
+    syncLevelClass();
   } catch (err) {
     document.body.innerHTML = `<pre style="color:#efe6d2;padding:20px;font-size:16px">데이터를 불러오지 못했습니다.\n${esc(err.message)}\n\nindex.html을 더블클릭해서 열었다면, 로컬 서버(node server.js 또는 VS Code Live Server)로 열어 주세요.</pre>`;
     return;

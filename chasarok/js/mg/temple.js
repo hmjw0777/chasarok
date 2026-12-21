@@ -158,7 +158,7 @@ export const temple = {
       state = 'wait'; marks = y.beats.map(([bt, k]) => ({ t: bt, k, shown: false, res: null, ink: 0 }));
       judged = y.beats.map(() => null); bro = [];
       shout(y.name, 1.3); toast(y.name === '첫해' ? '새벽이다. 대사가 종각에 섰다.' : y.words ? '삼 년째 마지막 새벽. 대사의 장단이 다르다.' : '동생들도 이제 목탁을 친다.', 2.2);
-      if (yi === 1 && !ctx.demo) ctx.tip('이듬해: 무슨 소리였는지 기억하라', { at: [(SX0 + 40) * S, (SCROLL_Y - 10) * S], until: () => state === 'follow' && t > 0.3 });
+      if (yi === 1 && !ctx.demo && !ctx.intro) ctx.tip('이듬해: 무슨 소리였는지 기억하라', { at: [(SX0 + 40) * S, (SCROLL_Y - 10) * S], until: () => state === 'follow' && t > 0.3 });
       if (y.words && !ctx.demo) ctx.tip('맞힌 박마다 하늘에 글자가 새겨진다', { at: [1010, 170], until: () => state === 'done' || sky.some(Boolean), min: 1.2 });
       await ctx.wait(1500);
       // 대사가 친다
@@ -175,9 +175,9 @@ export const temple = {
       });
       await ctx.wait(500);
       // 2년 차부터: 먹점이 마른다 (자리만 남는다)
-      if (!y.show) { for (const m of marks) { m.dry = true; m.shown = false; } toast('먹이 말랐다. 자리만 남았다 — 무슨 소리였는지 기억하라', 2.2); await ctx.wait(1100); }
+      if (!y.show && !ctx.intro) { for (const m of marks) { m.dry = true; m.shown = false; } toast('먹이 말랐다. 자리만 남았다 — 무슨 소리였는지 기억하라', 2.2); await ctx.wait(1100); }
       // 따라 친다
-      state = 'follow'; t = -LEAD - 1.2; bro = [...(y.brother || [])];
+      state = 'follow'; t = -LEAD - 1.2; bro = ctx.intro ? [] : [...(y.brother || [])];   // 입문: 동생 목탁 함정 없음
       shout('따라 쳐라', 1); press = judge;
       let bi = 0, lastTick = 99;
       await ctx.loop(dt => {
@@ -317,7 +317,7 @@ export const temple = {
       paper(g, x0, y0, x1 - x0, y1 - y0);
       for (const x of [x0 - 14, x1]) { g.fillStyle = '#3a2418'; g.fillRect(x, y0 - 8, 14, y1 - y0 + 16); g.fillStyle = '#6b4530'; g.fillRect(x + 3, y0 - 8, 4, y1 - y0 + 16); g.fillStyle = '#1e120c'; g.fillRect(x - 2, y0 - 12, 18, 6); g.fillRect(x - 2, y1 + 6, 18, 6); }
       stroke(g, x0 + 20, cy - 3, x1 - x0 - 40, 6, 0.12, true);                                   // 장단 줄
-      if (state === 'follow') for (const bt of y.brother || []) seal(g, 'square', '#8a8078', xOf(y, bt) * S, cy + 30, 16, 0.85);   // 동생들 목탁
+      if (state === 'follow' && !ctx.intro) for (const bt of y.brother || []) seal(g, 'square', '#8a8078', xOf(y, bt) * S, cy + 30, 16, 0.85);   // 동생들 목탁
       g.font = font(15); g.textAlign = 'center';
       marks.forEach(m => {
         const x = xOf(y, m.t) * S;
@@ -355,7 +355,7 @@ export const temple = {
       for (let x = SX0 - 10; x < SX1 + 8; x += 6) { b.fillStyle = C.paperD; b.fillRect(x, SCROLL_Y, 3, 1); }
       const y = Y();
       // 동생들 목탁 (회색, 2년 차 따라 칠 때만 보인다)
-      if (state === 'follow') for (const bt of y.brother || []) { const x = Math.round(xOf(y, bt)); b.fillStyle = C.grey; b.fillRect(x - 2, SCROLL_Y + 6, 4, 3); }
+      if (state === 'follow' && !ctx.intro) for (const bt of y.brother || []) { const x = Math.round(xOf(y, bt)); b.fillStyle = C.grey; b.fillRect(x - 2, SCROLL_Y + 6, 4, 3); }
       for (const m of marks) {
         const x = Math.round(xOf(y, m.t));
         if (m.shown || m.res) {

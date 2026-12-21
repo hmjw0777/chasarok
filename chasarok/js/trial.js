@@ -7,6 +7,7 @@ import { $, esc, show, hideDialog, toast, toastAll, setPortrait, setImage, showR
 import { sfx } from './fx.js';
 import { touchText } from './minigame.js';
 import { runScene, playLines } from './story.js';
+import { isIntro, INTRO } from './difficulty.js';
 
 const ROUND_NAMES = ['첫째 물음', '둘째 물음', '셋째 물음', '넷째 물음', '다섯째 물음'];
 // 받침에 따라 을/를
@@ -23,9 +24,9 @@ const INK = {
 export async function runTrial(id, scene) {
   saveCheckpoint(); // 실패하면 여기서 다시 할 수 있게
   const tc = data.config.trial || {};
-  const canHint = state.stats.wis >= (tc.hintMinWis ?? 7) || (tc.hintFlag && state.flags.includes(tc.hintFlag));
+  const canHint = isIntro() || state.stats.wis >= (tc.hintMinWis ?? 7) || (tc.hintFlag && state.flags.includes(tc.hintFlag));   // 입문: 지혜와 상관없이 힌트
   const kt = karmaTier();
-  const maxTrust = (scene.trust ?? 3) + (kt.trialTrust || 0); // 인덕이 두터우면 향 하나 더 (지켜보는 사람들이 강림 편이다)
+  const maxTrust = (scene.trust ?? 3) + (kt.trialTrust || 0) + (isIntro() ? INTRO.trialIncense : 0); // 입문: 향 +1 · 인덕이 두터우면 향 하나 더 (지켜보는 사람들이 강림 편이다)
   let trust = maxTrust, clean = true, wrongN = 0;
   const panel = $('#trial');
   const cards = state.clues.filter(c => data.clues[c] && !c.startsWith('S')).sort();
@@ -74,7 +75,7 @@ export async function runTrial(id, scene) {
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
   const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 붉은 실에서는 카드를 빈칸에 끌어다 댄다.');
-  const info = c => { $info.innerHTML = c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}${data.clues[c].from ? ` <small class="ks-from">(${esc(data.clues[c].from)})</small>` : ''}` : INFO0; };
+  const info = c => { $info.innerHTML = '<span>' + (c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}${data.clues[c].from ? ` <small class="ks-from">(${esc(data.clues[c].from)})</small>` : ''}` : INFO0) + '</span>'; };
   info(selected);
   $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
   const selectCard = c => { info(selected === c ? null : c); selected = selected === c ? null : c; $tray.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.c === selected)); };

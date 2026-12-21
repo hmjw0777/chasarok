@@ -1,6 +1,7 @@
 // 소리 설정 창: 전체 · 배경음악 · 효과음 음량과 소리 끄기 (상단 '소리' 단추 · 타이틀 '소리' 메뉴)
 // 생김새는 게임 안 확인창(.confirm-box)과 같은 한지 창을 쓴다. 값은 기기에 저장된다 (fx.js vol).
 import { vol, setVolume, sound, setMuted, sfx } from './fx.js';
+import { levelRowHtml, bindLevelRow } from './difficulty.js';
 
 const ROWS = [['master', '전체 음량'], ['bgm', '배경음악'], ['sfx', '효과음']];
 
@@ -8,10 +9,10 @@ export function openSoundSettings(onChange = () => {}) {
   if (document.querySelector('.snd-ov')) return;
   const o = document.createElement('div');
   o.className = 'confirm-ov snd-ov';
-  o.innerHTML = `<div class="confirm-box snd-box" role="dialog" aria-modal="true" aria-label="소리 설정">
+  o.innerHTML = `<div class="confirm-box snd-box" role="dialog" aria-modal="true" aria-label="설정">
     <div class="confirm-seal" aria-hidden="true">音</div>
-    <h3>소리 설정</h3>
-    <div class="snd-rows">${ROWS.map(([k, name]) => `
+    <h3>설정</h3>
+    <div class="snd-rows">${levelRowHtml()}${ROWS.map(([k, name]) => `
       <label class="snd-row"><span>${name}</span>
         <input type="range" min="0" max="100" step="5" data-k="${k}" value="${Math.round(vol[k] * 100)}">
         <b>${Math.round(vol[k] * 100)}</b></label>`).join('')}
@@ -21,7 +22,7 @@ export function openSoundSettings(onChange = () => {}) {
   </div>`;
   const box = o.querySelector('.snd-box'), mute = o.querySelector('.snd-mute input');
   const sync = () => box.classList.toggle('muted', sound.muted);
-  sync();
+  sync(); bindLevelRow(box);
   let tickAt = 0;
   o.querySelectorAll('input[type=range]').forEach(r => {
     r.oninput = () => {

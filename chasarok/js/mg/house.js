@@ -264,7 +264,7 @@ export const house = {
         hold.moved = 0;
         prog[s.id] = Math.min(1, (prog[s.id] || 0) + gain * (1 + wis * 0.04));
         if (wife !== 'bow' && t > 2) {
-          sus += (s.worry ? 42 : 18) * (wife === 'sob' ? 0.3 : 1) * dt / (ctx.easy ? 1.5 : 1);
+          sus += (s.worry ? 42 : 18) * (wife === 'sob' ? 0.3 : 1) * dt / (ctx.intro ? 3 : 1);   // 입문: 눈치 오르는 속도 ⅓
           if (wife === 'watch' && Math.random() < dt * 2) say('과양생이 처: …무얼 하시오?', 1.2);
         }
         if (prog[s.id] >= 1) reveal(s);

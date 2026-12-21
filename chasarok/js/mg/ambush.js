@@ -181,7 +181,7 @@ export const ambush = {
     }
     makeRound();
 
-    let lastPow = null, ang = 45, pow = 0, charging = false, shots = 3, shot = null, ghosts = [], t = 0, timeLeft = WINDOW, msg = '', msgT = 0, ending = null, first = true;
+    let lastPow = null, ang = 45, pow = 0, charging = false, shots = ctx.intro ? 4 : 3, shot = null, ghosts = [], t = 0, timeLeft = WINDOW, msg = '', msgT = 0, ending = null, first = true;
     const say = (s, d = 2.2) => { msg = s; msgT = d; };
     say(hint ? '이원사자 말대로다. 가마꾼이 바뀌는 동안 가마가 내려앉았다!' : '가마가 길에 내려앉았다. 가마꾼이 바뀌는 지금이 틈이다!', 3);
 
@@ -374,7 +374,7 @@ export const ambush = {
     }
     function hudArt() {
       board.set({
-        status: [`오랏줄 ${shots} / 3  ·  각도 ${Math.round(ang)}°`, shots <= 1 ? 'warn' : ''],
+        status: [`오랏줄 ${shots} / ${ctx.intro ? 4 : 3}  ·  각도 ${Math.round(ang)}°`, shots <= 1 ? 'warn' : ''],
         bars: { time: Math.max(0, timeLeft) / WINDOW },
         hint: (charging ? '떼면 던진다' : { pc: '↑ ↓ 로 각도 · Space 를 누르고 있다가 떼면 던진다', m: '▲ ▼ 로 각도 · ‘던지기’를 누르고 있다가 떼면 던진다' }),
         say: msgT > 0 && msg && !ctx.demo ? msg : ''

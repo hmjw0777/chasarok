@@ -6,6 +6,7 @@ import { runScene, playLines } from './story.js';
 import { hubBackHere, takeHubBack } from './investigate.js';
 import { sfx } from './fx.js';
 import { GAMES } from './mg/index.js';
+import { isIntro } from './difficulty.js';
 
 // 예시 영상에서 가짜 포인터로 누를 때 setPointerCapture 가 오류를 내지 않게
 const _spc = Element.prototype.setPointerCapture;
@@ -84,7 +85,7 @@ function introCard(id, scene, game, panel) {
           : `<ul class="mg-how">${info.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>`}
         <div class="mg-keys">${touchKeys(info.keys || [], scene.game).map(k => `<span><kbd>${esc(k[0])}</kbd> ${esc(k[1])}</span>`).join('')}</div>
         <p class="mg-grade">${esc(info.grade || '')}</p>
-        <label class="mg-easy"><input type="checkbox" ${m.mgEasy ? 'checked' : ''}> 미니게임 쉽게 (판정이 넉넉해진다)</label>
+        ${isIntro() ? '<p class="mg-easy">난이도 입문 · 판정이 넉넉합니다 (설정에서 바꿈)</p>' : ''}
         <div class="mg-btns">
           <button class="btn btn-red" type="button" data-a="play">${isTouch() ? '시작' : '시작 (Space)'}</button>
           ${scene.noSkip ? '' : cleared // 건너뛰기는 특전: 이 게임을 (어느 회차든) 성공한 뒤에만
@@ -97,8 +98,6 @@ function introCard(id, scene, game, panel) {
     setGameWords(scene.game); touchDom(panel);
     show(panel);
     const demo = hasDemo ? runDemo(game, scene, panel.querySelector('.mg-demo')) : null;
-    const cb = panel.querySelector('.mg-easy input');
-    cb.onchange = () => { const mm = meta(); mm.mgEasy = cb.checked; saveMeta(mm); };
     const done = v => { window.removeEventListener('keydown', onKey); demo?.stop(); resolve(v); };
     const onKey = e => { if (e.isTrusted === false) return; if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); done('play'); } };
     window.addEventListener('keydown', onKey);
@@ -338,7 +337,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
   let tipEl = null;
   let frameNow = -1;
   const ctx = {
-    root, scene, persist, retried, easy, demo: !!demo, touch: !demo && isTouch(),
+    root, scene, persist, retried, easy, intro: !!easy, demo: !!demo, touch: !demo && isTouch(),
     p: scene.params || {},
     ease: easy ? 1.5 : 1,                 // 판정 폭·여유 시간에 곱한다
     stat: s => state.stats[s] || 0,
@@ -559,7 +558,7 @@ function playOnce(game, scene, panel, persist, retried) {
   } else panel.classList.remove('has-pad');
   show(panel);
 
-  const easy = !!meta().mgEasy;
+  const easy = isIntro();   // 난이도 입문 = 옛 '미니게임 쉽게' + 판마다 더한 완화(ctx.intro)
   const ctx = makeCtx({ root, scene, persist, retried, easy, sid, demo: false });
   const down = e => {
     if (e.key === 'Escape') { setPaused(!ctx.paused); return; }

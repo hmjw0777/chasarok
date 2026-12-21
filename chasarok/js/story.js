@@ -9,6 +9,7 @@ import { runTrial } from './trial.js';
 import { runBattle } from './battle.js';
 import { titleCard, sfx } from './fx.js';
 import { bgm, moodOf } from './bgm.js';
+import { recommendChoice } from './recommend.js';
 
 let goTitle = () => {};
 export function setTitleHandler(fn) { goTitle = fn; }
@@ -87,12 +88,15 @@ async function runStory(scene) {
   // 수사 허브에서 막 들어온 곳: 행동력을 돌려받고 되돌아가는 선택지 (이미 '돌아선다'가 있으면 그것이 행동력을 돌려준다)
   const hb = hubBackHere(state.scene);
   if (hb && !options.some(c => c.next === hb.hub)) options.push({ text: '여기는 나중에 살핀다. 되돌아간다', next: hb.hub, hubBack: true });
-  const idx = await choose([...options.map(c => ({ label: c.text, ...(c.next === hb?.hub && hb ? { tag: '행동력을 쓰지 않음', tagKind: 'free' } : choiceTag(c)) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
+  const rec = recommendChoice(options, checkDc);   // 입문: 제작자 추천 하나
+  const idx = await choose([...options.map((c, i) => ({ label: c.text, rec: i === rec, ...(c.next === hb?.hub && hb ? { tag: '행동력을 쓰지 않음', tagKind: 'free' } : choiceTag(c)) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
   const picked = options[idx];
   if (hb && picked.next === hb.hub) { hideDialog(); return runScene(takeHubBack()); }
   // 말로 하는 선택지(“…”)는 고른 사람이 그 말을 하는 대사로 한 번 보여 준 뒤 넘어간다 (선택 → 바로 상대 대답이 나와 어색하던 것)
   const spoken = [...picked.text.matchAll(/“([^”]+)”/g)].map(m => m[1]);
   if (spoken.length) await say({ speaker: scene.chooser || '강림', text: spoken.join(' ') });
+  // 주사위 선택지: 굴리기 전에 강림이 먼저 말하거나 움직인다 (선택 → 주사위 → 상대 대답이 바로 나와 어색하던 것). 장면 값 act
+  else if (picked.act) await say(picked.act);
   return resolveChoice(picked);
 }
 

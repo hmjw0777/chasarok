@@ -6,6 +6,7 @@ import { data, state, save, karmaTier, meta, saveMeta } from './state.js';
 import { sfx } from './fx.js';
 import { toast, renderTop } from './ui.js';
 import * as acct from './guide-account.js';   // 까막이 장부(가입 · 로그인 · 받은 귀띔 서버 기록)
+import { isIntro, setLevel } from './difficulty.js';
 
 let G = null;                 // data/guide.json
 let root = null, busy = false;
@@ -31,7 +32,7 @@ function read() {
     clues: state.clues || [], flags: state.flags || [], karma: state.karma ?? 0, tier: tier.id || 'mid',
     wis: state.stats?.wis ?? 0, coin: state.coin ?? 0, xp: state.xp ?? 0,
     hub: state.hubs?.ch1_hub || null,
-    mgFails: Object.values(state.mg || {}).filter(g => g === 'fail').length, mgEasy: !!meta().mgEasy,
+    mgFails: Object.values(state.mg || {}).filter(g => g === 'fail').length, mgEasy: isIntro(),
     trialHint: (state.stats?.wis ?? 0) >= (tc.hintMinWis ?? 7) || (tc.hintFlag && (state.flags || []).includes(tc.hintFlag)),
     inMinigame: !document.querySelector('#minigame')?.hidden
   };
@@ -247,8 +248,7 @@ function assist(auto) {
   ]);
 }
 function setEasy(on) {
-  const m = meta(); m.mgEasy = on; saveMeta(m);                       // 놀이 판 안내 카드의 '미니게임 쉽게'와 같은 값
-  const cb = document.querySelector('#minigame .mg-easy input'); if (cb) cb.checked = on;   // 안내 카드가 떠 있으면 체크도 맞춘다
+  setLevel(on ? 'intro' : 'normal');                                  // 난이도(설정 창의 '난이도' 줄과 같은 값)
   sfx('chime');
   const how = on ? 'on' : 'off', b = book();
   b.used.push({ spot: 'mg_easy', level: 1, how, scene: state.scene, t: Date.now() }); save();

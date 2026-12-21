@@ -292,8 +292,9 @@ export function choose(options) {
     options.forEach((o, idx) => {
       const b = o.locked
         ? el('button', 'choice locked', `<span class="num lock" aria-hidden="true"></span>${esc(o.label)}<span class="lock-why">${esc(o.locked)}</span>`)
-        : el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.tag ? `<span class="check ${o.tagKind || ''}">${esc(o.tag)}</span>` : ''));
+        : el('button', 'choice', `<span class="num">${idx + 1}</span>` + esc(o.label) + (o.rec ? '<span class="rec-badge">제작자 추천</span>' : '') + (o.tag ? `<span class="check ${o.tagKind || ''}">${esc(o.tag)}</span>` : ''));
       b.type = 'button';
+      if (o.rec) b.classList.add('rec');
       if (o.locked) { b.disabled = true; b.title = '아직 고를 수 없다 — ' + o.locked; }
       else b.onclick = () => pick(idx);
       box.appendChild(b);
@@ -425,6 +426,7 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
   const finish = () => {
     if (done) return; done = true;
     clearInterval(spin); o.querySelector('.dice-fly')?.remove();
+    o.querySelector('.de-stat')?.classList.remove('slot');   // 날아오는 도중에 건너뛰면 빈 자리(점선)로 남던 것
     face.classList.remove('rolling'); art(0); face.classList.add('sum', success ? 'ok' : 'ng'); num.textContent = total;
     reveal('.de', '.dice-result', '.btn'); $$('.dice-goal').classList.add(success ? 'ok' : 'ng');
     sfx(success ? 'success' : 'fail');

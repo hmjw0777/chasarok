@@ -231,7 +231,7 @@ export const yutpan = {
     // 한가운데에서 떼면(손목이 좋다) 도 · 개 · 걸 가운데 지금 판에 쓸모 있는 수가 나온다:
     //  모서리 · 한가운데(지름길 들머리)에 서기, 내 말 업기, 노인 말 잡기, 나가기. 쓸모 있는 수가 없으면 보통대로 던진다.
     //  (윷 · 모는 한 번 더 던지기라 고르지 않는다: 가운데만 맞추면 끝없이 던지게 되므로)
-    const GOOD = 0.85, FAVOR_P = 0.5;
+    const GOOD = ctx.intro ? 0.7 : 0.85, FAVOR_P = 0.5;   // 입문: 한가운데 범위 2배 · 노린 수 확률은 같게
     function favor() {
       let best = null;
       for (const [name, s] of THROWS.slice(0, 3)) {
@@ -414,7 +414,7 @@ export const yutpan = {
       if (mode === 'aim') {
         if (ctx.keys.has('space')) {
           aiming = true;
-          meter += meterDir * dt * (ctx.easy ? 0.8 : 1.15);
+          meter += meterDir * dt * (ctx.intro ? 0.575 : ctx.easy ? 0.8 : 1.15);   // 입문: 게이지 속도 ½
           if (meter > 1) { meter = 1; meterDir = -1; } if (meter < 0) { meter = 0; meterDir = 1; }
         } else if (aiming) {
           aiming = false;

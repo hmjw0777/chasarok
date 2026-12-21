@@ -459,7 +459,7 @@ function place(ctx) {
   const pale = lying.map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const x = d.getContext('2d'); x.drawImage(c, 0, 0); const im = x.getImageData(0, 0, d.width, d.height); for (let i = 0; i < im.data.length; i += 4) { const v = (im.data[i] + im.data[i + 1] + im.data[i + 2]) / 3; im.data[i] = v * 0.7 + 60; im.data[i + 1] = v * 0.72 + 62; im.data[i + 2] = v * 0.8 + 70; } x.putImageData(im, 0, 0); return d; });
   const scatter = PILES.map(() => MAN_BONES.map(() => [Math.random() * 16 - 8, Math.random() * 6 - 3]));
 
-  const nDecoy = decoyCount(ctx.p, ctx.has);
+  const nDecoy = Math.max(0, decoyCount(ctx.p, ctx.has) - (ctx.intro ? 1 : 0));   // 입문: 섞인 꽃 하나 덜
   const hideNames = nDecoy > 0 && !knows; // 섞인 꽃이 있는데 꽃밭에서 배우지 못했으면 이름도 모른다
   let tray = shuffle([...FLOWERS, ...DECOYS.slice(0, nDecoy)]).map(f => ({ f, used: false }));
   let sel = 0, held = null, mouse = [0, 0], clock = 0, vis = 0, anim = null, mistakes = 0, result = null, endT = 0, shake = 0;
@@ -486,15 +486,19 @@ function place(ctx) {
     if (k === 'space') put(held != null ? held : sel);
   });
   const trayAt = ([x, y]) => tray.findIndex((t, i) => !t.used && Math.abs(x - trayX(i)) < 10 && y > TRAY_Y - 22);
-  const onMat = ([x, y]) => x > MAT[0] - 6 && x < MAT[1] + 6 && y > GY - 30 && y < GY + 8;
+  // 놓는 자리: 상(돗자리) 근처 어디든 — 가운데를 겨누지 않아도 된다 (꽃 줄 위쪽 전체)
+  const onMat = ([x, y]) => x > MAT[0] - 30 && x < MAT[1] + 30 && y > GY - 60 && y < TRAY_Y - 22;
   ctx.listen(cv, 'pointermove', e => { mouse = toBuf(e); });
   ctx.listen(cv, 'pointerdown', e => {
     mouse = toBuf(e);
     if (anim || result) return;
     const ti = trayAt(mouse);
-    if (ti >= 0) { held = held === ti ? null : ti; sel = ti; ctx.sfx('tick'); return; }
+    if (ti >= 0) { dragFrom = held === ti ? null : ti; held = held === ti ? null : ti; sel = ti; ctx.sfx('tick'); return; }
     if (held != null && onMat(mouse)) put(held);
   });
+  // 끌어다 놓기: 꽃을 누른 채 상 위에서 떼어도 놓인다
+  let dragFrom = null;
+  ctx.listen(cv, 'pointerup', e => { const at = toBuf(e), f = dragFrom; dragFrom = null; if (f != null && held === f && !anim && !result && onMat(at)) put(held); });
 
   ctx.tip({ pc: '꽃을 클릭해 집고 — ← → 로 골라도 된다', m: '아래 꽃을 눌러 집는다' }, { at: [trayX(1) * SS, (TRAY_Y - 18) * SS], until: () => held != null || anim || vis > 0, min: 1 });
   ctx.tip({ pc: '뼈 위를 클릭해 놓는다 — Space 로 놓아도 된다', m: '돗자리의 뼈 위를 눌러 놓는다' }, { at: [MID * SS, (GY - 26) * SS], until: () => anim || vis > 0 || mistakes > 0, min: 1 });
@@ -584,7 +588,7 @@ function place(ctx) {
       if (anim.ok && anim.t > 0.4 && anim.t < 1.6) PILES.forEach(px => mist(px, GY - 8, f.mist, (anim.t - 0.4) / 1.2, 'in'));
       if (!anim.ok && anim.t > 0.5 && anim.t < 1.8) PILES.forEach(px => mist(px, GY - 8, f.mist, (anim.t - 0.5) / 1.3, 'out'));
     }
-    tray.forEach((t, i) => { if (t.used || held === i) return; flower(trayX(i), TRAY_Y, t.f, 1.1, i === sel && !anim && Math.floor(clock * 3) % 2); });
+    tray.forEach((t, i) => { if (t.used || held === i) return; flower(trayX(i), TRAY_Y, t.f, 1.1, keyPicked && i === sel && !anim && Math.floor(clock * 3) % 2); });   // 꽃을 고르기 전엔 아무 꽃도 반짝이지 않는다 (첫 꽃이 정답처럼 보이던 것)
     if (held != null && !anim) flower(mouse[0], mouse[1] + 8, tray[held].f, 1.1, true);
   }
   function hudArt() {
@@ -594,7 +598,7 @@ function place(ctx) {
       hint: { pc: '꽃을 집어(클릭 · ← →) 뼈 위에 놓는다(클릭 · Space)', m: '아래 꽃을 눌러 집고, 돗자리의 뼈를 눌러 놓는다' } });
     talkBox(...TALK(), line.who, line.text, anim && !anim.ok && anim.t > 1.2 ? C.redL : C.paper);
     const one = document.body.classList.contains('phone');   // 휴대폰: 이름표가 겹치니 고른 꽃 하나만 (꽃 그림을 바로 누른다)
-    tray.forEach((t, i) => { if (!t.used && (!one || i === held || (held == null && i === sel && keyPicked))) tag('t' + i, { x: trayX(i) * SS, y: 652, text: nameOf(t.f), cls: i === sel || i === held ? '' : 'dim', onClick: () => { if (anim || result) return; held = held === i ? null : i; sel = i; ctx.sfx('tick'); } }); });
+    tray.forEach((t, i) => { if (!t.used && (!one || i === held || (held == null && i === sel && keyPicked))) tag('t' + i, { x: trayX(i) * SS, y: 652, text: nameOf(t.f), cls: (keyPicked && i === sel) || i === held ? '' : 'dim', onClick: () => { if (anim || result) return; held = held === i ? null : i; sel = i; ctx.sfx('tick'); } }); });
     const hov = trayAt(mouse);
     const fi = anim || result ? -1 : held != null ? held : hov >= 0 ? hov : keyPicked ? sel : -1;
     if (fi >= 0 && !tray[fi].used) {
@@ -641,7 +645,7 @@ function place(ctx) {
     tray.forEach((t, i) => {
       if (t.used) return;
       if (held === i) return;
-      const on = i === sel && !anim;
+      const on = keyPicked && i === sel && !anim;
       flower(trayX(i), TRAY_Y, t.f, 1.1, on && Math.floor(clock * 3) % 2);
     });
     if (held != null && !anim) flower(mouse[0], mouse[1] + 8, tray[held].f, 1.1, true);
@@ -653,7 +657,7 @@ function place(ctx) {
     g.fillText('꽃을 집어(클릭 · ← →) 뼈 위에 놓는다(클릭 · Space) — 놓은 꽃 ' + vis + ' / 3', 40, 18 + h + 29);
     // 손의 꽃 이름
     g.font = font(15); g.textAlign = 'center';
-    tray.forEach((t, i) => { if (!t.used) { g.fillStyle = i === sel || i === held ? C.goldL : C.paper; g.fillText(nameOf(t.f), trayX(i) * SS, 668); } });
+    tray.forEach((t, i) => { if (!t.used) { g.fillStyle = (keyPicked && i === sel) || i === held ? C.goldL : C.paper; g.fillText(nameOf(t.f), trayX(i) * SS, 668); } });
     // 고르는 꽃의 쓰임: 마우스를 올리거나 집거나 화살표로 고를 때만 (꽃밭에서 배웠으면 꽃감관의 말, 아니면 이름으로 짐작)
     const hov = trayAt(mouse);
     const fi = anim || result ? -1 : held != null ? held : hov >= 0 ? hov : keyPicked ? sel : -1;
