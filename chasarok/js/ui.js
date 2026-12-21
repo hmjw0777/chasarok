@@ -401,7 +401,7 @@ const diceArt = [];
 // 판정 창이 떠 있는 동안 늦게 도착하면 그 자리에서 그림으로 바꾼다
 export function loadDiceArt() {
   if (loadDiceArt.done || !data?.config) return; loadDiceArt.done = true;
-  (data.config.diceArt || []).forEach((n, i) => { const im = new Image(); im.onload = () => { diceArt[i] = im.src; loadDiceArt.late?.(); }; im.src = `assets/ui/${n}.webp`; });
+  (data.config.diceArt || []).forEach((n, i) => { const im = new Image(); const ready = () => { diceArt[i] = im.src; loadDiceArt.late?.(); }; im.onload = () => (im.decode ? im.decode().then(ready, ready) : ready()); im.src = `assets/ui/${n}.webp`; });
 }
 export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, success, title, reroll = null }) {
   loadDiceArt();
@@ -410,7 +410,7 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     <div class="sheet dice-sheet">
       <div class="dice-title">${esc(title || '판정')}</div>
       <div class="dice-goal"><small>목표</small>${eased ? `<s>${baseDc}</s>` : ''}<b>${dc}</b><small>이상이면 성공</small></div>
-      <div class="dice-stage"><div class="dice-face rolling"><i>?</i></div></div>
+      <div class="dice-stage"><div class="dice-face rolling"><span class="dice-back"></span><i>?</i></div></div>
       <div class="dice-eq">
         <span class="de de-roll">주사위 <b>${roll}</b></span><span class="de de-op">+</span><span class="de de-stat">${esc(statName)} <b>${statValue}</b></span><span class="de de-op de-eqs">=</span><span class="de de-total"><b>${total}</b></span>
       </div>
@@ -419,9 +419,15 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     </div>`;
   show(o);
   const $$ = s => o.querySelector(s), face = $$('.dice-face'), num = face.querySelector('i');
-  const art = on => { const src = diceArt[on] || diceArt[0]; face.classList.toggle('art', !!src); if (src) face.style.backgroundImage = `url("${src}")`; };
-  art(0);
-  loadDiceArt.late = () => { if (!face.isConnected || face.classList.contains('art')) return; art(face.classList.contains('rolling') ? 1 : 0); };
+  // 구르는 동안 그림을 번갈아 갈아 끼우면 주홍 · 검정이 번쩍인다 (12-21 작성자 지적) → 그림은 한 번만 걸고 돌리기만 한다.
+  //  검은 면이 앞인 그림(.dice-back)을 위에 겹쳐 두고, 도는 중간에 한 번만 흐려져 주홍 면이 나온다 (style: diceSpin · diceBack)
+  const art = () => {
+    if (!diceArt[0] || face.classList.contains('art')) return;
+    face.style.backgroundImage = `url("${diceArt[0]}")`; if (diceArt[2]) $$('.dice-back').style.backgroundImage = `url("${diceArt[2]}")`;
+    face.classList.add('art');
+  };
+  art();
+  loadDiceArt.late = () => { if (face.isConnected) art(); };
   const openedAt = performance.now();
   let skip = false, done = false, spin = null;
   const waiters = [];
@@ -431,7 +437,7 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     if (done) return; done = true;
     clearInterval(spin); o.querySelector('.dice-fly')?.remove();
     o.querySelector('.de-stat')?.classList.remove('slot');   // 날아오는 도중에 건너뛰면 빈 자리(점선)로 남던 것
-    face.classList.remove('rolling'); art(0); face.classList.add('sum', success ? 'ok' : 'ng'); num.textContent = total;
+    face.classList.remove('rolling'); face.classList.add('sum', success ? 'ok' : 'ng'); num.textContent = total;
     reveal('.de', '.dice-result', '.btn'); $$('.dice-goal').classList.add(success ? 'ok' : 'ng');
     sfx(success ? 'success' : 'fail');
   };
@@ -444,10 +450,9 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     (async () => {
       // 1. 구른다
       sfx('dice');
-      let k = 0;
-      spin = setInterval(() => { num.textContent = 1 + Math.floor(Math.random() * 10); if (diceArt.length > 1) art(1 + (k++ % (diceArt.length - 1))); }, 70);
+      spin = setInterval(() => { num.textContent = 1 + Math.floor(Math.random() * 10); }, 70);   // 그림이 있으면 숫자는 숨어 있다
       await wait(900); if (skip) return finish();
-      clearInterval(spin); art(0);
+      clearInterval(spin);
       face.classList.remove('rolling'); num.textContent = roll; sfx('brush');
       reveal('.de-roll');
       await wait(380); if (skip) return finish();
