@@ -310,6 +310,7 @@
 - 2026-12-17 Suno 4곡(village · under · battle · title) 반영. 원본은 끝 4초가 페이드아웃이라, 페이드 앞에서 자르고 끝과 처음을 3초 겹쳐 반복 이음매를 없앴다(128kbps로 다시 저장).
   - 곡이 없는 분위기는 bgm.js FALLBACK으로 받은 곡을 대신 쓴다: 옛이야기 · 엔딩(슬픔) · 미니게임 → under, 심문 · 참 엔딩 → title.
   - 2026-12-17 Suno v6.1 4곡(tension · trial · dawn · sorrow)도 같은 방법으로 반영. 이제 8곡 모두 파일이 있어 FALLBACK은 쓰이지 않는다(옛이야기 tale만 sorrow 곡을 쓴다).
+  - 2026-12-21 3차(`음악요청_AI_3차.md`): 곡 `boss`(염라 전투) · `trickster`(외전 2) + 효과음 `assets/sfx/` 6개(awaken · victory · gong · drum · hit · clang) 반영. 곡은 처음과 가락이 가장 닮은 지점에서 끝을 잘라 3초 겹침, -16.5 LUFS. 효과음은 Suno 재료에서 낱소리를 잘라 씀(③④는 겹쳐 만듦). 귀로 들어 본 확인 · 게임 안 효과음 크기 균형은 아직.
 - 2026-12-17 휴대폰 손보기: 길게 누르거나 연타할 때 글자 전체 선택 막기(-webkit-user-select · touch-callout · selectstart), 손가락 확대 · 두 번 눌러 확대 · 화면 끌림 막기(viewport user-scalable=no, touch-action pan-x pan-y, 아이폰 gesturestart 막기, body 고정), 화면 돌린 뒤 다시 맞춤(visualViewport · orientationchange). 미니게임 안내의 '마우스 · 클릭'은 휴대폰에서 '손가락 · 누르기'로 바뀌어 보이고(캔버스 글씨 포함), 모든 미니게임에 멈춤 단추. 아이폰 안내 창에 '가가 → 도구 막대 가리기' 추가.
   - 남은 일: 마우스를 '올려 두고 본 뒤 클릭'하는 게임 중 일흔여덟 갈래 길은 '두 번 눌러 고르기'로 고침(아래). 윷판 말 고르기 · 수색 · 지붕 해녀 집 고르기는 실기기 소감을 보고 결정.
 - 2026-12-17 미니게임 휴대폰 단추 겹침 정리: 단추를 게임 화면(#stage) 밖 검은 여백으로 옮겼다(minigame.js placePad). 양옆 여백 56px 이상이면 양옆 세로줄, 아래 여백 70px 이상이면 아래 줄, 둘 다 좁으면 화면 아래 모서리에 반투명으로 겹친다. 멈춤 단추는 왼쪽 여백 맨 위.
