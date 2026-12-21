@@ -7,6 +7,7 @@
 // 안내: 출전 준비에서 기술이 처음 2등급이 되면 까막이가 극의를 알려 준다.
 import { data, skillLv, skillMax, markSeen, wasSeen } from './state.js';
 import { el, esc, resolveAny, fast } from './ui.js';
+import { sfx } from './fx.js';
 
 export const MASTERY_TEXT = {
   rope: '극의: 적 전체의 다음 행동을 막는다',
@@ -75,6 +76,7 @@ export async function masteryCutin(sid, bandCutin) {
     <div class="mx-name">${esc(s.name || sid)}</div><div class="mx-sub">${esc(CUT[sid]?.sub || '')}</div><div class="mx-seal">極</div>`);
   box.querySelector('.mx-art').style.backgroundImage = `url("${r.url}")`;
   st.appendChild(box);
+  sfx('awaken');
   return new Promise(resolve => {
     let over = false;
     const done = () => { if (over) return; over = true; box.classList.add('out'); setTimeout(() => box.remove(), 380); resolve(); };

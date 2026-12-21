@@ -2,3 +2,5 @@
 .gallery { grid-template-columns: repeat(4, 236px); gap: 12px 14px; }
 .gallery .g-pic { height: 124px; }
 .gallery .g h4 { font-size: 15px; }
+/* 동방삭(둔갑 보스): 둔갑 막대와 세 줄 안내 때문에 카드가 위 상태 바에 닿는다 → 그림을 조금 줄인다 */
+.b-enemy.boss.disguise .pic { height: 290px; }

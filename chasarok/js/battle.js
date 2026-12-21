@@ -4,7 +4,7 @@ import { isMax, masteryCutin, firstUseLine, MASTERY_TEXT } from './mastery.js';
 import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, skillLv, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
-import { sfx, popAt, shake, flash, titleCard } from './fx.js';
+import { sfx, preloadSfx, popAt, shake, flash, titleCard } from './fx.js';
 import * as bfx from './battlefx.js';
 import { isIntro, INTRO } from './difficulty.js';
 import { coachStep, clearCoach } from './coach.js';
@@ -29,7 +29,7 @@ function pose(b, p) {
 const meAt = () => bfx.spot(meBox(), 0.3);
 
 export async function runBattle(id, scene) {
-  hideDialog();
+  hideDialog(); preloadSfx();   // 녹음 효과음(있으면) 미리 받기
   setPortrait(null);
   const b = setup(scene);
   const cfg = data.config;
@@ -516,7 +516,7 @@ function render(b) {
   const row = el('div', 'b-enemies' + (b.enemies.length > 2 ? ' many' : ''));
   b.enemies.forEach((e, i) => {
     const dead = !e.boss && e.hp <= 0;
-    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : '') + (e.boss ? ' boss' : ''));
+    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : '') + (e.boss ? ' boss' : '') + (e.base ? ' disguise' : ''));
     e.hitAnim = false;
     const head = el('div', 'b-head');
     head.appendChild(el('h4', '', esc(e.d.name)));

@@ -1622,6 +1622,7 @@
       ]
     },
     "battle_04": {
+      "bgm": "boss",
       "type": "battle",
       "chapter": "3장 · 염라대왕",
       "bg": "bg_procession",
@@ -2959,6 +2960,7 @@
       "next": "ext2_hub"
     },
     "ext2_hub": {
+      "bgm": "trickster",
       "type": "hub",
       "chapter": "외전 2 · 과양 고을",
       "bg": "bg_gwayang_house",
@@ -2995,8 +2997,9 @@
       "exit": "ext2_plan"
     },
     "ext2_ferry": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 나루터",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "onEnter": {
         "clue": "S4"
       },
@@ -3016,6 +3019,7 @@
       "next": "ext2_hub"
     },
     "ext2_school": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 서당",
       "bg": "bg_temple",
       "onEnter": {
@@ -3037,6 +3041,7 @@
       "next": "ext2_hub"
     },
     "ext2_market": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 장터 엿판",
       "bg": "bg_tavern",
       "onEnter": {
@@ -3058,6 +3063,7 @@
       "next": "ext2_hub"
     },
     "ext2_plan": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 냇가 가는 길",
       "bg": "bg_gwayang_house",
       "lines": [
@@ -3104,8 +3110,9 @@
       ]
     },
     "ext2_stream": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 냇가",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "lines": [
         {
           "text": "강림은 냇가에 쭈그리고 앉아 숯덩이를 물에 문질렀다. 손끝이 검게 물들었다."
@@ -3151,8 +3158,9 @@
       "next": "battle_ext2"
     },
     "ext2_ambush_ok": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 냇가",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "lines": [
         {
           "text": "갈대숲에 몸을 숨긴 지 한나절. 머리 흰 나무꾼이 지게를 지고 냇가로 내려왔다."
@@ -3172,8 +3180,9 @@
       "next": "battle_ext2"
     },
     "ext2_fled": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 냇가",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "lines": [
         {
           "text": "갈대 소리가 너무 컸다. 냇가로 내려오던 나무꾼이 걸음을 멈추고 이쪽을 보았다."
@@ -3189,8 +3198,9 @@
       "next": "battle_ext2"
     },
     "ext2_called": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 냇가",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "lines": [
         {
           "text": "강림은 냇가 한가운데 서서 붉은 적패지를 높이 펼쳤다."
@@ -3212,7 +3222,7 @@
     "battle_ext2": {
       "type": "battle",
       "chapter": "외전 2 · 냇가",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "enemies": [
         "dongbangsak"
       ],
@@ -3235,8 +3245,9 @@
       ]
     },
     "ext2_after": {
+      "bgm": "trickster",
       "chapter": "외전 2 · 냇가",
-      "bg": "bg_pond",
+      "bg": "bg_stream",
       "lines": [
         {
           "text": "붉은 오랏줄이 마지막 둔갑을 풀자, 거기 선 것은 머리 흰 노인 하나였다."
@@ -3283,7 +3294,7 @@
       "type": "ending",
       "endingId": "charcoal",
       "chapter": "외전 2 · 숯",
-      "bg": "end_side",
+      "bg": "end_charcoal",
       "lines": [
         {
           "speaker": "염라대왕",
@@ -5908,6 +5919,7 @@
       "next": "battle_03"
     },
     "battle_04r": {
+      "bgm": "boss",
       "type": "battle",
       "chapter": "3장 · 염라대왕",
       "bg": "bg_procession",

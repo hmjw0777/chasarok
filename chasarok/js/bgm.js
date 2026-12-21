@@ -220,7 +220,8 @@ function stopCurrent(c) {
 // assets/bgm/<분위기>.mp3 가 있으면 그 파일을 끝없이 되풀이해 튼다. 없으면 아래 합성 연주로 대신한다.
 // 그 분위기의 곡이 없으면 FALLBACK 순서대로 다른 곡을 찾는다. 하나도 없을 때만 합성 연주로 대신한다.
 //  (2026-12-17: Suno로 받은 곡은 village · under · battle · title 넷. 나머지는 받는 대로 assets/bgm/에 넣으면 그 곡이 우선한다)
-const FALLBACK = { tale: ['sorrow', 'under'], sorrow: ['under'], tension: ['under'], trial: ['title'], dawn: ['title'] };
+// 12-21: boss(염라 전투) · trickster(외전 2 동방삭) 추가. 곡이 오기 전에는 battle · village 로 대신한다
+const FALLBACK = { boss: ['battle'], trickster: ['village'], tale: ['sorrow', 'under'], sorrow: ['under'], tension: ['under'], trial: ['title'], dawn: ['title'] };
 const FILE_VOL = 0.55;
 const files = new Map();   // 이름 → Promise<AudioBuffer|null>
 function edges(buf) {
@@ -253,12 +254,13 @@ async function loadFile(c, name) {
 function start(name) {
   const c = audioCtx();
   stopCurrent(c);
-  if (!c || !name || !MOODS[name]) return;
+  const synth = MOODS[name] ? name : (FALLBACK[name] || []).find(n => MOODS[n]);   // 합성 연주가 없는 분위기는 대신할 곡의 합성으로
+  if (!c || !name || !synth) return;
   const bus = c.createGain(); bus.gain.value = 0.0001; bus.connect(musicOut(c));
   const me = { name, bus, file: true }; cur = me;
   loadFile(c, name).then(buf => {
     if (cur !== me) return;
-    if (!buf) { cur = null; bus.disconnect(); return startSynth(c, name); }
+    if (!buf) { cur = null; bus.disconnect(); return startSynth(c, synth); }
     const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
     // mp3는 앞뒤에 아주 짧은 무음이 붙는다: 소리가 있는 구간만 되풀이해 이음매가 끊기지 않게 한다
     const [a, b] = edges(buf); src.loopStart = a; src.loopEnd = b;
@@ -325,6 +327,7 @@ export const bgmNow = () => cur?.name || null;
 // 장면에 맞는 분위기
 const UNDER_BG = new Set(['bg_underworld_gate', 'bg_underworld_road', 'bg_haenggi', 'bg_flowerfield', 'bg_procession']);
 export function moodOf(scene, id) {
+  if (scene.bgm) return scene.bgm;   // 장면이 곡을 정해 두었으면 그 곡 (12-21)
   const bg = scene.bg || document.querySelector('#bg')?.dataset.name || '';
   const ch = scene.chapter || '';
   if (scene.type === 'battle') return 'battle';

@@ -120,12 +120,32 @@ const sounds = {
   step: c => noise(c, { dur: 0.05, vol: 0.07, filter: 420, q: 1.2 }),
   heart: c => { tone(c, { freq: 62, slideTo: 44, dur: 0.12, vol: 0.5 }); tone(c, { freq: 58, slideTo: 40, start: 0.2, dur: 0.14, vol: 0.38 }); },
   drip: c => tone(c, { freq: 1300, slideTo: 1800, dur: 0.05, vol: 0.04, type: 'triangle' }),
+  // 극의 각성 (전체 화면 컷인): 징 + 큰북 + 꽹과리. assets/sfx/awaken.mp3 가 오면 그 소리를 쓴다
+  awaken: c => { sounds.hit(c); sounds.gong(c); [0.12, 0.2, 0.28].forEach(s => [1, 1.37].forEach(m => tone(c, { freq: 900 * m, type: 'square', start: s, dur: 0.12, vol: 0.04 }))); },
   sob: c => { tone(c, { freq: 520, slideTo: 380, dur: 0.5, vol: 0.06, type: 'triangle' }); tone(c, { freq: 500, slideTo: 360, start: 0.45, dur: 0.6, vol: 0.05, type: 'triangle' }); }
 };
 
+// 녹음 효과음 (12-21: Suno로 받은 소리를 잘라 넣는다). assets/sfx/<이름>.mp3 가 있으면 그 소리, 없으면 위의 합성 소리.
+//  처음 부를 때 받아 두고(그동안은 합성 소리), 없는 파일은 다시 찾지 않는다.
+const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang']);
+const sfxBuf = new Map();   // 이름 → AudioBuffer | null(없음) | 'loading'
+function sfxFile(c, name) {
+  const b = sfxBuf.get(name);
+  if (b && b !== 'loading' && b.ctx === c) return b.buf;
+  if (b === undefined || (b && b !== 'loading' && b.ctx !== c)) {
+    sfxBuf.set(name, 'loading');
+    fetch(`assets/sfx/${name}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
+      .then(a => (a ? new Promise((ok, no) => c.decodeAudioData(a, ok, no)) : null)).catch(() => null)
+      .then(buf => sfxBuf.set(name, buf ? { buf, ctx: c } : null));
+  }
+  return null;
+}
+export function preloadSfx() { const c = ac(); if (c) SFX_FILES.forEach(n => sfxFile(c, n)); }
 export function sfx(name) {
   const c = ac();
   if (!c || !sounds[name]) return;
+  const buf = SFX_FILES.has(name) ? sfxFile(c, name) : null;
+  if (buf) { const s = c.createBufferSource(); s.buffer = buf; s.connect(sfxOut(c)); s.start(); return; }
   try { sounds[name](c); } catch { /* 소리 실패는 무시 */ }
 }
 
