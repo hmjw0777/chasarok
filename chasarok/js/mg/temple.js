@@ -8,7 +8,7 @@ import { makeCanvas, isTouch } from '../minigame.js';
 import { frames } from './market.js';
 import { art, artReady, cell } from './pixel.js';
 import { makeHud } from './hud.js';
-import { paper, seal, stroke } from './ink.js';
+import { paper, seal, stroke, inkReady } from './ink.js';
 // 그림: bg_temple(새벽 종각 — 범종 · 당목은 그림의 것을 오려 흔든다) · brother(삼형제: 0 목탁 · 1 합장) · cast(2 대사).
 // 판 좌표 320×168, 그림은 두 배 판(640×336). 바탕 그림 좌표 = 두 배 판 좌표 + 위 12줄.
 const ARTS = ['bg_temple', 'brother', 'cast'];
@@ -75,6 +75,15 @@ export const temple = {
     const buf = document.createElement('canvas'); buf.width = BW * 2; buf.height = BH * 2;
     const b = buf.getContext('2d'); b.imageSmoothingEnabled = false; b.setTransform(2, 0, 0, 2, 0, 0);
     const hiDo = f => { b.save(); b.setTransform(1, 0, 0, 1, 0, 0); f(); b.restore(); };
+    // 12-21 프레임 드랍: 그림자 흐림(shadowBlur) · 한지 무늬는 매 프레임 그리면 무겁다. 변하지 않는 상자는 한 번 그려 담아 두고 붙인다
+    const kept = new Map();
+    const keep = (key, w, h, fn) => {
+      if (!kept.has(key)) {
+        if (!inkReady()) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; }   // 그림이 덜 왔으면 이번 프레임만 쓴다
+        const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); kept.set(key, c);
+      }
+      return kept.get(key);
+    };
     // 바탕에서 범종 · 당목을 오려 둔다 (흔들 때 위에 다시 그린다)
     const crop = ([x, y, w, h]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(art('bg_temple'), x, y, w, h, 0, 0, w, h); return c; };
     const bellImg = A ? crop(BELL) : null, logImg = A ? crop(LOG) : null, logBack = A ? crop([LOG[0], LOG[1] - LOG[3], LOG[2], LOG[3]]) : null;
@@ -313,10 +322,14 @@ export const temple = {
     // 장단 두루마리 (한지 · 먹점 · 도장): 판 좌표를 4배로 그린다
     function scrollInk() {
       const y = Y(), y0 = (SCROLL_Y - 12) * S, y1 = (SCROLL_Y + 14) * S, x0 = (SX0 - 12) * S, x1 = (SX1 + 10) * S, cy = SCROLL_Y * S;
-      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = '#000'; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.restore();
-      paper(g, x0, y0, x1 - x0, y1 - y0);
-      for (const x of [x0 - 14, x1]) { g.fillStyle = '#3a2418'; g.fillRect(x, y0 - 8, 14, y1 - y0 + 16); g.fillStyle = '#6b4530'; g.fillRect(x + 3, y0 - 8, 4, y1 - y0 + 16); g.fillStyle = '#1e120c'; g.fillRect(x - 2, y0 - 12, 18, 6); g.fillRect(x - 2, y1 + 6, 18, 6); }
-      stroke(g, x0 + 20, cy - 3, x1 - x0 - 40, 6, 0.12, true);                                   // 장단 줄
+      const P = 40;                                                                               // 그림자 · 굴대가 들어갈 여백
+      g.drawImage(keep('scroll', x1 - x0 + P * 2, y1 - y0 + P * 2, q => {
+        q.translate(P - x0, P - y0);
+        q.save(); q.shadowColor = 'rgba(0,0,0,.5)'; q.shadowBlur = 14; q.shadowOffsetY = 4; q.fillStyle = '#000'; q.fillRect(x0, y0, x1 - x0, y1 - y0); q.restore();
+        paper(q, x0, y0, x1 - x0, y1 - y0);
+        for (const x of [x0 - 14, x1]) { q.fillStyle = '#3a2418'; q.fillRect(x, y0 - 8, 14, y1 - y0 + 16); q.fillStyle = '#6b4530'; q.fillRect(x + 3, y0 - 8, 4, y1 - y0 + 16); q.fillStyle = '#1e120c'; q.fillRect(x - 2, y0 - 12, 18, 6); q.fillRect(x - 2, y1 + 6, 18, 6); }
+        stroke(q, x0 + 20, cy - 3, x1 - x0 - 40, 6, 0.12, true);                                 // 장단 줄
+      }), x0 - P, y0 - P);
       if (state === 'follow' && !ctx.intro) for (const bt of y.brother || []) seal(g, 'square', '#8a8078', xOf(y, bt) * S, cy + 30, 16, 0.85);   // 동생들 목탁
       g.font = font(15); g.textAlign = 'center';
       marks.forEach(m => {
@@ -379,8 +392,11 @@ export const temple = {
     function keyGuide() {
       const touch = isTouch(), phone = document.body.classList.contains('phone');
       const w = phone ? 640 : 560, h = 132, x = phone ? 1270 - w : 640 - w / 2, y = phone ? 76 : 92;
-      g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 3; g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore();
-      paper(g, x, y, w, h, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(x, y, w, h);
+      const P = 30;
+      g.drawImage(keep('guide' + w, w + P * 2, h + P * 2, q => {
+        q.save(); q.shadowColor = 'rgba(0,0,0,.45)'; q.shadowBlur = 12; q.shadowOffsetY = 3; q.fillStyle = '#000'; q.fillRect(P, P, w, h); q.restore();
+        paper(q, P, P, w, h, 0.03); q.strokeStyle = '#1d1a16'; q.lineWidth = 3; q.strokeRect(P, P, w, h);
+      }), x - P, y - P);
       g.font = font(16); g.textAlign = 'center'; g.fillStyle = '#5a4a3a';
       g.fillText('두루마리의 먹점 모양을 보고 친다', x + w / 2, y + 30);
       g.textAlign = 'left';
@@ -410,8 +426,11 @@ export const temple = {
       g.font = font(touch ? 16 : 18);
       const items = [['round', 26, '종', touch ? '‘종’ 단추' : 'Space'], ['square', 20, '목탁', touch ? '‘목탁’ 단추' : 'J']];
       let w = 20; for (const it of items) w += 34 + g.measureText(it[2]).width + 10 + g.measureText(it[3]).width + 20 + 18;
-      g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 8; g.shadowOffsetY = 2; g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore();
-      paper(g, x, y, w, h, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+      const P = 24;
+      g.drawImage(keep('mini' + Math.round(w), Math.ceil(w) + P * 2, h + P * 2, q => {
+        q.save(); q.shadowColor = 'rgba(0,0,0,.4)'; q.shadowBlur = 8; q.shadowOffsetY = 2; q.fillStyle = '#000'; q.fillRect(P, P, w, h); q.restore();
+        paper(q, P, P, w, h, 0.03); q.strokeStyle = '#1d1a16'; q.lineWidth = 2; q.strokeRect(P, P, w, h);
+      }), x - P, y - P);
       let cx = x + 14; g.textAlign = 'left';
       for (const [kind, size, name, key] of items) {
         seal(g, kind, '#1c1a1e', cx + 14, y + h / 2, size, 0.92); cx += 34;

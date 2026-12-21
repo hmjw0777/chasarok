@@ -4,6 +4,8 @@ const TEX = {};
 const tex = n => (TEX[n] ||= Object.assign(new Image(), { src: `assets/ui/${n}.webp` }));
 ['ui_hanji', 'ui_seal_round', 'ui_seal_square', 'ui_stroke_dab', 'ui_stroke_long_a'].forEach(tex);
 const ok = im => im.complete && im.naturalWidth > 0;
+// 종이 · 먹 그림이 다 불러졌는가 (불러진 뒤에만 그린 결과를 담아 둘 수 있다)
+export const inkReady = () => Object.values(TEX).every(ok);
 
 // 한지 결을 깐 종이 (x, y, w, h). 가장자리는 조금 어둡게.
 export function paper(g, x, y, w, h, tone = 0) {
