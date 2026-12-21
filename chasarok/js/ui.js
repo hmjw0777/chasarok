@@ -397,9 +397,11 @@ export function toastAll(notes) {
 // 순서: 주사위가 구른다 → 숫자가 멈춘다 → 상단 바의 능력치가 날아와 식에 붙는다 → 주사위 숫자가 합까지 올라간다 → 목표와 견줘 도장.
 //  누르면 남은 연출을 건너뛴다. 주사위 그림(Gemini)은 config.diceArt 에 이름이 있을 때만 불러 쓴다(assets/ui/<이름>.webp).
 const diceArt = [];
-function loadDiceArt() {
-  if (loadDiceArt.done) return; loadDiceArt.done = true;
-  (data?.config?.diceArt || []).forEach((n, i) => { const im = new Image(); im.onload = () => { diceArt[i] = im.src; }; im.src = `assets/ui/${n}.webp`; });
+// 휴대폰은 첫 판정 때 받기 시작하면 굴림(약 1초)이 끝날 때까지 그림이 안 와서 옛 검은 사각형이 남았다 → 시작할 때 미리 받고,
+// 판정 창이 떠 있는 동안 늦게 도착하면 그 자리에서 그림으로 바꾼다
+export function loadDiceArt() {
+  if (loadDiceArt.done || !data?.config) return; loadDiceArt.done = true;
+  (data.config.diceArt || []).forEach((n, i) => { const im = new Image(); im.onload = () => { diceArt[i] = im.src; loadDiceArt.late?.(); }; im.src = `assets/ui/${n}.webp`; });
 }
 export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, success, title, reroll = null }) {
   loadDiceArt();
@@ -419,6 +421,8 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
   const $$ = s => o.querySelector(s), face = $$('.dice-face'), num = face.querySelector('i');
   const art = on => { const src = diceArt[on] || diceArt[0]; face.classList.toggle('art', !!src); if (src) face.style.backgroundImage = `url("${src}")`; };
   art(0);
+  loadDiceArt.late = () => { if (!face.isConnected || face.classList.contains('art')) return; art(face.classList.contains('rolling') ? 1 : 0); };
+  const openedAt = performance.now();
   let skip = false, done = false, spin = null;
   const waiters = [];
   const wait = ms => new Promise(r => { if (skip) return r(); const t = setTimeout(r, ms); waiters.push(() => { clearTimeout(t); r(); }); });
@@ -431,7 +435,8 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     reveal('.de', '.dice-result', '.btn'); $$('.dice-goal').classList.add(success ? 'ok' : 'ng');
     sfx(success ? 'success' : 'fail');
   };
-  o.onclick = e => { if (done || e.target.closest('.btn')) return; skip = true; waiters.splice(0).forEach(f => f()); };
+  // 대사를 넘기던 손가락 연타가 창이 뜨자마자 연출을 통째로 건너뛰지 않게, 뜬 뒤 0.6초 동안의 누름은 건너뛰기로 치지 않는다
+  o.onclick = e => { if (done || e.target.closest('.btn') || performance.now() - openedAt < 600) return; skip = true; waiters.splice(0).forEach(f => f()); };
   return new Promise(resolve => {
     $$('.dice-go').onclick = () => { if (!done) return; o.onclick = null; show(o, false); resolve(); };
     // 인덕이 두터우면 실패한 판정을 한 번 다시 굴린다 (resolve('reroll'))

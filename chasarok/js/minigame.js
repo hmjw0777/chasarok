@@ -247,7 +247,7 @@ function patchCanvasText() {
 const ARROWS = { ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶' };
 const TOUCH = {
   ambush: { left: ['ArrowUp', 'ArrowDown'], right: [['Space', '던지기', '누른 채 힘 모으기']] },
-  temple: { right: [['KeyJ', '목탁'], ['Space', '종']] },
+  temple: { tap: true, right: [['KeyJ', '목탁'], ['Space', '종']] },   // tap: 앞 손가락을 떼기 전에 같은 단추를 또 눌러도 한 번 더 친 것으로 (갤럭시에서 빠른 박이 빠지던 것)
   registry: { stick: true, right: [['ShiftLeft', '촛불 가리기', '누른 채'], ['Space', '펼치기']] },
   roof: { inside: true, left: ['ArrowLeft', 'ArrowRight'], right: [['ArrowDown', '낮추기'], ['Space', '뛰기']] },   // inside: 휴대폰에서 단추를 게임 화면 아래 구석에 겹친다 (아래가 담벼락이라 놀이 자리를 가리지 않고, ◀ ▶ 를 가로로 놓을 수 있다). 그 밖의 게임은 화면 밖 여백   // 갈림길은 길을 눌러 고른다 ('위 길' 단추는 뺐다)
   thread: { right: [['Space', '불씨']] },
@@ -269,8 +269,20 @@ function touchPad(gameName) {
     const b = el('button', 'mg-pad-btn ' + cls, `<b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`);
     b.type = 'button';
     let held = null;
-    const release = () => { if (held == null) return; held = null; b.classList.remove('on'); send('keyup', code); };
-    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (held != null) return; held = e.pointerId; try { b.setPointerCapture(e.pointerId); } catch { /* 무시 */ } b.classList.add('on'); send('keydown', code); });
+    const ids = new Set();   // tap 게임: 단추 위에 있는 손가락들
+    const release = e => {
+      if (conf.tap) { if (!ids.delete(e.pointerId) || ids.size) return; b.classList.remove('on'); send('keyup', code); return; }
+      if (held == null) return; held = null; b.classList.remove('on'); send('keyup', code);
+    };
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (conf.tap) {   // 누를 때마다 한 번씩 친다 (앞 손가락이 아직 닿아 있으면 떼었다 누른 것으로 보낸다)
+        if (ids.size) send('keyup', code);
+        ids.add(e.pointerId); try { b.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
+        b.classList.add('on'); send('keydown', code); return;
+      }
+      if (held != null) return; held = e.pointerId; try { b.setPointerCapture(e.pointerId); } catch { /* 무시 */ } b.classList.add('on'); send('keydown', code);
+    });
     b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release); b.addEventListener('lostpointercapture', release);
     b.addEventListener('contextmenu', e => e.preventDefault());
     return b;

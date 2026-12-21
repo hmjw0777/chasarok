@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp, skillMax } from './state.js';
-import { $, el, esc, show, toast, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
+import { $, el, esc, show, toast, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom, loadDiceArt } from './ui.js';
 import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
 import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
@@ -267,6 +267,7 @@ async function boot() {
   document.addEventListener('click', e => { if (!e.target.closest('#logpanel, #btn-log')) toggleLog(false); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#logpanel').hidden) { toggleLog(false); e.stopImmediatePropagation(); } }, true);
   initStatTips();
+  loadDiceArt();   // 판정 주사위 그림을 미리 받아 둔다 (휴대폰에서 첫 판정이 옛 모양으로 나오던 것)
   const trial = new URLSearchParams(location.search).get('mg');
   if (trial) return trialMinigame(trial);
   if (new URLSearchParams(location.search).get('menu') === 'arcade') {   // 미니게임 판에서 돌아왔을 때: 타이틀 연출 없이 고르기 창을 다시 연다
