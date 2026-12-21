@@ -342,7 +342,7 @@
       "fire",
       "redseal"
     ],
-    "skillLv": 2,
+    "skillLv": "max",
     "xp": 14,
     "coin": 12,
     "items": {
@@ -363,7 +363,7 @@
       "fire",
       "redseal"
     ],
-    "skillLv": 2,
+    "skillLv": "max",
     "items": {
       "heal": 2,
       "ward": 1

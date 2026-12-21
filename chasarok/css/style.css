@@ -1673,7 +1673,7 @@ body.phone .mg-hud .hud-tag { --s: 1.35; }
 .snd-row input[type=range] { width: 100%; accent-color: #a8382a; height: 28px; }
 .snd-mute { grid-template-columns: auto 1fr; gap: 10px; cursor: pointer; }
 .snd-mute input { width: 20px; height: 20px; accent-color: #a8382a; }
-.snd-box.muted .snd-row:not(.snd-mute) { opacity: .45; }
+.snd-box.muted .snd-row:not(.snd-mute):not(.lv-row) { opacity: .45; }   /* 소리 끄기는 음량 줄만 흐리게 (난이도는 그대로) */
 
 /* ---------- 12-19 대질 심문 개편: 진술 한 줄씩 · 추궁 · 증거 제시 ---------- */
 .ks-line.ks-st { margin-bottom: 4px; line-height: 1.7; }

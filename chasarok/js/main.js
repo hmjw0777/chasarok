@@ -1,5 +1,5 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
-import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
+import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp, skillMax } from './state.js';
 import { $, el, esc, show, toast, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
 import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
 import { sound, sfx } from './fx.js';
@@ -134,7 +134,7 @@ function startSide(key = 'side') {
   Object.assign(state, { scene: sd.start, stats: { ...sd.stats }, skills: [...sd.skills], items: { ...sd.items }, flags: ['side', key] });
   if (sd.xp != null) state.xp = sd.xp;
   if (sd.coin != null) state.coin = sd.coin;
-  state.skillLv = Object.fromEntries(sd.skills.map(k => [k, sd.skillLv]));
+  state.skillLv = Object.fromEntries(sd.skills.map(k => [k, sd.skillLv === 'max' ? skillMax(k) : sd.skillLv]));   // 12-21 작성자 요청: 외전은 모든 기술 진각성(극의)으로 시작
   state.hp = maxHp();
   save();
 }
