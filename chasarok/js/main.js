@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp } from './state.js';
-import { $, el, esc, show, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
+import { $, el, esc, show, toast, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom } from './ui.js';
 import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
 import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
@@ -37,6 +37,7 @@ function showTitle() {
   bgm('title');
   const t = $('#title');
   const intro = !introDone;
+  const sideOpen = meta().endings.some(e => e !== 'side');   // 외전은 결말을 하나 본 뒤 열린다 (그 전엔 잠긴 채로 보인다)
   t.className = 'screen' + (intro ? ' intro' + (meta().introSeen ? ' short' : '') : ' ready');
   t.innerHTML = `
     <div class="t-bg img-box"></div><div class="t-ink"></div>
@@ -47,15 +48,16 @@ function showTitle() {
       <div class="menu">
         <button class="btn btn-red" type="button" data-a="new">새 이야기</button>
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
-        ${meta().endings.some(e => e !== 'side') ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>' : ''}
+        ${sideOpen ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>'
+          : '<button class="btn locked" type="button" data-a="side" aria-disabled="true">외전 · 까마귀의 적패지<span class="lock-seal">잠김</span></button>'}
         <button class="btn" type="button" data-a="gallery">엔딩 도감${newEndings().length ? '<span class="new-seal">새 결말</span>' : ''}</button>
+        <button class="btn" type="button" data-a="settings">설정</button>
         <button class="btn" type="button" data-a="credits">만든 이 · 참고 자료</button>
       </div>
       ${meta().plays ? `<div class="cycle">${meta().plays + 1}회차 · 보상 ${activeRewards().length}개 적용</div>` : ''}
     </div>
     <div class="t-corner">
       ${screenMode.touch && !screenMode.app ? '<button class="sound-toggle screen-toggle" type="button" data-a="screen">전체 화면</button>' : ''}
-      <button class="sound-toggle${sound.muted ? '' : ' on'}" type="button" data-a="sound">소리</button>
     </div>
     ${screenMode.touch ? '' : `<div class="t-f11"><kbd>${/Mac/.test(navigator.platform) ? '⌃ ⌘ F' : 'F11'}</kbd> 키를 누르면 전체 화면으로 즐길 수 있다</div>`}
 `;
@@ -99,15 +101,16 @@ function showTitle() {
       } else if (a === 'continue') {
         start(() => loadSave() || newGame());
       } else if (a === 'side') {
+        if (!sideOpen) { sfx('bad'); return toast('결말을 하나 보면 외전이 열립니다'); }
         if (hasSave() && !await askConfirm({ title: '외전을 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '외전 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); startSide(); });
       } else if (a === 'gallery') {
         showGallery();
       } else if (a === 'credits') {
         showCredits();
-      } else if (a === 'sound') {
+      } else if (a === 'settings') {
         sfx('brush');
-        openSoundSettings(() => { b.classList.toggle('on', !sound.muted); $('#btn-sound').classList.toggle('on', !sound.muted); });
+        openSoundSettings(() => { $('#btn-sound').classList.toggle('on', !sound.muted); });
       }
     };
   });
@@ -140,8 +143,8 @@ function showCredits() {
   o.innerHTML = `
     <div class="sheet gal-sheet cred-sheet">
       <h2>만든 이 · 참고 자료</h2>
-      <div class="cred-list">${CREDIT_FULL.map(([h, ...ls]) => `<section>${h ? `<h5>${h}</h5>` : ''}${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('')}</div>
-      <div class="nb-foot"><button class="btn g-close" type="button">닫기</button></div>
+      <div class="cred-list">${['left', 'right'].map(k => `<div class="cred-col cred-${k}">${CREDIT_FULL[k].map(([h, ...ls]) => `<section>${h ? `<h5>${h}</h5>` : ''}${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div>
+      <div class="cred-foot"><span>${CREDIT_FULL.foot}</span><button class="btn btn-red g-close" type="button">닫기</button></div>
     </div>`;
   o.querySelector('.g-close').onclick = () => show(o, false);
   show(o);

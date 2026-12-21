@@ -217,7 +217,7 @@ async function runEnding(scene) {
         <p class="end-sum">${esc(end.summary)}</p>
         <div class="end-note">${firstTime ? '<b>새 결말</b> — 엔딩 도감에 기록되었습니다.' : '엔딩 도감에 이미 있는 결말입니다.'}</div>
         ${reward ? `<div class="end-reward">다음 회차 보상 해금: <b>${esc(reward.name)}</b> — ${esc(reward.desc)}</div>` : ''}
-        <div class="credits">기획 · 시나리오 · 개발 이현민 · 제주 콘텐츠 AI 부트캠프 3기 과제</div>
+        <div class="credits">기획 · 시나리오 · 개발 ${esc(AUTHOR)} · ${esc(PROJECT)}</div>
         <div class="end-btns">
           <button class="btn" type="button" data-a="pic">그림 보기</button>
           <button class="btn" type="button" data-a="roll">크레딧</button>
@@ -248,23 +248,33 @@ async function runEnding(scene) {
 
 // ---------- 크레딧 (영화처럼 아래에서 위로) ----------
 // 엔딩에서 올라가는 크레딧은 짧게: 만든 이 · 바탕 이야기만. 참고 자료 · 도구 · 글꼴은 타이틀의 '만든 이 · 참고 자료' 창(CREDIT_FULL)에서 본다
+// 만든 이 이름: 제출 · 배포용으로 실명을 숨기려면 AUTHOR_SHOW 를 false 로 (그러면 AUTHOR_ANON 으로 보인다)
+const AUTHOR_SHOW = true, AUTHOR_NAME = '이현민', AUTHOR_ANON = '차사록 제작팀';
+export const AUTHOR = AUTHOR_SHOW ? AUTHOR_NAME : AUTHOR_ANON;
+export const PROJECT = '제주 콘텐츠 AI 부트캠프 3기 과제 · 2026';
 const CREDITS = [
   ['logo'],
-  ['기획 · 시나리오 · 개발', '이현민'],
+  ['기획 · 시나리오 · 개발', AUTHOR],
   ['바탕 이야기', '제주 무속 신화 〈차사본풀이〉'],
-  ['', '제주 콘텐츠 AI 부트캠프 3기 과제 · 2026'],
+  ['', PROJECT],
 ];
-export const CREDIT_FULL = [
-  ['기획 · 시나리오 · 개발', '이현민'],
-  ['원전', '제주 무속 신화 〈차사본풀이〉 (강림도령 이야기)', '<small>판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.</small>'],
-  ['참고 문헌', '한국민족문화대백과사전', '한국민속대백과사전', '진성기 『제주도 무가 본풀이 사전』'],
-  ['일러스트', 'AI 생성 (ChatGPT · Gemini)'],
-  ['도트 그림 · 효과음', '코드로 직접 그리고 합성'],
-  ['배경음악', 'AI 생성 (Suno)'],
-  ['글꼴', '본명조 Noto Serif KR · 동해독도 <small>(SIL Open Font License)</small>', '제주명조 <small>(제주특별자치도)</small>', '조선궁서 <small>(조선일보)</small>'],
-  ['개발 도움', 'Claude Code (Anthropic)'],
-  ['', '제주 콘텐츠 AI 부트캠프 3기 과제 · 2026'],
-];
+// 타이틀 '만든 이 · 참고 자료' 창: 왼쪽 = 만든 이 · 원전 · 참고 문헌, 오른쪽 = 그림 · 소리 · 글꼴 · 도구, 아래 = 과제 정보
+export const CREDIT_FULL = {
+  left: [
+    ['기획 · 시나리오 · 개발', AUTHOR],
+    ['원전', '제주 무속 신화 〈차사본풀이〉 (강림도령 이야기)', '<small>판본마다 내용이 조금씩 다르며, 이 게임은 원전을 바탕으로 각색했습니다.</small>'],
+    ['참고 문헌', '한국민족문화대백과사전', '한국민속대백과사전', '진성기 『제주도 무가 본풀이 사전』'],
+  ],
+  right: [
+    ['일러스트', 'AI 생성 (ChatGPT · Gemini)'],
+    ['도트 그림', 'AI 생성 (Gemini) · 도트로 변환해 코드로 합성'],
+    ['효과음', '코드로 직접 합성 (Web Audio)'],
+    ['배경음악', 'AI 생성 (Suno)'],
+    ['개발 도움', 'Claude Code (Anthropic)'],
+    ['글꼴', '본명조 Noto Serif KR · 동해독도 <small>(SIL OFL)</small>', '제주명조 <small>(제주특별자치도)</small>', '조선궁서 <small>(조선일보)</small>'],
+  ],
+  foot: PROJECT,
+};
 function rollCredits(host) {
   return new Promise(done => {
     host.classList.add('rolling');

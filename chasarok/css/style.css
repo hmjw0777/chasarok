@@ -1556,12 +1556,27 @@ body.phone .dice-stage { height: 124px; } body.phone .dice-result { height: 72px
 .dice-face.art.sum i { color: #fff8e6; }
 body.phone .dice-stage { height: 136px; } body.phone .dice-face.art { width: 130px; height: 130px; } body.phone .dice-face.art i { font-size: 42px; }
 /* 만든 이 · 참고 자료 (타이틀) */
-.cred-sheet { width: 780px; }
-.cred-list { columns: 2; column-gap: 44px; text-align: left; max-height: 480px; overflow-y: auto; padding: 4px 6px 0; }
-.cred-list section { break-inside: avoid; margin: 0 0 16px; }
+.cred-sheet { width: 820px; }
+/* 2열을 grid 로 나눠 좌우 길이를 맞춘다: 왼쪽 = 만든 이 · 원전 · 참고 문헌, 오른쪽 = 제작 도구 · 글꼴 */
+.cred-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; text-align: left; max-height: 470px; overflow-y: auto; padding: 4px 6px 0; }
+.cred-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cred-left { border-right: 1px solid rgba(29,26,22,.18); padding-right: 22px; }
+.cred-list section { margin: 0; }
 .cred-list h5 { margin: 0 0 4px; font-size: 14px; font-weight: 700; letter-spacing: 1px; color: #7a2f22; }
-.cred-list p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink); }
+.cred-list p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink); word-break: keep-all; }
 .cred-list small { font-size: 13px; color: #6b5a44; }
+/* 원전 아래 참고 문헌을 한 묶음으로: 위 선 없이 붙이고, 하위 항목은 들여쓰기 + 점 */
+.cred-left section:nth-child(3) { margin-top: -4px; }
+.cred-left section:nth-child(3) p { position: relative; padding-left: 16px; margin-top: 3px; font-size: 16px; }
+.cred-left section:nth-child(3) p::before { content: ''; position: absolute; left: 4px; top: .72em; width: 5px; height: 5px; background: #7a2f22; transform: rotate(45deg); }
+.cred-right { gap: 9px; }
+.cred-right section { display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; align-items: baseline; }   /* 제작 도구: 이름 | 내용 한 줄씩 (왼쪽 열과 길이를 맞춘다) */
+.cred-right h5 { margin: 0; }
+.cred-right p { grid-column: 2; }
+.cred-right section:nth-child(6) { margin-top: 8px; padding-top: 14px; border-top: 1px dashed rgba(29,26,22,.25); }   /* 글꼴은 제작 도구 묶음과 줄로 나눈다 */
+.cred-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(29,26,22,.25); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cred-foot span { font-size: 14px; color: #6b5a44; letter-spacing: .5px; }
+.cred-foot .btn-red { padding: 10px 30px 11px; font-size: 18px; min-width: 112px; }
 /* 천둥 흔들림: 배경 · 인물만 (배경은 살짝 키워 가장자리가 드러나지 않게) */
 #bg.quake { animation: quakeBg .6s cubic-bezier(.36,.07,.19,.97); }
 @keyframes quakeBg { 0%, 100% { transform: scale(1.03); } 10%, 90% { transform: scale(1.03) translate(-2px, 1px); } 20%, 80% { transform: scale(1.03) translate(4px, -2px); } 30%, 50%, 70% { transform: scale(1.03) translate(-7px, 3px); } 40%, 60% { transform: scale(1.03) translate(7px, -3px); } }
@@ -1569,6 +1584,7 @@ body.phone .dice-stage { height: 136px; } body.phone .dice-face.art { width: 130
 body:not(.phone) #title .t-inner { padding-top: 44px; }
 body:not(.phone) #title .menu { margin-top: 18px; }
 body.phone .cred-list p { font-size: 22px; } body.phone .cred-list h5 { font-size: 17px; } body.phone .cred-list small { font-size: 16px; }
+body.phone .cred-left section:nth-child(3) p { font-size: 20px; } body.phone .cred-foot span { font-size: 17px; } body.phone .cred-foot .btn-red { font-size: 21px; }
 body.phone .cred-sheet { width: calc(1200px / 1.12); } body.phone .cred-list { max-height: calc(560px / 1.12); }
 
 /* ===== 시각 점검 (2026-12-18) ===== */
@@ -1702,3 +1718,29 @@ body.phone .top-buttons #btn-guide::before { display: block; position: absolute;
 #title.intro .t-f11 { animation: mgFadeIn .6s calc(var(--k) * 2.4s) both; }
 #title.intro.skip .t-f11 { animation-delay: 0s !important; }
 body.is-full #title .t-f11 { display: none; }
+
+/* ===== 타이틀 설정 · 외전 잠금 (12-21) ===== */
+/* 외전: 결말을 보기 전엔 잠긴 채로 보인다. 누르면 여는 조건을 알려 준다 */
+#title .menu .btn.locked { color: rgba(230,220,196,.42); cursor: default; }
+#title .menu .btn.locked:hover, #title .menu:not(:hover) .btn.locked:focus-visible { background: none; color: rgba(230,220,196,.5); }
+#title .menu .btn.locked::before { opacity: 0 !important; }
+#title .menu .lock-seal { margin-left: 4px; padding: 3px 9px; font-size: 12px; letter-spacing: 1px; color: #e9e4da; text-shadow: none;
+  background: url(../assets/ui/ui_seal_square.webp) center / 100% 100% no-repeat; filter: grayscale(1) brightness(.75); }
+/* 메뉴가 여섯 줄(설정 추가)이 되어 아래가 잘리지 않게: 로고를 조금 줄이고 줄 간격을 좁힌다. 회차 줄까지 무대(720) 안에 든다 */
+body:not(.phone) #title .t-inner { padding-top: 36px; }
+body:not(.phone) #title h1 .t-logo { width: 540px; height: 250px; }
+body:not(.phone) #title .menu { margin-top: 14px; }
+#title .menu { gap: 4px; }
+#title .menu .btn { padding-top: 6px; padding-bottom: 6px; }
+#title .cycle { margin-top: 12px; }
+body.phone #title .t-inner { padding-top: 32px; }
+body.phone #title h1 .t-logo { width: 360px; height: 166px; }
+body.phone #title .sub { font-size: 30px; padding-bottom: 10px; }
+body.phone #title .menu { margin-top: 8px; }
+/* 휴대폰: 만든 이 창이 무대(720) 안에 다 들어오게 글자 · 간격을 한 단계 줄인다 */
+body.phone .cred-list p { font-size: 20px; line-height: 1.36; } body.phone .cred-list h5 { font-size: 16px; } body.phone .cred-list small { font-size: 15px; }
+body.phone .cred-left section:nth-child(3) p { font-size: 19px; }
+body.phone .cred-col { gap: 10px; } body.phone .cred-right { gap: 7px; } body.phone .cred-right section { grid-template-columns: 92px 1fr; }
+body.phone .cred-list { max-height: calc(520px / 1.12); }
+body.phone .cred-sheet h2 { margin-bottom: 6px; font-size: 34px; }
+body.phone .cred-foot { margin-top: 10px; padding-top: 8px; }
