@@ -1,0 +1,4 @@
+/* 외전 2 (12-21): 엔딩이 7장이 되어 도감을 4 + 3 으로 */
+.gallery { grid-template-columns: repeat(4, 236px); gap: 12px 14px; }
+.gallery .g-pic { height: 124px; }
+.gallery .g h4 { font-size: 15px; }

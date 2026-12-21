@@ -1,4 +1,5 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
+import { initDisguise, applyForm, peel, redisguise } from './disguise.js';
 import { isMax, masteryCutin, firstUseLine, MASTERY_TEXT } from './mastery.js';
 import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
@@ -37,7 +38,7 @@ export async function runBattle(id, scene) {
   bfx.preloadFx();
   bfx.clearFx();
   await titleCard(boss ? '포박' : '전투',
-    boss ? `${boss.d.name}을(를) 사로잡아라` : b.enemies.map(e => e.d.name).join(' · '),
+    boss ? `${(boss.base || boss.d).name}을(를) 사로잡아라` : b.enemies.map(e => e.d.name).join(' · '),
     { ms: 1300, sound: 'drum' });
   if (sid !== session.id) return;
   log(b, '전투 시작!');
@@ -58,7 +59,7 @@ export async function runBattle(id, scene) {
     if (state.hp <= 0) return lose(b, id, scene);
 
     // 라운드 끝: 상태 시간 감소, 기력 회복
-    for (const e of alive(b)) { if (e.weak > 0) e.weak--; if (e.buff > 0) e.buff--; }
+    for (const e of alive(b)) { if (e.weak > 0) e.weak--; if (e.buff > 0) e.buff--; if (e.lockForm > 0) e.lockForm--; }
     if (b.weak > 0) b.weak--;
     b.defending = false;
     b.ki = Math.min(cfg.player.kiMax, b.ki + cfg.player.kiPerTurn);
@@ -82,6 +83,7 @@ function setup(scene) {
     return { id: eid, d, hp: d.hp || 0, maxHp: d.hp || 0, pat: 0, sealed: 0, guard: false, buff: 0, weak: 0,
              boss: d.boss === 'capture', dignity: d.dignity || 0, capture: 0 };
   });
+  enemies.forEach(initDisguise);   // 외전 2 동방삭: 둔갑 (js/disguise.js)
   const b = { enemies, ki: data.config.player.kiStart, defending: false, weak: 0, shout: false, log: [], target: 0, freeTurn: false,
               playerPops: [], playerHit: null, shakeAll: false, round: 0, tutorial: scene.tutorial || null };
   for (const m of (scene.mods || []).filter(m => test(m.if))) {
@@ -91,6 +93,7 @@ function setup(scene) {
       if (m.enemyHp) { e.hp = e.maxHp = Math.round(e.maxHp * (1 + m.enemyHp)); }
       if (e.boss && m.dignity) e.dignity = clamp(e.dignity + m.dignity, 0, e.d.dignity);
       if (e.boss && m.capture) e.capture = clamp(e.capture + m.capture, 0, e.d.captureMax);
+      if (e.base && m.disguise != null) { e.disguise = m.disguise; applyForm(e); }   // 외전 2: 숯 씻기로 정체가 드러나면 얕은 둔갑에서 시작
     }
   }
   if (isIntro()) for (const e of enemies) {   // 입문: 적 체력 ×0.75 · 염라 위엄 ×0.8
@@ -103,7 +106,7 @@ function setup(scene) {
   if (b.phase && enemies.some(e => e.boss && e.capture >= e.d.captureMax * (scene.phase2.at ?? 0.5))) b.phase = 2;   // 다시 싸우기 등으로 이미 반을 넘었으면 바로 2페이즈
   for (const e of enemies) if (e.boss) {
     if (e.dignity <= 0) { e.dignity = 0; e.broken = true; }
-    b.log.push(`${e.d.name}의 위엄이 남아 있는 동안 포박은 절반만 먹힌다. 공격과 기술로 위엄부터 무너뜨려라.`);
+    b.log.push(e.base ? `${e.base.name}이(가) 둔갑해 있다. 공격과 기술로 둔갑을 벗겨야 포박이 먹힌다.` : `${e.d.name}의 위엄이 남아 있는 동안 포박은 절반만 먹힌다. 공격과 기술로 위엄부터 무너뜨려라.`);
   }
   return b;
 }
@@ -180,16 +183,24 @@ function breakDignity(b, e) {
 }
 // 다음에 그릴 때 카드 위로 띄울 글자
 function pop(e, text, cls = '') { (e.pops ||= []).push({ text, cls }); }
+// 둔갑 벗기기 (외전 2)
+function peelBy(b, e, n, label) {
+  const shown = peel(e, n);
+  log(b, `${label}! 둔갑이 벗겨진다. (남은 둔갑 ${e.disguise})`);
+  pop(e, `둔갑 −${n}`, 'capture');
+  if (shown) { log(b, `${e.d.name}의 본모습이 드러났다! 이제 포박이 먹힌다.`); pop(e, '본모습!', 'capture'); sfx('gong'); b.shakeAll = true; }
+}
 
 // 적에게 피해
 function hurt(b, e, raw, label) {
   if (e.d.kind === 'ghost') raw *= 1 + gearSum('ghost'); // 붉은 팥 주머니
   let dmg = Math.max(1, Math.round(raw * (e.guard ? data.config.enemy.guardDamageRate : 1)));
+  if (e.boss && e.disguise > 0) { e.hitAnim = true; return peelBy(b, e, 1, label); }
   if (e.boss) {
     const before = e.dignity, over = Math.max(0, dmg - before);
     e.dignity = clamp(e.dignity - dmg, 0, e.d.dignity);
     if (before > 0) { log(b, `${label}! ${e.d.name}의 위엄 −${before - e.dignity}${e.guard ? ' (방어 중)' : ''}`); pop(e, `위엄 −${before - e.dignity}`); }
-    else log(b, `${label}! 무너진 ${e.d.name}을(를) 몰아붙인다.`);
+    else log(b, `${label}! ${e.base ? '' : '무너진 '}${e.d.name}을(를) 몰아붙인다.`);
     if (e.dignity <= 0) breakDignity(b, e);
     // 위엄이 무너진 뒤의 타격은 그대로 포박으로 이어진다
     addCapture(b, e, data.config.boss.attackCapture + over * data.config.boss.overflowRate, true);
@@ -300,7 +311,11 @@ async function doAction(b, cmd, arg) {
   if (cmd === 'attack') {
     sfx('brush');
     await bfx.slash(picAt(b, tgt));
-    hurt(b, tgt, (formula(cfg.player.attack) + gearSum('atk')) * powerRate, '공격');
+    if (tgt.d.dodge && Math.random() < tgt.d.dodge) { log(b, `${tgt.d.name}이(가) 훌쩍 날아올라 피했다!`); pop(tgt, '빗나감', 'small'); }
+    else {
+      if (tgt.d.innocent && !b.hitKid) { b.hitKid = true; apply({ karma: -1 }); renderTop(); log(b, '아이의 모습을 한 것을 때렸다…… (인덕 −1)'); }
+      hurt(b, tgt, (formula(cfg.player.attack) + gearSum('atk')) * powerRate, '공격');
+    }
   } else if (cmd === 'defend') {
     b.defending = true;
     pose(b, null);
@@ -323,15 +338,18 @@ async function doAction(b, cmd, arg) {
     if (arg === 'rope') {
       if (mx) {   // 극의: 적 전체를 묶는다 (보스는 포박)
         for (const e of alive(b)) {
-          if (e.boss) addCapture(b, e, ef.bossCapture * pw + gearSum('capture'));
+          if (e.boss && e.disguise > 0) peelBy(b, e, 2, '극의 오랏줄');
+          else if (e.boss) addCapture(b, e, ef.bossCapture * pw + gearSum('capture'));
           else { if (gearSum('ropeDamage')) hurt(b, e, gearSum('ropeDamage'), '쇠고리 오랏줄'); e.sealed = Math.max(e.sealed, ef.seal); pop(e, '묶였다!', 'capture small'); }
         }
         log(b, '극의! 오랏줄이 적 전체를 옭아맸다. 다음 행동을 막는다.'); sfx('rope');
-      } else if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
+      } else if (tgt.boss && tgt.disguise > 0) peelBy(b, tgt, 1, '오랏줄');
+      else if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
       else { if (gearSum('ropeDamage')) hurt(b, tgt, gearSum('ropeDamage'), '쇠고리 오랏줄'); tgt.sealed = Math.max(tgt.sealed, ef.seal); log(b, `오랏줄이 ${tgt.d.name}을(를) 묶었다! 다음 행동을 막는다.`); pop(tgt, '묶였다!', 'capture small'); sfx('rope'); }
     } else if (arg === 'shout') {
       for (const e of alive(b)) { e.weak = cfg.enemy.statusTurns + (state.skillLv?.shout || 1) - 1 + (mx ? 1 : 0); pop(e, '위축!', 'small'); }
       b.shout = true;
+      for (const e of alive(b)) if (e.boss && e.base) { if (e.disguise > 0) peelBy(b, e, 1, '사령의 일갈'); e.lockForm = mx ? 2 : 1; log(b, `호령에 눌려 ${mx ? '두' : '한'} 차례 다시 둔갑하지 못한다.`); }
       if (mx) { b.ki = Math.min(cfg.player.kiMax, b.ki + 1); b.playerPops.push({ text: '기력 +1', cls: 'heal small' }); log(b, '극의! 호령이 오래 남고 기력이 차오른다. (기력 +1)'); }
       log(b, '사령의 일갈! 적들이 움츠러든다. (적 공격력 감소)');
       sfx('clang'); b.shakeAll = true;
@@ -344,7 +362,8 @@ async function doAction(b, cmd, arg) {
       }
       if (mx) { b.ember = Math.max(1, Math.round(base * 0.35)); log(b, '극의! 불씨가 바닥에 남았다. 다음 턴에 한 번 더 태운다.'); }
     } else if (arg === 'redseal') {
-      if (tgt.boss) { log(b, '적패지를 펼쳤다! 붉은 글씨가 염라를 휘감는다.'); addCapture(b, tgt, ef.bossCapture * pw, false, mx); }
+      if (tgt.boss && tgt.disguise > 0 && !(mx && tgt.disguise === 1)) { log(b, '적패지를 내밀었지만 둔갑한 몸에는 이름이 닿지 않는다. 이름만 불러서는 오지 않는 자다 — 둔갑부터 벗겨라.'); pop(tgt, '통하지 않음', 'small'); }
+      else if (tgt.boss) { if (tgt.disguise > 0) peelBy(b, tgt, 1, '극의 적패지'); log(b, `적패지를 펼쳤다! 붉은 글씨가 ${tgt.d.name}을(를) 휘감는다.`); addCapture(b, tgt, ef.bossCapture * pw, false, mx); }
       else { for (const e of alive(b)) { e.sealed = Math.max(e.sealed, ef.sealAll); pop(e, '봉인!', 'capture small'); } log(b, '적패지! 적 전체가 다음 행동을 하지 못한다.'); sfx('rope'); }
     }
   } else if (cmd === 'item') {
@@ -359,7 +378,8 @@ async function doAction(b, cmd, arg) {
       b.playerPops.push({ text: `+${v}`, cls: 'heal' });
       sfx('chime');
     } else if (arg === 'ward') {
-      if (tgt.boss) { tgt.dignity = clamp(tgt.dignity + it.effect.bossDignity, 0, tgt.d.dignity); log(b, `퇴마 부적! ${tgt.d.name}의 위엄 ${it.effect.bossDignity}`); pop(tgt, `위엄 ${it.effect.bossDignity}`); sfx('clang'); }
+      if (tgt.boss && tgt.disguise > 0) peelBy(b, tgt, 1, '퇴마 부적');
+      else if (tgt.boss) { tgt.dignity = clamp(tgt.dignity + it.effect.bossDignity, 0, tgt.d.dignity); log(b, `퇴마 부적! ${tgt.d.name}의 위엄 ${it.effect.bossDignity}`); pop(tgt, `위엄 ${it.effect.bossDignity}`); sfx('clang'); }
       else hurt(b, tgt, tgt.d.kind === 'ghost' ? it.effect.ghostDamage : it.effect.otherDamage, '퇴마 부적');
     }
     renderTop();
@@ -424,6 +444,10 @@ async function enemyPhase(b) {
       log(b, `${e.d.name}의 ${a.name}! 강림의 공격력이 떨어진다.`);
       b.playerPops.push({ text: '공격력 ↓', cls: 'player small' });
       sfx('bad');
+    } else if (a.type === 'redisguise') {
+      const was = e.d.name;
+      if (redisguise(e, a.power)) { log(b, `${was}의 몸이 먹물처럼 흐려지더니 ${e.d.name}(으)로 바뀌었다! (둔갑 ${e.disguise})`); pop(e, `둔갑 +${a.power}`, 'small'); sfx('whoosh'); }
+      else { log(b, `${was}이(가) 다시 둔갑하려 했지만 호령에 눌려 실패했다.`); pop(e, '둔갑 실패', 'small'); }
     } else if (a.type === 'restore') {
       e.dignity = clamp(e.dignity + a.power, 0, e.d.dignity);
       if (e.broken) { e.broken = false; log(b, `${e.d.name}의 ${a.name}! 위엄 +${a.power} — 다시 무너뜨려야 포박이 잘 먹힌다.`); }
@@ -497,7 +521,8 @@ function render(b) {
     const head = el('div', 'b-head');
     head.appendChild(el('h4', '', esc(e.d.name)));
     if (e.boss) {
-      head.appendChild(bar('gold' + (e.dignity <= 0 ? ' broken' : ''), e.dignity, e.d.dignity, e.dignity > 0 ? `위엄 ${e.dignity} · 남아 있으면 포박 절반` : '위엄 무너짐 · 포박 1.5배'));
+      if (e.base) head.appendChild(bar('gold' + (e.disguise <= 0 ? ' broken' : ''), e.disguise, e.base.disguise, e.disguise > 0 ? `둔갑 ${e.disguise} · 벗겨야 포박이 먹힌다` : '본모습 · 포박 1.5배'));
+      else head.appendChild(bar('gold' + (e.dignity <= 0 ? ' broken' : ''), e.dignity, e.d.dignity, e.dignity > 0 ? `위엄 ${e.dignity} · 남아 있으면 포박 절반` : '위엄 무너짐 · 포박 1.5배'));
       head.appendChild(bar('blue', e.capture, e.d.captureMax, `포박 ${e.capture} / ${e.d.captureMax}`));
     } else {
       head.appendChild(bar('', e.hp, e.maxHp, `${e.hp} / ${e.maxHp}`));
@@ -516,6 +541,8 @@ function render(b) {
       if (e.weak > 0) st.push('위축');
       if (e.buff > 0) st.push('공격력 상승');
       if (e.d.kind === 'ghost') st.push('귀신');
+      if (e.d.note) st.push(esc(e.d.note));
+      if (e.lockForm > 0) st.push('둔갑 막힘');
       card.appendChild(el('div', 'intent' + (heavy && !sealedNow ? ' heavy' : '') + (sealedNow ? ' sealed' : ''),
         (sealedNow ? '묶여 있다 (다음 행동 불가)' : `${heavy ? '⚠ ' : ''}${esc(a.telegraph)}<small>다음: ${esc(a.name)}</small>`)
         + (st.length ? `<em>${st.join(' · ')}</em>` : '')));

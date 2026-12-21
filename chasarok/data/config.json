@@ -298,6 +298,7 @@
     "둘째": "char_brother_2",
     "셋째": "char_brother_3",
     "작은부인": "char_minor_wife",
+    "동방삭": "char_old_man",
     "떠도는 넋": "enemy_wraith",
     "녹사": "char_clerk",
     "옛 머슴의 넋": "enemy_wraith",
@@ -325,6 +326,27 @@
     "map": "assets/ui/"
   },
   "fxTextures": ["fx_slash", "fx_splat", "fx_rope_line", "fx_rope_coil", "fx_talisman", "fx_redseal", "fx_redseal_bind", "fx_flame", "fx_flame_wave", "fx_shout", "fx_spark", "fx_claw", "fx_mist"],
+  "side2": {
+    "start": "ext2_01",
+    "stats": {
+      "str": 8,
+      "wis": 8,
+      "sin": 8
+    },
+    "skills": [
+      "rope",
+      "shout",
+      "fire",
+      "redseal"
+    ],
+    "skillLv": 2,
+    "xp": 14,
+    "coin": 12,
+    "items": {
+      "heal": 2,
+      "ward": 1
+    }
+  },
   "side": {
     "start": "side_01",
     "stats": {

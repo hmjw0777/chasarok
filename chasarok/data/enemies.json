@@ -407,5 +407,227 @@
         "telegraph": "날개를 크게 펼친다"
       }
     ]
+  },
+  "horsehead_guard": {
+    "name": "말머리 귀졸",
+    "xp": 4,
+    "coin": 0,
+    "image": [
+      "enemy_horsehead",
+      "enemy_guard"
+    ],
+    "kind": "ghost",
+    "hp": 34,
+    "persuadeDC": 14,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 5,
+        "name": "삼지창 찌르기",
+        "telegraph": "삼지창 끝을 겨눈다"
+      },
+      {
+        "type": "buff",
+        "power": 0,
+        "name": "투레질",
+        "telegraph": "콧김을 거세게 뿜으며 고개를 흔든다"
+      },
+      {
+        "type": "heavy",
+        "power": 9,
+        "name": "짓밟기",
+        "telegraph": "앞발을 높이 쳐든다"
+      },
+      {
+        "type": "guard",
+        "power": 0,
+        "name": "창 세우기",
+        "telegraph": "삼지창을 앞에 세운다"
+      }
+    ]
+  },
+  "torch_ghost_a": {
+    "name": "횃불잡이 잡귀",
+    "xp": 2,
+    "coin": 1,
+    "image": [
+      "enemy_torch_ghost",
+      "enemy_ghost_b"
+    ],
+    "kind": "ghost",
+    "hp": 12,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "불똥 튀기기",
+        "telegraph": "횃불을 휘두른다"
+      },
+      {
+        "type": "weaken",
+        "power": 0,
+        "name": "매운 연기",
+        "telegraph": "횃불을 바닥에 비벼 연기를 피운다"
+      }
+    ]
+  },
+  "torch_ghost_b": {
+    "name": "횃불잡이 잡귀",
+    "xp": 2,
+    "coin": 1,
+    "image": [
+      "enemy_torch_ghost",
+      "enemy_ghost_c"
+    ],
+    "kind": "ghost",
+    "hp": 12,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "weaken",
+        "power": 0,
+        "name": "매운 연기",
+        "telegraph": "횃불을 바닥에 비벼 연기를 피운다"
+      },
+      {
+        "type": "attack",
+        "power": 3,
+        "name": "불똥 튀기기",
+        "telegraph": "횃불을 휘두른다"
+      }
+    ]
+  },
+  "dongbangsak": {
+    "name": "동방삭",
+    "xp": 0,
+    "coin": 0,
+    "image": [
+      "enemy_dongbangsak",
+      "char_old_man"
+    ],
+    "kind": "human",
+    "boss": "capture",
+    "dignity": 0,
+    "captureMax": 100,
+    "persuadeDC": null,
+    "disguise": 3,
+    "pattern": [
+      {
+        "type": "attack",
+        "power": 5,
+        "name": "지팡이 휘두르기",
+        "telegraph": "지팡이를 빙글 돌린다"
+      },
+      {
+        "type": "redisguise",
+        "power": 2,
+        "name": "다시 둔갑",
+        "telegraph": "몸이 먹물처럼 흐려진다"
+      },
+      {
+        "type": "heavy",
+        "power": 8,
+        "name": "삼천 년 묵은 기합",
+        "telegraph": "숨을 길게 들이마신다"
+      },
+      {
+        "type": "attack",
+        "power": 5,
+        "name": "지팡이 휘두르기",
+        "telegraph": "지팡이를 빙글 돌린다"
+      }
+    ],
+    "forms": {
+      "3": {
+        "name": "둔갑한 까마귀",
+        "image": [
+          "enemy_dbs_crow",
+          "enemy_crow"
+        ],
+        "kind": "beast",
+        "dodge": 0.5,
+        "note": "공격이 반쯤 빗나간다",
+        "pattern": [
+          {
+            "type": "attack",
+            "power": 3,
+            "name": "부리 쪼기",
+            "telegraph": "날개를 접고 내리꽂는다"
+          },
+          {
+            "type": "weaken",
+            "power": 0,
+            "name": "깃털 흩뿌리기",
+            "telegraph": "검은 깃털을 흩뿌린다"
+          },
+          {
+            "type": "redisguise",
+            "power": 1,
+            "name": "다시 둔갑",
+            "telegraph": "깃털 끝이 먹물처럼 번진다"
+          }
+        ]
+      },
+      "2": {
+        "name": "둔갑한 나무꾼",
+        "image": [
+          "enemy_dbs_woodcutter",
+          "enemy_thug_big"
+        ],
+        "kind": "human",
+        "note": "힘이 세다. 도끼질은 방어로 받아라",
+        "pattern": [
+          {
+            "type": "attack",
+            "power": 5,
+            "name": "지게 작대기",
+            "telegraph": "작대기를 어깨에 걸친다"
+          },
+          {
+            "type": "heavy",
+            "power": 9,
+            "name": "도끼질",
+            "telegraph": "도끼를 머리 위로 치켜든다"
+          },
+          {
+            "type": "redisguise",
+            "power": 1,
+            "name": "다시 둔갑",
+            "telegraph": "지게 그림자가 일렁인다"
+          }
+        ]
+      },
+      "1": {
+        "name": "둔갑한 아이",
+        "image": [
+          "enemy_dbs_child",
+          "char_village_kid"
+        ],
+        "kind": "human",
+        "innocent": true,
+        "note": "아이 모습이다. 때리면 인덕이 깎인다 — 기술로 벗겨라",
+        "pattern": [
+          {
+            "type": "attack",
+            "power": 2,
+            "name": "돌팔매",
+            "telegraph": "돌멩이를 주워 든다"
+          },
+          {
+            "type": "weaken",
+            "power": 0,
+            "name": "울음 터뜨리기",
+            "telegraph": "입을 삐죽거린다"
+          },
+          {
+            "type": "redisguise",
+            "power": 1,
+            "name": "다시 둔갑",
+            "telegraph": "아이의 웃음소리가 늙은이 목소리로 바뀐다"
+          }
+        ]
+      }
+    }
   }
 }

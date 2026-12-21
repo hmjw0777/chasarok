@@ -1445,7 +1445,7 @@
           "effects": {
             "karma": 1
           },
-          "next": "prep_03"
+          "next": "ch3_vanguard"
         }
       ]
     },
@@ -1464,7 +1464,7 @@
           "text": "……아무도 보지 못했다. 아무도."
         }
       ],
-      "next": "prep_03"
+      "next": "ch3_vanguard"
     },
     "ch3_procession": {
       "chapter": "3장 · 염라대왕 행차",
@@ -2777,6 +2777,532 @@
         }
       ],
       "next": "ch2_jowang"
+    },
+    "ch3_vanguard": {
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "명부전을 나서자 뒤뜰 담장 너머로 횃불 셋이 흔들렸다. 행차보다 먼저 길을 치우는 선발대다."
+        },
+        {
+          "text": "말머리 탈을 쓴 귀졸 하나가 삼지창을 끌며 앞장섰고, 횃불 든 잡귀 둘이 그 뒤를 따랐다."
+        },
+        {
+          "speaker": "귀졸",
+          "text": "킁, 킁. 산 사람 냄새가 난다. 대왕님 행찻길에 산 것이 있어서는 안 되지."
+        },
+        {
+          "speaker": "강림",
+          "text": "이것들을 넘지 못하면 가마에는 닿지도 못한다."
+        }
+      ],
+      "choices": [
+        {
+          "text": "횃불을 향해 곧장 나선다",
+          "next": "battle_vanguard"
+        },
+        {
+          "text": "담장 그늘에 숨었다가 덮친다",
+          "check": {
+            "stat": "wis",
+            "dc": 11
+          },
+          "success": {
+            "effects": {
+              "flag": "vanguard_ambush"
+            },
+            "next": "ch3_vanguard_jump"
+          },
+          "fail": {
+            "next": "ch3_vanguard_seen"
+          }
+        },
+        {
+          "text": "사령의 일갈로 먼저 기를 꺾는다",
+          "if": {
+            "skill": "shout"
+          },
+          "effects": {
+            "flag": "vanguard_shout"
+          },
+          "next": "ch3_vanguard_shout",
+          "lockHint": "사령의 일갈을 익혔다면"
+        }
+      ]
+    },
+    "ch3_vanguard_jump": {
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "횃불이 담장 모퉁이를 도는 순간, 강림이 그늘에서 뛰어나왔다."
+        },
+        {
+          "speaker": "귀졸",
+          "text": "어, 어디서……!"
+        }
+      ],
+      "next": "battle_vanguard"
+    },
+    "ch3_vanguard_seen": {
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "숨을 죽였지만, 횃불 하나가 담장 그늘을 비추고 지나갔다."
+        },
+        {
+          "speaker": "귀졸",
+          "text": "거기 있구나! 산 놈의 그림자는 숨길 수가 없지!"
+        }
+      ],
+      "next": "battle_vanguard"
+    },
+    "ch3_vanguard_shout": {
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "speaker": "강림",
+          "text": "물러서라! 저승 명부에 이름을 적으러 온 사령이다!"
+        },
+        {
+          "text": "호통에 횃불이 크게 흔들렸다. 잡귀 둘이 움찔 물러섰지만, 말머리 귀졸은 삼지창을 고쳐 잡았다."
+        },
+        {
+          "speaker": "귀졸",
+          "text": "킁, 목청만 크구나. 그래 봐야 산 놈이다!"
+        }
+      ],
+      "next": "battle_vanguard"
+    },
+    "battle_vanguard": {
+      "type": "battle",
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "enemies": [
+        "horsehead_guard",
+        "torch_ghost_a",
+        "torch_ghost_b"
+      ],
+      "win": "ch3_vanguard_after",
+      "lose": "retry",
+      "mods": [
+        {
+          "if": {
+            "flag": "vanguard_ambush"
+          },
+          "playerFirst": true
+        },
+        {
+          "if": {
+            "flag": "vanguard_shout"
+          },
+          "shoutOpen": true
+        }
+      ]
+    },
+    "ch3_vanguard_after": {
+      "chapter": "2장 · 명부전 뒤뜰",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "횃불 셋이 흙바닥에 떨어져 꺼졌다. 말머리 귀졸은 삼지창을 짚고 겨우 몸을 일으켰다."
+        },
+        {
+          "speaker": "귀졸",
+          "text": "킁…… 대왕님 행차가 곧 이 길을 지난다. 산 놈이 그 앞에 서면 어찌 되는지 두고 보자."
+        },
+        {
+          "text": "귀졸들이 안개 속으로 물러갔다. 멀리서 징 소리가 다시 울렸다."
+        }
+      ],
+      "next": "prep_03"
+    },
+    "ext2_01": {
+      "chapter": "외전 2 · 숯 씻는 차사",
+      "bg": "bg_underworld_gate",
+      "lines": [
+        {
+          "text": "강림이 저승차사가 된 지 여러 해. 명부전의 촛불 가운데 하나가 삼천 년째 꺼지지 않고 있었다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "동방삭. 명이 다한 지 삼천 년이다. 내 차사 셋이 나갔다가 셋 다 빈손으로 돌아왔다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "놈은 얼굴을 바꾸고, 이름을 바꾸고, 사는 곳을 바꾼다. 쫓으면 사라지고, 기다리면 오지 않는다."
+        },
+        {
+          "speaker": "강림",
+          "text": "쫓지도 기다리지도 않는 길이 있겠지요. 제가 가겠습니다."
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "가라. 적패지는 네 손에 있다. 다만 이름만 불러서는 오지 않는 자다."
+        }
+      ],
+      "next": "ext2_prep"
+    },
+    "ext2_prep": {
+      "type": "prep",
+      "chapter": "외전 2 · 떠나기 전",
+      "bg": "bg_underworld_gate",
+      "market": true,
+      "lines": [
+        {
+          "text": "이승으로 내려가기 전, 강림은 오랏줄을 고쳐 감았다. (수련치로 기술을 올리고, 엽전으로 행장을 꾸린다.)"
+        }
+      ],
+      "next": "ext2_hub"
+    },
+    "ext2_hub": {
+      "type": "hub",
+      "chapter": "외전 2 · 과양 고을",
+      "bg": "bg_gwayang_house",
+      "ap": 2,
+      "lines": [
+        {
+          "text": "삼천 년을 산 사람이 어디 숨어 사는지, 고을 사람들은 저마다 들은 말이 있었다."
+        },
+        {
+          "text": "(탐문: 행동력 2. 세 곳 중 두 곳을 살필 수 있다.)"
+        }
+      ],
+      "locations": [
+        {
+          "id": "ferry",
+          "name": "나루터",
+          "desc": "배를 모는 뱃사공. 이상한 손님을 자주 태운다고 한다.",
+          "next": "ext2_ferry"
+        },
+        {
+          "id": "school",
+          "name": "서당",
+          "desc": "고을에서 가장 오래 글을 가르친 훈장이 있다.",
+          "next": "ext2_school"
+        },
+        {
+          "id": "market",
+          "name": "장터 엿판",
+          "desc": "말 많은 엿장수가 장터 소문을 다 꿰고 있다.",
+          "next": "ext2_market"
+        }
+      ],
+      "exitText": "해가 기운다. 들은 것을 가지고 계략을 세운다.",
+      "exit": "ext2_plan"
+    },
+    "ext2_ferry": {
+      "chapter": "외전 2 · 나루터",
+      "bg": "bg_pond",
+      "onEnter": {
+        "clue": "S4"
+      },
+      "lines": [
+        {
+          "speaker": "뱃사공",
+          "text": "머리는 눈처럼 하얀데 얼굴은 스물 남짓이우다. 배 삯은 꼭 옛날 엽전으로 냅디다."
+        },
+        {
+          "speaker": "뱃사공",
+          "text": "언제 처음 태웠는지 물으니, 우리 할아버지 적부터 태웠다고 웃더이다."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ext2_hub"
+    },
+    "ext2_school": {
+      "chapter": "외전 2 · 서당",
+      "bg": "bg_temple",
+      "onEnter": {
+        "clue": "S5"
+      },
+      "lines": [
+        {
+          "speaker": "훈장",
+          "text": "그 노인 말이오? 아는 게 끝이 없는 사람이오. 천자문 첫 글자를 누가 처음 썼는지까지 압디다."
+        },
+        {
+          "speaker": "훈장",
+          "text": "한데 처음 보는 것만 만나면 꼭 걸음을 멈추고 물어보오. 삼천 년을 살아도 그 버릇은 못 버린 모양이오."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ext2_hub"
+    },
+    "ext2_market": {
+      "chapter": "외전 2 · 장터 엿판",
+      "bg": "bg_tavern",
+      "onEnter": {
+        "clue": "S6"
+      },
+      "lines": [
+        {
+          "speaker": "엿장수",
+          "text": "까마귀가 사람 말로 엿값을 깎더라니까요. 돌아보니 웬 나무꾼이 서 있습디다."
+        },
+        {
+          "speaker": "엿장수",
+          "text": "그 나무꾼이 다시 돌아서니 이번엔 코흘리개 아이였소. 내가 엿을 하나 그냥 줬지 뭐요."
+        },
+        {
+          "text": "(단서 수첩에 기록되었다)"
+        }
+      ],
+      "next": "ext2_hub"
+    },
+    "ext2_plan": {
+      "chapter": "외전 2 · 냇가 가는 길",
+      "bg": "bg_gwayang_house",
+      "lines": [
+        {
+          "speaker": "강림",
+          "text": "쫓으면 사라지고, 기다리면 오지 않는다. 그렇다면 스스로 멈추게 해야 한다."
+        },
+        {
+          "speaker": "강림",
+          "text": "(동방삭은 냇가 길로 나무를 하러 다닌다고 했다. 어떻게 할까……)"
+        }
+      ],
+      "choices": [
+        {
+          "text": "냇가에 앉아 검은 숯을 씻는다",
+          "next": "ext2_stream"
+        },
+        {
+          "text": "냇가 길목에 숨어 기다린다",
+          "check": {
+            "stat": "wis",
+            "dc": 12
+          },
+          "success": {
+            "effects": {
+              "flag": "ext2_ambush"
+            },
+            "next": "ext2_ambush_ok"
+          },
+          "fail": {
+            "effects": {
+              "flag": "ext2_fled"
+            },
+            "next": "ext2_fled"
+          }
+        },
+        {
+          "text": "적패지를 펼쳐 들고 이름을 부른다",
+          "effects": {
+            "flag": "ext2_fled"
+          },
+          "next": "ext2_called"
+        }
+      ]
+    },
+    "ext2_stream": {
+      "chapter": "외전 2 · 냇가",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "강림은 냇가에 쭈그리고 앉아 숯덩이를 물에 문질렀다. 손끝이 검게 물들었다."
+        },
+        {
+          "text": "해가 기울 무렵, 지게를 진 젊은 나무꾼 하나가 걸음을 멈췄다. 머리가 눈처럼 희었다."
+        },
+        {
+          "speaker": "동방삭",
+          "text": "여보게, 숯을 왜 씻는가?"
+        },
+        {
+          "speaker": "강림",
+          "text": "검은 숯을 희게 하려고 씻소."
+        },
+        {
+          "speaker": "동방삭",
+          "text": "허허. 내가 삼천 년을 살았어도 숯 씻는 사람은 처음 보네."
+        },
+        {
+          "speaker": "강림",
+          "text": "삼천 년이라 하셨소."
+        },
+        {
+          "speaker": "동방삭",
+          "text": "……아차."
+        },
+        {
+          "speaker": "강림",
+          "text": "동방삭. 저승 명부에 이름이 올라 있소. 같이 갑시다."
+        },
+        {
+          "speaker": "동방삭",
+          "text": "삼천 년 만에 처음 듣는 말도 그것이로군. 허나 순순히 갈 몸이면 삼천 년을 살았겠나!"
+        },
+        {
+          "text": "동방삭의 몸이 먹물처럼 흐려졌다. 그러나 이미 이름이 드러난 뒤라, 둔갑은 얕았다."
+        }
+      ],
+      "onEnter": {
+        "flag": "ext2_charcoal"
+      },
+      "next": "battle_ext2"
+    },
+    "ext2_ambush_ok": {
+      "chapter": "외전 2 · 냇가",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "갈대숲에 몸을 숨긴 지 한나절. 머리 흰 나무꾼이 지게를 지고 냇가로 내려왔다."
+        },
+        {
+          "speaker": "강림",
+          "text": "동방삭! 저승 명부에 이름이 올라 있소!"
+        },
+        {
+          "speaker": "동방삭",
+          "text": "허, 숨어 있었나. 삼천 년 동안 숨은 차사는 많이 보았네."
+        },
+        {
+          "text": "동방삭이 웃으며 몸을 흐렸다. 까마귀 한 마리가 갈대 위로 날아올랐다."
+        }
+      ],
+      "next": "battle_ext2"
+    },
+    "ext2_fled": {
+      "chapter": "외전 2 · 냇가",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "갈대 소리가 너무 컸다. 냇가로 내려오던 나무꾼이 걸음을 멈추고 이쪽을 보았다."
+        },
+        {
+          "speaker": "동방삭",
+          "text": "삼천 년 동안 숨은 차사는 많이 보았네. 자네도 그중 하나로군."
+        },
+        {
+          "text": "나무꾼의 몸이 먹물처럼 흐려지더니, 까마귀 한 마리가 깍깍 웃으며 날아올랐다."
+        }
+      ],
+      "next": "battle_ext2"
+    },
+    "ext2_called": {
+      "chapter": "외전 2 · 냇가",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "강림은 냇가 한가운데 서서 붉은 적패지를 높이 펼쳤다."
+        },
+        {
+          "speaker": "강림",
+          "text": "동방삭은 나와 저승의 부름을 받으라!"
+        },
+        {
+          "speaker": "동방삭",
+          "text": "허허, 이름 부르는 차사도 삼천 년 동안 많이 보았네."
+        },
+        {
+          "text": "어디선가 웃음소리가 들리더니, 갈대 위로 까마귀 한 마리가 날아올랐다. 염라대왕의 말이 떠올랐다. 이름만 불러서는 오지 않는 자다."
+        }
+      ],
+      "next": "battle_ext2"
+    },
+    "battle_ext2": {
+      "type": "battle",
+      "chapter": "외전 2 · 냇가",
+      "bg": "bg_pond",
+      "enemies": [
+        "dongbangsak"
+      ],
+      "win": "ext2_after",
+      "lose": "retry",
+      "mods": [
+        {
+          "if": {
+            "flag": "ext2_charcoal"
+          },
+          "playerFirst": true,
+          "disguise": 1
+        },
+        {
+          "if": {
+            "flag": "ext2_ambush"
+          },
+          "playerFirst": true
+        }
+      ]
+    },
+    "ext2_after": {
+      "chapter": "외전 2 · 냇가",
+      "bg": "bg_pond",
+      "lines": [
+        {
+          "text": "붉은 오랏줄이 마지막 둔갑을 풀자, 거기 선 것은 머리 흰 노인 하나였다."
+        },
+        {
+          "speaker": "동방삭",
+          "text": "숯을 씻는 차사라니. 자네 같은 이가 삼천 년 동안 한 번도 없었네.",
+          "if": {
+            "flag": "ext2_charcoal"
+          }
+        },
+        {
+          "speaker": "강림",
+          "text": "다른 차사들은 쫓거나 기다렸을 것이오. 나는 당신이 멈추기를 기다렸소.",
+          "if": {
+            "flag": "ext2_charcoal"
+          }
+        },
+        {
+          "speaker": "동방삭",
+          "text": "멈추게 하는 법이라……. 그래, 오래 살수록 처음 보는 것이 귀하지. 가세.",
+          "if": {
+            "flag": "ext2_charcoal"
+          }
+        },
+        {
+          "speaker": "동방삭",
+          "text": "허허, 쫓아서 잡은 차사는 자네가 처음일세. 힘이 장사로군.",
+          "if": {
+            "notFlag": "ext2_charcoal"
+          }
+        },
+        {
+          "speaker": "동방삭",
+          "text": "그래도 아쉽네. 삼천 년을 살고도 끝내 처음 보는 것 하나 못 보고 가는구먼.",
+          "if": {
+            "notFlag": "ext2_charcoal"
+          }
+        }
+      ],
+      "next": "ending_ext2"
+    },
+    "ending_ext2": {
+      "type": "ending",
+      "endingId": "charcoal",
+      "chapter": "외전 2 · 숯",
+      "bg": "end_side",
+      "lines": [
+        {
+          "speaker": "염라대왕",
+          "text": "삼천 년 묵은 촛불이 꺼졌다. 강림, 네가 쫓지 않고 잡았구나.",
+          "if": {
+            "flag": "ext2_charcoal"
+          }
+        },
+        {
+          "speaker": "염라대왕",
+          "text": "잡기는 잡았다. 허나 놈이 삼천 년 동안 무엇에 멈췄는지는 끝내 못 보았구나.",
+          "if": {
+            "notFlag": "ext2_charcoal"
+          }
+        },
+        {
+          "text": "그 뒤로 사람들은 냇가에서 숯을 씻는 이를 보면 웃으며 말했다. 저승차사가 누구를 기다리는 모양이라고."
+        }
+      ]
     },
     "prep_03": {
       "type": "prep",

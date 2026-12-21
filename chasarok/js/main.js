@@ -39,7 +39,8 @@ function showTitle() {
   bgm('title');
   const t = $('#title');
   const intro = !introDone;
-  const sideOpen = meta().endings.some(e => e !== 'side');   // 외전은 결말을 하나 본 뒤 열린다 (그 전엔 잠긴 채로 보인다)
+  const sideOpen = meta().endings.some(e => e !== 'side');
+  const side2Open = meta().endings.includes('side');   // 외전 2는 외전 1을 끝낸 뒤 열린다   // 외전은 결말을 하나 본 뒤 열린다 (그 전엔 잠긴 채로 보인다)
   t.className = 'screen' + (intro ? ' intro' + (meta().introSeen ? ' short' : '') : ' ready');
   t.innerHTML = `
     <div class="t-bg img-box"></div><div class="t-ink"></div>
@@ -52,6 +53,8 @@ function showTitle() {
         <button class="btn" type="button" data-a="continue" ${hasSave() ? '' : 'disabled'}>이어하기</button>
         ${sideOpen ? '<button class="btn" type="button" data-a="side">외전 · 까마귀의 적패지</button>'
           : '<button class="btn locked" type="button" data-a="side" aria-disabled="true">외전 · 까마귀의 적패지<span class="lock-seal">잠김</span></button>'}
+        ${side2Open ? '<button class="btn" type="button" data-a="side2">외전 2 · 숯 씻는 차사</button>'
+          : '<button class="btn locked" type="button" data-a="side2" aria-disabled="true">외전 2 · 숯 씻는 차사<span class="lock-seal">잠김</span></button>'}
         <button class="btn" type="button" data-a="gallery">엔딩 도감${newEndings().length ? '<span class="new-seal">새 결말</span>' : ''}</button>
         <button class="btn" type="button" data-a="settings">설정</button>
         <button class="btn" type="button" data-a="credits">만든 이 · 참고 자료</button>
@@ -107,6 +110,10 @@ function showTitle() {
         if (!sideOpen) { sfx('bad'); return toast('결말을 하나 보면 외전이 열립니다'); }
         if (hasSave() && !await askConfirm({ title: '외전을 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '외전 시작', cancel: '그만두기', danger: true })) return;
         start(() => { clearCheckpoint(); startSide(); });
+      } else if (a === 'side2') {
+        if (!side2Open) { sfx('bad'); return toast('외전 1을 끝내면 외전 2가 열립니다'); }
+        if (hasSave() && !await askConfirm({ title: '외전 2를 시작할까요?', body: '이어하던 이야기의 저장이 사라집니다. 엔딩 도감과 회차 보상은 그대로 남습니다.', ok: '외전 2 시작', cancel: '그만두기', danger: true })) return;
+        start(() => { clearCheckpoint(); startSide('side2'); });
       } else if (a === 'gallery') {
         showGallery();
       } else if (a === 'credits') {
@@ -121,10 +128,12 @@ function showTitle() {
 }
 
 // 외전: 저승차사가 된 강림. 능력치와 기술을 갖춘 채 시작한다
-function startSide() {
+function startSide(key = 'side') {
   newGame();
-  const sd = data.config.side;
-  Object.assign(state, { scene: sd.start, stats: { ...sd.stats }, skills: [...sd.skills], items: { ...sd.items }, flags: ['side'] });
+  const sd = data.config[key];
+  Object.assign(state, { scene: sd.start, stats: { ...sd.stats }, skills: [...sd.skills], items: { ...sd.items }, flags: ['side', key] });
+  if (sd.xp != null) state.xp = sd.xp;
+  if (sd.coin != null) state.coin = sd.coin;
   state.skillLv = Object.fromEntries(sd.skills.map(k => [k, sd.skillLv]));
   state.hp = maxHp();
   save();
