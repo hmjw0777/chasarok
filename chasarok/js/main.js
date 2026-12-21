@@ -269,6 +269,10 @@ async function boot() {
   initStatTips();
   const trial = new URLSearchParams(location.search).get('mg');
   if (trial) return trialMinigame(trial);
+  if (new URLSearchParams(location.search).get('menu') === 'arcade') {   // 미니게임 판에서 돌아왔을 때: 타이틀 연출 없이 고르기 창을 다시 연다
+    history.replaceState(null, '', location.pathname);
+    introDone = true; showTitle(); openArcade(); return;
+  }
   showTitle();
 }
 
@@ -284,11 +288,11 @@ async function trialMinigame(id) {
   newGame();
   if (arcade) {
     // 저장이 막힌 창이므로 타이틀로 갈 때는 주소를 깨끗이 해서 새로 연다
-    const home = () => { location.href = location.pathname; };
+    const home = () => { location.href = location.pathname + '?menu=arcade'; };   // 미니게임 고르기 창으로 돌아간다 (12-21 작성자 요청)
     setTitleHandler(home); $('#btn-title').onclick = home;
     data.scenes.__arcade_exit = { __exit: true };
   }
-  const endChoices = [{ text: '다시 해 본다', next: '__trial' }, ...(arcade ? [{ text: '타이틀로', next: '__arcade_exit' }] : [])];
+  const endChoices = [{ text: '다시 해 본다', next: '__trial' }, ...(arcade ? [{ text: '미니게임 고르기로', next: '__arcade_exit' }] : [])];
   if (scene.__yeomra) {   // 염라대왕 포박 (미니게임 탭)
     const sc = yeomraArcade(state);
     state.hp = maxHp();
