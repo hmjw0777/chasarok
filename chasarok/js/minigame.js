@@ -59,6 +59,8 @@ export async function runMinigame(id, scene) {
   panel.innerHTML = '';
   const r = scene.results?.[grade] || scene.results?.good || {};
   toastAll(apply(r.effects));
+  const gx = data.config.growth?.mgGreatXp || 0;   // 대성공 수련치 (12-21 극의 결정)
+  if (grade === 'great' && choice !== 'skip' && gx) toastAll(apply({ xp: gx }));
   renderTop();
   save();
   await playLines(r.lines);

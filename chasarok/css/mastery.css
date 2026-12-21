@@ -1,0 +1,28 @@
+/* 기술 극의(3등급) — 12-21 작성자 결정. 그림은 Gemini 요청서(그림요청_극의.md)로 받는다. 여기는 띠 색 · 도장 · 배치만 */
+
+/* 극의 컷인: 금빛 띠 + 오른쪽 위 '極' 도장 */
+.sk-cut.max .sk-band { border-color: #e8c77a; box-shadow: 0 0 60px rgba(232,199,122,.55), inset 0 0 60px rgba(0,0,0,.6); }
+.sk-cut.max .sk-name { text-shadow: 0 0 26px rgba(232,199,122,.9), 0 0 4px #e8c77a, 3px 4px 0 #1d1a16; }
+.sk-max { position: absolute; right: 70px; top: 120px; width: 120px; height: 120px; display: grid; place-items: center;
+  font-family: var(--font-brush); font-size: 92px; line-height: 1; color: #fff4dc; background: #b8321f; border: 4px double #f1d8a0;
+  border-radius: 8px; transform: rotate(-8deg); box-shadow: 0 0 30px rgba(232,199,122,.6); animation: masteryStamp .5s .35s both; }
+@keyframes masteryStamp { 0% { opacity: 0; transform: rotate(-8deg) scale(2.4); } 70% { opacity: 1; transform: rotate(-8deg) scale(.92); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+
+/* 전투 기술 단추의 극의 표시 */
+.sk-max-mark { font-style: normal; color: #f1d8a0; background: #b8321f; padding: 0 4px; border-radius: 2px; font-size: .85em; }
+
+/* 출전 준비 카드 */
+.pp-skill.mastered { border-left-color: #e8c77a; box-shadow: 0 0 0 1px rgba(232,199,122,.5), 0 0 18px rgba(232,199,122,.18); }
+.pp-mastery { margin: 4px 0 0; font-size: 13.5px; color: rgba(232,220,194,.62); }
+.pp-mastery i { font-style: normal; display: inline-block; margin-right: 6px; padding: 0 4px; color: #f1d8a0; background: rgba(184,50,31,.55); border-radius: 2px; }
+.pp-mastery.on { color: #f1d8a0; }
+.pp-mastery.on i { background: #b8321f; }
+.pp-mastery-coach { position: relative; margin: 0 0 10px; padding: 8px 12px 8px 74px; min-height: 58px; background: #f3ead6; color: #2a211a; border-left: 4px solid #c9452f; border-radius: 4px; font-size: 14.5px; line-height: 1.45; }
+.pp-mastery-coach b { display: block; color: #9c2f1e; font-size: 13px; }
+.pp-mastery-coach .coach-crow { background-image: url(../assets/mascot/mascot_idle_cut.webp); left: 6px; bottom: 0; }
+
+/* 처음 극의에 닿았을 때 큰 도장 */
+.mastery-stamp { position: absolute; left: 50%; top: 46%; z-index: 60; transform: translate(-50%, -50%); text-align: center; pointer-events: none; animation: masteryOut 1.7s forwards; }
+.mastery-stamp b { display: block; margin: 0 auto 10px; width: 170px; height: 170px; line-height: 170px; font-family: var(--font-brush); font-size: 130px; font-weight: normal; color: #fff4dc; background: #b8321f; border: 5px double #f1d8a0; border-radius: 10px; transform: rotate(-8deg); box-shadow: 0 0 50px rgba(232,199,122,.7); animation: masteryStamp .45s both; }
+.mastery-stamp span { font-family: var(--font-title, serif); font-size: 30px; color: #f1d8a0; text-shadow: 0 2px 8px #000; }
+@keyframes masteryOut { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }

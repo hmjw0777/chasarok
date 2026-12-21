@@ -4,6 +4,7 @@ import { $, el, esc, show, hideDialog, setPortrait, setImage, renderTop, toast }
 import { runScene, playLines } from './story.js';
 import { sfx } from './fx.js';
 import { recommendTraining, recommendGear } from './recommend.js';
+import { decorateSkillCard, masteryCoach, onMastered } from './mastery.js';
 
 export async function runPrep(id, scene) {
   await playLines(scene.lines);
@@ -82,17 +83,20 @@ export async function runPrep(id, scene) {
       const card = el('div', 'pp-skill' + (maxed ? ' maxed' : '') + (recT === 'skill:' + sid ? ' rec' : ''));
       card.innerHTML = `<div class="pp-skill-top"><b>${esc(sk.name)}</b><span class="pp-lv">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(g.skillMaxLv - lv)}</span><span class="pp-ki">기력 ${skillKi(sid)}</span></div>${recMark(recT === 'skill:' + sid)}
         <p>${esc(sk.desc)}</p>${maxed ? '' : `<p class="pp-next">${esc(next)}</p>`}`;
+      decorateSkillCard(card, sid, lv);   // 3등급 극의 한 줄
       card.appendChild(btn(maxed ? '최고 등급' : `강화<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
         spend('xp', cost);
         state.skillLv[sid] = lv + 1;
         save(); sfx('clang');
         toast(`${sk.name} ${lv + 1}등급`);
         render();
+        if (lv + 1 >= g.skillMaxLv) onMastered(sid);
       }));
       mid.appendChild(card);
     }
     if (!state.skills.length) mid.appendChild(el('p', 'pp-empty', '아직 익힌 기술이 없다.'));
     sheet.appendChild(mid);
+    masteryCoach(sheet, state.skills);   // 처음 2등급: 까막이가 극의를 알려 줌
 
     // ----- 오른쪽: 장터 -----
     if (scene.market) {

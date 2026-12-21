@@ -1,4 +1,5 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
+import { isMax, masteryCut, firstUseLine, MASTERY_TEXT } from './mastery.js';
 import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
@@ -62,6 +63,14 @@ export async function runBattle(id, scene) {
     b.defending = false;
     b.ki = Math.min(cfg.player.kiMax, b.ki + cfg.player.kiPerTurn);
     b.round++;
+    if (b.ember) {   // 불씨 극의: 잔불
+      const v = b.ember; b.ember = 0;
+      sfx('whoosh');
+      await bfx.wildfire(meAt(), alive(b).map(e => picAt(b, e)));
+      for (const e of alive(b)) hurt(b, e, e.d.kind === 'ghost' ? v * 2 : v, '잔불');
+      render(b);
+      if (won(b)) return finish(b, id, scene, 'win');
+    }
   }
 }
 
@@ -153,10 +162,11 @@ function captureBonus(e) {
   const bc = data.config.boss;
   return e.dignity <= 0 ? bc.brokenBonus : bc.guardedRate;
 }
-function addCapture(b, e, amount, quiet = false) {
-  const v = Math.max(1, Math.round(amount * captureBonus(e) * (isIntro() ? INTRO.captureGain : 1)));
+function addCapture(b, e, amount, quiet = false, noGuard = false) {
+  const rate = noGuard && e.dignity > 0 ? 1 : captureBonus(e);   // 적패지 극의: 위엄에 막히지 않는다
+  const v = Math.max(1, Math.round(amount * rate * (isIntro() ? INTRO.captureGain : 1)));
   e.capture = clamp(e.capture + v, 0, e.d.captureMax);
-  if (!quiet) log(b, `포박 게이지 +${v}${e.dignity <= 0 ? ' (위엄이 무너져 효과 증가!)' : ' (위엄에 막혀 절반)'}`);
+  if (!quiet) log(b, `포박 게이지 +${v}${e.dignity <= 0 ? ' (위엄이 무너져 효과 증가!)' : noGuard ? ' (극의: 위엄을 꿰뚫음)' : ' (위엄에 막혀 절반)'}`);
   pop(e, `포박 +${v}`, 'capture');
   sfx('rope');
 }
@@ -230,8 +240,8 @@ function playerTurn(b) {
       } else if (mode === 'skill') {
         for (const sid of state.skills) {
           const s = cfg.skills[sid];
-          const lvMark = '★'.repeat(state.skillLv?.[sid] || 1);
-          const sb = add(`<span>${esc(s.name)} <b>${lvMark}</b></span><small>기력 ${skillKi(sid)}</small>`, () => act('skill', sid), b.ki < skillKi(sid) || !!(tip?.only && tip.skill && sid !== tip.skill), 'btn', `${s.name}: ${s.desc}`);
+          const lvMark = isMax(sid) ? '<i class="sk-max-mark">極</i>' : '★'.repeat(state.skillLv?.[sid] || 1);
+          const sb = add(`<span>${esc(s.name)} <b>${lvMark}</b></span><small>기력 ${skillKi(sid)}</small>`, () => act('skill', sid), b.ki < skillKi(sid) || !!(tip?.only && tip.skill && sid !== tip.skill), 'btn', `${s.name}: ${s.desc}${isMax(sid) && MASTERY_TEXT[sid] ? ' / ' + MASTERY_TEXT[sid] : ''}`);
           sb.dataset.sid = sid;
         }
         add('← 뒤로', () => menu('main'), false, 'btn back');
@@ -304,16 +314,25 @@ async function doAction(b, cmd, arg) {
     const pw = skillPower(arg); // 기술 등급 배율
     if (b.coach && !b.coach.used && arg === b.coach.skill) { b.coach.used = true; b.coach.usedRound = b.round; try { markSeen(b.coach.id); } catch { /* 저장 막힘(시험) */ } }
     // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
-    if (arg === 'rope') { sfx('whoosh'); await bfx.rope(meAt(), picAt(b, tgt)); }
-    else if (arg === 'shout') { await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
-    else if (arg === 'fire') { sfx('chime'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
-    else if (arg === 'redseal') { sfx('brush'); await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
+    const mx = isMax(arg);   // 극의(3등급)
+    if (mx) { await bfx.skillCutin(masteryCut(arg)); const t = firstUseLine(arg); if (t) log(b, t); }
+    if (arg === 'rope') { sfx('whoosh'); await (mx ? Promise.all(alive(b).map(e => bfx.rope(meAt(), picAt(b, e)))) : bfx.rope(meAt(), picAt(b, tgt))); }
+    else if (arg === 'shout') { if (!mx) await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
+    else if (arg === 'fire') { sfx('chime'); if (!mx) await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
+    else if (arg === 'redseal') { sfx('brush'); if (!mx) await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
-      if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
+      if (mx) {   // 극의: 적 전체를 묶는다 (보스는 포박)
+        for (const e of alive(b)) {
+          if (e.boss) addCapture(b, e, ef.bossCapture * pw + gearSum('capture'));
+          else { if (gearSum('ropeDamage')) hurt(b, e, gearSum('ropeDamage'), '쇠고리 오랏줄'); e.sealed = Math.max(e.sealed, ef.seal); pop(e, '묶였다!', 'capture small'); }
+        }
+        log(b, '극의! 오랏줄이 적 전체를 옭아맸다. 다음 행동을 막는다.'); sfx('rope');
+      } else if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
       else { if (gearSum('ropeDamage')) hurt(b, tgt, gearSum('ropeDamage'), '쇠고리 오랏줄'); tgt.sealed = Math.max(tgt.sealed, ef.seal); log(b, `오랏줄이 ${tgt.d.name}을(를) 묶었다! 다음 행동을 막는다.`); pop(tgt, '묶였다!', 'capture small'); sfx('rope'); }
     } else if (arg === 'shout') {
-      for (const e of alive(b)) { e.weak = cfg.enemy.statusTurns + (state.skillLv?.shout || 1) - 1; pop(e, '위축!', 'small'); }
+      for (const e of alive(b)) { e.weak = cfg.enemy.statusTurns + (state.skillLv?.shout || 1) - 1 + (mx ? 1 : 0); pop(e, '위축!', 'small'); }
       b.shout = true;
+      if (mx) { b.ki = Math.min(cfg.player.kiMax, b.ki + 1); b.playerPops.push({ text: '기력 +1', cls: 'heal small' }); log(b, '극의! 호령이 오래 남고 기력이 차오른다. (기력 +1)'); }
       log(b, '사령의 일갈! 적들이 움츠러든다. (적 공격력 감소)');
       sfx('clang'); b.shakeAll = true;
     } else if (arg === 'fire') {
@@ -323,8 +342,9 @@ async function doAction(b, cmd, arg) {
         const mult = e.d.kind === 'ghost' ? ef.ghostMultiplier : 1;
         hurt(b, e, base * mult, `조왕의 불씨${mult > 1 ? ' (귀신에게 2배)' : ''}`);
       }
+      if (mx) { b.ember = Math.max(1, Math.round(base * 0.35)); log(b, '극의! 불씨가 바닥에 남았다. 다음 턴에 한 번 더 태운다.'); }
     } else if (arg === 'redseal') {
-      if (tgt.boss) { log(b, '적패지를 펼쳤다! 붉은 글씨가 염라를 휘감는다.'); addCapture(b, tgt, ef.bossCapture * pw); }
+      if (tgt.boss) { log(b, '적패지를 펼쳤다! 붉은 글씨가 염라를 휘감는다.'); addCapture(b, tgt, ef.bossCapture * pw, false, mx); }
       else { for (const e of alive(b)) { e.sealed = Math.max(e.sealed, ef.sealAll); pop(e, '봉인!', 'capture small'); } log(b, '적패지! 적 전체가 다음 행동을 하지 못한다.'); sfx('rope'); }
     }
   } else if (cmd === 'item') {

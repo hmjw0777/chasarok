@@ -847,7 +847,7 @@ body.phone .tc-sub { font-size: 34px; top: calc(50% + 146px); }
 /* ---------- 특수기 컷인 (조왕의 불씨 등) ---------- */
 .sk-cut { position: absolute; inset: 0; z-index: 40; overflow: hidden; cursor: pointer; background: rgba(10,7,5,.74); animation: mgFadeIn .16s both; }
 .sk-cut.out { animation: boonOut .24s forwards; }
-.sk-band { position: absolute; left: -10%; right: -10%; top: 250px; height: 210px; background: linear-gradient(90deg, #120d0a 0%, #241510 55%, #120d0a 100%);
+.sk-band { position: absolute; left: -10%; right: -10%; top: 225px; height: 300px; background: linear-gradient(90deg, #120d0a 0%, #241510 55%, #120d0a 100%);
   border-top: 3px solid #e8862f; border-bottom: 3px solid #e8862f; box-shadow: 0 0 40px rgba(232,120,40,.55), inset 0 0 60px rgba(0,0,0,.6);
   transform: skewY(-6deg); transform-origin: left center; animation: skBand .28s cubic-bezier(.2,.9,.2,1) both; }
 .sk-band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,190,90,.35) 50%, transparent); animation: skSweep .9s .2s ease-out both; }

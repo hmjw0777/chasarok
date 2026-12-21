@@ -278,9 +278,9 @@ async function trialMinigame(id) {
   // 앞에서 한 일을 흉내 낼 때: &flags=munjeon_guide,jowang_blessed (저장은 여전히 안 됨)
   const flags = new URLSearchParams(location.search).get('flags');
   if (flags) for (const f of flags.split(',')) if (!state.flags.includes(f)) state.flags.push(f);
-  // 이야기 장면도 바로 열어 본다: &skills=shout
+  // 이야기 장면도 바로 열어 본다: &skills=shout (등급까지: &skills=rope:3)
   const skills = new URLSearchParams(location.search).get('skills');
-  if (skills) for (const k of skills.split(',')) if (!state.skills.includes(k)) { state.skills.push(k); state.skillLv[k] = 1; }
+  if (skills) for (const kv of skills.split(',')) { const [k, lv] = kv.split(':'); if (!state.skills.includes(k)) state.skills.push(k); state.skillLv[k] = +lv || state.skillLv[k] || 1; }
   if (scene.type !== 'minigame') return runScene(id);
   data.scenes.__trial = { ...scene, lines: [], noRetry: false, results: Object.fromEntries(['great', 'good', 'fail'].map(g => [g, { next: '__trial_end' }])) };
   data.scenes.__trial_end = { chapter: scene.chapter, bg: scene.bg, lines: ['시험 플레이가 끝났다.'], choices: [{ text: '다시 해 본다', next: '__trial' }] };

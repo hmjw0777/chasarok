@@ -256,19 +256,19 @@ export async function rope(from, to) {
 // ---------- 특수기 컷인 ----------
 // 화면이 어두워지고 비스듬한 띠 위로 강림이 들어오며 기술 이름이 붓글씨로 찍힌다.
 // tone: 띠 가장자리 색(불씨는 주황). 누르면 바로 넘어간다.
-export function skillCutin({ name, sub = '', pic = 'char_gangrim', tone = 'fire' }) {
+export function skillCutin({ name, sub = '', pic = 'char_gangrim', tone = 'fire', max = false }) {
   const st = document.querySelector('#stage');
   const box = document.createElement('div');
-  box.className = `sk-cut ${tone}`;
+  box.className = `sk-cut ${tone}${max ? ' max' : ''}`;   // max: 기술 극의 (css/mastery.css)
   box.innerHTML = `<div class="sk-band"></div><div class="sk-pic"></div>
-    <div class="sk-name">${name}</div>${sub ? `<div class="sk-sub">${sub}</div>` : ''}`;
+    <div class="sk-name">${name}</div>${sub ? `<div class="sk-sub">${sub}</div>` : ''}${max ? '<div class="sk-max">極</div>' : ''}`;
   st.appendChild(box);
   setImage(box.querySelector('.sk-pic'), pic);
   return new Promise(resolve => {
     let over = false;
     const done = () => { if (over) return; over = true; box.classList.add('out'); setTimeout(() => { box.remove(); }, 240); resolve(); };
     box.onclick = done;
-    setTimeout(done, fast.on ? 750 : 1350);
+    setTimeout(done, fast.on ? 750 : (max ? 1700 : 1350));
   });
 }
 

@@ -26,7 +26,8 @@
   },
   "_강화_설명": "수련치(xp)는 전투 승리와 판정 성공으로 얻고, 출전 준비 화면에서 능력치·기술을 올리는 데 쓴다. 엽전(coin)은 장터에서 부적과 장비를 사는 데 쓴다.",
   "growth": {
-    "checkSuccessXp": 1,
+    "checkSuccessXp": 2,
+    "mgGreatXp": 2,
     "statCost": "stat",
     "statMax": 10,
     "skillMaxLv": 3,
