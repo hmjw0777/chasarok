@@ -1221,7 +1221,7 @@ body.phone .top-buttons:has(.mg-pause-top) #btn-skip { display: none; }   /* 휴
 /* 대상 안내 · 설명은 띠 윗가장자리에 붙이고, 적은 그만큼 위로 */
 .b-enemies { bottom: 168px; }
 .b-cmds .hint, .b-cmds .tutor { bottom: calc(100% + 4px); }
-.sk-cut.shout .sk-name { left: 580px; font-size: 116px; } .sk-cut.shout .sk-sub { left: 594px; top: 310px; }
+.sk-cut.shout .sk-name { left: 716px; font-size: 104px; } .sk-cut.shout .sk-sub { left: 730px; top: 310px; }   /* 12-21: 뻗은 손(그림 x≈690)이 글자를 가리지 않게 오른쪽으로 */
 /* 우두머리: 바탕이 있는 그림이라 가장자리를 먹처럼 흐리게, 막대 두 줄이라 머리를 넓게 */
 .b-enemy.boss { flex-basis: 380px; }
 .b-enemy.boss .b-head { width: 280px; }

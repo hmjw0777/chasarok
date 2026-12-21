@@ -45,11 +45,11 @@ body.coach-on #battle .b-player, body.coach-on #battle .b-log, body.coach-on #ba
   filter: brightness(.42) saturate(.7); transition: filter .35s; }
 body.coach-on #battle .b-cmds > button.coach-target { position: relative; z-index: 5; box-shadow: 0 0 0 2px #e8c77a, 0 0 18px rgba(232,199,122,.65); animation: coachGlow 1.4s ease-in-out infinite; }
 @keyframes coachGlow { 50% { box-shadow: 0 0 0 2px #f6dc9a, 0 0 28px rgba(246,220,154,.9); } }
-/* 까막이 손짓: 단추 오른쪽에서 왼쪽(단추)을 콕콕 */
-.coach-point { position: absolute; left: calc(100% + 2px); top: 50%; width: 92px; height: auto; pointer-events: none; z-index: 7;
-  transform: translateY(-58%); filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: coachPoke .9s ease-in-out infinite; }
+/* 손가락: 단추 오른쪽에서 왼쪽(단추)을 콕콕 */
+.coach-point { position: absolute; left: calc(100% + 4px); top: 50%; width: 84px; height: auto; pointer-events: none; z-index: 7;
+  transform: translateY(-50%); filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: coachPoke .9s ease-in-out infinite; }
 @keyframes coachPoke { 0%, 100% { translate: 0 0; } 50% { translate: -12px 0; } }
-body.phone .coach-point { width: 110px; }
+body.phone .coach-point { width: 100px; }
 
 /* 설정 창: 회차 초기화 (타이틀에서만). 위험한 일이라 눈에 덜 띄게 — 닫기 왼쪽의 밑줄 글씨 단추 */
 .snd-box .confirm-btns .btn.snd-reset { min-width: 0; color: #8a2a1e; }
