@@ -5,7 +5,7 @@ import { levelRowHtml, bindLevelRow } from './difficulty.js';
 
 const ROWS = [['master', '전체 음량'], ['bgm', '배경음악'], ['sfx', '효과음']];
 
-export function openSoundSettings(onChange = () => {}) {
+export function openSoundSettings(onChange = () => {}, { onReset } = {}) {   // onReset: 타이틀에서만 '회차 초기화' 단추를 보인다
   if (document.querySelector('.snd-ov')) return;
   const o = document.createElement('div');
   o.className = 'confirm-ov snd-ov';
@@ -18,7 +18,7 @@ export function openSoundSettings(onChange = () => {}) {
         <b>${Math.round(vol[k] * 100)}</b></label>`).join('')}
       <label class="snd-row snd-mute"><input type="checkbox" ${sound.muted ? 'checked' : ''}><span>소리 끄기</span></label>
     </div>
-    <div class="confirm-btns"><button type="button" class="btn btn-red" data-a="close">닫기</button></div>
+    <div class="confirm-btns">${onReset ? '<button type="button" class="btn snd-reset" data-a="reset">회차 초기화</button>' : ''}<button type="button" class="btn btn-red" data-a="close">닫기</button></div>
   </div>`;
   const box = o.querySelector('.snd-box'), mute = o.querySelector('.snd-mute input');
   const sync = () => box.classList.toggle('muted', sound.muted);
@@ -35,7 +35,10 @@ export function openSoundSettings(onChange = () => {}) {
   mute.onchange = () => { setMuted(mute.checked); sync(); onChange(); if (!mute.checked) sfx('brush'); };
   const close = () => { window.removeEventListener('keydown', onKey, true); o.classList.add('out'); setTimeout(() => o.remove(), 160); sfx('brush'); };
   const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
-  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-a=close]')) close(); });
+  o.addEventListener('click', e => {
+    if (e.target.closest('[data-a=reset]')) { close(); setTimeout(onReset, 170); return; }   // 설정 창을 닫고 두 번 묻는다
+    if (e.target === o || e.target.closest('[data-a=close]')) close();
+  });
   window.addEventListener('keydown', onKey, true);
   (document.querySelector('#stage') || document.body).appendChild(o);
   o.querySelector('[data-a=close]').focus({ preventScroll: true });

@@ -16,7 +16,7 @@ export function coachStep(box, step, targets) {
     t.innerHTML = `<span class="coach-crow" style="background-image:url(${CROW})" aria-hidden="true"></span><span class="coach-say"><b>까막이</b>${esc(step.text)}</span>`;
   }
   const live = targets.filter(b => b && !b.disabled);
-  if (!step.only || !live.length) return;   // 마지막 단계(자유 전투)는 어둡게 하지 않는다
+  if (!(step.only || step.point) || !live.length) return;   // 가리킬 것이 없는 안내(자유 전투)는 어둡게 하지 않는다 · point: 막지 않고 가리키기만   // 마지막 단계(자유 전투)는 어둡게 하지 않는다
   document.body.classList.add('coach-on');
   live.forEach(b => b.classList.add('coach-target'));
   // 까막이 손짓: 첫 단추 오른쪽에서 왼쪽을 가리킨다 (단추가 다시 그려지면 같이 사라진다)

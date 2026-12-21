@@ -44,14 +44,19 @@ export const ambush = {
     async script(api) {
       const D = api.D;
       // 한 각도에서 맞는 힘의 구간들 [시작, 끝]
+      // 12-21 프레임 드랍: 각도 고르기가 한 번에 궤적 5천여 번을 계산해 느린 기기에서 화면이 1초 넘게 멈췄다 → 간격 0.01 · 각도마다 저장
+      const RUNS = new Map();
       const runsAt = a => {
+        const key = a + '|' + D.wind;
+        if (RUNS.has(key)) return RUNS.get(key);
         const runs = []; let st = null;
-        for (let p = 0.2; p <= 1.0001; p += 0.005) {
+        for (let p = 0.2; p <= 1.0001; p += 0.01) {
           const h = D.simulate(a, p, D.wind).hit;
           if (h && st == null) st = p;
-          if (!h && st != null) { runs.push([st, p - 0.005]); st = null; }
+          if (!h && st != null) { runs.push([st, p - 0.01]); st = null; }
         }
         if (st != null) runs.push([st, 1]);
+        RUNS.set(key, runs);
         return runs;
       };
       const widest = a => runsAt(a).sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0] || null;
@@ -160,7 +165,7 @@ export const ambush = {
       }
       return { hit: false, what: '허공', path, x, y };
     }
-    function solvable() { let n = 0; for (let a = 12; a <= 78; a += 4) for (let p = 0.3; p <= 1; p += 0.04) if (simulate(a, p, wind).hit) n++; return n; }   // 맞는 (각도, 힘) 조합 수
+    function solvable() { let n = 0; for (let a = 12; a <= 78; a += 4) for (let p = 0.3; p <= 1; p += 0.04) if (simulate(a, p, wind).hit && ++n > 40) return n; return n; }   // 맞는 (각도, 힘) 조합 수 (40을 넘으면 더 셀 필요 없다)
     function makeRound() {
       for (let tries = 0; tries < 60; tries++) {
         kx = Math.round(rnd(196, 292));

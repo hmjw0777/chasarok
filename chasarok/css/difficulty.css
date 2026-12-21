@@ -50,3 +50,6 @@ body.coach-on #battle .b-cmds > button.coach-target { position: relative; z-inde
   transform: translateY(-58%); filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: coachPoke .9s ease-in-out infinite; }
 @keyframes coachPoke { 0%, 100% { translate: 0 0; } 50% { translate: -12px 0; } }
 body.phone .coach-point { width: 110px; }
+
+/* 설정 창: 회차 초기화 (타이틀에서만). 위험한 일이라 눈에 덜 띄게 — 닫기 왼쪽의 밑줄 글씨 단추 */
+.snd-box .confirm-btns .btn.snd-reset { min-width: 0; color: #8a2a1e; }

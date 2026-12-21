@@ -294,7 +294,9 @@ export const yutpan = {
       };
       const score = o => (o.to === 'FIN' ? 1000 : 0) + (o.capture ? 300 : 0) + (leftOf(o.n) - leftOf(o.to)) * 4 - leftOf(o.to) + (o.stack ? 15 : 0) - (o.to !== 'FIN' && reach(o.to) ? 25 : 0) + Math.random() * 6;
       void steps;
-      if (Math.random() < (ctx.easy ? 0.4 : 0.12)) return list[Math.floor(Math.random() * list.length)];   // 노인도 가끔 헛수를 둔다
+      // 노인도 가끔 헛수를 둔다 — 다만 모서리에 선 말이 지름길을 버리고 바깥길로 도는 수는 빼고 고른다
+      // (12-21 작성자 지적: "지름길에 들어갔는데 지름길 사용 안 함 — 대놓고 봐주는 느낌")
+      if (Math.random() < (ctx.easy ? 0.25 : 0.12)) { const fair = list.filter(o => o.route !== 'outer'); const pool = fair.length ? fair : list; return pool[Math.floor(Math.random() * pool.length)]; }
       return [...list].sort((a, b) => score(b) - score(a))[0];
     }
 

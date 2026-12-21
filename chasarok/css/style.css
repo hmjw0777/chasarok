@@ -1744,3 +1744,6 @@ body.phone .cred-col { gap: 10px; } body.phone .cred-right { gap: 7px; } body.ph
 body.phone .cred-list { max-height: calc(520px / 1.12); }
 body.phone .cred-sheet h2 { margin-bottom: 6px; font-size: 34px; }
 body.phone .cred-foot { margin-top: 10px; padding-top: 8px; }
+/* 12-21 적패지 컷인: 띠를 붉은 인주빛으로 (그림 cutin_redseal 이 오기 전에는 강림 그림) */
+.sk-cut.seal .sk-band { border-color: #c8402c; box-shadow: 0 0 40px rgba(200,64,44,.45), inset 0 0 60px rgba(0,0,0,.6); }
+.sk-cut.seal .sk-name { text-shadow: 0 0 22px rgba(200,64,44,.85), 0 0 4px #c8402c, 3px 4px 0 #1d1a16; }

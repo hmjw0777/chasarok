@@ -268,6 +268,34 @@
       }
     ]
   },
+  "wraith_c": {
+    "name": "못가의 넋",
+    "xp": 2,
+    "coin": 0,
+    "image": ["enemy_wraith_c", "enemy_wraith"],
+    "kind": "ghost",
+    "hp": 12,
+    "persuadeDC": null,
+    "pattern": [
+      {
+        "type": "weaken",
+        "name": "서러운 곡소리",
+        "telegraph": "서럽게 울기 시작한다"
+      },
+      {
+        "type": "attack",
+        "power": 2,
+        "name": "옷자락 붙잡기",
+        "telegraph": "차가운 손을 뻗는다"
+      },
+      {
+        "type": "heavy",
+        "power": 5,
+        "name": "물속으로 끌기",
+        "telegraph": "못물 속으로 끌어당기려 한다"
+      }
+    ]
+  },
   "wraith_b": {
     "name": "물에 젖은 넋",
     "xp": 2,

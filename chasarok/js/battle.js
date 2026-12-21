@@ -1,5 +1,5 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
-import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier } from './state.js';
+import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx, popAt, shake, flash, titleCard } from './fx.js';
@@ -89,6 +89,7 @@ function setup(scene) {
     else e.dignity = Math.round(e.dignity * INTRO.bossDignity);
   }
   b.phaseTips = scene.phase2?.tips;
+  if (!b.tutorial && scene.coach && !wasSeen(scene.coach.id) && test(scene.coach.if)) b.coach = { ...scene.coach };   // 기술 첫 사용 안내 (이 기기에서 처음 한 번)
   b.phase = scene.phase2 ? 1 : 0;   // 염라: 1페이즈(안내) → 포박 게이지가 반을 넘으면 각성(2페이즈, 자유 전투)
   if (b.phase && enemies.some(e => e.boss && e.capture >= e.d.captureMax * (scene.phase2.at ?? 0.5))) b.phase = 2;   // 다시 싸우기 등으로 이미 반을 넘었으면 바로 2페이즈
   for (const e of enemies) if (e.boss) {
@@ -101,13 +102,25 @@ function setup(scene) {
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
 // ---------- 염라 1페이즈 안내 · 2페이즈 각성 (장면 값 phase2: { at, dignity, image, lines, tips }) ----------
+// 돌려주는 값: 안내 한 단계 { text, point?, skill? } — point 는 명령을 막지 않고 가리키기만 한다
 function phaseTip(b) {
   if (b.phase !== 1) return null;
   const e = b.enemies.find(x => x.boss), T = b.phaseTips || {};
   if (!e) return null;
-  if (e.dignity > 0 && e.broken) return T.restored || '위엄을 되찾았다! 다시 무너뜨려야 포박이 잘 먹힌다.';
-  if (e.dignity > 0) return T.guarded || '위엄(금빛 줄)이 남아 있으면 포박이 절반만 먹힌다. [공격] · [기술]로 위엄부터 깎아라.';
-  return T.broken || '위엄이 무너졌다! 지금이다 — [기술] → [오랏줄 던지기] · [적패지]로 포박 게이지를 채워라.';
+  const seal = state.skills.includes('redseal');   // 적패지: 염라를 잡는 핵심 기술 (12-21 작성자 요청: 1페이즈에서 적극 소개)
+  if (e.dignity > 0 && e.broken) return { text: T.restored || '위엄을 되찾았다! 다시 무너뜨려야 포박이 잘 먹힌다.' };
+  if (e.dignity > 0) return { text: (seal && T.guardedSeal) || T.guarded || '위엄(금빛 줄)이 남아 있으면 포박이 절반만 먹힌다. [공격] · [기술]로 위엄부터 깎아라.' };
+  if (seal && b.ki >= skillKi('redseal') && T.brokenSeal) return { text: T.brokenSeal, point: ['skill'], skill: 'redseal' };
+  if (seal && T.sealWait) return { text: T.sealWait };
+  return { text: T.broken || '위엄이 무너졌다! 지금이다 — [기술] → [오랏줄 던지기] · [적패지]로 포박 게이지를 채워라.' };
+}
+// 기술 첫 사용 안내 (장면 값 coach: { id, if, skill, charge, use, done }). 기력이 모자라면 [방어]로 모으게, 차면 그 기술을 가리킨다.
+function skillCoach(b) {
+  const C = b.coach;
+  if (!C) return null;
+  if (C.used) return b.round <= C.usedRound + 1 && C.done ? { text: C.done } : null;
+  if (b.ki >= skillKi(C.skill)) return { text: C.use, only: ['skill'], skill: C.skill };
+  return { text: C.charge, only: ['defend'] };
 }
 async function phaseTwo(b, scene) {
   const P = scene.phase2, e = b.enemies.find(x => x.boss);
@@ -200,26 +213,31 @@ function playerTurn(b) {
       // 튜토리얼: 라운드마다 안내문을 띄우고, 정해진 명령만 누를 수 있게 한다
       const step = b.tutorial && b.tutorial[Math.min(b.round, b.tutorial.length - 1)];
       const lock = k => !!(step && step.only && !step.only.includes(k));
-      if (step) box.appendChild(el('div', 'tutor', esc(step.text)));
-      else { const tip = phaseTip(b); if (tip) box.appendChild(el('div', 'tutor soft', esc(tip))); }   // 염라 1페이즈: 위엄 · 포박 안내 (명령은 막지 않는다)
+      const tip = step ? null : (skillCoach(b) || phaseTip(b));   // 기술 첫 사용 안내 · 염라 1페이즈 안내
+      const lockC = k => !!(tip?.only && !tip.only.includes(k));
+      const guide = step || tip, keys = guide?.only || guide?.point;
+      if (guide) box.appendChild(el('div', 'tutor' + (keys ? '' : ' soft'), esc(guide.text)));
+      clearCoach();
       if (mode === 'main') {
-        const tA = add(CMD.attack, () => act('attack'), lock('attack'));
-        const tS = add(CMD.skill, () => menu('skill'), lock('skill'));
-        const tD = add(CMD.defend, () => act('defend'), lock('defend'));
-        add(CMD.item, () => menu('item'), lock('item') || Object.values(state.items).every(n => !n));
+        const tA = add(CMD.attack, () => act('attack'), lock('attack') || lockC('attack'));
+        const tS = add(CMD.skill, () => menu('skill'), lock('skill') || lockC('skill'));
+        const tD = add(CMD.defend, () => act('defend'), lock('defend') || lockC('defend'));
+        add(CMD.item, () => menu('item'), lock('item') || lockC('item') || Object.values(state.items).every(n => !n));
         const canPersuade = alive(b).some(e => e.d.persuadeDC != null);
-        add(CMD.persuade, () => act('persuade'), lock('persuade') || !canPersuade);
+        add(CMD.persuade, () => act('persuade'), lock('persuade') || lockC('persuade') || !canPersuade);
         box.appendChild(el('div', 'hint', alive(b).length > 1 ? `대상: <b>${esc(tgt.d.name)}</b> (적을 눌러 대상을 바꾼다)` : ''));
-        coachStep(box, step, step?.only ? [step.only.includes('attack') && tA, step.only.includes('skill') && tS, step.only.includes('defend') && tD] : []);
+        if (guide) coachStep(box, guide, keys ? [keys.includes('attack') && tA, keys.includes('skill') && tS, keys.includes('defend') && tD] : []);
       } else if (mode === 'skill') {
         for (const sid of state.skills) {
           const s = cfg.skills[sid];
           const lvMark = '★'.repeat(state.skillLv?.[sid] || 1);
-          add(`<span>${esc(s.name)} <b>${lvMark}</b></span><small>기력 ${skillKi(sid)}</small>`, () => act('skill', sid), b.ki < skillKi(sid), 'btn', `${s.name}: ${s.desc}`);
+          const sb = add(`<span>${esc(s.name)} <b>${lvMark}</b></span><small>기력 ${skillKi(sid)}</small>`, () => act('skill', sid), b.ki < skillKi(sid) || !!(tip?.only && tip.skill && sid !== tip.skill), 'btn', `${s.name}: ${s.desc}`);
+          sb.dataset.sid = sid;
         }
         add('← 뒤로', () => menu('main'), false, 'btn back');
         box.appendChild(el('div', 'hint', '기술에 손을 올리면 설명이 보인다'));
-        if (step?.only?.includes('skill')) { coachStep(box, step, [...box.querySelectorAll('button:not(.back)')].filter(x => !x.disabled).slice(0, 1)); }
+        if (keys?.includes('skill')) coachStep(box, guide, guide.skill ? [box.querySelector(`[data-sid="${guide.skill}"]`)] : [...box.querySelectorAll('button:not(.back)')].filter(x => !x.disabled).slice(0, 1));
+        else if (guide) coachStep(box, guide, []);
       } else if (mode === 'item') {
         for (const [iid, n] of Object.entries(state.items)) {
           if (!n) continue;
@@ -227,6 +245,7 @@ function playerTurn(b) {
         }
         add('← 뒤로', () => menu('main'), false, 'btn back');
         box.appendChild(el('div', 'hint', '부적에 손을 올리면 설명이 보인다'));
+        if (guide) coachStep(box, guide, []);
       }
     };
     // 숫자 키로 명령 고르기
@@ -283,11 +302,12 @@ async function doAction(b, cmd, arg) {
     b.ki -= skillKi(arg);
     const ef = s.effect;
     const pw = skillPower(arg); // 기술 등급 배율
+    if (b.coach && !b.coach.used && arg === b.coach.skill) { b.coach.used = true; b.coach.usedRound = b.round; try { markSeen(b.coach.id); } catch { /* 저장 막힘(시험) */ } }
     // 연출을 먼저 보여 주고, 맞는 순간에 효과를 적용한다
     if (arg === 'rope') { sfx('whoosh'); await bfx.rope(meAt(), picAt(b, tgt)); }
     else if (arg === 'shout') { await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
     else if (arg === 'fire') { sfx('chime'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
-    else if (arg === 'redseal') { sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
+    else if (arg === 'redseal') { sfx('brush'); await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
       if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
       else { if (gearSum('ropeDamage')) hurt(b, tgt, gearSum('ropeDamage'), '쇠고리 오랏줄'); tgt.sealed = Math.max(tgt.sealed, ef.seal); log(b, `오랏줄이 ${tgt.d.name}을(를) 묶었다! 다음 행동을 막는다.`); pop(tgt, '묶였다!', 'capture small'); sfx('rope'); }

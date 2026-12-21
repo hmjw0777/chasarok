@@ -5,6 +5,7 @@ import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js
 import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
 import { openSoundSettings } from './sound-settings.js';
+import { resetCycle } from './reset-cycle.js';
 import { pickLevel, syncLevelClass } from './difficulty.js';
 import { openNotebook } from './investigate.js';
 
@@ -60,7 +61,7 @@ function showTitle() {
     <div class="t-corner">
       ${screenMode.touch && !screenMode.app ? '<button class="sound-toggle screen-toggle" type="button" data-a="screen">전체 화면</button>' : ''}
     </div>
-    ${screenMode.touch ? '' : `<div class="t-f11"><kbd>${/Mac/.test(navigator.platform) ? '⌃ ⌘ F' : 'F11'}</kbd> 키를 누르면 전체 화면으로 즐길 수 있다</div>`}
+    ${screenMode.touch ? '' : `<div class="t-f11">전체 화면 키 <kbd>${/Mac/.test(navigator.platform) ? '⌃ ⌘ F' : 'F11'}</kbd></div>`}
 `;
   setImage(t.querySelector('.t-bg'), 'bg_title');
   if (intro) {
@@ -112,7 +113,7 @@ function showTitle() {
         showCredits();
       } else if (a === 'settings') {
         sfx('brush');
-        openSoundSettings(() => { $('#btn-sound').classList.toggle('on', !sound.muted); });
+        openSoundSettings(() => { $('#btn-sound').classList.toggle('on', !sound.muted); }, { onReset: async () => { if (await resetCycle()) showTitle(); } });
       }
     };
   });
