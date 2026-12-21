@@ -10,6 +10,7 @@ import { frames } from './market.js';
 import { state, test } from '../state.js';
 import { art, artReady, cell, dots } from './pixel.js';
 import { makeHud } from './hud.js';
+import { keep, text } from './keep.js';
 import { paper } from './ink.js';
 
 // 그림 판: 주막 마당 배경 · 마을 사람 · 강림. 윷판은 마당 멍석 위에 원근으로 숯 선을 그어 둔다.
@@ -671,18 +672,21 @@ export const yutpan = {
       // 손목 표시 (강림 머리 위)
       if (mode === 'aim' || (mode === 'throwing' && thrower === 'me' && throwT < 0.4)) {
         const x = 40, y = 352, w = 340, hh = 18;
-        paper(g, x - 12, y - 10, w + 24, hh + 20, 0.05);
-        g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(x - 12, y - 10, w + 24, hh + 20);
-        g.fillStyle = 'rgba(90,60,30,.28)'; g.fillRect(x, y, w, hh);
-        g.fillStyle = 'rgba(163,41,27,.38)'; g.fillRect(x + w * 0.4, y, w * 0.2, hh);
-        g.fillStyle = 'rgba(163,41,27,.8)'; g.fillRect(x + w * 0.47, y, w * 0.06, hh);
+        // 한지 판 · 칸은 한 번만 그려 둔다 (프레임 드랍 대책, js/mg/keep.js)
+        g.drawImage(keep('yutMeter', w + 28, hh + 24, q => {
+          paper(q, 2, 2, w + 24, hh + 20, 0.05);
+          q.strokeStyle = '#1d1a16'; q.lineWidth = 2; q.strokeRect(2, 2, w + 24, hh + 20);
+          q.fillStyle = 'rgba(90,60,30,.28)'; q.fillRect(14, 12, w, hh);
+          q.fillStyle = 'rgba(163,41,27,.38)'; q.fillRect(14 + w * 0.4, 12, w * 0.2, hh);
+          q.fillStyle = 'rgba(163,41,27,.8)'; q.fillRect(14 + w * 0.47, 12, w * 0.06, hh);
+        }), x - 14, y - 12);
         g.fillStyle = '#17130f'; g.fillRect(x + meter * w - 3, y - 5, 6, hh + 10);
         const holding = ctx.keys.has('space');
         tag('meter', { x: x + w + 96, y: y + hh / 2, key: holding ? null : 'Space', text: holding ? '가운데에서 떼라!' : { pc: '누르고 있어라', m: '‘던지기’를 누르고 있어라' } });
       }
       // 판 글자: 출발 · 나가는 곳 (멍석 위 숯 글씨)
       const [sx, sy] = proj(BA[0] + BA[1], BT[0] + BT[1]);
-      g.font = brush(30); g.textAlign = 'center'; g.fillStyle = 'rgba(52,32,18,.8)'; g.fillText('출발 · 나가는 곳', sx * 2 - 70, sy * 2 + 38); g.textAlign = 'left';
+      text(g, '출발 · 나가는 곳', sx * 2 - 70, sy * 2 + 38, brush(30), 'rgba(52,32,18,.8)', 'center');
       // 고르는 수 이름표 (누르면 옮긴다)
       if (mode === 'pick') {
         const fork = sel || (hover && opts.filter(z => z.n === hover.n).length > 1 ? hover.n : null);
@@ -699,18 +703,22 @@ export const yutpan = {
         const lines = wrap(bubble.text, 500);
         const w = 540, hh = 26 + lines.length * 28 + (bubble.label ? 34 : 0), bx = 1262 - w, by = 410 - hh;
         g.globalAlpha = Math.min(1, bubble.t * 2);
-        paper(g, bx, by, w, hh);
-        g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(bx, by, w, hh);
+        // 말풍선은 한 번만 그려 두고 붙인다 (한지 · 글자를 매 프레임 그리면 느린 PC에서 끊긴다)
+        g.drawImage(keep('yutBubble|' + font(18) + (document.fonts?.check?.(font(18), bubble.text + (bubble.label || '') + '노인→귀띔') ? '' : '|대체') + '|' + bubble.who + '|' + bubble.text + '|' + (bubble.label || ''), w + 4, hh + 26, q => {
+          q.translate(2 - bx, 2 - by);
+        paper(q, bx, by, w, hh);
+        q.strokeStyle = '#1d1a16'; q.lineWidth = 3; q.strokeRect(bx, by, w, hh);
         const tx = bubble.who ? 1134 : 1038;
-        g.fillStyle = '#e9dfc8'; g.beginPath(); g.moveTo(tx - 12, by + hh - 1); g.lineTo(tx, by + hh + 20); g.lineTo(tx + 12, by + hh - 1); g.fill();
-        g.beginPath(); g.moveTo(tx - 12, by + hh); g.lineTo(tx, by + hh + 20); g.lineTo(tx + 12, by + hh); g.stroke();
-        g.fillStyle = '#7a1c12'; g.font = font(15); g.fillText('노인', bx + 16, by + 22);
-        g.fillStyle = '#1c1a28'; g.font = font(18);
-        lines.forEach((l, i) => g.fillText(l, bx + 16, by + 48 + i * 28));
-        if (bubble.label) { g.fillStyle = '#7a1c12'; g.font = font(16); g.fillText('→ 귀띔: ' + bubble.label, bx + 16, by + hh - 14); }
+        q.fillStyle = '#e9dfc8'; q.beginPath(); q.moveTo(tx - 12, by + hh - 1); q.lineTo(tx, by + hh + 20); q.lineTo(tx + 12, by + hh - 1); q.fill();
+        q.beginPath(); q.moveTo(tx - 12, by + hh); q.lineTo(tx, by + hh + 20); q.lineTo(tx + 12, by + hh); q.stroke();
+        q.fillStyle = '#7a1c12'; q.font = font(15); q.fillText('노인', bx + 16, by + 22);
+        q.fillStyle = '#1c1a28'; q.font = font(18);
+        lines.forEach((l, i) => q.fillText(l, bx + 16, by + 48 + i * 28));
+        if (bubble.label) { q.fillStyle = '#7a1c12'; q.font = font(16); q.fillText('→ 귀띔: ' + bubble.label, bx + 16, by + hh - 14); }
+        }), bx - 2, by - 2);
         g.globalAlpha = 1;
       }
-      if (bigT > 0 && big) { g.globalAlpha = Math.min(1, bigT * 2); g.font = brush(78); g.textAlign = 'center'; g.fillStyle = 'rgba(7,6,10,.6)'; g.fillText(big, 263, 457); g.fillStyle = '#fbe7a5'; g.fillText(big, 260, 454); g.textAlign = 'left'; g.globalAlpha = 1; }
+      if (bigT > 0 && big) { g.globalAlpha = Math.min(1, bigT * 2); text(g, big, 263, 457, brush(78), 'rgba(7,6,10,.6)', 'center'); text(g, big, 260, 454, brush(78), '#fbe7a5', 'center'); g.globalAlpha = 1; }
     }
 
     function wrap(text, w) {

@@ -7,6 +7,7 @@ import { makeCanvas, isTouch } from '../minigame.js';
 import { paletteLUT, lightPass, art, artReady, cell, shadePass } from './pixel.js';
 import { makeHud } from './hud.js';
 import { paper, talk } from './ink.js';
+import { keep, text } from './keep.js';
 
 // 그림 판: 들판 · 돌담 배경(밤을 씌운다) · 염라 · 귀졸 · 이원사자 · 강림
 const ARTS = ['bg_tug', 'cast', 'gangrim_side'];
@@ -302,27 +303,26 @@ export const tug = {
       });
       // 팽팽함 띠: 한지 띠 위에 칸 · 바늘 (규칙이 여기 다 있다)
       const X = 240, Y = 590, W = 800, H = 24, at = v => X + W * v / 100;
-      paper(g, X - 24, Y - 40, W + 48, 96, 0.03); g.strokeStyle = '#1d1a16'; g.lineWidth = 3; g.strokeRect(X - 24, Y - 40, W + 48, 96);
+      // 한지 판은 한 번만 그려 둔다 (프레임 드랍 대책, js/mg/keep.js)
+      g.drawImage(keep('tugPanel', W + 52, 100, q => { paper(q, 2, 2, W + 48, 96, 0.03); q.strokeStyle = '#1d1a16'; q.lineWidth = 3; q.strokeRect(2, 2, W + 48, 96); }), X - 26, Y - 42);
       g.fillStyle = '#8a8478'; g.fillRect(X, Y, W, H);
       g.fillStyle = '#d6a440'; g.fillRect(at(GOLD[0]), Y, at(GOLD[1]) - at(GOLD[0]), H);
       g.fillStyle = '#b8683a'; g.fillRect(at(GOLD[1]), Y, at(RED) - at(GOLD[1]), H);
       g.fillStyle = '#a3291b'; g.fillRect(at(RED), Y, at(100) - at(RED), H);
       g.strokeStyle = '#1d1a16'; g.lineWidth = 2; g.strokeRect(X, Y, W, H);
       for (const v of [GOLD[0], GOLD[1], RED]) { g.fillStyle = '#1d1a16'; g.fillRect(at(v) - 1, Y, 2, H); }
-      g.font = font(15); g.textAlign = 'center';
-      g.fillStyle = '#4a443c'; g.fillText('느슨 — 팔을 빼낸다', (X + at(GOLD[0])) / 2, Y - 12);
-      g.fillStyle = '#7a4a08'; g.fillText('여기서 끌려온다', (at(GOLD[0]) + at(GOLD[1])) / 2, Y - 12);
-      g.fillStyle = '#8a3c14'; g.fillText('팽팽', (at(GOLD[1]) + at(RED)) / 2, Y - 12);
-      g.fillStyle = '#a3291b'; g.fillText('올이 터진다', (at(RED) + at(100)) / 2, Y - 12);
+      text(g, '느슨 — 팔을 빼낸다', (X + at(GOLD[0])) / 2, Y - 12, font(15), '#4a443c', 'center');
+      text(g, '여기서 끌려온다', (at(GOLD[0]) + at(GOLD[1])) / 2, Y - 12, font(15), '#7a4a08', 'center');
+      text(g, '팽팽', (at(GOLD[1]) + at(RED)) / 2, Y - 12, font(15), '#8a3c14', 'center');
+      text(g, '올이 터진다', (at(RED) + at(100)) / 2, Y - 12, font(15), '#a3291b', 'center');
       const nx = at(T);
       g.fillStyle = '#17130f'; g.fillRect(nx - 2, Y - 6, 5, H + 12);
       g.beginPath(); g.moveTo(nx - 9, Y - 9); g.lineTo(nx + 10, Y - 9); g.lineTo(nx + 0.5, Y + 2); g.fill();
-      g.font = font(14); g.fillStyle = holding() ? '#7a4a08' : '#4a443c';
-      g.fillText(holding() ? '감는 중 · 떼면 풀어 준다' : isTouch() ? '풀어 주는 중 · ‘감기’를 누르면 감는다' : '풀어 주는 중 · Space 를 누르면 감는다', X + W / 2, Y + 46);
+      text(g, holding() ? '감는 중 · 떼면 풀어 준다' : isTouch() ? '풀어 주는 중 · ‘감기’를 누르면 감는다' : '풀어 주는 중 · Space 를 누르면 감는다', X + W / 2, Y + 46, font(14), holding() ? '#7a4a08' : '#4a443c', 'center');
       g.textAlign = 'left';
       // 풀림 · 올 터짐: 띠 바로 아래 양 끝 (예전 자리). 바늘을 보며 함께 본다
       const mini = (label, v, x, c) => {
-        g.font = font(14); g.fillStyle = v > 0.66 ? '#a3291b' : '#4a443c'; g.fillText(label, x, Y + 46);
+        g.font = font(14); text(g, label, x, Y + 46, g.font, v > 0.66 ? '#a3291b' : '#4a443c');
         const lx = x + g.measureText(label).width + 10, lw = 150;
         g.fillStyle = '#d9cdb2'; g.fillRect(lx, Y + 36, lw, 12); g.fillStyle = c; g.fillRect(lx, Y + 36, Math.round(lw * Math.min(1, v)), 12);
         g.strokeStyle = '#1d1a16'; g.lineWidth = 1.5; g.strokeRect(lx, Y + 36, lw, 12);
@@ -332,7 +332,7 @@ export const tug = {
       if (lineT > 0 && line) {
         g.font = font(19); const w = Math.min(520, g.measureText(line).width + 44);
         const bx = Math.max(380, Math.min(1260 - w, yx * 2 - w / 2)), by = 150;
-        talk(g, bx, by, w, '염라대왕', line, font, '#1c1a1e');
+        g.drawImage(keep('tugTalk|' + font(19) + (document.fonts?.check?.(font(19), line + '염라대왕') ? '' : '|대체') + '|' + w + '|' + line, w + 4, 240, q => talk(q, 2, 2, w, '염라대왕', line, font, '#1c1a1e')), bx - 2, by - 2);   // 말풍선도 한 번만 그린다
       }
       if (start > 0) {
         g.font = font(64); g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = 'rgba(15,12,10,.85)';
