@@ -88,7 +88,7 @@ export const yutpan = {
     goal: '말 둘을 먼저 내보내라. 노인 말을 잡으면 소문이 새어 나온다.',
     desc: '주막 마당에서 노인 둘이 윷판을 벌였다. 한 판 끼어들면 고을 소문도 들을 수 있다.',
     how: [
-      'Space 를 누르고 있으면 손목 표시가 오간다. 가운데에 가까울수록 ‘낙’(윷가락이 멍석 밖으로)이 줄고, 한가운데에서 떼면 판에 쓸모 있는 수(지름길 · 업기 · 잡기 · 나가기)가 나온다.',
+      'Space 를 누르고 있으면 손목 표시가 오간다. 가운데에 가까울수록 ‘낙’(윷가락이 멍석 밖으로)이 줄고, 한가운데에서 떼면 판에 쓸모 있는 수(지름길 · 업기 · 잡기 · 나가기)가 나오기 쉽다.',
       isTouch() ? '말을 누르면 갈 길과 닿을 자리가 보인다. 이름표(또는 말)를 한 번 더 눌러 옮긴다. 모서리에 서면 지름길과 바깥길 중에 고른다.'
         : '말에 마우스를 대면 갈 길이 보인다. 클릭해 옮긴다. 모서리에 서면 지름길과 바깥길 중에 고른다.',
       '윷 · 모가 나오거나 상대 말을 잡으면 한 번 더 던진다. 내 말끼리 만나면 업고 간다.',
@@ -207,7 +207,7 @@ export const yutpan = {
     function choose(o) { if (!chooseRes) return; const r = chooseRes; chooseRes = null; sel = null; hover = null; r(o); }
 
     // ---- 처음 따라 하기 ----
-    ctx.tip('Space 를 누르고 있다가, 손목 표시가 한가운데일 때 떼라 — 쓸모 있는 수가 나온다', { at: A ? [210, 340] : [990 + 0, 548], until: () => firstThrow });
+    ctx.tip('Space 를 누르고 있다가, 손목 표시가 한가운데일 때 떼라 — 쓸모 있는 수가 나오기 쉽다', { at: A ? [210, 340] : [990 + 0, 548], until: () => firstThrow });
     ctx.tip({ pc: '말에 마우스를 대면 갈 길이 보인다 — 클릭해 옮겨라', m: '말을 누르면 갈 길이 보인다 — 이름표를 눌러 옮겨라' }, { at: () => (opts[0] ? [opts[0].src[0] * S, opts[0].src[1] * S - 14] : [600, 600]), until: () => firstMove || (firstThrow && mode !== 'pick' && opts.length <= 1 && !anim), min: 0.6 });
 
     ctx.expose({
@@ -231,7 +231,7 @@ export const yutpan = {
     // 한가운데에서 떼면(손목이 좋다) 도 · 개 · 걸 가운데 지금 판에 쓸모 있는 수가 나온다:
     //  모서리 · 한가운데(지름길 들머리)에 서기, 내 말 업기, 노인 말 잡기, 나가기. 쓸모 있는 수가 없으면 보통대로 던진다.
     //  (윷 · 모는 한 번 더 던지기라 고르지 않는다: 가운데만 맞추면 끝없이 던지게 되므로)
-    const GOOD = 0.85;
+    const GOOD = 0.85, FAVOR_P = 0.5;
     function favor() {
       let best = null;
       for (const [name, s] of THROWS.slice(0, 3)) {
@@ -253,7 +253,8 @@ export const yutpan = {
         mode = 'ai'; await ctx.wait(ctx.demo ? 500 : 420);
         c = 0.3 + Math.random() * 0.6;   // 노인도 가끔 낙을 낸다
       }
-      const aimed = side === 'me' && !rig.length && c >= GOOD ? favor() : null;
+      // 한가운데에서 떼도 노린 수는 절반만 나온다 (12-21 작성자 '윷놀이 확률 적당선 너프': 늘 한가운데면 열에 여덟을 이겼다)
+      const aimed = side === 'me' && !rig.length && c >= GOOD && Math.random() < FAVOR_P ? favor() : null;
       result = rig.length ? rig.shift() : aimed || roll(c);
       thrower = side; throwT = 0; mode = 'throwing'; ctx.sfx('dice');
       await until(() => throwT >= 1);
@@ -293,7 +294,7 @@ export const yutpan = {
       };
       const score = o => (o.to === 'FIN' ? 1000 : 0) + (o.capture ? 300 : 0) + (leftOf(o.n) - leftOf(o.to)) * 4 - leftOf(o.to) + (o.stack ? 15 : 0) - (o.to !== 'FIN' && reach(o.to) ? 25 : 0) + Math.random() * 6;
       void steps;
-      if (Math.random() < (ctx.easy ? 0.4 : 0.22)) return list[Math.floor(Math.random() * list.length)];   // 노인도 가끔 헛수를 둔다
+      if (Math.random() < (ctx.easy ? 0.4 : 0.12)) return list[Math.floor(Math.random() * list.length)];   // 노인도 가끔 헛수를 둔다
       return [...list].sort((a, b) => score(b) - score(a))[0];
     }
 
