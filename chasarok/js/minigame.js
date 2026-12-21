@@ -28,24 +28,28 @@ export async function runMinigame(id, scene) {
   patchCanvasText();
   const persist = {}; // 다시 해도 남는 것 (찾은 단서, 도달한 구역 등)
   let grade;
-  let retried = false;
+  let retried = false, midSkip = false;
   const choice = await introCard(id, scene, game, panel);
+  // 12-21 작성자 요청: 이미 성공한 게임은 하는 도중에도 Esc(멈춤) 창에서 건너뛸 수 있다
+  const canSkip = !scene.noSkip && (RANK[meta().mg?.[id]] ?? -1) >= RANK.good;
+  const endless = isIntro();   // 12-21 작성자 요청: 입문은 몇 번이든 다시 할 수 있다 (그대로 이야기를 이을 수도 있다)
   if (sid !== session.id) return;
   if (choice === 'back') { show(panel, false); return runScene(takeHubBack()); }
   if (choice === 'play') { await boonCutins(scene, panel); if (sid !== session.id) return; } // 앞에서 받은 도움: 그 인물이 한마디 하고 시작
   if (choice === 'skip') { grade = 'good'; toastAll(apply(scene.skipEffects)); } // 게임 안에서 얻는 것 (예: 수색으로 찾는 단서)
   else {
     while (true) {
-      const res = await playOnce(game, scene, panel, persist, retried);
+      const res = await playOnce(game, scene, panel, persist, retried, canSkip);
       if (sid !== session.id) return;
+      if (res === 'skip') { grade = 'good'; midSkip = true; toastAll(apply(scene.skipEffects)); break; }
       const g = retried && res === 'great' ? 'good' : res; // 다시 한 결과는 ‘성공’까지
-      if (g !== 'fail' || retried || scene.noRetry) { grade = g; break; }
+      if (g !== 'fail' || (!endless && (retried || scene.noRetry))) { grade = g; break; }
       const again = await resultCard(panel, scene, game, 'fail', true);
       if (sid !== session.id) return;
       if (!again) { grade = 'fail'; break; }
       retried = true;
     }
-    if (!scene.noResultCard) await resultCard(panel, scene, game, grade, false);
+    if (!scene.noResultCard && !midSkip) await resultCard(panel, scene, game, grade, false);
     if (sid !== session.id) return;
   }
 
@@ -60,7 +64,7 @@ export async function runMinigame(id, scene) {
   const r = scene.results?.[grade] || scene.results?.good || {};
   toastAll(apply(r.effects));
   const gx = data.config.growth?.mgGreatXp || 0;   // 대성공 수련치 (12-21 극의 결정)
-  if (grade === 'great' && choice !== 'skip' && gx) toastAll(apply({ xp: gx }));
+  if (grade === 'great' && choice !== 'skip' && !midSkip && gx) toastAll(apply({ xp: gx }));
   renderTop();
   save();
   await playLines(r.lines);
@@ -531,15 +535,16 @@ function runDemo(game, scene, box) {
   return { stop() { stopped = true; camOn = false; ctx?.dispose(); stage.innerHTML = ''; } };
 }
 
-function playOnce(game, scene, panel, persist, retried) {
+function playOnce(game, scene, panel, persist, retried, canSkip = false) {
   const sid = session.id;
   panel.innerHTML = '';
   const root = el('div', 'mg-root mg-' + scene.game);
   const padOn = isTouch();
+  const skipHtml = canSkip ? '<p class="mg-pause-skip"><button class="btn" type="button" data-a="skip">건너뛰기 (성공으로 처리, 대성공 보상 없음)</button></p>' : '';
   const resumeHint = padOn ? '멈춤 단추를 다시 누르면 이어서 한다.' : 'Esc 를 누르면 이어서 한다.';
   const pauseBox = el('div', 'mg-pause', game.demo
-    ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>${resumeHint}</p></div>`
-    : `<div class="sheet"><h2>잠시 멈춤</h2><p>${resumeHint}</p></div>`);
+    ? `<div class="sheet mg-pause-demo"><h2>잠시 멈춤 · 하는 법</h2>${DEMO_HTML}<p>${resumeHint}</p>${skipHtml}</div>`
+    : `<div class="sheet"><h2>잠시 멈춤</h2><p>${resumeHint}</p>${skipHtml}</div>`);
   pauseBox.hidden = true;
   const escHint = el('div', 'mg-esc', game.demo ? 'Esc 멈춤 · 하는 법 다시 보기' : 'Esc 멈춤');
   let pauseDemo = null;
@@ -583,7 +588,8 @@ function playOnce(game, scene, panel, persist, retried) {
   //  그래도 마무리(키 · 단추 정리)는 돌도록 세션이 바뀌는 것을 함께 기다린다.
   let watch;
   const gone = new Promise(r => { watch = setInterval(() => { if (sid !== session.id) r(undefined); }, 250); });
-  return Promise.race([Promise.resolve(game.play(ctx)), gone]).then(res => {
+  const skipped = new Promise(r => { const sb = pauseBox.querySelector('[data-a=skip]'); if (sb) sb.onclick = () => { ctx.dead = true; r('skip'); }; });
+  return Promise.race([Promise.resolve(game.play(ctx)), gone, skipped]).then(res => {
     clearInterval(watch);
     ctx.dispose();
     window.removeEventListener('keydown', down);

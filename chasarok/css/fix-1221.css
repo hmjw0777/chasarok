@@ -1,0 +1,8 @@
+/* 12-21 작성자 개선안 */
+
+/* 휴대폰 미니게임: 왼쪽 8방향 패드 · 방향 단추를 조금 위로 (손가락 아래 조작 여유) */
+.mg-pad.side .mg-pad-l { bottom: calc(var(--sb, 0px) + 64px); }
+.mg-pad.over .mg-pad-l { bottom: calc(var(--sb) + 48px); }
+
+/* 미니게임 멈춤 창의 건너뛰기 (이미 성공한 게임만) */
+.mg-pause-skip { margin-top: 14px; text-align: center; }

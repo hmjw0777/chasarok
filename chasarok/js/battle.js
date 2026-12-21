@@ -144,7 +144,14 @@ async function phaseTwo(b, scene) {
   await playLines(P.lines || []);
   hideDialog(); setPortrait(null);
   if (P.image) e.image = P.image;
-  e.dignity = clamp(Math.max(e.dignity, P.dignity ?? 0), 0, e.d.dignity);   // 각성: 위엄을 조금 되찾는다
+  if (isIntro()) {   // 입문: 포박을 introCapture 까지만 풀고, 위엄을 조금 되찾는다
+    e.capture = Math.round(e.d.captureMax * (P.introCapture ?? 0.75));
+    e.dignity = clamp(Math.max(e.dignity, P.dignity ?? 0), 0, e.d.dignity);
+  } else {           // 보통 (12-21 작성자 요청): 위엄 · 포박 두 게이지의 최대치가 grow 배로 늘고, 위엄은 가득 · 포박은 0 으로 다시 시작
+    const g = P.grow ?? 1.3;
+    e.d = { ...e.d, dignity: Math.round(e.d.dignity * g), captureMax: Math.round(e.d.captureMax * g) };
+    e.dignity = e.d.dignity; e.capture = 0;
+  }
   e.broken = e.dignity <= 0; e.sealed = 0;
   b.ki = Math.min(data.config.player.kiMax, b.ki + (P.ki ?? 0));
   show($('#battle'));
@@ -152,7 +159,8 @@ async function phaseTwo(b, scene) {
   return true;
 }
 const alive = b => b.enemies.filter(e => (e.boss ? true : e.hp > 0));
-const won = b => b.enemies.every(e => (e.boss ? e.capture >= e.d.captureMax : e.hp <= 0));
+// 염라 1페이즈: 포박을 다 채워도 끝나지 않는다 (12-21: 다 채우면 2페이즈로)
+const won = b => b.phase !== 1 && b.enemies.every(e => (e.boss ? e.capture >= e.d.captureMax : e.hp <= 0));
 const intentOf = e => e.d.pattern[e.pat % e.d.pattern.length];
 function log(b, text) { b.log.push(text); if (b.log.length > 4) b.log.shift(); }
 function target(b) {

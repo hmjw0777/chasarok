@@ -538,15 +538,17 @@ export const house = {
         g.lineWidth = 5; g.strokeStyle = 'rgba(42,40,56,.9)'; g.beginPath(); g.arc(cx, cy, 16, 0, Math.PI * 2); g.stroke();
         g.strokeStyle = live ? '#f0b358' : '#7f6f68'; g.beginPath(); g.arc(cx, cy, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * watched); g.stroke();
         g.font = font(15); const lb = live ? '지켜본다…' : '지금은 아니다', lw = g.measureText(lb).width + 14;
-        g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(cx + 22, cy - 13, lw, 26);
-        g.fillStyle = live ? '#f0b358' : '#c8c1c4'; g.fillText(lb, cx + 29, cy + 6);
+        const lx = cx + 22 + lw > g.canvas.width - 8 ? cx - 22 - lw : cx + 22;   // 12-21: 오른쪽 끝에서 잘리지 않게 손 왼쪽으로
+        g.fillStyle = 'rgba(7,6,10,.85)'; g.fillRect(lx, cy - 13, lw, 26);
+        g.fillStyle = live ? '#f0b358' : '#c8c1c4'; g.fillText(lb, lx + 7, cy + 6);
       }
       // 손이 닿은 곳 이름
       if (over && !ending) {
         const lbl = found.includes(over.id) ? `${over.name} (살핌)` : over.kind === 'watch' ? '과양생이 처를 지켜본다' : over.name;
         g.font = font(16); const w = g.measureText(lbl).width + 18;
-        g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(hand[0] * S + 30, hand[1] * S - 34, w, 28);
-        g.fillStyle = '#ece4d0'; g.fillText(lbl, hand[0] * S + 39, hand[1] * S - 14);
+        const lx = hand[0] * S + 30 + w > g.canvas.width - 8 ? hand[0] * S - 12 - w : hand[0] * S + 30;   // 12-21: 오른쪽 끝에서 잘리지 않게 손 왼쪽으로
+        g.fillStyle = 'rgba(7,6,10,.8)'; g.fillRect(lx, hand[1] * S - 34, w, 28);
+        g.fillStyle = '#ece4d0'; g.fillText(lbl, lx + 9, hand[1] * S - 14);
       }
       // 상태 · 눈치 · 시간 · 단서 · 자막은 공통 정보판(hud.js)이 맡는다
       board.set({

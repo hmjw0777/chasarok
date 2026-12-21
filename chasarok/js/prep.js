@@ -18,10 +18,21 @@ export async function runPrep(id, scene) {
   const statCost = v => Array.isArray(g.statCost) ? g.statCost[Math.min(v, g.statCost.length - 1)] : formula(g.statCost, { stat: v });
   const skillCost = sid => (g.skillCostBy?.[sid] || g.skillCost)[skillLv(sid)] ?? null;
 
-  // 초기화: 이 출전 준비에 들어올 때의 모습으로 되돌린다 (12-21 작성자 요청)
-  const snap = () => JSON.stringify({ xp: state.xp, coin: state.coin, hp: state.hp, stats: state.stats, skillLv: state.skillLv, items: state.items, gear: state.gear });
-  const start = snap();
-  const restore = () => { Object.assign(state, JSON.parse(start)); save(); renderTop(); };
+  // 초기화 (12-21 작성자 요청 2차): 첫 출전 준비부터 이번까지 수련 · 장터에 쓴 것을 모두 되돌린다.
+  // 산 것마다 state.prepLog 에 적어 두고 거꾸로 되돌린다. 부적은 아직 가진 장수만 돌려받는다 (전투에서 쓴 것은 못 돌려받는다)
+  const log = e => { (state.prepLog ||= []).push(e); };
+  const restore = () => {
+    let xp = 0, coin = 0;
+    for (const e of (state.prepLog || []).slice().reverse()) {
+      if (e.t === 'stat' && state.stats[e.s] > 0) { const before = maxHp(); state.stats[e.s] -= 1; state.hp = Math.max(1, Math.min(state.hp - (before - maxHp()), maxHp())); xp += e.cost; }
+      else if (e.t === 'skill' && (state.skillLv[e.sid] || 1) > 1) { state.skillLv[e.sid] -= 1; xp += e.cost; }
+      else if (e.t === 'item' && state.items[e.id] > 0) { state.items[e.id] -= 1; coin += e.cost; }
+      else if (e.t === 'gear' && state.gear.includes(e.id)) { state.gear = state.gear.filter(x => x !== e.id); coin += e.cost; }
+    }
+    state.xp += xp; state.coin += coin; state.prepLog = [];
+    save(); renderTop();
+    return { xp, coin };
+  };
 
   const spend = (kind, amount) => {
     state[kind] -= amount;
@@ -64,7 +75,7 @@ export async function runPrep(id, scene) {
       row.innerHTML = `<span class="pp-stat-k">${cfg.statNames[s]}</span><b>${v}</b><small>${effect}${recMark(recT === 'stat:' + s)}</small>`;
       if (recT === 'stat:' + s) row.classList.add('rec');
       row.appendChild(btn(maxed ? '최고' : `+1<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
-        spend('xp', cost);
+        spend('xp', cost); log({ t: 'stat', s, cost });
         const before = maxHp();
         state.stats[s] += 1;
         state.hp += maxHp() - before; // 최대 체력이 늘어난 만큼 현재 체력도
@@ -92,7 +103,7 @@ export async function runPrep(id, scene) {
         <p>${esc(sk.desc)}</p>${maxed ? '' : `<p class="pp-next">${esc(next)}</p>`}`;
       decorateSkillCard(card, sid, lv);   // 3등급 극의 한 줄
       card.appendChild(btn(maxed ? '최고 등급' : `강화<em>수련치 ${cost}</em>`, 'up', maxed || state.xp < cost, () => {
-        spend('xp', cost);
+        spend('xp', cost); log({ t: 'skill', sid, cost });
         state.skillLv[sid] = lv + 1;
         save(); sfx('clang');
         toast(`${sk.name} ${lv + 1}등급`);
@@ -125,7 +136,7 @@ export async function runPrep(id, scene) {
       for (const { item, price: base } of cfg.market.items) {
         const price = priceOf(base), it = cfg.items[item];
         good({ id: item, name: it.name, desc: it.desc, kind: '부적', own: `${state.items[item] || 0}장`, price, base, buy: () => {
-          spend('coin', price);
+          spend('coin', price); log({ t: 'item', id: item, cost: price });
           state.items[item] = (state.items[item] || 0) + 1;
           save(); renderTop(); sfx('brush');
           render();
@@ -134,7 +145,7 @@ export async function runPrep(id, scene) {
       for (const gid of cfg.market.gear) {
         const gr = cfg.gear[gid], owned = state.gear.includes(gid), price = priceOf(gr.price);
         good({ id: gid, name: gr.name, desc: gr.desc, kind: '장비', price, base: gr.price, owned, buy: () => {
-          spend('coin', price);
+          spend('coin', price); log({ t: 'gear', id: gid, cost: price });
           state.gear.push(gid);
           save(); sfx('clang');
           toast(`장비: ${gr.name}`);
@@ -150,7 +161,7 @@ export async function runPrep(id, scene) {
     const chips = [...state.gear.map(x => `<span class="pp-chip gear">${esc(cfg.gear[x].name)}</span>`),
       ...Object.entries(state.items).filter(([, n]) => n).map(([k, n]) => `<span class="pp-chip">${esc(cfg.items[k].name)} ${n}</span>`)];
     foot.appendChild(el('div', 'pp-bag', `<span class="pp-bag-k">행장</span>${chips.join('') || '<span class="pp-none">아무것도 챙기지 않았다</span>'}`));
-    foot.appendChild(btn('초기화', 'reset', snap() === start, () => { restore(); sfx('brush'); toast('이번 출전 준비를 처음으로 되돌렸다'); render(); }));
+    foot.appendChild(btn('초기화', 'reset', !(state.prepLog || []).length, () => { const r = restore(); sfx('brush'); toast(`첫 출전 준비부터 쓴 것을 되돌렸다 · 수련치 ${r.xp} · 엽전 ${r.coin}냥`); render(); }));
     foot.appendChild(btn('출정한다', 'go', false, () => { sfx('drum'); show(panel, false); runScene(scene.next); }));
     sheet.appendChild(foot);
     panel.appendChild(sheet);

@@ -115,7 +115,7 @@ export const tug = {
     // 갑자기 당겨지거나 늦춰지는 힘: 바늘을 한 번에 옮기지 않고 짧은 시간에 걸쳐 쓸어 옮긴다
     let kick = 0, kickV = 0;
     const jolt = (amount, secs) => { kick += amount; kickV = Math.abs(kick) / secs; };
-    const RED = 90;
+    const RED = ctx.easy ? 90 : 80;   // 12-21 작성자 요청: 보통은 '팽팽' 칸을 줄이고 '올이 터진다' 칸을 넓힌다 (80~100)
     const pullK = (1 + 0.05 * ctx.stat('str')) * (ctx.easy ? 1.25 : 1);
     const helps = [];
     if (ambushed) helps.push('매복의 기습: 가깝게 시작한다');
