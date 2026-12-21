@@ -75,7 +75,13 @@ export async function runTrial(id, scene) {
     : '<p class="ks-empty">내밀 증거가 없다.</p>';
   const $info = q('.ks-info');
   const INFO0 = touchText('증거 카드에 마우스를 올리면 내용이 보인다. 붉은 실에서는 카드를 빈칸에 끌어다 댄다.');
-  const info = c => { $info.innerHTML = '<span>' + (c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}${data.clues[c].from ? ` <small class="ks-from">(${esc(data.clues[c].from)})</small>` : ''}` : INFO0) + '</span>'; };
+  const info = c => {
+    $info.innerHTML = '<span>' + (c ? `<b>${esc(data.clues[c].name)}</b> — ${esc(data.clues[c].desc)}${data.clues[c].from ? ` <small class="ks-from">(${esc(data.clues[c].from)})</small>` : ''}` : INFO0) + '</span>';
+    // 12-21 잘림: 기기 글꼴에 따라 두 줄을 넘으면 칸 높이는 그대로 두고 글자만 한 단계씩 줄인다 (아래 증거 카드가 밀리지 않게)
+    const sp = $info.firstChild;
+    $info.classList.remove('tight', 'tighter');
+    if (sp.scrollHeight > $info.clientHeight - 8) { $info.classList.add('tight'); if (sp.scrollHeight > $info.clientHeight - 8) $info.classList.add('tighter'); }
+  };
   info(selected);
   $tray.querySelectorAll('.ev').forEach(b => { b.onmouseenter = () => info(b.dataset.c); b.onmouseleave = () => info(selected); });
   const selectCard = c => { info(selected === c ? null : c); selected = selected === c ? null : c; $tray.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.c === selected)); };

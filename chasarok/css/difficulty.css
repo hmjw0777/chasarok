@@ -32,8 +32,12 @@ p.mg-easy { margin: 0 0 12px; font-size: 14px; color: #7a2f22; }
 
 /* ===== 버그 고침 (12-21) ===== */
 /* 대질 심문: 증거 설명 줄이 한 줄 · 두 줄을 오가며 아래 증거 카드가 위아래로 밀리던 것 — 두 줄 높이로 고정하고 가운데 맞춤 */
-#trial .ks-info { box-sizing: border-box; height: calc(2.9em + 12px); min-height: 0; display: flex; align-items: center; overflow: hidden; }
+#trial .ks-info { box-sizing: border-box; height: 58px; min-height: 0; display: flex; align-items: center; overflow: hidden; }
+/* 12-21 둘째 줄 잘림(작성자 화면): 글꼴마다 줄 높이가 달라 2.9em 칸을 넘었다 → 줄 높이를 px 로 못 박고 칸을 넉넉히. 그래도 넘치면 js 가 tight 로 글자를 줄인다 */
+#trial .ks-info > span, #trial .ks-info > span * { line-height: 22px; }
 #trial .ks-info > span { display: block; }
+#trial .ks-info.tight { font-size: 13.5px; } #trial .ks-info.tight > span, #trial .ks-info.tight > span * { line-height: 19px; }
+#trial .ks-info.tighter { font-size: 12.5px; } #trial .ks-info.tighter > span, #trial .ks-info.tighter > span * { line-height: 17px; }
 
 /* ===== 튜토리얼 집중: 까막이 안내 (js/coach.js) ===== */
 .b-cmds .tutor.coach { padding: 7px 14px 7px 66px; font-size: 16.5px; box-shadow: 0 6px 22px rgba(0,0,0,.55); z-index: 6; }   /* 높이는 예전 한 줄 상자와 같게 (적의 '다음 행동' 꼬리표를 가리지 않게) */
