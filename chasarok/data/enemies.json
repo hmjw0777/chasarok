@@ -175,6 +175,7 @@
     "image": "enemy_guard",
     "kind": "ghost",
     "hp": 45,
+    "normal": { "hp": 1.4, "atk": 1.3, "_note": "12-21 작성자 요청: 보통 난이도에서만 체력 · 공격력 배수" },
     "persuadeDC": 14,
     "pattern": [
       {
@@ -212,6 +213,7 @@
     "boss": "capture",
     "dignity": 60,
     "captureMax": 100,
+    "normal": { "atk": 1.35, "_note": "12-21 작성자 요청: 보통 난이도에서만 공격력 배수 (선택을 잘못하면 질 수 있게)" },
     "persuadeDC": 13,
     "pattern": [
       {

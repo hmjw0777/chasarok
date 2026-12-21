@@ -96,6 +96,7 @@ function setup(scene) {
       if (e.base && m.disguise != null) { e.disguise = m.disguise; applyForm(e); }   // 외전 2: 숯 씻기로 정체가 드러나면 얕은 둔갑에서 시작
     }
   }
+  if (!isIntro()) for (const e of enemies) if (e.d.normal?.hp && !e.boss) e.hp = e.maxHp = Math.round(e.maxHp * e.d.normal.hp);   // 보통: 체력 배수 (12-21)
   if (isIntro()) for (const e of enemies) {   // 입문: 적 체력 ×0.75 · 염라 위엄 ×0.8
     if (!e.boss) e.hp = e.maxHp = Math.max(1, Math.round(e.maxHp * INTRO.enemyHp));
     else e.dignity = Math.round(e.dignity * INTRO.bossDignity);
@@ -433,6 +434,7 @@ async function enemyPhase(b) {
       if (e.weak > 0) dmg *= cfg.enemy.weakenRate;
       if (b.defending) dmg *= cfg.player.defendDamageRate;
       if (isIntro()) dmg *= INTRO.enemyDmg;   // 입문: 적 피해 ×0.7
+      else dmg *= e.d.normal?.atk ?? 1;       // 보통: 적마다 공격력 배수 (12-21 · 소머리 귀졸 · 염라)
       dmg = Math.max(1, Math.round(dmg - gearSum('def'))); // 누비 전복
       state.hp = Math.max(0, state.hp - dmg);
       log(b, `${e.d.name}의 ${a.name}! 체력 −${dmg}${b.defending ? ' (방어)' : ''}`);

@@ -292,7 +292,9 @@ export const yutpan = {
         for (const n of new Set(pieces.me)) { if (n === 'FIN') continue; for (const r of routesOf(n)) for (let s = 1; s <= 3; s++) { const p = pathOf(n, s, r); if (p[p.length - 1] === to) return true; } }
         return false;
       };
-      const score = o => (o.to === 'FIN' ? 1000 : 0) + (o.capture ? 300 : 0) + (leftOf(o.n) - leftOf(o.to)) * 4 - leftOf(o.to) + (o.stack ? 15 : 0) - (o.to !== 'FIN' && reach(o.to) ? 25 : 0) + Math.random() * 6;
+      // 12-21 작성자 요청: 업기(내 말 위에 얹기)를 조금 더 좋아하고(15→25), 한 말만 먼저 내보내는 수는 덜 고른다 (뒤처진 말을 움직이면 +10)
+      const rearLeft = Math.max(...list.map(o => leftOf(o.n)));
+      const score = o => (o.to === 'FIN' ? 1000 : 0) + (o.capture ? 300 : 0) + (leftOf(o.n) - leftOf(o.to)) * 4 - leftOf(o.to) + (o.stack ? 25 : 0) + (leftOf(o.n) === rearLeft ? 10 : 0) - (o.to !== 'FIN' && reach(o.to) ? 25 : 0) + Math.random() * 6;
       void steps;
       // 노인도 가끔 헛수를 둔다 — 다만 모서리에 선 말이 지름길을 버리고 바깥길로 도는 수는 빼고 고른다
       // (12-21 작성자 지적: "지름길에 들어갔는데 지름길 사용 안 함 — 대놓고 봐주는 느낌")
