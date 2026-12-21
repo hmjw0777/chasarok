@@ -1,12 +1,10 @@
 // 출신 고르기 전 능력치 설명 연출 (12-21 작성자 요청)
-// 상단 바의 힘 · 지혜 · 정성을 하나씩 밝히고 까막이가 설명한다. 이 기기에서 처음 한 번만.
+// 상단 바의 힘 · 지혜 · 정성을 하나씩 밝히고 까막이가 설명한다. 새 이야기마다 (12-21 작성자 결정).
 // 장면 값 statIntro: true (prologue_03) 일 때 story.js runStory 가 선택지를 띄우기 전에 부른다.
 // 그림은 튜토리얼 부품(까막이 그림 · 금빛 테두리, js/coach.js)을 그대로 쓴다.
 import { el, esc } from './ui.js';
 import { sfx } from './fx.js';
-import { markSeen, wasSeen } from './state.js';
 
-const SEEN = '__stat_intro';
 const STEPS = [
   { k: 'str', title: '힘', text: '힘은 몸으로 하는 일이야. 자물쇠를 비틀거나 몸싸움하는 판정에 더해지고, 포박 전투에서 때리는 힘과 최대 체력(40 + 힘 × 4)이 커져.' },
   { k: 'wis', title: '지혜', text: '지혜는 머리 쓰는 일이야. 문서를 읽고 거짓을 가려내는 판정, 전투 중 설득에 더해져. 7 이상이면 심문에서 실마리를 짚을 수 있어.' },
@@ -15,7 +13,6 @@ const STEPS = [
 ];
 
 export function statIntro() {
-  if (wasSeen(SEEN)) return Promise.resolve();
   const stage = document.getElementById('stage');
   return new Promise(done => {
     const ov = el('div', 'si-ov', `<div class="si-ring" aria-hidden="true"></div>
@@ -25,7 +22,7 @@ export function statIntro() {
     stage.appendChild(ov);
     const ring = ov.querySelector('.si-ring'), box = ov.querySelector('.si-box');
     let i = -1;
-    const end = () => { window.removeEventListener('keydown', onKey, true); ov.remove(); markSeen(SEEN); done(); };
+    const end = () => { window.removeEventListener('keydown', onKey, true); ov.remove(); done(); };
     const go = () => {
       i++;
       if (i >= STEPS.length) return end();
