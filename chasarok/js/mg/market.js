@@ -325,8 +325,15 @@ export const market = {
     function moveGaze(dt) {
       const k = ctx.keys, dx = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), dy = (k.has('down') ? 1 : 0) - (k.has('up') ? 1 : 0);
       if (!dx && !dy) return;
-      const n = dx && dy ? 0.707 : 1;   // 대각선도 같은 빠르기
       if (!gaze) gaze = center(ok);
+      // 휴대폰 방향 패드: 민 만큼만 빨라진다 (살짝 = 사람 걸음쯤 → 끝까지 = 키보드와 같은 빠르기). 8방향 고정 빠르기라 미세 조절이 어렵던 것 (12-21 작성자 지적)
+      const st = ctx.stick;
+      if (ctx.touch && st && (st.x || st.y)) {
+        const m = Math.min(1, Math.hypot(st.x, st.y)), c = Math.max(0, (m - 0.355) / 0.645), sp = 14 + (GAZE_SP - 14) * c * c;
+        gaze = [Math.max(0, Math.min(BW, gaze[0] + st.x / m * sp * dt)), Math.max(8, Math.min(BH, gaze[1] + st.y / m * sp * dt))];
+        return;
+      }
+      const n = dx && dy ? 0.707 : 1;   // 대각선도 같은 빠르기
       gaze = [Math.max(0, Math.min(BW, gaze[0] + dx * n * GAZE_SP * dt)), Math.max(8, Math.min(BH, gaze[1] + dy * n * GAZE_SP * dt))];
     }
     cv.style.cursor = 'none';

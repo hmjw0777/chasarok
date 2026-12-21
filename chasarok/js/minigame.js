@@ -258,6 +258,8 @@ const TOUCH = {
 };
 const KEYNAME = { Space: ' ', Enter: 'Enter', ShiftLeft: 'Shift', KeyJ: 'j', Digit1: '1', Digit2: '2' };
 let activePad = null;
+// 방향 패드를 얼마나 밀었는지 (-1~1, 가운데 빈 자리는 0). 키 입력은 그대로 보내고, 세게 · 살짝을 가려 쓰는 게임(장터)이 따로 읽는다
+const stick = { x: 0, y: 0 };
 function touchPad(gameName) {
   const conf = TOUCH[gameName] || {};   // 단추가 필요 없는 게임도 멈춤 단추는 둔다
   if (!isTouch()) return null;
@@ -306,8 +308,9 @@ function touchPad(gameName) {
       if (m > rad * 0.62) { dx *= rad * 0.62 / m; dy *= rad * 0.62 / m; }
       knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       setDir(m < rad * 0.22 ? [] : OCT[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]);
+      const lim = rad * 0.62; stick.x = m < rad * 0.22 ? 0 : dx / lim; stick.y = m < rad * 0.22 ? 0 : dy / lim;
     };
-    const release = () => { if (held == null) return; held = null; knob.style.transform = ''; base.classList.remove('on'); setDir([]); };
+    const release = () => { if (held == null) return; held = null; stick.x = stick.y = 0; knob.style.transform = ''; base.classList.remove('on'); setDir([]); };
     base.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (held != null) return; held = e.pointerId; try { base.setPointerCapture(e.pointerId); } catch { /* 무시 */ } base.classList.add('on'); track(e); });
     base.addEventListener('pointermove', e => { if (e.pointerId === held) track(e); });
     base.addEventListener('pointerup', release); base.addEventListener('pointercancel', release); base.addEventListener('lostpointercapture', release);
@@ -364,6 +367,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
     give: demo ? () => {} : eff => { toastAll(apply(eff)); renderTop(); save(); },
     sfx: demo ? () => {} : sfx,
     keys: new Set(),                      // 지금 눌려 있는 키 (left/right/up/down/space/shift/j)
+    stick,                                // 휴대폰 방향 패드를 민 정도 {x, y} (-1~1)
     paused: false, dead: false, elapsed: 0,
     handlers: [], cleanups: [],
     // 자동 시험용: window.__mgDebugOn 이 켜져 있을 때만 게임 속 상태를 밖에서 볼 수 있게 한다 (예시 영상은 늘 받는다)
