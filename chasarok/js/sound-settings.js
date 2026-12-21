@@ -37,5 +37,5 @@ export function openSoundSettings(onChange = () => {}) {
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-a=close]')) close(); });
   window.addEventListener('keydown', onKey, true);
   (document.querySelector('#stage') || document.body).appendChild(o);
-  o.querySelector('[data-a=close]').focus();
+  o.querySelector('[data-a=close]').focus({ preventScroll: true });
 }

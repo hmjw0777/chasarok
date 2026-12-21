@@ -38,7 +38,7 @@ button { font-family: inherit; cursor: pointer; }
   position: fixed; left: 50%; top: 50%;
   width: 1280px; height: 720px;
   transform-origin: center center;
-  overflow: hidden; background: var(--paper);
+  overflow: hidden; overflow: clip; background: var(--paper);   /* clip: 무대 안이 밀려 스크롤되지 않게 (12-21 아이패드 시험에서 무대가 20px쯤 밀려 있었다) */
   -webkit-user-select: none; user-select: none;
 }
 

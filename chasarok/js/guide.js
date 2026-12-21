@@ -293,7 +293,7 @@ function bookForm(kind, next) {
     say(fill(kind === 'signup' ? B.joinOk : B.openOk, { name: r.username }), 'idea');
     next();
   };
-  setTimeout(() => f.u.focus(), 30);
+  setTimeout(() => f.u.focus({ preventScroll: true }), 30);
 }
 function bookMenu() {
   const B = G.book, n = acct.who();
@@ -342,7 +342,7 @@ function askForm(first = true) {
     $('.gd-log').appendChild(d); scrollEnd(); pose(r.ai ? 'idea' : 'sorry');
     acts([{ text: A.again, cls: 'main', run: () => askForm(false) }, { text: G.talk.back, run: home }, { text: G.talk.close, cls: 'quiet', run: close }]);
   };
-  setTimeout(() => f.q.focus(), 30);
+  setTimeout(() => f.q.focus({ preventScroll: true }), 30);
 }
 
 // ---------- 받은 귀띔 다시 보기 (내가 받은 힌트) ----------

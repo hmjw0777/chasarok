@@ -35,6 +35,8 @@ export function fullscreenHelp() {
     body: '가장 좋은 방법: 사파리 아래의 공유 단추(네모에 위 화살표) → \'홈 화면에 추가\'. 홈 화면에 생긴 차사록 아이콘으로 열면 주소창 없이 화면 가득 열립니다. (이어하기 저장은 따로 쓰므로 처음부터 하는 셈이 됩니다.)\n\n바로 하려면: 주소창 왼쪽의 \'가가\'(또는 aA) 단추 → \'도구 막대 가리기\'를 누르세요. 화면이 더 넓어집니다.' });
 }
 
+// 무대는 스크롤되면 안 된다: overflow: clip 을 모르는 옛 사파리(15 이하)를 위해 밀리면 바로 되돌린다
+{ const st = document.getElementById('stage'); st?.addEventListener('scroll', () => { if (st.scrollLeft || st.scrollTop) { st.scrollLeft = 0; st.scrollTop = 0; } }); }
 export function fitStage() {
   // 휴대폰은 돌린 직후 창 크기가 늦게 바뀐다: 지금 보이는 영역(visualViewport)과 창 크기 중 작은 쪽에 맞춘다
   const vv = window.visualViewport;
@@ -310,7 +312,7 @@ export function askConfirm({ title, body = '', ok = '확인', cancel = '그만�
     o.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v === '1'); else if (e.target === o) done(false); });
     window.addEventListener('keydown', onKey, true);
     $('#stage').appendChild(o);
-    (o.querySelector('[data-v="0"]') || o.querySelector('[data-v="1"]')).focus();
+    (o.querySelector('[data-v="0"]') || o.querySelector('[data-v="1"]')).focus({ preventScroll: true });
   });
 }
 
