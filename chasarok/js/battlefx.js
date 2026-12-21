@@ -383,7 +383,36 @@ function talisman(c, x, y, rot, scale, alpha, burn = 0, kind = 'fx_talisman') {
 }
 
 // 적패지: 붉은 부적이 날아가 붙고, 붉은 원이 퍼진 뒤 타서 사라진다
+// 12-21 작성자 요청: 받은 그림(fx_redseal_bind, 붉은 결박 고리)으로 바꾼다. 고리가 적 몸에 감기듯 커지며 돌다가 사라진다.
+//  그림이 없으면 예전 연출(붉은 패가 날아가 붙는다)
 export async function redseal(from, targets) {
+  const im = tex.fx_redseal_bind;
+  if (!im) return redsealOld(from, targets);
+  // 적이 여럿이면 고리 셋이 겹쳐 어수선하다 → 무리 가운데에 큰 고리 하나로 다 감싼다
+  const rings = targets.length > 1
+    ? (() => { const xs = targets.map(t => t.x), lo = Math.min(...xs), hi = Math.max(...xs), avg = k => targets.reduce((a, t) => a + t[k], 0) / targets.length;
+        return [{ x: (lo + hi) / 2, y: avg('y'), h: avg('h'), w: hi - lo + avg('w') * 1.6 }]; })()
+    : targets;
+  rings.forEach((to, i) => {
+    const delay = i * 120, W0 = Math.max(420, to.w * (targets.length > 1 ? 1.0 : 2.6)), cx = to.x, cy = to.y - to.h * 0.05, spin = Math.random() < 0.5 ? -1 : 1;
+    add((c, t) => {
+      t -= delay;
+      if (t < 0) return;
+      if (t > 1350) return false;
+      const pin = ease(clamp01(t / 380)), out = clamp01((t - 980) / 370);
+      const w = W0 * (0.3 + 0.7 * pin) * (1 + 0.05 * Math.sin(t / 85)), h = w * im.height / im.width;
+      c.save();
+      c.translate(cx, cy); c.rotate(spin * ((1 - pin) * 0.7 + t * 0.00025));
+      c.globalAlpha = pin * (1 - out); c.drawImage(im, -w / 2, -h / 2, w, h);
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.4 * pin * (1 - out); c.drawImage(im, -w / 2, -h / 2, w, h);   // 붉은 빛이 번지게 한 번 더
+      c.restore();
+    });
+  });
+  await sleep(380);
+  targets.forEach(to => glow(to.x, to.y, { r: to.w * 0.7, color: '200,60,40', life: 520, peak: 0.55 }));
+  await sleep(420);
+}
+async function redsealOld(from, targets) {
   const start = { x: from.x + 30, y: from.y - 40 };
   targets.forEach((to, i) => {
     const end = { x: to.x, y: to.y - to.h * 0.05 };
