@@ -1,0 +1,16 @@
+/* 출신 고르기 전 능력치 설명 (js/stat-intro.js) — 까막이 안내 부품을 다시 쓴다 */
+.si-ov { position: absolute; inset: 0; z-index: 80; cursor: pointer; }
+.si-ov.free { background: rgba(0,0,0,.6); }
+/* 밝힐 능력치 둘레만 남기고 나머지를 어둡게 */
+.si-ring { position: absolute; border-radius: 6px; box-shadow: 0 0 0 2px #e8c77a, 0 0 18px rgba(232,199,122,.65), 0 0 0 9999px rgba(0,0,0,.6);
+  animation: coachGlow 1.4s ease-in-out infinite; transition: left .3s, top .3s, width .3s; pointer-events: none; }
+.si-box { position: absolute; width: 470px; padding: 12px 16px 12px 86px; min-height: 92px; background: #f3ead6; color: #2a211a;
+  border-left: 4px solid #c9452f; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.55); cursor: default; transition: left .3s; }
+.si-ov.free .si-box { width: 560px; }
+.si-box .coach-crow { background-image: url(../assets/mascot/mascot_idle_cut.webp); left: 8px; bottom: 8px; width: 70px; height: 70px; }
+.si-say b { display: block; color: #9c2f1e; font: 400 19px var(--font-head, serif); letter-spacing: 1px; margin-bottom: 4px; }
+.si-say p { margin: 0; font-size: 15.5px; line-height: 1.6; }
+.si-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.si-page { margin-right: auto; font-size: 13px; color: #7a6a58; }
+.si-nav .btn { padding: 5px 14px; font-size: 14.5px; min-width: 0; }
+body.phone .si-box { zoom: 1.3; }

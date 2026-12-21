@@ -1,4 +1,5 @@
 // 장면 실행기: story / hub / battle / trial / router / ending
+import { statIntro } from './stat-intro.js';
 import { GAMES } from './mg/index.js';
 import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
 import { $, show, say, endTalk, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
@@ -89,6 +90,7 @@ async function runStory(scene) {
   // 수사 허브에서 막 들어온 곳: 행동력을 돌려받고 되돌아가는 선택지 (이미 '돌아선다'가 있으면 그것이 행동력을 돌려준다)
   const hb = hubBackHere(state.scene);
   if (hb && !options.some(c => c.next === hb.hub)) options.push({ text: '여기는 나중에 살핀다. 되돌아간다', next: hb.hub, hubBack: true });
+  if (scene.statIntro) await statIntro();   // 출신 고르기 전 능력치 설명 (js/stat-intro.js)
   const rec = recommendChoice(options, checkDc);   // 입문: 제작자 추천 하나
   const idx = await choose([...options.map((c, i) => ({ label: c.text, rec: i === rec, ...(c.next === hb?.hub && hb ? { tag: '행동력을 쓰지 않음', tagKind: 'free' } : choiceTag(c)) })), ...locked.map(c => ({ label: c.text, locked: lockReason(c) }))]);
   const picked = options[idx];

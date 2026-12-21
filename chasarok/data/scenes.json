@@ -100,6 +100,7 @@
       "next": "prologue_03"
     },
     "prologue_03": {
+      "statIntro": true,
       "chapter": "서(序) · 사령 강림",
       "bg": "bg_gwanah",
       "lines": [
