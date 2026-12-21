@@ -1547,14 +1547,19 @@ body.phone .dice-stage { height: 124px; } body.phone .dice-result { height: 72px
 .dice-face.art i { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 50px; color: #fff3dc;
   text-shadow: 0 0 2px #4a0f06, 0 0 6px rgba(74,15,6,.8), 0 2px 3px rgba(0,0,0,.5); }
 .dice-face.art.rolling i { opacity: 0; }
-.dice-face.art.rolling { animation: diceSpin .9s cubic-bezier(.25,.55,.35,1) both; will-change: transform; }
+.dice-face.art.rolling { animation: diceTumble .21s linear infinite; }
+@keyframes diceTumble { 0% { transform: rotate(-14deg) translateY(-6px); } 50% { transform: rotate(12deg) translateY(4px); } 100% { transform: rotate(-14deg) translateY(-6px); } }
+/* 휴대폰 · 태블릿(.smooth): 그림을 갈아 끼우지 않고 부드럽게 돌린다 */
+.dice-face.smooth.art.rolling { animation: diceSpin .9s cubic-bezier(.25,.55,.35,1) both; will-change: transform; }
 .dice-back { display: none; }
-.dice-face.art .dice-back { display: block; position: absolute; inset: 0; background: center / contain no-repeat; opacity: 0; }
-.dice-face.art.rolling .dice-back { animation: diceBack .9s linear both; }
+.dice-face.smooth.art .dice-back { display: block; position: absolute; inset: 0; background: center / contain no-repeat; opacity: 0; }
+.dice-face.smooth.art.rolling .dice-back { animation: diceBack .9s linear both; }
 @keyframes diceBack { 0%, 30% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes diceSpin { from { transform: rotate(-540deg) scale(.86); } to { transform: none; } }
 .dice-face.art:not(.rolling) { animation: diceArtLand .3s cubic-bezier(.2,1.4,.4,1); }
-@keyframes diceArtLand { from { transform: scale(1.1); } to { transform: none; } }
+.dice-face.smooth.art:not(.rolling):not(.bump) { animation-name: diceSoftLand; }
+@keyframes diceSoftLand { from { transform: scale(1.1); } to { transform: none; } }
+@keyframes diceArtLand { from { transform: scale(1.18) rotate(6deg); } to { transform: none; } }
 .dice-face.art.bump { animation: diceArtBump .14s ease-out; }
 @keyframes diceArtBump { from { transform: scale(1.1); } to { transform: none; } }
 .dice-face.art.sum i { color: #fff8e6; }

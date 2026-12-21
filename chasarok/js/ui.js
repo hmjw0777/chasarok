@@ -419,15 +419,20 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     </div>`;
   show(o);
   const $$ = s => o.querySelector(s), face = $$('.dice-face'), num = face.querySelector('i');
-  // 구르는 동안 그림을 번갈아 갈아 끼우면 주홍 · 검정이 번쩍인다 (12-21 작성자 지적) → 그림은 한 번만 걸고 돌리기만 한다.
-  //  검은 면이 앞인 그림(.dice-back)을 위에 겹쳐 두고, 도는 중간에 한 번만 흐려져 주홍 면이 나온다 (style: diceSpin · diceBack)
-  const art = () => {
-    if (!diceArt[0] || face.classList.contains('art')) return;
-    face.style.backgroundImage = `url("${diceArt[0]}")`; if (diceArt[2]) $$('.dice-back').style.backgroundImage = `url("${diceArt[2]}")`;
-    face.classList.add('art');
+  // PC: 구르는 동안 그림 두 장을 번갈아 보인다(원래 연출). 휴대폰 · 태블릿: 그 방식이 심하게 번쩍여서(12-21 작성자 지적) 그림은 한 번만 걸고 돌리기만 한다.
+  //  검은 면이 앞인 그림(.dice-back)을 위에 겹쳐 두고, 도는 중간에 한 번만 흐려져 주홍 면이 나온다 (style: .smooth · diceSpin · diceBack)
+  const smooth = screenMode.touch || document.body.classList.contains('phone');
+  face.classList.toggle('smooth', smooth);
+  const art = on => {
+    if (smooth) {
+      if (!diceArt[0] || face.classList.contains('art')) return;
+      face.style.backgroundImage = `url("${diceArt[0]}")`; if (diceArt[2]) $$('.dice-back').style.backgroundImage = `url("${diceArt[2]}")`;
+      face.classList.add('art'); return;
+    }
+    const src = diceArt[on] || diceArt[0]; face.classList.toggle('art', !!src); if (src) face.style.backgroundImage = `url("${src}")`;
   };
-  art();
-  loadDiceArt.late = () => { if (face.isConnected) art(); };
+  art(0);
+  loadDiceArt.late = () => { if (!face.isConnected || face.classList.contains('art')) return; art(face.classList.contains('rolling') ? 1 : 0); };
   const openedAt = performance.now();
   let skip = false, done = false, spin = null;
   const waiters = [];
@@ -437,7 +442,7 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     if (done) return; done = true;
     clearInterval(spin); o.querySelector('.dice-fly')?.remove();
     o.querySelector('.de-stat')?.classList.remove('slot');   // 날아오는 도중에 건너뛰면 빈 자리(점선)로 남던 것
-    face.classList.remove('rolling'); face.classList.add('sum', success ? 'ok' : 'ng'); num.textContent = total;
+    face.classList.remove('rolling'); art(0); face.classList.add('sum', success ? 'ok' : 'ng'); num.textContent = total;
     reveal('.de', '.dice-result', '.btn'); $$('.dice-goal').classList.add(success ? 'ok' : 'ng');
     sfx(success ? 'success' : 'fail');
   };
@@ -450,9 +455,10 @@ export function showRoll({ statName, statKey, statValue, roll, dc, baseDc, succe
     (async () => {
       // 1. 구른다
       sfx('dice');
-      spin = setInterval(() => { num.textContent = 1 + Math.floor(Math.random() * 10); }, 70);   // 그림이 있으면 숫자는 숨어 있다
+      let k = 0;
+      spin = setInterval(() => { num.textContent = 1 + Math.floor(Math.random() * 10); if (!smooth && diceArt.length > 1) art(1 + (k++ % (diceArt.length - 1))); }, 70);
       await wait(900); if (skip) return finish();
-      clearInterval(spin);
+      clearInterval(spin); art(0);
       face.classList.remove('rolling'); num.textContent = roll; sfx('brush');
       reveal('.de-roll');
       await wait(380); if (skip) return finish();
