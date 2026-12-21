@@ -1,0 +1,4 @@
+/* 출전 준비 '초기화' 단추 (12-21 작성자 요청) — 출정한다 왼쪽, 수련 단추와 같은 결 */
+.pp-btn.reset { background: transparent; color: #e8c77a; border: 1px solid #9a7a3a; padding: 8px 16px; font-size: 16px; }
+.pp-btn.reset:disabled { filter: none; opacity: .35; }
+body.phone .pp-btn.reset { padding: 8px 14px; font-size: 18px; }

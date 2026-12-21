@@ -5,7 +5,7 @@
 //  · 적패지: 위엄이 남아 있어도 포박이 깎이지 않는다
 // 연출: 극의 컷인(그림 cutin_<기술>_max, 없으면 원래 컷인 그림) + 금빛 띠 + '極' 도장.
 // 안내: 출전 준비에서 기술이 처음 2등급이 되면 까막이가 극의를 알려 준다.
-import { data, skillLv, markSeen, wasSeen } from './state.js';
+import { data, skillLv, skillMax, markSeen, wasSeen } from './state.js';
 import { el, esc, resolveAny, fast } from './ui.js';
 
 export const MASTERY_TEXT = {
@@ -21,7 +21,7 @@ const CUT = {
   redseal: { sub: '염라의 위엄도 붉은 글씨를 막지 못한다', pic: ['cutin_redseal_max', 'cutin_redseal', 'char_gangrim'], tone: 'seal' },
 };
 
-export function isMax(sid) { return skillLv(sid) >= (data.config.growth?.skillMaxLv ?? 3); }
+export function isMax(sid) { return skillLv(sid) >= skillMax(sid); }
 
 // 극의 컷인 값 (battlefx.skillCutin 에 그대로 넘긴다)
 export function masteryCut(sid) {
@@ -39,16 +39,15 @@ export function firstUseLine(sid) {
 
 // 출전 준비: 기술 카드마다 극의 줄 + 처음 2등급이 된 기술에 까막이 안내
 export function decorateSkillCard(card, sid, lv) {
-  const max = data.config.growth?.skillMaxLv ?? 3;
+  const max = skillMax(sid);
   if (!MASTERY_TEXT[sid]) return;
   card.classList.toggle('mastered', lv >= max);
   const p = el('p', 'pp-mastery' + (lv >= max ? ' on' : ''), `<i>極</i>${esc(MASTERY_TEXT[sid].replace('극의: ', ''))}`);
   card.querySelector('.pp-next, p')?.after(p);
 }
 export function masteryCoach(sheet, skills) {
-  const max = data.config.growth?.skillMaxLv ?? 3;
   if (wasSeen('coach_mastery')) return;
-  const sid = skills.find(k => skillLv(k) === max - 1 && MASTERY_TEXT[k]);
+  const sid = skills.find(k => skillLv(k) === skillMax(k) - 1 && MASTERY_TEXT[k]);
   if (!sid) return;
   const name = data.config.skills[sid]?.name || sid;
   const box = el('div', 'pp-mastery-coach', `<span class="coach-crow" aria-hidden="true"></span><span><b>까막이</b>한 번만 더 올리면 ‘극의’야! ${esc(name)} — ${esc(MASTERY_TEXT[sid].replace('극의: ', ''))}. 까악!</span>`);

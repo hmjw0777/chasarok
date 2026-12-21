@@ -253,13 +253,15 @@ export function karmaTier(k = state?.karma ?? 0) {
 export function priceOf(base) { return Math.max(1, Math.round(base * (karmaTier().priceMul || 1))); }
 
 // ---------- 강화: 기술 등급, 장비 ----------
-export function skillLv(sid) { return state.skillLv?.[sid] || 1; }
-// 기술 효과 배율: 1등급 1.0, 2등급 1.35, 3등급 1.7
-export function skillPower(sid) { return 1 + (skillLv(sid) - 1) * (data.config.growth?.skillPowerPerLv ?? 0.35); }
+// 기술마다 최고 등급이 다르다 (12-21 작성자 요청: 오랏줄 · 일갈은 2등급이 극의)
+export function skillMax(sid) { const g = data.config.growth || {}; return g.skillMaxLvBy?.[sid] ?? g.skillMaxLv ?? 3; }
+export function skillLv(sid) { return Math.min(state.skillLv?.[sid] || 1, skillMax(sid)); }
+// 기술 효과 배율: 1등급 1.0 → 극의 1.7 (3등급 기술은 2등급 1.35)
+export function skillPower(sid) { const m = skillMax(sid); return 1 + (skillLv(sid) - 1) / Math.max(1, m - 1) * 2 * (data.config.growth?.skillPowerPerLv ?? 0.35); }
 export function skillKi(sid) {
   const g = data.config.growth || {};
   const base = data.config.skills[sid].ki;
-  return skillLv(sid) >= (g.skillMaxLv ?? 3) ? Math.max(1, base - (g.skillKiDiscountAtMax ?? 1)) : base;
+  return skillLv(sid) >= skillMax(sid) ? Math.max(1, base - (g.skillKiDiscountAtMax ?? 1)) : base;
 }
 // 가진 장비들의 수치 합 (atk, def, ghost, capture, ropeDamage)
 export function gearSum(key) {

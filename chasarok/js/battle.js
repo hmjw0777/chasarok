@@ -1,7 +1,7 @@
 // 턴제 커맨드 전투 (일반 전투 + 포박 보스)
 import { initDisguise, applyForm, peel, redisguise } from './disguise.js';
 import { isMax, masteryCutin, firstUseLine, MASTERY_TEXT } from './mastery.js';
-import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
+import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, skillLv, gearSum, karmaTier, markSeen, wasSeen } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx, popAt, shake, flash, titleCard } from './fx.js';
@@ -251,7 +251,7 @@ function playerTurn(b) {
       } else if (mode === 'skill') {
         for (const sid of state.skills) {
           const s = cfg.skills[sid];
-          const lvMark = isMax(sid) ? '<i class="sk-max-mark">極</i>' : '★'.repeat(state.skillLv?.[sid] || 1);
+          const lvMark = isMax(sid) ? '<i class="sk-max-mark">極</i>' : '★'.repeat(skillLv(sid));
           const sb = add(`<span>${esc(s.name)} <b>${lvMark}</b></span><small>기력 ${skillKi(sid)}</small>`, () => act('skill', sid), b.ki < skillKi(sid) || !!(tip?.only && tip.skill && sid !== tip.skill), 'btn', `${s.name}: ${s.desc}${isMax(sid) && MASTERY_TEXT[sid] ? ' / ' + MASTERY_TEXT[sid] : ''}`);
           sb.dataset.sid = sid;
         }
@@ -347,7 +347,7 @@ async function doAction(b, cmd, arg) {
       else if (tgt.boss) addCapture(b, tgt, ef.bossCapture * pw + gearSum('capture'));
       else { if (gearSum('ropeDamage')) hurt(b, tgt, gearSum('ropeDamage'), '쇠고리 오랏줄'); tgt.sealed = Math.max(tgt.sealed, ef.seal); log(b, `오랏줄이 ${tgt.d.name}을(를) 묶었다! 다음 행동을 막는다.`); pop(tgt, '묶였다!', 'capture small'); sfx('rope'); }
     } else if (arg === 'shout') {
-      for (const e of alive(b)) { e.weak = cfg.enemy.statusTurns + (state.skillLv?.shout || 1) - 1 + (mx ? 1 : 0); pop(e, '위축!', 'small'); }
+      for (const e of alive(b)) { e.weak = cfg.enemy.statusTurns + (mx ? 3 : skillLv('shout') - 1); pop(e, '위축!', 'small'); }
       b.shout = true;
       for (const e of alive(b)) if (e.boss && e.base) { if (e.disguise > 0) peelBy(b, e, 1, '사령의 일갈'); e.lockForm = mx ? 2 : 1; log(b, `호령에 눌려 ${mx ? '두' : '한'} 차례 다시 둔갑하지 못한다.`); }
       if (mx) { b.ki = Math.min(cfg.player.kiMax, b.ki + 1); b.playerPops.push({ text: '기력 +1', cls: 'heal small' }); log(b, '극의! 호령이 오래 남고 기력이 차오른다. (기력 +1)'); }

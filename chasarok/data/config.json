@@ -28,14 +28,17 @@
   "growth": {
     "checkSuccessXp": 2,
     "mgGreatXp": 2,
-    "statCost": "stat",
+    "_값_설명": "12-21 작성자 요청: 값 인하. statCost[지금 능력치] = 1 올리는 값. 오랏줄 · 일갈은 2등급이 극의(skillMaxLvBy). 기준: 보통 플레이(수련치 약 28)로 추천 능력치(정성 8 · 지혜 7 · 힘 5)를 맞추고 극의 1~2개, 미니게임 대성공 · 판정 보너스를 다 받으면(약 45) 극의 3개, 4개 모두는 어렵게",
+    "statCost": [2, 2, 2, 2, 2, 2, 3, 3, 4, 5, 6],
     "statMax": 10,
     "skillMaxLv": 3,
+    "skillMaxLvBy": { "rope": 2, "shout": 2 },
     "skillCost": [
       0,
-      4,
-      7
+      5,
+      9
     ],
+    "skillCostBy": { "rope": [0, 8], "shout": [0, 8] },
     "skillPowerPerLv": 0.35,
     "skillKiDiscountAtMax": 1
   },
