@@ -13,9 +13,6 @@
   var most = Math.max.apply(null, D.days.map(function (d) { return d[1]; }));
   $('#sum').textContent = D.days.reduce(function (a, d) { return a + d[1]; }, 0) + '번';
   $('#days').innerHTML = D.days.map(function (d, k) { return '<div class="day' + (d[1] === most ? ' top' : '') + '" style="--h:' + (d[1] / most * 86).toFixed(1) + '%;--k:' + k + '"><b>' + d[1] + '</b><i></i><span>' + d[0] + '일</span></div>'; }).join('');
-  var bad = 0;
-  $('#wall').innerHTML = D.shots.map(function (s) { return '<figure class="' + (s[1] ? 'bad' : '') + '" style="--k:' + (s[1] ? bad++ : 0) + '"><img src="shots/' + s[0] + '.webp" alt=""></figure>'; }).join('');
-  $('#all').textContent = D.shots.length; $('#wrong').textContent = bad;
 
   // ── 관객 수가 올라가는 숫자 ──
   function count() {

@@ -25,8 +25,8 @@
 
   <!-- 2 다들 아는 강림 -->
   <section class="slide why" data-end="0:23">
-    <h6>왜 강림인가</h6>
-    <h1>저승차사 강림, 이미 많은 분이 만났습니다</h1>
+    <h6>주제 선정 이유</h6>
+    <h1>영화로 먼저 만난 저승차사, 강림</h1>
     <div class="hero"><b><i>2,669</i><u>만</u></b><span>영화 〈신과함께〉 두 편의 관객</span></div>
     <div class="bars"></div>
     <footer>출처 영화관입장권통합전산망 역대 박스오피스 (2026-12-22 조회) · 14,414,658명 + 12,278,010명, 누적 관객 수</footer>
@@ -35,10 +35,9 @@
 
   <!-- 3 시작은 제주 -->
   <section class="slide origin" data-steps="3" data-end="0:48">
-    <h6>왜 강림인가</h6>
-    <h1 class="t0">강림의 이야기를 거슬러 올라가면</h1>
-    <h1 class="t2">그 시작은 제주 신화였습니다</h1>
-    <h1 class="t3">그래서, 게임으로 만들었습니다</h1>
+    <h6>주제 선정 이유</h6>
+    <h1 class="t0">강림 이야기의 뿌리<span>, 제주 신화</span></h1>
+    <h1 class="t3">게임으로 다시 태어난 신화</h1>
     <div class="line l1"></div><div class="line l2"></div><div class="line l3"></div>
     <div class="node film"><b>영화</b><span>2017 · 2018</span></div>
     <div class="node toon"><b>웹툰</b><span>2010</span></div>
@@ -57,8 +56,8 @@
 
   <!-- 5 어떤 게임인가 -->
   <section class="slide what" data-end="1:37">
-    <h6>무엇을 만들었나</h6>
-    <h1>마을의 죽음을 캐러, 저승까지 갑니다</h1>
+    <h6>게임 소개</h6>
+    <h1>마을에서 저승까지 이어지는 수사</h1>
     <div class="cols">
       <div class="col"><video src="media/loop1.mp4" muted loop playsinline preload="auto"></video><p><b data-n="choices"></b><span><strong>선택지</strong>말 한마디로 갈리는 수사</span></p></div>
       <div class="col"><video src="media/loop2.mp4" muted loop playsinline preload="auto"></video><p><b data-n="lies"></b><span><strong>거짓말</strong>증거로 깨는 심문</span></p></div>
@@ -69,25 +68,25 @@
     <aside>한날한시에 죽은 삼형제. 플레이어는 강림이 되어 마을에서 증거를 찾고, 거짓말을 깨고, 저승길에서 싸웁니다. 손으로 푸는 미니게임도 열한 판입니다. 한 번 하는 데 20분에서 30분을 잡았습니다.</aside>
   </section>
 
-  <!-- 6 까막이 -->
+  <!-- 6 까막이: 챗봇을 어떻게 만들었나. 왼쪽 줄은 영상 시각(data-at)에 맞춰 밝아진다 -->
   <section class="slide crow" data-end="1:59">
-    <h6>길잡이 까막이</h6>
-    <h1>막히면, 까막이가 끝까지 돕습니다</h1>
+    <h6>챗봇 구현 방식</h6>
+    <h1>나의 작은 챗봇, 까막이</h1>
     <ol class="steps">
-      <li data-at="0"><b>읽는다</b><span>지금 어디까지 왔는지</span></li>
-      <li data-at="2.2"><b>되묻는다</b><span>어디서 막혔는지</span></li>
-      <li data-at="4.9"><b>귀띔한다</b><span>필요한 만큼만</span></li>
-      <li data-at="15.9"><b>적어 둔다</b><span>다시 볼 수 있게</span></li>
-      <li data-at="20.7"><b>범인은 비밀</b><span>물어봐도 말하지 않는다</span></li>
+      <li data-at="0"><b>게임 상태 읽기</b><span>지금 장 · 행동력 · 단서 수</span></li>
+      <li data-at="2.2"><b>막힌 곳 되묻기</b><span>누르기만 하는 단추 대화</span></li>
+      <li data-at="3.9"><b>미리 쓴 귀띔</b><span>AI 없이, 두 단계로</span></li>
+      <li data-at="11.3"><b>Gemini의 답변</b><span>신화 · 게임 자료 28개 안에서만</span></li>
+      <li data-at="18.6"><b>범인 질문 차단</b><span>질문에서 한 번, 답에서 한 번</span></li>
     </ol>
     <div class="talkbox"><video id="crowv" src="media/crow.mp4" muted playsinline preload="auto"></video></div>
-    <aside>막히면 길잡이 까막이를 부릅니다. 까막이는 지금 어디까지 왔는지 읽고, 어디서 막혔는지 되묻습니다. 필요한 만큼만 귀띔하고, 다시 볼 수 있게 적어 둡니다. 답만 하는 챗봇이 아니라, 끝까지 돕는 길잡이입니다. 대신 범인은, 물어봐도 말하지 않습니다.</aside>
+    <aside>막힐 때 부르는 작은 챗봇, 까막이입니다. 지금 장과 모은 단서를 게임에서 읽고, 막힌 곳을 되묻습니다. 길 안내는 미리 써 둔 귀띔으로, 신화 질문은 Gemini가 신화 자료 안에서 답합니다. 범인을 물으면, 질문과 답에서 두 번 걸러 냅니다.</aside>
   </section>
 
   <!-- 7 어떻게 만들었나 -->
   <section class="slide how" data-end="2:13">
-    <h6>어떻게 만들었나</h6>
-    <h1>8일 동안, 혼자서 AI 넷과 만들었습니다</h1>
+    <h6>제작 과정</h6>
+    <h1>8일의 제작, 한 사람과 AI 넷</h1>
     <div class="chart"><h2>12월, 하루에 고쳐 올린 횟수 <small>모두 <em id="sum"></em></small></h2><div class="plot" id="days"></div></div>
     <div class="roles">
       <div class="me"><small>나</small><b>기획 · 결정 · 확인</b></div>
@@ -99,24 +98,24 @@
     <aside>기획하고, 정하고, 확인하는 일은 제가 했습니다. 코드는 Claude, 그림은 Gemini와 ChatGPT, 음악은 Suno가 만들었습니다. 이렇게 8일 걸렸습니다.</aside>
   </section>
 
-  <!-- 8 어려웠던 점 · 배운 점 -->
+  <!-- 8 어려웠던 점 · 배운 점: 같은 미니게임의 처음 그림과 지금 그림 -->
   <section class="slide lesson" data-steps="2" data-end="2:45">
-    <h6><span class="k0">어려웠던 점</span><span class="k2">배운 점</span></h6>
-    <h1 class="t0">AI의 보고: “화면 20여 개, 오류 0”</h1>
-    <h1 class="t1">다시 보니 8장은 그 화면이 아니었습니다</h1>
-    <div class="wall" id="wall"></div>
-    <div class="verdict v0"><div class="num"><small>오류</small>0</div><div class="stamp">통과</div></div>
-    <div class="verdict v1"><div class="num"><span id="wrong"></span><small>/ <span id="all"></span>장</small></div><img src="shots/title_gallery.webp" alt="‘엔딩 도감’이라고 찍은 사진"><p>찍었다는 화면 <b>엔딩 도감</b><br>찍힌 화면 <b>만든 이</b></p></div>
-    <p class="moral">만드는 건 <b>AI</b>, 확인은 <b>사람</b></p>
-    <p class="found">실제 휴대폰에서 사람이 찾은 문제 <b data-n="found"></b></p>
-    <aside>가장 어려웠던 건 AI의 “다 확인했습니다”였습니다. 화면 20여 개에 오류가 없다고 했는데, 〔다음〕 다시 보니 23장 가운데 8장은 그 화면이 아니었습니다. ‘엔딩 도감’이라고 찍은 사진에 ‘만든 이’ 화면이 있었습니다. 그래서 배웠습니다. 〔다음〕 만드는 건 AI가 해도, 확인은 사람이 해야 합니다. 실제 휴대폰에서만 보이던 문제 다섯 가지도, 사람이 찾았습니다.</aside>
+    <h6><span class="k0">어려웠던 점</span><span class="k1">해결 방법</span><span class="k2">배운 점</span></h6>
+    <h1 class="t0">Claude에게 맡긴 첫 그림</h1>
+    <h1 class="t1">코드는 Claude, 그림은 Gemini</h1>
+    <div class="pair old"><p><b>처음</b><span>Claude</span></p><img src="shots/maid_0.webp" alt="장터 인파 추적의 처음 그림"><img src="shots/yut_0.webp" alt="주막 윷놀이의 처음 그림"><img src="shots/bell_0.webp" alt="새벽 종의 처음 그림"></div>
+    <div class="stamp">그림판 수준</div>
+    <div class="pair new"><p><b>지금</b><span>Gemini</span></p><img src="shots/maid_1.webp" alt="장터 인파 추적의 지금 그림"><img src="shots/yut_1.webp" alt="주막 윷놀이의 지금 그림"><img src="shots/bell_1.webp" alt="새벽 종의 지금 그림"><i></i><em>장터 인파 추적</em><em>주막 윷놀이</em><em>새벽 종</em></div>
+    <p class="moral"><span>AI마다 다른 <b>재능</b><br>일을 나누는 건 <b>사람</b>의 몫</span></p>
+    <footer>실제 게임 화면 (안내 말풍선만 숨김) · 미니게임 <span data-n="minis"></span>판의 그림을 12월 18일에 모두 교체</footer>
+    <aside>가장 어려웠던 건 미니게임 그림이었습니다. 처음에는 코드를 짜는 Claude에게 그림까지 맡겼습니다. 움직이기는 하는데, 그림판으로 그린 것 같았습니다. 〔다음〕 그래서 그림은 Gemini에게 따로 맡기고, 열한 판을 모두 바꿨습니다. 〔다음〕 AI마다 잘하는 일이 다르다는 걸 배웠습니다. 무엇을 누구에게 맡길지, 이대로 괜찮은지 정하는 건 사람의 몫이었습니다.</aside>
   </section>
 
   <!-- 9 마무리 -->
   <section class="slide dark cover end" data-qr="off" data-end="2:50">
     <div class="art"></div>
     <img class="logo" src="img/logo.webp" alt="차사록">
-    <p class="sub">이제, 강림이 되어 보세요</p>
+    <p class="sub">강림의 첫 수사, 지금 시작</p>
     <a class="bigqr" href="https://chasarok.vercel.app/promo/" target="_blank" rel="noopener"><img src="img/qr.svg" alt="차사록 홍보 페이지 QR 코드"><span><b>지금 해 보기</b><small style="font-size:24px">chasarok.vercel.app</small></span></a>
     <aside>〈차사록〉, 지금 QR로 바로 해 보실 수 있습니다. 감사합니다.</aside>
   </section>

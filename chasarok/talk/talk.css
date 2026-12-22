@@ -31,11 +31,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 .bigqr small { display: block; margin-top: 12px; font-size: 28px; font-weight: 700; line-height: 1.45; color: var(--mute); white-space: nowrap; }
 
 /* 2 관객 수 */
-.why .hero { position: absolute; left: 90px; top: 280px; }
+.why .hero { position: absolute; left: 90px; top: 238px; }
 .why .hero b { display: block; font-size: 290px; font-weight: 900; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .why .hero b i { font-style: normal; }
 .why .hero b u { text-decoration: none; margin-left: .06em; font-size: .62em; letter-spacing: 0; }
-.why .hero span { display: block; margin: 22px 0 0 10px; font-size: 42px; font-weight: 700; }
+.why .hero span { display: block; margin: 74px 0 0 10px; font-size: 42px; font-weight: 700; }   /* 쉼표 꼬리가 글자 상자보다 36px 아래까지 내려온다 */
 .bars { position: absolute; left: 96px; right: 96px; top: 718px; }
 .bar { position: relative; height: 116px; }
 .bar p { position: absolute; left: 0; top: 8px; margin: 0; font-size: 38px; font-weight: 700; }
@@ -48,7 +48,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 
 /* 3 거슬러 올라가는 길 */
 .origin h1, .lesson h1 { opacity: 0; transition: opacity .45s; }
-.origin h1.t0 { opacity: 1; } .origin.s2 h1.t0 { opacity: 0; } .origin.s2 h1.t2 { opacity: 1; } .origin.s3 h1.t2 { opacity: 0; } .origin.s3 h1.t3 { opacity: 1; }
+.origin h1.t0 { opacity: 1; } .origin h1 span { opacity: 0; transition: opacity .45s .3s; } .origin.s2 h1 span { opacity: 1; } .origin.s3 h1.t0 { opacity: 0; } .origin.s3 h1.t3 { opacity: 1; }
 .node { position: absolute; text-align: center; opacity: 0; transition: opacity .6s .55s; }
 .node b { font: 400 66px/1 var(--head); }
 .node > span { display: block; font-size: 36px; font-weight: 700; }
@@ -103,24 +103,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 .roles small { flex: 0 0 250px; font-size: 32px; line-height: 1.3; color: var(--mute); } .roles b { font-size: 40px; font-weight: 700; white-space: nowrap; } .roles em { font-style: normal; font-weight: 900; font-size: 76px; letter-spacing: -.04em; margin: 0 6px 0 14px; vertical-align: -6px; }
 .roles .me { height: 120px; margin-bottom: 8px; padding: 0 34px; border: 0; border-radius: 12px; background: var(--ink); color: var(--han); } .roles .me small { flex-basis: 216px; color: var(--han); font-size: 44px; font-weight: 900; } .roles .me b { font-size: 44px; }
 
-/* 8 어려웠던 점 · 배운 점 */
-.lesson h6 span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity .4s; } .lesson .k2 { opacity: 0; } .lesson.s2 .k0 { opacity: 0; } .lesson.s2 .k2 { opacity: 1; }
+/* 8 어려웠던 점 · 배운 점: 윗줄은 처음 그림, 아랫줄은 지금 그림 */
+.lesson h6 span { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity .4s; } .lesson .k0, .lesson.s1 .k1, .lesson.s2 .k2 { opacity: 1; } .lesson.s1 .k0, .lesson.s2 .k1 { opacity: 0; }
 .lesson h1.t0 { opacity: 1; } .lesson.s1 h1.t0 { opacity: 0; } .lesson.s1 h1.t1 { opacity: 1; } .lesson.s2 h1.t1 { opacity: 0; }
-.wall { position: absolute; left: 96px; top: 276px; width: 1130px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; transition: opacity .6s, filter .6s; }
-.wall figure { position: relative; margin: 0; height: 120px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 2px rgba(29, 26, 22, .55); transition: opacity .5s; }
-.wall img { width: 100%; height: 100%; object-fit: cover; }
-.wall figure.bad::after { content: ''; position: absolute; inset: 0; border: 8px solid var(--red); border-radius: 5px; background: linear-gradient(to top right, transparent calc(50% - 5px), var(--red) calc(50% - 4px), var(--red) calc(50% + 4px), transparent calc(50% + 5px)), linear-gradient(to bottom right, transparent calc(50% - 5px), var(--red) calc(50% - 4px), var(--red) calc(50% + 4px), transparent calc(50% + 5px)); opacity: 0; transition: opacity .35s calc(var(--k) * .07s); }
-.s1 .wall figure:not(.bad) { opacity: .3; } .s1 .wall figure.bad::after { opacity: .92; }
-.verdict { position: absolute; left: 1290px; top: 276px; width: 534px; transition: opacity .45s; }
-.verdict .num { font-size: 260px; font-weight: 900; line-height: 1; letter-spacing: -.05em; } .verdict .num small { font-size: .36em; letter-spacing: 0; margin-left: .14em; color: var(--mute); } .v0 .num small { margin: 0 .22em 0 0; color: var(--ink); }
-.v0 .stamp { display: inline-block; margin: 46px 0 0 4px; padding: 14px 64px; border: 9px solid var(--ink); border-radius: 12px; font: 400 92px/1.15 var(--head); transform: rotate(-4deg); }
-.v1 { opacity: 0; } .s1 .v0 { opacity: 0; } .s1 .v1 { opacity: 1; } .v1 .num { color: var(--red); }
-.v1 img { width: 534px; height: 300px; object-fit: cover; margin-top: 26px; border: 8px solid var(--red); border-radius: 8px; }
-.v1 p { margin: 14px 0 0; font-size: 32px; line-height: 1.4; } .v1 p b { font-weight: 900; }
-.moral { position: absolute; left: 50%; top: 50%; width: 1800px; height: 520px; margin: -270px 0 0 -880px; padding: 158px 90px 0 0; text-align: center; background: url(img/ink.webp) center / 100% 100% no-repeat; color: var(--han); font: 400 112px/1.3 var(--head); white-space: nowrap; opacity: 0; transform: scale(.97); }
+.pair { position: absolute; left: 96px; top: 270px; width: 1728px; display: grid; grid-template-columns: 132px repeat(3, 1fr); gap: 20px; align-items: center; transition: opacity .6s, transform .6s, filter .6s; }
+.pair p { margin: 0; } .pair p b { display: block; font: 400 60px/1.15 var(--head); } .pair p span { display: block; margin-top: 6px; font-size: 30px; font-weight: 700; color: var(--mute); }
+.pair img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 26px rgba(29, 26, 22, .3); } .pair em { font-style: normal; font-size: 32px; font-weight: 700; text-align: center; }
+.pair.new { top: 590px; opacity: 0; transform: translateY(40px); } .pair.new p b { color: var(--red); }
+.s1 .pair.new { opacity: 1; transform: none; }
+.lesson .stamp { position: absolute; left: 248px; right: 96px; top: 660px; width: max-content; margin: 0 auto; padding: 18px 74px; border: 10px solid var(--red); border-radius: 14px; color: var(--red); font: 400 120px/1.15 var(--head); white-space: nowrap; transform: rotate(-4deg); transition: opacity .3s; } .s1 .stamp { opacity: 0; }
+.moral { position: absolute; left: 50%; top: 50%; width: 1800px; height: 620px; margin: -270px 0 0 -900px; padding: 0 60px 96px 0; display: flex; align-items: center; justify-content: center; text-align: center; background: url(img/ink.webp) center / 100% 100% no-repeat; color: var(--han); font: 400 112px/1.32 var(--head); white-space: nowrap; opacity: 0; transform: scale(.97); }
 .moral b { font-weight: 400; color: #ffd98a; }
-.found { position: absolute; left: 0; right: 0; top: 838px; margin: 0; text-align: center; font-size: 46px; font-weight: 700; opacity: 0; } .found b { margin-left: 14px; font-size: 104px; font-weight: 900; color: var(--red); vertical-align: -14px; } .s2 .found { opacity: 1; transition: opacity .5s .7s; }
-.s2 .moral { opacity: 1; transform: none; transition: opacity .5s .15s, transform .6s .15s; } .s2 .wall { opacity: .13; filter: grayscale(1); } .s2 .verdict.v1 { opacity: 0; }
+.s2 .moral { opacity: 1; transform: none; transition: opacity .5s .15s, transform .6s .15s; } .s2 .pair.old, .s2 .pair.new { opacity: .14; filter: grayscale(1); } .lesson footer { transition: opacity .4s; } .lesson:not(.s1) footer, .lesson.s2 footer { opacity: 0; }
 
 /* 오른쪽 위 QR 카드 (지난 발표의 카드 모양) */
 .qrcard { position: absolute; right: 32px; top: 30px; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 20px 28px 20px 20px; border-radius: 18px; background: #fffaf0; color: var(--ink); text-decoration: none; box-shadow: 0 0 0 1px rgba(176, 138, 62, .45), 0 14px 34px rgba(0, 0, 0, .3); transition: opacity .4s; }
