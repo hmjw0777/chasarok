@@ -68,22 +68,22 @@
     <aside>한날한시에 죽은 삼형제. 플레이어는 강림이 되어 마을에서 증거를 찾고, 거짓말을 깨고, 저승길에서 싸웁니다. 한 번 하는 데 20분에서 30분을 잡았습니다.</aside>
   </section>
 
-  <!-- 6 까막이: 챗봇을 어떻게 만들었나. 왼쪽 줄은 영상 시각(data-at)에 맞춰 밝아진다 -->
+  <!-- 6 까막이: 챗봇을 어떻게 만들었나. 왼쪽 줄은 영상 시각(data-at)에 맞춰 밝아진다. 시각은 노트의 말에 맞췄다 -->
   <section class="slide crow" data-end="1:55">
     <h6>챗봇 구현 방식</h6>
     <h1>나의 작은 챗봇, 까막이</h1>
     <ol class="steps">
       <li data-at="0"><b>게임 상태 읽기</b><span>지금 장 · 행동력 · 단서 수</span></li>
-      <li data-at="2.2"><b>막힌 곳 되묻기</b><span>누르기만 하는 단추 대화</span></li>
-      <li data-at="3.9"><b>미리 쓴 귀띔</b><span>AI 없이, 두 단계로</span></li>
-      <li data-at="11.3"><b>Gemini의 답변</b><span>신화 · 게임 자료 37개 안에서만</span></li>
+      <li data-at="7.6"><b>막힌 곳 되묻기</b><span>누르기만 하는 단추 대화</span></li>
+      <li data-at="10"><b>미리 쓴 귀띔</b><span>AI 없이, 두 단계로</span></li>
+      <li data-at="13.1"><b>Gemini의 답변</b><span>신화 · 게임 자료 37개 안에서만</span></li>
     </ol>
     <div class="talkbox"><video id="crowv" src="media/crow.mp4" muted playsinline preload="auto"></video></div>
     <aside>막힐 때 부르는 작은 챗봇, 까막이입니다. 지금 장과 모은 단서를 게임에서 읽고, 막힌 곳을 되묻습니다. 길 안내는 미리 써 둔 귀띔으로, 신화 질문은 Gemini가 신화 자료 안에서 답합니다.</aside>
   </section>
 
   <!-- 7 어떻게 만들었나 -->
-  <section class="slide how" data-end="2:07">
+  <section class="slide how" data-end="2:11">
     <h6>제작 과정</h6>
     <h1>8일의 제작, 한 사람과 AI 셋</h1>
     <div class="chart"><h2>12월, 하루에 고쳐 올린 횟수 <small>모두 <em id="sum"></em></small></h2><div class="plot" id="days"></div></div>
@@ -94,23 +94,23 @@
       <div><small>Suno</small><b>배경음악 <em data-n="songs"></em>곡</b></div>
     </div>
     <footer>저장소 기록으로 셈 (2026-12-15 ~ 12-22) · 코드 = 게임의 자바스크립트 줄 수 · 그림 = 게임에 들어간 그림 파일 수</footer>
-    <aside>기획하고, 정하고, 확인하는 일은 제가 했습니다. 코드는 Claude, 그림은 Gemini, 음악은 Suno가 만들었습니다.</aside>
+    <aside>8일 동안 331번 고쳐 올렸습니다. 기획하고, 정하고, 확인하는 일은 제가 했습니다. 코드는 Claude, 그림은 Gemini, 음악은 Suno가 만들었습니다.</aside>
   </section>
 
-  <!-- 8 어려웠던 점: 같은 미니게임의 처음 그림과 지금 그림 -->
-  <section class="slide lesson" data-steps="1" data-end="2:25">
-    <h6><span class="k0">어려웠던 점</span><span class="k1">해결 방법</span></h6>
+  <!-- 8 어려웠던 점 · 배운 점: 같은 미니게임의 처음 그림과 지금 그림. 배운 점은 지금 그림을 띄운 채 직접 말한다 -->
+  <section class="slide lesson" data-steps="1" data-end="2:45">
+    <h6><span class="k0">어려웠던 점</span><span class="k1">해결 방법 · 배운 점</span></h6>
     <h1 class="t0">Claude에게 맡긴 첫 그림</h1>
     <h1 class="t1">코드는 Claude, 그림은 Gemini</h1>
     <div class="pair old"><p><b>처음</b><span>Claude</span></p><img src="shots/maid_0.webp" alt="장터 인파 추적의 처음 그림"><img src="shots/yut_0.webp" alt="주막 윷놀이의 처음 그림"><img src="shots/bell_0.webp" alt="새벽 종의 처음 그림"></div>
     <div class="stamp">그림판 수준</div>
     <div class="pair new"><p><b>지금</b><span>Gemini</span></p><img src="shots/maid_1.webp" alt="장터 인파 추적의 지금 그림"><img src="shots/yut_1.webp" alt="주막 윷놀이의 지금 그림"><img src="shots/bell_1.webp" alt="새벽 종의 지금 그림"><i></i><em>장터 인파 추적</em><em>주막 윷놀이</em><em>새벽 종</em></div>
     <footer>실제 게임 화면 (안내 말풍선만 숨김) · 미니게임 <span data-n="minis"></span>판의 그림을 12월 18일에 모두 교체</footer>
-    <aside>가장 어려웠던 건 미니게임 그림이었습니다. 처음에는 코드를 짜는 Claude에게 그림까지 맡겼더니, 이렇게 나왔습니다. 〔다음〕 그래서 그림은 Gemini에게 따로 맡기고, 열한 판을 모두 바꿨습니다.</aside>
+    <aside>가장 어려웠던 건 미니게임 그림이었습니다. 처음에는 코드를 짜는 Claude에게 그림까지 맡겼더니, 이렇게 나왔습니다. 〔다음〕 그래서 그림은 Gemini에게 따로 맡기고, 열한 판을 모두 바꿨습니다. (배운 점은 직접 말합니다. 약 15초)</aside>
   </section>
 
   <!-- 9 마무리 -->
-  <section class="slide dark cover end" data-qr="off" data-end="2:30">
+  <section class="slide dark cover end" data-qr="off" data-end="2:50">
     <div class="art"></div>
     <img class="logo" src="img/logo.webp" alt="차사록">
     <p class="sub">강림의 첫 수사, 지금 시작</p>
