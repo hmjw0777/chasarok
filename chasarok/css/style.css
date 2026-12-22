@@ -1621,8 +1621,9 @@ body:not(.phone) .b-enemies.tip-room:not(:has(> .b-enemy:only-child)) { bottom: 
 body:not(.phone) .b-right:has(> .b-cmds.sub > .tutor) > .b-log { visibility: hidden; }
 body:not(.phone) .b-cmds.sub > .tutor ~ .hint { inset: 0 0 auto; width: auto; height: 44px; display: flex; align-items: center; padding: 0; background: none; font-size: 13.5px; color: #f1e8d6; text-align: left; }
 body.coach-on #battle .b-cmds.sub .hint { filter: none; }
-/* 휴대폰(12-22 작성자 결정): 꾹 누르면 설명만 보인다(js/hold.js). 안내가 있든 없든 고르는 동안 기록 자리에, 글씨를 키워 두 줄까지 */
-body.phone .b-right:has(> .b-cmds.sub) > .b-log { visibility: hidden; }
+/* 휴대폰(12-22 작성자 결정): 꾹 누르면 설명만 보인다(js/hold.js). 안내가 있든 없든 고르는 동안 기록 자리에, 글씨를 키워 두 줄까지.
+   기술을 쓰면 상자는 비지만 sub 이름은 남는다 → 설명 줄(.hint)이 있을 때만 기록을 숨긴다 */
+body.phone .b-right:has(> .b-cmds.sub > .hint) > .b-log { visibility: hidden; }
 body.phone .b-cmds.sub > .hint { inset: 0 0 auto; width: auto; height: 44px; display: flex; align-items: center; padding: 0; background: none; font-size: 16px; line-height: 1.35; color: #f1e8d6; text-align: left; white-space: pre-line; word-break: keep-all; }
 
 /* ===== 미니게임 공통 정보판 (js/mg/hud.js) ===== */
