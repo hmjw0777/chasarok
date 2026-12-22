@@ -366,7 +366,7 @@ async function doAction(b, cmd, arg) {
     const mx = isMax(arg);   // 극의(3등급)
     if (mx) { await masteryCutin(arg, bfx.skillCutin); const t = firstUseLine(arg); if (t) log(b, t); }
     if (arg === 'rope') { sfx('whoosh'); await (mx ? Promise.all(alive(b).map(e => bfx.rope(meAt(), picAt(b, e)))) : bfx.rope(meAt(), picAt(b, tgt))); }
-    else if (arg === 'shout') { if (!mx) { const hush = sfx('shout_in'); await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); hush?.(); } sfx('shout', mx ? { gain: 1.15, rate: 0.92 } : {}); await bfx.shout(meAt()); }
+    else if (arg === 'shout') { if (!mx) { const hush = sfx('shout_in'); await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); hush?.(); } sfx('shout', mx ? { gain: 1.15 } : {}); /* 극의도 높낮이는 그대로: 더 낮추면 고함이 신음처럼 들린다 */ await bfx.shout(meAt()); }
     else if (arg === 'fire') { if (!mx) { sfx('ember'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); } sfx('fire'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
     else if (arg === 'redseal') { if (!mx) { const hush = sfx('seal_open'); await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); hush?.(); } sfx('seal', mx ? { gain: 1.12 } : {}); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
