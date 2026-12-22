@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>염라대왕 타격음</title>
+<style>
+  body { background: #17130f; color: #efe6d2; font-family: sans-serif; margin: 24px auto; padding: 0 16px; max-width: 640px; line-height: 1.6; }
+  h1 { font-size: 20px; }
+  button { display: block; width: 100%; margin: 10px 0; padding: 14px 16px; font: inherit; text-align: left; color: inherit; background: #2a221b; border: 1px solid #6d5a34; border-radius: 4px; cursor: pointer; }
+  button:hover, button:focus-visible { background: #3a2c20; border-color: #e8c77a; }
+  small { display: block; color: #b9ab8f; }
+  a { color: #e8c77a; }
+</style>
+</head>
+<body>
+<!-- 염라대왕 2페이즈의 타격음을 견주어 듣고, 다시 만드는 곳 (12-22). 서버로 열 것: http://localhost:5173/tools/slam-sound.html
+     만드는 법: 작성자가 Suno에서 받은 소리(hit · drum · gong · fire · thunder · thunder2 · thunder3)를 늦춰 겹치고, 계산한 저음을 밑에 깐다.
+     아래 SLAM 의 값을 고치고 새로 고침 → 귀로 확인 → 내려받아 assets/sfx/ 에 같은 이름으로 넣는다. 게임 안의 크기는 js/fx.js 의 SFX_GAIN -->
+<h1>염라대왕 2페이즈 타격음 견주기</h1>
+<p>단추를 누르면 게임에서 나는 크기 그대로 들립니다. 이어폰이나 스피커로 들으셔야 저음이 느껴집니다.</p>
+<div id="list"></div>
+<p id="save"></p>
+<script type="module">
+const SR = 32000, N = s => Math.round(s * SR), $ = s => document.querySelector(s);
+
+// 고칠 값. rate: 늦춘 정도(작을수록 무겁다) · amp: 크기 · tau: 사그라드는 시간(초)
+const SLAM = {
+  slam: { len: 1.5, hit: 0.6, drum: [0.52, 0.85], boom: [0.7, 0.85, 0.24], crack: [1.05, 0.8, 0.05], punch: [190, 52, 0.115], low: [42, 0.6, 0.26], debris: [22, 0.6, 0.34], room: [0.26, 0.24], mid: [2.5, 1.3], drive: 1.7, fade: 0.3 },
+  slam_big: { len: 2.6, hit: 0.5, drum: [0.44, 0.95], boom: [0.56, 1.05, 0.42], crack: [0.9, 1.1, 0.1], punch: [205, 47, 0.15], low: [38, 0.8, 0.42], debris: [44, 1.1, 0.42], room: [0.4, 0.3], mid: [2.1, 1.15], drive: 1.8, fade: 0.5, thunder: 0.95, gong: 0.4 }
+};
+
+// ---------- 도구 ----------
+let seed = 7;   // 정해 둔 난수: 다시 만들어도 같은 소리가 나온다
+const R = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const peak = d => { let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); return m; };
+const onset = (d, th = 0.12) => { const m = peak(d); for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > m * th) return Math.max(0, i - 16); return 0; };   // 첫소리가 나는 자리
+async function load(name) {
+  const c = new OfflineAudioContext(1, 1, SR), b = await c.decodeAudioData(await (await fetch(`../assets/sfx/${name}.mp3`)).arrayBuffer()), o = new Float32Array(b.length);
+  for (let k = 0; k < b.numberOfChannels; k++) b.getChannelData(k).forEach((v, i) => { o[i] += v / b.numberOfChannels; });
+  return o;
+}
+function filter(d, type, f, q = 0.707) {
+  const w = 2 * Math.PI * Math.min(f, SR * 0.49) / SR, al = Math.sin(w) / (2 * q), cs = Math.cos(w), a0 = 1 + al, a1 = -2 * cs, a2 = 1 - al;
+  const b0 = (type === 'lp' ? 1 - cs : 1 + cs) / 2, b1 = type === 'lp' ? 1 - cs : -(1 + cs), o = new Float32Array(d.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < d.length; i++) { const x = d[i], y = (b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; o[i] = y; }
+  return o;
+}
+function lay(out, src, t0, g) { const s = N(t0), n = Math.min(out.length - s, src.length - 1); for (let i = 0; i < n; i++) out[s + i] += g * src[i]; }
+// 재료 하나를 늦추고 · 걸러서 · 빠르게 사그라들게 얹는다
+function put(out, src, { from = 0, rate = 1, amp, tau = 9, hp = 0, lp = 0, t0 = 0, hold = 0, floor = 0, len = 3 }) {
+  let d = new Float32Array(Math.min(out.length - N(t0), N(len), Math.floor((src.length - from - 2) / rate)));
+  for (let i = 0; i < d.length; i++) { const p = from + i * rate, j = p | 0; d[i] = src[j] * (1 - p + j) + src[j + 1] * (p - j); }
+  if (hp) d = filter(d, 'hp', hp);
+  if (lp) d = filter(d, 'lp', lp);
+  const pk = peak(d.subarray(0, N(0.25))), F = N(0.05);
+  for (let i = 0; i < d.length; i++) d[i] *= (floor + (1 - floor) * Math.exp(-Math.max(0, i / SR - hold) / tau)) * Math.min(1, i / 12) * Math.min(1, (d.length - i) / F) / pk;
+  lay(out, d, t0, amp);
+}
+// 높이가 뚝 떨어지는 저음: 내리꽂는 주먹 · 바닥의 울림
+function thump(out, { f0, f1, tf, amp, att, tau, drive }) {
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) { const t = i / SR; ph += 2 * Math.PI * (f1 + (f0 - f1) * Math.exp(-t / tf)) / SR; out[i] += amp * Math.tanh(drive * Math.sin(ph) * Math.min(1, t / att) * Math.exp(-t / tau)) / Math.tanh(drive); }
+}
+async function room(d, tau) {   // 저승 벌판의 울림
+  const c = new OfflineAudioContext(1, d.length, SR), ir = c.createBuffer(1, N(tau * 5), SR), z = new Float32Array(ir.length);
+  for (let i = 0; i < z.length; i++) { const t = i / SR - 0.012; z[i] = t < 0 ? 0 : (R() * 2 - 1) * Math.exp(-t / tau); }
+  ir.copyToChannel(filter(z, 'lp', 2100), 0);
+  const b = c.createBuffer(1, d.length, SR), s = c.createBufferSource(), v = c.createConvolver();
+  b.copyToChannel(d, 0); s.buffer = b; v.buffer = ir; s.connect(v).connect(c.destination); s.start();
+  return (await c.startRendering()).getChannelData(0);
+}
+function finish(d, drive, top, fade) {   // 살짝 눌러 꽉 채우고 꼭대기를 맞춘다
+  const p = peak(d), o = d.map(v => Math.tanh(drive * v / p)), q = peak(o), F = N(fade);
+  return o.map((v, i) => v * top / q * Math.min(1, (o.length - 1 - i) / F));
+}
+
+// ---------- 만들기 ----------
+const [hit, drum, gong, fire, thunder, thunder2, thunder3] = await Promise.all(['hit', 'drum', 'gong', 'fire', 'thunder', 'thunder2', 'thunder3'].map(load));
+// 불 소리에서 '탁' 튀는 자리만 골라, 낮춰서 돌 부스러기로 쓴다
+const crackle = filter(fire, 'hp', 700), pops = [];
+{
+  const W = N(0.012), L = [];
+  for (let i = 0; i + W < crackle.length; i += W) { let e = 0; for (let k = 0; k < W; k++) e += crackle[i + k] ** 2; L.push([e, i]); }
+  L.sort((x, y) => y[0] - x[0]);
+  for (const [, i] of L) { if (pops.every(p => Math.abs(p - i) > N(0.05))) pops.push(i); if (pops.length >= 26) break; }
+}
+function debris(out, [n, span, amp]) {
+  for (let k = 0; k < n; k++) {
+    const t0 = 0.05 + span * R() ** 1.8, rate = 0.42 + 0.5 * R(), at = Math.max(0, pops[Math.floor(R() * pops.length)] - 60), g = new Float32Array(N(0.075));
+    for (let i = 0; i < g.length; i++) g[i] = (crackle[(at + i * rate) | 0] || 0) * Math.exp(-i / SR / 0.022) * Math.min(1, i / 24);
+    lay(out, g, t0, amp * (0.3 + 0.7 * R()) * Math.exp(-t0 / (span * 0.75)) / (peak(g) || 1));
+  }
+}
+async function slam(v) {
+  const dry = new Float32Array(N(v.len)), low = new Float32Array(N(v.len)), at = onset(hit);
+  put(dry, hit, { from: at, rate: v.hit, amp: 1 });                                                       // 몸통: 받은 타격을 반쯤 늦춘 것
+  put(dry, hit, { from: at, amp: 0.75, hp: 260, tau: 0.12 });                                             // 부딪는 첫소리
+  put(dry, drum, { from: onset(drum), rate: v.drum[0], amp: v.drum[1] });                                 // 큰북
+  put(dry, thunder3, { from: onset(thunder3, 0.5), rate: v.boom[0], amp: v.boom[1], tau: v.boom[2], hold: 0.03 });   // 벼락의 몸통을 늦춘 '쾅'
+  put(dry, thunder2, { from: onset(thunder2, 0.3), rate: v.crack[0], amp: v.crack[1], hp: 240, tau: v.crack[2], len: 0.5 });   // 갈라지는 소리: 벼락이 찢어지는 첫머리
+  thump(dry, { f0: v.punch[0], f1: v.punch[1], tf: 0.024, amp: 0.95, att: 0.001, tau: v.punch[2], drive: 2.4 });
+  thump(low, { f0: 64, f1: v.low[0], tf: 0.12, amp: v.low[1], att: 0.008, tau: v.low[2], drive: 1.8 });
+  debris(dry, v.debris);
+  if (v.thunder) put(dry, thunder, { from: onset(thunder, 0.5), rate: 0.92, amp: v.thunder, tau: 0.5, hold: 0.05, floor: 0.1, t0: 0.012 });   // 강공격: 같은 순간에 떨어지는 천둥
+  if (v.gong) put(low, gong, { from: onset(gong), rate: 0.42, amp: v.gong, lp: 1500, tau: 0.9, t0: 0.01 });                     // 저승의 징
+  const wet = await room(dry, v.room[0]), g = v.room[1] * peak(dry) / peak(wet), top = filter(dry, 'hp', 150), base = filter(dry, 'lp', 150), p = peak(top);
+  // 가운데 소리는 따로 눌러 채운다: 휴대폰 스피커는 저음을 거의 내지 못한다
+  return finish(filter(dry.map((_, i) => base[i] * 0.8 + Math.tanh(v.mid[0] * top[i] / p) * p * v.mid[1] + low[i] + g * wet[i]), 'hp', 32), v.drive, 0.97, v.fade);
+}
+// 모으기: 거꾸로 돌린 천둥이 차오르다가 뚝 끊긴다. 때리기 직전의 짧은 고요가 다음 소리를 크게 한다
+function rise() {
+  const o = new Float32Array(N(0.74)), cut = N(0.712), tail = onset(thunder, 0.3) + N(0.12), pk = peak(thunder);
+  let ph = 0, lp = 0;
+  for (let i = 0; i < cut; i++) {
+    const u = i / cut, shiver = 1 - 0.38 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (9 + 9 * u) * i / SR));
+    ph += 2 * Math.PI * (40 + 62 * u * u) / SR;
+    lp += (1 - Math.exp(-2 * Math.PI * (170 + 1100 * u ** 3) / SR)) * ((R() * 2 - 1) - lp);
+    o[i] = u ** 2.5 * shiver * (Math.tanh(1.8 * Math.sin(ph)) * 0.62 + lp * 1.5 + (thunder[tail + cut - i] || 0) / pk * 0.9) * Math.min(1, (cut - 1 - i) / N(0.008));
+  }
+  return finish(o, 1.25, 0.9, 0.001);
+}
+const made = { slam: await slam(SLAM.slam), slam_big: await slam(SLAM.slam_big), slam_in: rise() };
+
+function wav(d) {
+  const b = new ArrayBuffer(44 + d.length * 2), v = new DataView(b), word = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  word(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); word(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); word(36, 'data'); v.setUint32(40, d.length * 2, true);
+  d.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  return new Blob([b], { type: 'audio/wav' });
+}
+window.made = made; window.wavOf = wav;   // 시험용
+
+// ---------- 견주어 듣기: [소리, 언제(초), 크기, 빠르기]. 크기는 게임과 같다 (js/fx.js 의 SFX_GAIN × 효과음 기본 음량) ----------
+const VOL = 0.81;
+const rows = [
+  ['지금까지의 맞는 소리', '1페이즈와 다른 적은 그대로 이 소리를 씁니다', [[hit, 0, 0.95]]],
+  ['새 보통 공격', '0.4초 동안 힘을 모았다가 내리꽂습니다', [[made.slam_in, 0, 0.56, 1.72], [made.slam, 0.52, 0.95]]],
+  ['새 강공격', '0.7초 동안 모았다가 천둥과 함께 내리꽂습니다', [[made.slam_in, 0, 0.7], [made.slam_big, 0.83, 1]]],
+  ['천둥만 썼을 때', '견주어 보시라고 넣었습니다. 게임에는 쓰지 않습니다', [[made.slam_in, 0, 0.7], [thunder2, 0.83, 0.8]]]
+];
+let ctx = null, playing = [];
+for (const [name, note, parts] of rows) {
+  const b = document.createElement('button');
+  b.innerHTML = `${name}<small>${note}</small>`;
+  b.onclick = () => {
+    ctx ||= new AudioContext(); ctx.resume();
+    playing.forEach(s => { try { s.stop(); } catch { /* 이미 끝남 */ } });
+    playing = parts.map(([d, at, gain, rate = 1]) => {
+      const buf = ctx.createBuffer(1, d.length, SR), s = ctx.createBufferSource(), g = ctx.createGain();
+      buf.copyToChannel(d, 0); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = gain * VOL; s.connect(g).connect(ctx.destination); s.start(ctx.currentTime + 0.05 + at);
+      return s;
+    });
+  };
+  $('#list').appendChild(b);
+}
+$('#save').append('내려받기: ', ...Object.entries(made).flatMap(([n, d]) => { const a = document.createElement('a'); a.href = URL.createObjectURL(wav(d)); a.download = `${n}.wav`; a.textContent = `${n}.wav`; return [a, ' · ']; }).slice(0, -1));
+</script>
+</body>
+</html>

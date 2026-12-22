@@ -6,11 +6,11 @@ import { $, el, esc, show, hideDialog, setPortrait, setImage, loadImage, ready, 
 import { runScene, playLines } from './story.js';
 import { sfx, preloadSfx, popAt, shake, flash, titleCard } from './fx.js';
 import * as bfx from './battlefx.js';
-import { inkStrike } from './inkfx.js';
+import { inkStrike, slamIn, slamHit, warmSlam } from './inkfx.js';
 import { isIntro, INTRO } from './difficulty.js';
 import { coachStep, clearCoach } from './coach.js';
 import { holdToRead, readHint } from './hold.js';
-import { yeomraRise, preloadStorm, stormOn, stormOff, strike } from './storm.js';
+import { yeomraRise, preloadStorm, stormOn, stormOff, strike, hush } from './storm.js';
 import { bgm, preloadBgm } from './bgm.js';
 
 const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적', persuade: '설득' };
@@ -161,7 +161,7 @@ async function phaseTwo(b, scene) {
   const P = scene.phase2, e = b.enemies.find(x => x.boss);
   if (b.phase !== 1 || !P || !e || e.capture < e.d.captureMax * (P.at ?? 0.5)) return false;
   b.phase = 2;
-  render(b);
+  render(b); warmSlam();
   if (P.bgm) bgm(null);   // 곡이 뚝 멎었다가, 본모습을 드러낼 때 2페이즈 곡이 시작된다 (대사 줄의 bgm)
   await wait(500);
   show($('#battle'), false);
@@ -450,8 +450,9 @@ async function enemyPhase(b) {
     e.guard = false;
     // 예비 동작·공격 연출을 먼저 보여 주고 피해를 적용한다
     const card = cardEl(b, e);
-    if (a.type === 'heavy' && !(e.sealed > 0)) strike();   // 염라 2페이즈의 강공격은 번개와 함께 온다 (폭풍이 없으면 아무 일도 없다)
+    const slam = e.d.giant && b.phase === 2 && !(e.sealed > 0) && (a.type === 'attack' || a.type === 'heavy') && { heavy: a.type === 'heavy', guard: b.defending };   // 염라 2페이즈: 온몸으로 내리꽂는다 (js/inkfx.js)
     if (e.sealed > 0) await bfx.struggle(card);
+    else if (slam) { hush(); await slamIn(card, meBox(), slam.heavy); if (slam.heavy) strike('near', true, bfx.spot(meBox()).x); }   // 강공격은 닿는 순간 번개가 강림에게 떨어진다 (천둥은 타격음에 들어 있다)
     else if (a.type === 'attack' || a.type === 'heavy') await (e.d.giant ? inkStrike(card, meBox(), a.type === 'heavy' && !b.defending) : bfx.enemyStrike(card, meBox(), e.d.kind, a.type === 'heavy' && !b.defending));
     else if (a.type === 'weaken') await bfx.enemyHex(card, meBox());
     if (e.sealed > 0) {
@@ -468,9 +469,9 @@ async function enemyPhase(b) {
       dmg = Math.max(1, Math.round(dmg - gearSum('def'))); // 누비 전복
       state.hp = Math.max(0, state.hp - dmg);
       log(b, `${e.d.name}의 ${a.name}! 체력 −${dmg}${b.defending ? ' (방어)' : ''}`);
-      b.playerPops.push({ text: `−${dmg}`, cls: 'player' });
+      b.playerPops.push({ text: `−${dmg}`, cls: 'player' + (slam && !b.defending ? slam.heavy ? ' slam heavy' : ' slam' : '') });
       if (b.defending) { b.playerPops.unshift({ text: '막았다!', cls: 'block small' }); b.blocked = true; }
-      b.playerHit = a.type === 'heavy' && !b.defending ? 'heavy' : 'light';
+      if (!slam) b.playerHit = a.type === 'heavy' && !b.defending ? 'heavy' : 'light';   // 내리꽂는 타격의 소리 · 흔들림은 slamHit 가 맡는다
     } else if (a.type === 'guard') {
       e.guard = true;
       log(b, `${e.d.name}이(가) 방어 자세를 취했다.`);
@@ -497,7 +498,7 @@ async function enemyPhase(b) {
     }
     renderTop();
     render(b);
-    await wait(380);
+    if (slam) await slamHit(cardEl(b, e), meBox(), slam); else await wait(380);
     if (state.hp <= 0) return;
   }
 }

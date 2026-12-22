@@ -32,3 +32,22 @@ body.phone .b-enemy.boss.giant .b-mark { left: 305px; top: 192px; }
 .b-enemies .b-enemy.boss.giant:only-child .intent.intent { position: absolute; z-index: 2; top: auto; right: auto; left: 30px; bottom: 46px; margin: 0; max-width: 240px; }
 /* 강공격을 모을 때의 붉은 네모 테두리는 작은 적 기준이다: 거인 칸은 화면 절반이라 큰 상자로 보였다 → 없애고 손끝의 먹이 달아오르는 것으로 알린다 (js/inkfx.js) */
 .b-enemy.boss.giant.windup.heavy { box-shadow: none; }
+
+/* 2페이즈의 내리꽂는 타격 (js/inkfx.js slamIn · slamHit). 몸이 왼쪽으로 크게 움직이면 그림 오른쪽이 칸에 잘린 선이 드러난다
+   → 움직이는 동안만 칸을 양옆으로 똑같이 넓힌다. 풀리는 자리 · 축도 그만큼 옮겨서, 멈춰 있을 때의 모습은 같다. 다음 행동 칸은 몸을 가리지 않게 잠깐 비켜 둔다 */
+.b-enemy.boss.giant.slam .pic { --w: 60px; right: calc(-44px - var(--w)); width: 720px; transform-origin: 206px calc(50% + 16px);
+  -webkit-mask: linear-gradient(to bottom, #000 80%, transparent 99%), linear-gradient(to right, transparent var(--w), #000 calc(var(--w) + 96px)); -webkit-mask-composite: source-in;
+  mask: linear-gradient(to bottom, #000 80%, transparent 99%), linear-gradient(to right, transparent var(--w), #000 calc(var(--w) + 96px)); mask-composite: intersect; }
+body.phone .b-enemy.boss.giant.slam .pic { --w: 110px; right: calc(-30px - var(--w)); width: 720px; transform-origin: 170px calc(50% + 16px); }
+.b-enemy.boss.giant .intent { transition: opacity .2s; }
+.b-enemy.boss.giant.slam .intent { opacity: 0; transition: none; }
+/* 내리꽂힌 피해 숫자: 도장처럼 쾅 찍혔다가 떠오른다 */
+.pop.slam { font-size: 112px; animation-name: popSlam; }
+.pop.slam.heavy { font-size: 150px; }
+@keyframes popSlam {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+  7% { opacity: 1; transform: translate(-50%, -50%) scale(.88); }
+  13% { transform: translate(-50%, -50%) scale(1.07); }
+  19%, 58% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -120%) scale(.96); }
+}

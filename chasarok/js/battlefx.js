@@ -25,7 +25,7 @@ export function preloadFx() {
 }
 
 // ---------- 틀 ----------
-const spd = () => (fast.on ? 0.55 : 1);
+export const spd = () => (fast.on ? 0.55 : 1);
 export const sleep = ms => new Promise(r => setTimeout(r, ms * spd()));
 export const ease = t => 1 - (1 - t) ** 3;
 export const clamp01 = t => Math.max(0, Math.min(1, t));

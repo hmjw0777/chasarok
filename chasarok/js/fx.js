@@ -129,6 +129,10 @@ const sounds = {
   thunder: c => { noise(c, { dur: 0.25, vol: 0.5, filter: 1400, q: 0.4 }); noise(c, { start: 0.05, dur: 1.8, vol: 0.9, filter: 150, q: 0.5 }); tone(c, { freq: 70, slideTo: 32, dur: 1.4, vol: 0.4 }); },
   thunder2: c => sounds.thunder(c), thunder3: c => sounds.thunder(c),
   thunder_far: c => { noise(c, { dur: 2.4, vol: 0.7, filter: 110, q: 0.5 }); }, thunder_far2: c => sounds.thunder_far(c),
+  // 염라대왕 2페이즈의 내리꽂는 타격: 힘을 모으고(slam_in) → 보통 공격(slam) · 강공격(slam_big, 같은 순간에 천둥이 떨어진다)
+  slam_in: c => tone(c, { freq: 44, slideTo: 105, dur: 0.6, vol: 0.4 }),
+  slam: c => { sounds.hit(c); sounds.drum(c); noise(c, { dur: 0.35, vol: 0.6, filter: 800, q: 0.5 }); tone(c, { freq: 66, slideTo: 38, dur: 0.7, vol: 0.7 }); },
+  slam_big: c => { sounds.slam(c); sounds.thunder(c); },
   tick: c => tone(c, { freq: 1500, dur: 0.04, vol: 0.06, type: 'square' }),
   step: c => noise(c, { dur: 0.05, vol: 0.07, filter: 420, q: 1.2 }),
   heart: c => { tone(c, { freq: 62, slideTo: 44, dur: 0.12, vol: 0.5 }); tone(c, { freq: 58, slideTo: 40, start: 0.2, dur: 0.14, vol: 0.38 }); },
@@ -145,24 +149,28 @@ const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang', 
 //  → 합성 소리보다 2~4dB 크게 들리도록 줄인다. 귀로 듣고 다시 맞출 값
 // 12-22 불씨(fire · ember)와 오랏줄(rope): 북소리와 같거나 조금 작게. 앞서 쓰던 바람 소리는 북보다 18dB 작아 거의 들리지 않았다
 const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18, fire: 1.1, ember: 0.7, rope: 0.5, thunder: 0.74, thunder2: 0.8, thunder3: 0.7, thunder_far: 0.7, thunder_far2: 0.8, shout_in: 0.5, shout: 0.75, seal_open: 0.53, seal: 0.76 };   // 천둥(12-22)은 북 · 타격보다 조금 크게
+// 염라 2페이즈의 타격음(12-22)은 받은 타격 · 북 · 징 · 천둥을 늦춰 겹쳐 만든 것이라 wav 로 둔다. 견주어 듣기 · 다시 만들기: tools/slam-sound.html. 염라대왕전에서만 받는다 (js/storm.js)
+//  크기는 맞는 소리(hit)보다 보통 공격 6dB · 강공격 7dB 크다
+const SLAMS = ['slam_in', 'slam', 'slam_big'];
+Object.assign(SFX_GAIN, { slam_in: 0.7, slam: 0.95, slam_big: 1 });
 const sfxBuf = new Map();   // 이름 → AudioBuffer | null(없음) | 'loading'
 function sfxFile(c, name) {
   const b = sfxBuf.get(name);
   if (b && b !== 'loading' && b.ctx === c) return b.buf;
   if (b === undefined || (b && b !== 'loading' && b.ctx !== c)) {
     sfxBuf.set(name, 'loading');
-    fetch(`assets/sfx/${name}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
+    fetch(`assets/sfx/${name}.${SLAMS.includes(name) ? 'wav' : 'mp3'}`).then(r => (r.ok ? r.arrayBuffer() : null))
       .then(a => (a ? new Promise((ok, no) => c.decodeAudioData(a, ok, no)) : null)).catch(() => null)
       .then(buf => sfxBuf.set(name, buf ? { buf, ctx: c } : null));
   }
   return null;
 }
-export function preloadSfx() { const c = ac(); if (c) SFX_FILES.forEach(n => sfxFile(c, n)); }
+export function preloadSfx(boss = false) { const c = ac(); if (c) [...SFX_FILES, ...(boss ? SLAMS : [])].forEach(n => sfxFile(c, n)); }
 // gain · rate: 같은 소리를 크기와 높낮이만 달리 낸다 (이어지는 천둥). 돌려주는 함수를 부르면 소리를 짧게 걷는다 (컷인을 눌러 넘겼을 때)
 export function sfx(name, { gain = 1, rate = 1 } = {}) {
   const c = ac();
   if (!c || !sounds[name]) return;
-  const buf = SFX_FILES.has(name) ? sfxFile(c, name) : null;
+  const buf = SFX_FILES.has(name) || SLAMS.includes(name) ? sfxFile(c, name) : null;
   if (buf) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = (SFX_GAIN[name] ?? 1) * gain; s.playbackRate.value = rate; s.connect(g).connect(sfxOut(c)); s.start(); return () => { g.gain.setTargetAtTime(0, c.currentTime, 0.05); s.stop(c.currentTime + 0.3); }; }
   try { sounds[name](c); } catch { /* 소리 실패는 무시 */ }
 }
@@ -199,6 +207,28 @@ export function shake(sel = '#battle') {
   n.classList.remove('shake');
   void n.offsetWidth;
   n.classList.add('shake');
+}
+
+// 화면이 통째로 흔들린다: 닿는 순간 때린 쪽(왼쪽 아래)으로 튀었다가 잦아든다 (염라 2페이즈의 타격)
+//  배경은 흔들리는 만큼 다가와 있어 가장자리가 비지 않는다. #stage 를 움직이면 검은 띠가 비치고,
+//  전투판까지 키우면 휴대폰이 글씨를 전부 다시 그리느라 0.15초쯤 끊긴다 (재어 봄)
+export function quakeAll(amp = 16, ms = 460) {
+  if (!window.CSS?.supports?.('translate', '1px')) return shake('#battle');
+  const n = 12, near = [], far = [];
+  for (let i = 0; i <= n; i++) {
+    const a = amp * (1 - i / n) ** 2, d = i % 2 ? a : -a, translate = `${d}px ${-d * 0.55}px`;
+    near.push({ translate }); far.push({ translate, scale: `${1 + a / 340}` });
+  }
+  $('#battle')?.animate(near, { duration: ms });
+  document.querySelectorAll('#bg, .storm-sky').forEach(e => e.animate(far, { duration: ms }));
+}
+
+// 큰 소리가 또렷하게: 배경음악을 잠깐 낮췄다 되돌린다
+export function duck(to = 0.3, hold = 300) {
+  const c = ctx, g = buses?.c === c && buses?.bgm.gain;
+  if (!c || !g) return;
+  g.cancelScheduledValues(c.currentTime); g.setTargetAtTime(gainOf(vol.bgm) * to, c.currentTime, 0.015);
+  setTimeout(() => g.setTargetAtTime(gainOf(vol.bgm), c.currentTime, 0.3), hold);
 }
 
 export function flash(color = 'red') {

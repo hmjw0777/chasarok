@@ -15,7 +15,8 @@ const small = () => document.body.classList.contains('phone') ? 1.5 : 1;   // �
 // ---------- 그림 ----------
 const pics = {};
 const pic = name => (pics[name] ||= loadImage(name));
-export const preloadStorm = () => { ['battle_yeomra_rise', 'battle_yeomra_eyes', 'enemy_yeomra_awake', 'fx_fog', 'fx_bolt1', 'fx_bolt2', 'fx_bolt3'].forEach(pic); preloadSfx(); };
+export const boltPic = () => (pics.fx_bolt2 && ready(pics.fx_bolt2) ? pics.fx_bolt2 : null);   // 강공격이 강림에게 내리꽂는 번개: 염라 쪽에서 비스듬히 떨어지는 그림 (js/inkfx.js)
+export const preloadStorm = () => { ['battle_yeomra_rise', 'battle_yeomra_eyes', 'enemy_yeomra_awake', 'fx_fog', 'fx_bolt1', 'fx_bolt2', 'fx_bolt3'].forEach(pic); preloadSfx(true); };
 function put(name, cls) { const p = pic(name), im = ready(p) ? p.cloneNode() : loadImage(name); im.className = cls; im.alt = ''; im.draggable = false; return im; }
 async function got(name, ms = 2500) { for (const t = performance.now(); !ready(pic(name)); await wait(40)) if (performance.now() - t > ms) return false; return true; }
 
@@ -133,6 +134,8 @@ function plan(ms) {
     plan((5200 - 2400 * Math.min(1, S.heat() || 0)) * between(.65, 1.35));
   }, ms);
 }
+// 내리꽂는 타격의 앞뒤에는 다른 천둥이 끼어들지 않는다: 울리던 것도 걷는다. 때리기 직전이 고요해야 타격이 커 보인다 (battle.js)
+export function hush() { if (!S) return; clearTimeout(S.timer); clearTimeout(S.boom); S.fade?.(); S.fade = null; plan(between(3200, 4800)); }
 export function strike(kind = 'near', silent = false, where = null) {
   if (!S) return;
   const near = kind === 'near', B = near ? BOLTS[Math.floor(Math.random() * 3)] : null, bolt = B && pic(B.n);
@@ -152,9 +155,9 @@ export function strike(kind = 'near', silent = false, where = null) {
   }
   if (silent) return;
   const me = S;   // 빛이 먼저, 소리는 조금 뒤에
-  setTimeout(() => {
+  S.boom = setTimeout(() => {
     if (S !== me || S.sid !== session.id || document.hidden) return;
-    const kin = near ? 'near' : 'far', list = THUNDER[kin]; sfx(list[told[kin]++ % list.length], { gain: near ? between(.65, .9) : between(.45, .75) * small(), rate: between(.88, 1.08) });   // 먼 천둥은 곡과 비슷하게, 가까운 천둥은 그보다 크게
+    const kin = near ? 'near' : 'far', list = THUNDER[kin]; S.fade = sfx(list[told[kin]++ % list.length], { gain: near ? between(.65, .9) : between(.45, .75) * small(), rate: between(.88, 1.08) });   // 먼 천둥은 곡과 비슷하게, 가까운 천둥은 그보다 크게
   }, near ? between(70, 190) : between(380, 950));
 }
 // 배경 그림을 번개 둘레만 차갑게 밝혀, 구름 뒤에서 번진 빛처럼 보이게 한다 (멀어질수록 어두운 채로 둬야 번개 줄기가 산다)
