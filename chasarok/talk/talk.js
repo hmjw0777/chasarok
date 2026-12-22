@@ -64,6 +64,8 @@
   setInterval(function () { var s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; $('#clock').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }, 250);
   var idle; function wake() { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(function () { if (document.fullscreenElement) document.body.classList.add('idle'); }, 1800); }
   addEventListener('mousemove', wake); document.addEventListener('fullscreenchange', wake);
-  function fit() { deck.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); } addEventListener('resize', fit); fit();
+  // 구석 QR(29칸)은 한 칸을 4픽셀로 하되 실제 화면의 픽셀에 딱 맞춘다. 칸이 고르지 않으면 휴대폰이 잘 못 읽는다
+  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080), p = s * (window.devicePixelRatio || 1); deck.style.setProperty('--s', s); deck.style.setProperty('--qr', 29 * Math.max(1, Math.round(4 * p)) / p + 'px'); }
+  addEventListener('resize', fit); fit();
   go(Math.max(1, Math.min(S.length, parseInt(location.hash.slice(1), 10) || 1)) - 1);
 })();

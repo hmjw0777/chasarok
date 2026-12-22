@@ -115,9 +115,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 .lesson footer { transition: opacity .4s; } .lesson:not(.s1) footer { opacity: 0; }
 
 /* 오른쪽 위 QR 카드 (지난 발표의 카드 모양) */
-.qrcard { position: absolute; right: 32px; top: 30px; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 20px 28px 20px 20px; border-radius: 18px; background: #fffaf0; color: var(--ink); text-decoration: none; box-shadow: 0 0 0 1px rgba(176, 138, 62, .45), 0 14px 34px rgba(0, 0, 0, .3); transition: opacity .4s; }
-.qrcard img { width: 145px; height: 145px; } .qrcard b { display: block; font-size: 28px; font-weight: 900; line-height: 1.35; white-space: nowrap; } .qrcard small { display: block; margin-top: 4px; font-size: 19px; font-weight: 700; color: var(--mute); white-space: nowrap; }
-.qrcard.only { gap: 0; padding: 20px; } .qrcard.only span { display: none; } .qrcard.off, .qrcard.bigon { opacity: 0; pointer-events: none; }
+.qrcard { position: absolute; right: 32px; top: 30px; z-index: 5; display: flex; align-items: center; gap: 19px; padding: 16px 22px 16px 16px; border-radius: 15px; background: #fffaf0; color: var(--ink); text-decoration: none; box-shadow: 0 0 0 1px rgba(176, 138, 62, .45), 0 11px 27px rgba(0, 0, 0, .3); transition: opacity .4s; }
+.qrcard img { width: var(--qr, 116px); height: var(--qr, 116px); } .qrcard b { display: block; font-size: 23px; font-weight: 900; line-height: 1.35; white-space: nowrap; } .qrcard small { display: block; margin-top: 3px; font-size: 16px; font-weight: 700; color: var(--mute); white-space: nowrap; }
+.qrcard.only { gap: 0; padding: 16px; } .qrcard.only span { display: none; } .qrcard.off, .qrcard.bigon { opacity: 0; pointer-events: none; }
 
 /* 조작 */
 #bar { position: absolute; left: 0; bottom: 0; z-index: 6; height: 7px; width: 0; background: var(--red); transition: width .4s; }
