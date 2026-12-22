@@ -12,7 +12,7 @@ const INK = '#17120e', RED = '#a8382a', PAPER = '#ecdfbd';
 let cv = null, cx = null, list = [], raf = 0;
 
 // ---------- 그림(있으면) ----------
-const tex = {};
+export const tex = {};
 export function preloadFx() {
   for (const n of data.config.fxTextures || []) {
     if (n in tex) continue;
@@ -26,10 +26,10 @@ export function preloadFx() {
 
 // ---------- 틀 ----------
 const spd = () => (fast.on ? 0.55 : 1);
-const sleep = ms => new Promise(r => setTimeout(r, ms * spd()));
-const ease = t => 1 - (1 - t) ** 3;
-const clamp01 = t => Math.max(0, Math.min(1, t));
-const rnd = (a, b) => a + Math.random() * (b - a);
+export const sleep = ms => new Promise(r => setTimeout(r, ms * spd()));
+export const ease = t => 1 - (1 - t) ** 3;
+export const clamp01 = t => Math.max(0, Math.min(1, t));
+export const rnd = (a, b) => a + Math.random() * (b - a);
 
 function layer() {
   const st = document.querySelector('#stage');
@@ -53,7 +53,7 @@ function frame(now) {
   raf = list.length ? requestAnimationFrame(frame) : 0;
   if (!raf) cx.clearRect(0, 0, W, H);
 }
-function add(draw) {
+export function add(draw) {
   layer();
   list.push({ draw, t0: performance.now(), k: spd() });
   if (!raf) raf = requestAnimationFrame(frame);
@@ -120,7 +120,7 @@ function drawStrip(c, im, a, b, p, thick, alpha) {
 function halo(c, k = 1) { c.shadowColor = `rgba(236,223,189,${0.75 * k})`; c.shadowBlur = 14; }
 // 그림을 한 가지 색으로 물들인 사본(붉은 손톱 자국 등). 한 번 만들면 다시 쓴다.
 const tinted = {};
-function tint(name, color) {
+export function tint(name, color) {
   const key = name + color, im = tex[name];
   if (!im) return null;
   if (tinted[key]) return tinted[key];
@@ -148,7 +148,7 @@ function bendStrip(c, im, pts, n, thick, sagFn) {
 }
 
 // 먹물 튀김
-function splatter(x, y, { n = 16, r = 70, color = INK, size = 7, life = 650 } = {}) {
+export function splatter(x, y, { n = 16, r = 70, color = INK, size = 7, life = 650 } = {}) {
   const im = tex.fx_splat;
   const dots = Array.from({ length: n }, () => ({ a: rnd(0, 6.28), d: r * rnd(0.25, 1.1), s: size * rnd(0.3, 1.2) }));
   const rot = rnd(0, 6.28);
@@ -168,7 +168,7 @@ function splatter(x, y, { n = 16, r = 70, color = INK, size = 7, life = 650 } = 
   });
 }
 // 둥글게 퍼지는 빛
-function glow(x, y, { r = 120, color = '255,190,90', life = 450, peak = 0.7 } = {}) {
+export function glow(x, y, { r = 120, color = '255,190,90', life = 450, peak = 0.7 } = {}) {
   add((c, t) => {
     const p = clamp01(t / life);
     if (p >= 1) return false;
@@ -538,12 +538,7 @@ export async function enemyStrike(card, playerBox, kind, heavy) {
   const big = heavy ? 1.5 : 1;
   if (kind === 'ghost') claws(p, big, heavy ? RED : '#2c3440');
   else if (kind === 'beast') pecks(p, big);
-  else if (kind === 'god') {
-    const a = { x: p.x - p.w * 0.55, y: p.y - p.h * 0.6 }, b = { x: p.x + p.w * 0.55, y: p.y + p.h * 0.5 };
-    const pts = curve(a, b, 30);
-    add((c, t) => { const f = 1 - clamp01((t - 280) / 320); if (f <= 0) return false; brush(c, pts, ease(clamp01(t / 150)), 20 * big, heavy ? RED : INK, f); });
-    splatter(p.x, p.y, { n: 18, r: 90 * big, color: heavy ? RED : INK });
-  } else { // 사람: 둔탁한 타격
+  else { // 사람: 둔탁한 타격
     splatter(p.x + rnd(-30, 30), p.y, { n: 18, r: 80 * big, size: 7 * big });
     const a = { x: p.x - 70 * big, y: p.y - 40 }, b = { x: p.x + 70 * big, y: p.y + 30 };
     const pts = curve(a, b, -18);

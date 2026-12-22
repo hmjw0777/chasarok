@@ -20,3 +20,5 @@ body.phone .b-enemy.boss.giant .pic { right: -30px; width: 500px; }   /* 휴대�
 .b-enemy.boss.giant .b-mark i { left: 0; top: 62px; }
 body.phone .b-enemy.boss.giant .b-mark { left: 305px; top: 192px; }
 .b-enemies .b-enemy.boss.giant:only-child .intent.intent { position: absolute; z-index: 2; top: auto; right: auto; left: 30px; bottom: 46px; margin: 0; max-width: 240px; }
+/* 강공격을 모을 때의 붉은 네모 테두리는 작은 적 기준이다: 거인 칸은 화면 절반이라 큰 상자로 보였다 → 없애고 손끝의 먹이 달아오르는 것으로 알린다 (js/inkfx.js) */
+.b-enemy.boss.giant.windup.heavy { box-shadow: none; }

@@ -6,6 +6,7 @@ import { $, el, esc, show, hideDialog, setPortrait, setImage, loadImage, ready, 
 import { runScene, playLines } from './story.js';
 import { sfx, preloadSfx, popAt, shake, flash, titleCard } from './fx.js';
 import * as bfx from './battlefx.js';
+import { inkStrike } from './inkfx.js';
 import { isIntro, INTRO } from './difficulty.js';
 import { coachStep, clearCoach } from './coach.js';
 import { holdToRead, readHint } from './hold.js';
@@ -368,9 +369,9 @@ async function doAction(b, cmd, arg) {
     const mx = isMax(arg);   // 극의(3등급)
     if (mx) { await masteryCutin(arg, bfx.skillCutin); const t = firstUseLine(arg); if (t) log(b, t); }
     if (arg === 'rope') { sfx('whoosh'); await (mx ? Promise.all(alive(b).map(e => bfx.rope(meAt(), picAt(b, e)))) : bfx.rope(meAt(), picAt(b, tgt))); }
-    else if (arg === 'shout') { if (!mx) await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
+    else if (arg === 'shout') { if (!mx) { const hush = sfx('shout_in'); await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); hush?.(); } sfx('shout', mx ? { gain: 1.15, rate: 0.92 } : {}); await bfx.shout(meAt()); }
     else if (arg === 'fire') { if (!mx) { sfx('ember'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); } sfx('fire'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
-    else if (arg === 'redseal') { sfx('brush'); if (!mx) await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
+    else if (arg === 'redseal') { if (!mx) { const hush = sfx('seal_open'); await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); hush?.(); } sfx('seal', mx ? { gain: 1.12 } : {}); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
       if (mx) {   // 극의: 적 전체를 묶는다 (보스는 포박)
         for (const e of alive(b)) {
@@ -388,7 +389,7 @@ async function doAction(b, cmd, arg) {
       for (const e of alive(b)) if (e.boss && e.base) { if (e.disguise > 0) peelBy(b, e, 1, '사령의 일갈'); e.lockForm = mx ? 2 : 1; log(b, `호령에 눌려 ${mx ? '두' : '한'} 차례 다시 둔갑하지 못한다.`); }
       if (mx) { b.ki = Math.min(cfg.player.kiMax, b.ki + 1); b.playerPops.push({ text: '기력 +1', cls: 'heal small' }); log(b, '극의! 호령이 오래 남고 기력이 차오른다. (기력 +1)'); }
       log(b, '사령의 일갈! 적들이 움츠러든다. (적 공격력 감소)');
-      sfx('clang'); b.shakeAll = true;
+      b.shakeAll = true;
     } else if (arg === 'fire') {
       // 불길 하나가 적 전체를 덮는다 (피해 굴림은 한 번)
       const base = formula(ef.damage) * pw * powerRate;
@@ -451,7 +452,7 @@ async function enemyPhase(b) {
     const card = cardEl(b, e);
     if (a.type === 'heavy' && !(e.sealed > 0)) strike();   // 염라 2페이즈의 강공격은 번개와 함께 온다 (폭풍이 없으면 아무 일도 없다)
     if (e.sealed > 0) await bfx.struggle(card);
-    else if (a.type === 'attack' || a.type === 'heavy') await bfx.enemyStrike(card, meBox(), e.d.kind, a.type === 'heavy' && !b.defending);
+    else if (a.type === 'attack' || a.type === 'heavy') await (e.d.giant ? inkStrike(card, meBox(), a.type === 'heavy' && !b.defending) : bfx.enemyStrike(card, meBox(), e.d.kind, a.type === 'heavy' && !b.defending));
     else if (a.type === 'weaken') await bfx.enemyHex(card, meBox());
     if (e.sealed > 0) {
       e.sealed--;

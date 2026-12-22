@@ -328,7 +328,7 @@
     "ui": "assets/ui/",
     "map": "assets/ui/"
   },
-  "fxTextures": ["fx_slash", "fx_splat", "fx_rope_line", "fx_rope_coil", "fx_talisman", "fx_redseal", "fx_redseal_bind", "fx_flame", "fx_flame_wave", "fx_shout", "fx_spark", "fx_claw", "fx_mist"],
+  "fxTextures": ["fx_slash", "fx_splat", "fx_rope_line", "fx_rope_coil", "fx_talisman", "fx_redseal", "fx_redseal_bind", "fx_flame", "fx_flame_wave", "fx_shout", "fx_spark", "fx_claw", "fx_mist", "fx_ink_surge"],
   "side2": {
     "start": "ext2_01",
     "stats": {

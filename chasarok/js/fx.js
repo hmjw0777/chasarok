@@ -119,6 +119,11 @@ const sounds = {
   // 조왕의 불씨: 화르륵 붙어 번지는 불 (fire) · 컷인이 뜰 때 불씨가 타닥이는 소리 (ember)
   fire: c => { noise(c, { dur: 0.9, vol: 0.5, filter: 320, q: 0.4 }); noise(c, { dur: 1.3, vol: 0.2, filter: 1500, q: 0.4 }); for (let i = 0; i < 10; i++) noise(c, { start: 0.12 + Math.random() * 1.1, dur: 0.03, vol: 0.3, filter: 2200 + Math.random() * 2400, q: 2 }); },
   ember: c => { noise(c, { dur: 0.5, vol: 0.3, filter: 420, q: 0.4 }); for (let i = 0; i < 7; i++) noise(c, { start: 0.1 + Math.random() * 0.8, dur: 0.03, vol: 0.25, filter: 2200 + Math.random() * 2400, q: 2 }); },
+  // 사령의 일갈: 컷인에서 숨을 모으고(shout_in) 파동과 함께 터진다(shout) · 적패지: 소환장이 펼쳐지고(seal_open) 붉은 고리가 0.37초에 조인다(seal). 녹음이 오면 assets/sfx/ 의 같은 이름을 바꾼다
+  shout_in: c => { sounds.drum(c); noise(c, { start: 0.3, dur: 0.9, vol: 0.16, filter: 480, q: 0.6 }); },
+  shout: c => { sounds.hit(c); noise(c, { dur: 0.9, vol: 0.5, filter: 460, q: 0.5 }); tone(c, { freq: 150, slideTo: 42, dur: 1, vol: 0.5 }); },
+  seal_open: c => { for (let i = 0; i < 14; i++) noise(c, { start: Math.random() * 0.32, dur: 0.03, vol: 0.2, filter: 2600 + Math.random() * 3000, q: 1 }); tone(c, { freq: 140, slideTo: 50, start: 0.34, dur: 0.35, vol: 0.5 }); },
+  seal: c => { noise(c, { dur: 0.36, vol: 0.16, filter: 1300, q: 0.5 }); tone(c, { freq: 120, slideTo: 38, start: 0.37, dur: 0.7, vol: 0.6 }); [1, 1.48, 2.02].forEach((m, i) => tone(c, { freq: 110 * m, start: 0.37, dur: 1.6 - i * 0.3, vol: 0.14 / (i + 1) })); },
   // 천둥: 가까운 것은 찢어지고 먼 것은 구른다. 녹음이 오면 assets/sfx/thunder*.mp3 를 쓴다
   thunder: c => { noise(c, { dur: 0.25, vol: 0.5, filter: 1400, q: 0.4 }); noise(c, { start: 0.05, dur: 1.8, vol: 0.9, filter: 150, q: 0.5 }); tone(c, { freq: 70, slideTo: 32, dur: 1.4, vol: 0.4 }); },
   thunder2: c => sounds.thunder(c),
@@ -134,11 +139,11 @@ const sounds = {
 
 // 녹음 효과음 (12-21: Suno로 받은 소리를 잘라 넣는다). assets/sfx/<이름>.mp3 가 있으면 그 소리, 없으면 위의 합성 소리.
 //  처음 부를 때 받아 두고(그동안은 합성 소리), 없는 파일은 다시 찾지 않는다.
-const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang', 'fire', 'ember', 'rope', 'thunder', 'thunder2', 'thunder_far']);
+const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang', 'fire', 'ember', 'rope', 'thunder', 'thunder2', 'thunder_far', 'shout_in', 'shout', 'seal_open', 'seal']);
 // 파일 효과음 음량 (12-21 측정: 100ms 세기가 합성 소리보다 drum +5 · hit +3 · gong +10 · clang +18 · awaken +3 · victory +15 dB)
 //  → 합성 소리보다 2~4dB 크게 들리도록 줄인다. 귀로 듣고 다시 맞출 값
 // 12-22 불씨(fire · ember)와 오랏줄(rope): 북소리와 같거나 조금 작게. 앞서 쓰던 바람 소리는 북보다 18dB 작아 거의 들리지 않았다
-const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18, fire: 1.1, ember: 0.7, rope: 0.5, thunder: 0.62, thunder2: 0.56, thunder_far: 0.6 };   // 천둥(12-22)은 북 · 타격보다 조금 크게
+const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18, fire: 1.1, ember: 0.7, rope: 0.5, thunder: 0.62, thunder2: 0.56, thunder_far: 0.6, shout_in: 0.55, shout: 0.55, seal_open: 0.42, seal: 0.66 };   // 천둥(12-22)은 북 · 타격보다 조금 크게
 const sfxBuf = new Map();   // 이름 → AudioBuffer | null(없음) | 'loading'
 function sfxFile(c, name) {
   const b = sfxBuf.get(name);
@@ -152,12 +157,12 @@ function sfxFile(c, name) {
   return null;
 }
 export function preloadSfx() { const c = ac(); if (c) SFX_FILES.forEach(n => sfxFile(c, n)); }
-// gain · rate: 같은 소리를 크기와 높낮이만 달리 낸다 (이어지는 천둥)
+// gain · rate: 같은 소리를 크기와 높낮이만 달리 낸다 (이어지는 천둥). 돌려주는 함수를 부르면 소리를 짧게 걷는다 (컷인을 눌러 넘겼을 때)
 export function sfx(name, { gain = 1, rate = 1 } = {}) {
   const c = ac();
   if (!c || !sounds[name]) return;
   const buf = SFX_FILES.has(name) ? sfxFile(c, name) : null;
-  if (buf) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = (SFX_GAIN[name] ?? 1) * gain; s.playbackRate.value = rate; s.connect(g).connect(sfxOut(c)); s.start(); return; }
+  if (buf) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = (SFX_GAIN[name] ?? 1) * gain; s.playbackRate.value = rate; s.connect(g).connect(sfxOut(c)); s.start(); return () => { g.gain.setTargetAtTime(0, c.currentTime, 0.05); s.stop(c.currentTime + 0.3); }; }
   try { sounds[name](c); } catch { /* 소리 실패는 무시 */ }
 }
 

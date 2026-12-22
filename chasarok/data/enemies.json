@@ -232,8 +232,8 @@
       {
         "type": "heavy",
         "power": 12,
-        "name": "심판의 붓",
-        "telegraph": "거대한 붓에 먹을 듬뿍 찍는다"
+        "name": "먹빛 심판",
+        "telegraph": "먹 연기를 손끝으로 불러 모은다"
       },
       {
         "type": "restore",
