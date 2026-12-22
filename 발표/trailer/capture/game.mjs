@@ -1,8 +1,8 @@
 import { open, record, BASE } from './core.mjs';
 const N = process.argv.slice(2), K = +process.env.K || 9;
-// 촬영용으로 자료만 살짝 바꾼다 (게임 파일은 그대로): 심문은 둘째 물음부터, 각성 장면을 이야기 장면으로, 기력은 가득
+// 촬영용으로 자료만 살짝 바꾼다 (게임 파일은 그대로): 심문은 둘째 물음부터, '남편'이 나오는 줄은 빼고(누구인지 짐작된다), 각성 장면을 이야기 장면으로, 기력은 가득
 const patch = async (route) => { const r = await route.fetch(), u = route.request().url(), j = await r.json();
-  if (u.includes('scenes.json')) { const S = j.scenes; S.trial_main.rounds.splice(0, 1); S.tr_awake = { chapter: '3장 · 염라대왕', bg: 'bg_procession', bgm: 'boss', lines: S.battle_04.phase2.lines.slice(0, 3), choices: [{ text: '…', next: 'tr_awake' }] }; delete S.battle_04.phase2; }
+  if (u.includes('scenes.json')) { const S = j.scenes; S.trial_main.rounds.splice(0, 1); const st = S.trial_main.rounds[0].steps[0]; st.lines = st.lines.filter(l => !/남편/.test(l.text)); S.tr_awake = { chapter: '3장 · 염라대왕', bg: 'bg_procession', bgm: 'boss', lines: S.battle_04.phase2.lines.slice(0, 3), choices: [{ text: '…', next: 'tr_awake' }] }; delete S.battle_04.phase2; }
   if (u.includes('config.json')) { j.player.kiStart = 5; }
   if (u.includes('enemies.json')) { j.yeomra.image = ['enemy_yeomra_awake']; if (process.env.TOUGH) for (const k of ['wraith_a', 'wraith_b', 'wraith_c']) j[k].hp = 90; }
   await route.fulfill({ response: r, json: j }); };

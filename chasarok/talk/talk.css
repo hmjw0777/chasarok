@@ -130,8 +130,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 /* 조작 */
 #bar { position: absolute; left: 0; bottom: 0; z-index: 6; height: 7px; width: 0; background: var(--red); transition: width .4s; }
 #ctl { position: absolute; right: 24px; bottom: 20px; z-index: 7; display: flex; align-items: center; gap: 8px; font: 700 17px var(--body); transition: opacity .3s; }
-#ctl span { margin-right: 8px; color: var(--mute); } .indark #ctl span { color: #b9ac92; }
-#ctl button { padding: 7px 14px; border: 0; border-radius: 8px; background: rgba(29, 26, 22, .78); color: var(--han); font: inherit; cursor: pointer; } #ctl button:hover { background: var(--red); } .indark #ctl button { background: rgba(239, 230, 210, .2); }
+#ctl span { margin-right: 8px; color: var(--mute); } .indark #ctl span { color: #d9ccb0; text-shadow: 0 0 6px #000; }
+#ctl button { padding: 7px 14px; border: 0; border-radius: 8px; background: rgba(29, 26, 22, .78); color: var(--han); font: inherit; cursor: pointer; } #ctl button:hover { background: var(--red); } .indark #ctl button { background: rgba(13, 10, 8, .72); }
 .infilm #bar { opacity: 0; } .idle #ctl { opacity: 0; } .idle { cursor: none; }
 #note { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 30px 60px 76px; background: #15110d; color: #f5ecd8; } #note[hidden] { display: none; }
 #note p { margin: 0; font-size: 38px; line-height: 1.55; } #note p i { padding: 2px 14px; border-radius: 8px; background: var(--red); font-style: normal; font-size: .72em; font-weight: 700; vertical-align: 3px; }
