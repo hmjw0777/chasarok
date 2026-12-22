@@ -8,23 +8,24 @@
 <meta name="robots" content="noindex">
 <title>차사록 — 강림, 차사가 되던 날 · 발표</title>
 <link rel="icon" href="img/logo_ink.webp">
-<link rel="stylesheet" href="talk.css?v=1223c">
+<link rel="stylesheet" href="talk.css?v=1223d">
 </head>
 <body>
 <div id="deck">
 
   <!-- 1 표지 -->
-  <section class="slide dark cover" data-qr="off" data-head="7" data-end="0:07">
+  <section class="slide dark cover" data-steps="1" data-qr="off" data-head="7" data-end="0:11">
     <div class="art"></div>
     <img class="logo" src="img/logo.webp" alt="차사록">
     <p class="sub">강림, 차사가 되던 날</p>
     <p class="by">제주 신화 〈차사본풀이〉 수사 어드벤처<span>이현민</span></p>
     <a class="bigqr" href="https://chasarok.vercel.app/promo/" target="_blank" rel="noopener"><img src="img/qr.svg" alt="차사록 홍보 페이지 QR 코드"><span><b>설치 없이<br>바로 플레이</b></span></a>
-    <aside>안녕하세요, 이현민입니다. 제주 신화로 만든 게임, 〈차사록〉을 소개합니다.</aside>
+    <div id="paper"><video id="burn" src="media/paper_burn.mp4?v=1" preload="auto" playsinline></video></div>   <!-- 처음에는 빈 종이. 누르면 가운데부터 타고 첫 화면이 드러난다 -->
+    <aside>안녕하세요, 이현민입니다. 제주 신화로 만든 게임, 〈차사록〉을 소개합니다. 〔다음〕</aside>
   </section>
 
   <!-- 2 다들 아는 강림 -->
-  <section class="slide why" data-steps="1" data-end="0:26">
+  <section class="slide why" data-steps="1" data-end="0:30">
     <h6>주제 선정 이유</h6>
     <h1>웹툰과 영화 속 저승차사, 강림</h1>
     <div class="hero"><b><i>2,669</i><u>만</u></b><span>영화 〈신과함께〉 두 편의 관객</span></div>
@@ -41,7 +42,7 @@
   </section>
 
   <!-- 3 시작은 제주 -->
-  <section class="slide origin" data-steps="3" data-end="0:47">
+  <section class="slide origin" data-steps="3" data-end="0:51">
     <h6>주제 선정 이유</h6>
     <h1 class="t0">강림 이야기의 뿌리, 제주 신화</h1>
     <h1 class="t3">게임으로 다시 태어난 신화</h1>
@@ -55,14 +56,14 @@
   </section>
 
   <!-- 4 트레일러 -->
-  <section class="slide film-slide dark" data-qr="only" data-auto="1" data-end="1:18">
+  <section class="slide film-slide dark" data-qr="only" data-auto="1" data-end="1:22">
     <video id="trailer" src="../promo/media/trailer.mp4" data-bigqr="25.75" preload="auto" playsinline></video>
     <button id="tplay" type="button" hidden>▶ 눌러서 재생</button>
     <aside>(영상 30초. 말하지 않는다. 끝나면 저절로 다음 장으로 넘어간다.)</aside>
   </section>
 
   <!-- 5 어떤 게임인가 -->
-  <section class="slide what" data-end="1:32">
+  <section class="slide what" data-end="1:36">
     <h6>게임 소개</h6>
     <h1>마을에서 저승까지 이어지는 수사</h1>
     <div class="cols">
@@ -76,7 +77,7 @@
   </section>
 
   <!-- 6 까막이: 챗봇을 어떻게 만들었나. 저절로 흐르지 않는다. 누를 때마다 왼쪽 한 줄과 오른쪽 게임 화면이 함께 바뀐다 -->
-  <section class="slide crow" data-steps="3" data-end="1:50">
+  <section class="slide crow" data-steps="3" data-end="1:54">
     <h6>챗봇 구현 방식</h6>
     <h1>나의 작은 챗봇, 까막이</h1>
     <ol class="steps">
@@ -90,7 +91,7 @@
   </section>
 
   <!-- 7 어떻게 만들었나 -->
-  <section class="slide how" data-end="2:06">
+  <section class="slide how" data-end="2:10">
     <h6>제작 과정</h6>
     <h1>8일의 제작, 한 사람과 AI 셋</h1>
     <div class="chart"><h2>12월, 하루에 고쳐 올린 횟수 <small>모두 <em id="sum"></em></small></h2><div class="plot" id="days"></div></div>
@@ -105,7 +106,7 @@
   </section>
 
   <!-- 8 어려웠던 점 · 배운 점: 같은 미니게임의 처음 그림과 지금 그림. 배운 점은 지금 그림을 띄운 채 직접 말한다 -->
-  <section class="slide lesson" data-steps="1" data-end="2:40">
+  <section class="slide lesson" data-steps="1" data-end="2:44">
     <h6><span class="k0">어려웠던 점</span><span class="k1">해결 방법 · 배운 점</span></h6>
     <h1 class="t0">Claude에게 맡긴 첫 그림</h1>
     <h1 class="t1">코드는 Claude, 그림은 Gemini</h1>
@@ -117,7 +118,7 @@
   </section>
 
   <!-- 9 마무리 -->
-  <section class="slide dark cover end" data-qr="off" data-end="2:45">
+  <section class="slide dark cover end" data-qr="off" data-end="2:49">
     <div class="art"></div>
     <img class="logo" src="img/logo.webp" alt="차사록">
     <p class="sub">강림의 첫 수사, 지금 시작</p>
@@ -133,6 +134,6 @@
   <nav id="ctl"><span id="num"></span><button type="button" data-a="prev">이전</button><button type="button" data-a="next">다음</button><button type="button" data-a="note">노트 N</button><button type="button" data-a="full">전체 화면 F</button></nav>
 </div>
 <script src="numbers.js"></script>
-<script src="talk.js?v=1223c"></script>
+<script src="talk.js?v=1223d"></script>
 </body>
 </html>

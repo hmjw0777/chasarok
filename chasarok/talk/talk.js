@@ -29,13 +29,26 @@
   film.addEventListener('timeupdate', bigqr); film.addEventListener('seeked', bigqr);
   tplay.onclick = roll; film.addEventListener('ended', function () { if (S[cur].contains(film)) go(cur + 1); });
 
+  // ── 첫 장의 종이: 누르면 가운데부터 타고, 뒤에 있던 첫 화면이 드러난다 ──
+  var paper = $('#paper') || document.createElement('div'), burn = $('#burn') || document.createElement('video'), BURNT = 4.4, lit = 0, seen = 0, still = 0, dim = 0;
+  function sheet(on) { clearInterval(dim); lit = 0; paper.className = on ? '' : 'gone'; deck.classList.toggle('onpaper', on); if (on) { burn.pause(); burn.volume = 1; burn.muted = false; if (burn.currentTime) burn.currentTime = 0; } }
+  function light() {
+    sheet(true); lit = Date.now(); seen = still = 0; if (!t0) t0 = lit - (+S[0].dataset.head || 0) * 1000;
+    var p = burn.play(); if (p) p.catch(function () { if (!lit) return; burn.muted = true; var q = burn.play(); if (q) q.catch(function () { if (lit) sheet(false); }); });
+  }
+  function hurry() { sheet(false); dim = setInterval(function () { var v = burn.volume - .1; if (v > 0) burn.volume = v; else { clearInterval(dim); burn.pause(); } }, 30); }   // 타는 중에 또 누르면 곧바로 첫 화면. 소리는 줄이며 끈다
+  burn.addEventListener('timeupdate', function () { if (lit && burn.currentTime >= BURNT) sheet(false); });
+  // 영상이 막히거나 1초쯤 멈추면 종이를 걷는다. 첫 화면은 언제나 나와야 한다
+  setInterval(function () { if (!lit) return; if (burn.currentTime > seen) { seen = burn.currentTime; still = 0; } else if (++still > (seen ? 6 : 10)) sheet(false); }, 150);
+  paper.onclick = next;
+
   // ── 장 넘기기 ──
   function steps(s) { return +s.dataset.steps || 0; }
   function paint() {
     var s = S[cur]; for (var k = 1; k <= 3; k++) s.classList.toggle('s' + k, step >= k);
     $('#num').textContent = (cur + 1) + ' / ' + S.length; $('#bar').style.width = ((cur + (steps(s) ? step / (steps(s) + 1) : 0) + 1) / S.length * 100) + '%';
     if (step && s.classList.contains('why')) count();   // 관객 수는 두 강림을 보여 준 다음(한 번 누른 뒤)에 올라간다
-    deck.classList.toggle('indark', s.classList.contains('dark'));
+    deck.classList.toggle('indark', s.classList.contains('dark')); if (s.contains(paper)) sheet(!step); else lit = 0;
     var a = $('aside', s); $('#note p').innerHTML = a ? a.innerHTML.trim().replace(/〔다음〕/g, '<i>다음</i>') : ''; $('#goal').textContent = s.dataset.end ? '· 이 장은 ' + s.dataset.end + ' 까지' : '';
   }
   function go(n, st) {
@@ -43,11 +56,14 @@
     if (cur >= 0) { S[cur].classList.remove('on'); [].forEach.call(S[cur].querySelectorAll('video'), function (v) { v.pause(); }); if (!t0 && n > cur) t0 = Date.now() - (+S[cur].dataset.head || 0) * 1000; }
     cur = n; step = st || 0; var s = S[n]; s.classList.add('on'); paint();
     deck.classList.toggle('infilm', s.contains(film)); var q = $('#qr'); q.classList.toggle('off', s.dataset.qr === 'off'); q.classList.toggle('only', s.dataset.qr === 'only');
-    [].forEach.call(s.querySelectorAll('video'), function (v) { try { v.currentTime = 0; } catch (e) { /* 아직 못 읽음 */ } if (v === film) roll(); else { var p = v.play(); if (p) p.catch(function () { /* 저절로 재생이 막힘: 첫 장면만 보인다 */ }); } });
+    [].forEach.call(s.querySelectorAll('video'), function (v) { if (v === burn) return; try { v.currentTime = 0; } catch (e) { /* 아직 못 읽음 */ } if (v === film) roll(); else { var p = v.play(); if (p) p.catch(function () { /* 저절로 재생이 막힘: 첫 장면만 보인다 */ }); } });
     bigqr();
     try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { /* 파일로 연 경우 */ }
   }
-  function next() { if (step < steps(S[cur])) { step++; paint(); } else go(cur + 1); }
+  function next() {
+    if (lit && burn.currentTime < BURNT - .4) { if (Date.now() - lit > 800) hurry(); return; }   // 잘못 두 번 누른 것은 넘긴다
+    if (step < steps(S[cur])) { step++; paint(); if (S[cur].contains(paper)) light(); } else go(cur + 1);
+  }
   function prev() { if (step > 0) { step--; paint(); } else if (cur > 0) go(cur - 1, steps(S[cur - 1])); }
   function note() { var n = $('#note'); n.hidden = !n.hidden; }
   function full() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); }

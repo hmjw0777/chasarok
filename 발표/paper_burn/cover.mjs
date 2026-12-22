@@ -1,0 +1,3 @@
+// 종이 뒤에 드러날 첫 화면을 1920×1080 으로 찍는다 → cover.png
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage(); await p.goto('file://' + process.env.REPO + '/chasarok/talk/index.html'); await p.addStyleTag({ content: '#ctl,#bar,#paper{display:none!important}' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1500); await p.screenshot({ path: 'cover.png' }); console.log(await p.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + f.weight).join(' '))); await b.close();
