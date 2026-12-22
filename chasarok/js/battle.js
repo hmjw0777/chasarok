@@ -14,7 +14,7 @@ const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적
 
 // 연출용 위치: 적 카드(그림 칸)와 강림 패널
 const cardEl = (b, e) => $('#battle .b-enemies')?.children[b.enemies.indexOf(e)];
-const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, e.d.giant ? 0.62 : 0.5); };   // 거인(염라)은 얼굴이 아니라 가슴께
+const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, e.d.giant ? 0.78 : 0.5); };   // 거인(염라)은 얼굴이 아니라 가슴께
 const meBox = () => $('#battle .b-hero') || $('#battle .b-player');
 // 강림 자세: 대기 · 공격 · 방어 그림을 겹쳐 두고 보일 것만 바꾼다 (다시 그리기 전에도 바로 보이게).
 // 그림을 그때그때 새로 끼우면, 서버에 바뀌었는지 다시 묻는 0.1 ~ 0.2초 동안 강림이 사라진다.
@@ -607,7 +607,7 @@ function render(b) {
   b.enemies.forEach((e, i) => {
     if (!e.pops?.length) return;
     const card = row.children[i];
-    e.pops.forEach((pp, j) => setTimeout(() => popAt(card.querySelector('.pic') || card, pp.text, pp.cls), j * 200));
+    e.pops.forEach((pp, j) => setTimeout(() => popAt(card.querySelector(e.d.giant ? (j % 2 ? '.b-mark i' : '.b-mark') : '.pic') || card, pp.text, pp.cls), j * 200));   // 거인은 숫자가 얼굴을 가리지 않게 이름표 아래에
     e.pops = [];
   });
   b.playerPops.forEach((pp, j) => setTimeout(() => popAt(hero, pp.text, pp.cls), j * 200));
