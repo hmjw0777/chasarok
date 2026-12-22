@@ -81,7 +81,6 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink);
   border-radius: 4px; padding: 5px 12px; font-size: 14px; font-weight: 700;
 }
-.btn:hover { background: #fff7e2; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn-red { background: var(--red); color: var(--paper); border-color: #5c1b12; }
 .btn-red:hover { background: #bf4636; }
@@ -1617,6 +1616,11 @@ body.phone .b-enemies.tip-room .b-enemy:not(:only-child) .intent { left: 50%; bo
 /* PC 전투(12-22 작성자 요청): 두 줄 안내가 꼬리표 아래쪽을 가렸다 → 적이 하나면 꼬리표만, 여럿이면(的 도장이 있어서) 줄 전체를 28px 올린다 */
 body:not(.phone) .b-enemies.tip-room .b-enemy:only-child .intent { position: relative; top: -28px; }
 body:not(.phone) .b-enemies.tip-room:not(:has(> .b-enemy:only-child)) { bottom: 196px; }
+/* 기술 · 부적 설명(12-22 작성자 요청): 까막이 안내 상자와 같은 자리라 뒤에 숨었다 → 안내가 떠 있으면 고르는 동안만 기록 두 줄 자리에 보인다.
+   누르거나 '뒤로'를 고르면 기록이 돌아온다. 튜토리얼의 어둡게에서도 이 줄은 뺀다. 휴대폰은 설명 줄을 원래 쓰지 않는다 */
+body:not(.phone) .b-right:has(> .b-cmds.sub > .tutor) > .b-log { visibility: hidden; }
+body:not(.phone) .b-cmds.sub > .tutor ~ .hint { inset: 0 0 auto; width: auto; height: 44px; display: flex; align-items: center; padding: 0; background: none; font-size: 13.5px; color: #f1e8d6; text-align: left; }
+body.coach-on #battle .b-cmds.sub .hint { filter: none; }
 
 /* ===== 미니게임 공통 정보판 (js/mg/hud.js) ===== */
 .mg-hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--font-body); color: var(--ink); }

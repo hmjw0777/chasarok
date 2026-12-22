@@ -239,7 +239,7 @@ function playerTurn(b) {
       const add = (label, fn, disabled = false, cls = 'btn', desc = '') => {
         const btn = el('button', cls, label);
         btn.type = 'button'; btn.disabled = disabled; btn.onclick = fn;
-        if (desc) { btn.onmouseenter = btn.onfocus = () => { const h = box.querySelector('.hint'); if (h) h.textContent = desc; }; }
+        if (desc) { btn.onpointerenter = btn.onfocus = () => { const h = box.querySelector('.hint'); if (h) h.textContent = desc; }; }   // pointerenter: 태블릿은 손가락을 댄 순간 온다 (mouseenter 는 손을 뗀 뒤에 와서 설명을 볼 틈이 없었다)
         box.appendChild(btn);
         return btn;
       };
