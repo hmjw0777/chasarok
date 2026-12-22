@@ -69,9 +69,9 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 .film-box { position: relative; width: min(1000px, 100% - 2 * var(--gut)); margin: 0 auto; background: #000; }
 .film-box::after { content: ''; position: absolute; inset: -9px; border: 14px solid transparent; border-image: url(/promo/img/frame.webp) 22 / 10px stretch; opacity: .42; pointer-events: none; }
 .film-box video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
-.film-play { position: absolute; inset: 0; display: grid; place-content: center; width: 100%; border: 0; padding: 0; cursor: pointer;
-  background: radial-gradient(circle closest-side, rgba(12, 9, 6, .5), rgba(12, 9, 6, 0)); -webkit-tap-highlight-color: transparent; }   /* 단추 둘레만 어둡게: 대표 장면은 제 밝기로 보인다 */
-.film-play i { display: grid; place-items: center; width: 70px; height: 72px; background: url(/promo/img/seal.webp) center / 100% 100% no-repeat; }
+.film-play { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; cursor: pointer;
+  background: radial-gradient(circle 120px at 26% 34%, rgba(12, 9, 6, .5), rgba(12, 9, 6, 0)); -webkit-tap-highlight-color: transparent; }   /* 단추 둘레만 어둡게: 대표 장면은 제 밝기로 보인다 */
+.film-play i { position: absolute; left: 26%; top: 34%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 70px; height: 72px; background: url(/promo/img/seal.webp) center / 100% 100% no-repeat; }   /* 자리는 대표 장면(trailer.webp)에서 염라대왕이 노려보는 빈 하늘: 두 사람을 가리지 않는다 */
 .film-play i::after { content: ''; margin-left: 6px; border: solid transparent; border-width: 13px 0 13px 22px; border-left-color: #fff6ea; }
 .film-play:hover i { filter: brightness(1.14); }
 .film-play:focus-visible { outline-offset: -8px; }
