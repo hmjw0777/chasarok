@@ -70,7 +70,7 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 .film-box::after { content: ''; position: absolute; inset: -9px; border: 14px solid transparent; border-image: url(/promo/img/frame.webp) 22 / 10px stretch; opacity: .42; pointer-events: none; }
 .film-box video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
 .film-play { position: absolute; inset: 0; display: grid; place-content: center; width: 100%; border: 0; padding: 0; cursor: pointer;
-  background: radial-gradient(closest-side, rgba(12, 9, 6, .55), rgba(12, 9, 6, .16)); -webkit-tap-highlight-color: transparent; }
+  background: radial-gradient(circle closest-side, rgba(12, 9, 6, .5), rgba(12, 9, 6, 0)); -webkit-tap-highlight-color: transparent; }   /* 단추 둘레만 어둡게: 대표 장면은 제 밝기로 보인다 */
 .film-play i { display: grid; place-items: center; width: 70px; height: 72px; background: url(/promo/img/seal.webp) center / 100% 100% no-repeat; }
 .film-play i::after { content: ''; margin-left: 6px; border: solid transparent; border-width: 13px 0 13px 22px; border-left-color: #fff6ea; }
 .film-play:hover i { filter: brightness(1.14); }
