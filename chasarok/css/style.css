@@ -23,6 +23,15 @@ html, body { margin: 0; height: 100%; background: #0e0c0a; overflow: hidden; }
 /* 휴대폰: 손가락으로 확대 · 두 번 눌러 확대 · 화면 끌림 · 길게 눌러 글자 선택을 막는다 (게임 화면이라 필요 없다) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { position: fixed; inset: 0; width: 100%; overscroll-behavior: none; touch-action: pan-x pan-y; }
+/* 아이폰 홈 화면 앱: 켜지는 도중에 눕히면 iOS가 화면을 상태 표시줄만큼(20 ~ 62px) 짧게 잡아 아래에 빈 띠가 남는다.
+   쪽이 실제 화면만큼 길면 iOS가 앱을 끝까지 늘린다(다른 개발자들의 실측). fixed 는 쪽 길이로 세지 않으므로 html 만 static 으로 두고 길이를 준다.
+   보이는 것은 모두 fixed 인 body 안에 있어 겉모습은 같다. 크기 값은 index.html 머리에서 적는다 */
+html.ios-app { position: static; height: auto; min-height: var(--scr-long); }
+@media (orientation: landscape) { html.ios-app { min-height: var(--scr-short); } }
+html.ios-app.gap-nudge { min-height: 0; }   /* 쪽 길이를 잠깐 줄였다 되돌려 iOS가 다시 재게 한다 (js/ui.js 의 watchAppGap) */
+#gap-hint { position: fixed; left: 50%; bottom: 10px; translate: -50% 0; z-index: 940; pointer-events: none; padding: 8px 18px; border-left: 5px solid var(--gold); border-radius: 4px;
+  background: #17130f var(--tex-ink) center / 300px; color: var(--paper); font-size: 15px; line-height: 1.5; text-align: center; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.35); animation: mgFadeIn .3s both; }
+body:has(#minigame:not([hidden])) #gap-hint { display: none; }   /* 미니게임을 시작하면 가리지 않게 거둔다 */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 canvas { touch-action: none; }
 /* 모든 글자를 선택할 수 없게 한다 (아이폰 사파리는 body에만 걸면 안 듣는 경우가 있어 모든 요소에 건다) */
@@ -729,6 +738,13 @@ body.phone .tc-sub { font-size: 34px; top: calc(50% + 146px); }
 .rh-title { font-family: var(--font-head); font-size: min(32px, 7.3vw); margin: 0; }
 .rh-sub { font-size: min(16px, 4.3vw); line-height: 1.6; margin: 0 0 22px; color: #cfc4ad; }
 #rotate-hint .rh-skip { font-size: 15px; padding: 8px 16px; }
+/* 아이폰 홈 화면 앱: 켜지는 도중에 돌리면 아래에 빈 띠가 남으므로, 1.4초 동안은 세워 두라고 하고 그다음 돌리라고 한다 */
+.rh-wait { display: none; }
+html.ios-app .rh-wait { display: grid; place-items: center; position: absolute; inset: 0; margin: 0; font-family: var(--font-head); font-size: min(28px, 6.6vw); opacity: 0; pointer-events: none; animation: rhWait 1.7s linear; }
+html.ios-app #rotate-hint > :not(.rh-wait) { animation: rhAfter 1.7s linear; }
+html.ios-app #rotate-hint > .rh-phone { animation: rhAfter 1.7s linear, rhTurn 2.4s 1.7s ease-in-out infinite; }
+@keyframes rhWait { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rhAfter { 0%, 82% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
 
 /* 미니게임 도움 컷인: 도움을 준 인물이 옆에서 들어와 한마디 */
 .mg-boon { position: absolute; inset: 0; z-index: 20; background: rgba(14,12,10,.88); cursor: pointer; overflow: hidden; animation: mgFadeIn .25s both; }

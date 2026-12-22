@@ -3,6 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+    // 아이폰 '홈 화면 앱' 표시. 첫 그림이 나오기 전에 실제 화면 크기를 적어 둔다 → style.css 의 html.ios-app (아래에 빈 띠가 남는 문제. js/ui.js 의 watchAppGap 설명)
+    if (navigator.standalone === true && /iPhone|iPod/.test(navigator.userAgent)) {
+      const root = document.documentElement;
+      root.classList.add('ios-app');
+      root.style.setProperty('--scr-short', Math.min(screen.width, screen.height) + 'px');
+      root.style.setProperty('--scr-long', Math.max(screen.width, screen.height) + 'px');
+    }
+  </script>
   <!-- 휴대폰: 홈 화면에 추가하면 주소창 없이 앱처럼 열린다 (아이폰 사파리는 웹페이지가 주소창을 숨기지 못한다) -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0d0a08">
@@ -99,6 +108,7 @@
   <!-- 휴대폰 세로 화면 안내: 가로로 돌리면 저절로 사라진다. '세로로 그냥 보기'는 지금 연 화면에서만 통한다.
        기기에 저장하면 다음에 열 때 안내가 잠깐 떴다 사라지고 세로로 시작되므로 저장하지 않는다 (12-22) -->
   <div id="rotate-hint">
+    <p class="rh-wait">휴대폰을 잠시 세워 두세요</p>
     <div class="rh-phone" aria-hidden="true"></div>
     <p class="rh-title">화면을 가로로 돌려 주세요</p>
     <p class="rh-sub">차사록은 가로 화면에 맞춰 그렸습니다.<br>세로로 두면 글씨가 아주 작게 보입니다.<br>돌려도 그대로면 회전 잠금을 풀어 주세요.</p>

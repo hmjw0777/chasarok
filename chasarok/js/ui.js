@@ -96,6 +96,45 @@ export function lockZoom() {
   window.addEventListener('orientationchange', refit);
   window.scrollTo(0, 0);
 }
+// ---------- 아이폰 홈 화면 앱: 아래에 남는 빈 띠 ----------
+// 앱이 켜지는 도중에(또는 다른 앱에 갔다가 눕힌 채 돌아오면) iOS가 화면 높이를 상태 표시줄만큼(20 ~ 62px) 짧게 알려 주고, 그 자리에는 아무것도 그려지지 않는다.
+//  애플의 버그다(bugs.webkit.org 336512 · 313800. 2026-12 현재 고쳐지지 않음). 무대를 실제 화면 크기에 억지로 맞추면 아래가 잘리므로, 무대는 늘 알려 준 크기에 맞춘다.
+//  ① 쪽 길이를 실제 화면만큼 두어 iOS가 앱을 늘리게 한다 (style.css 의 html.ios-app)  ② 그래도 짧으면 쪽 길이를 잠깐 줄였다 되돌려 다시 재게 한다
+//  ③ 그래도 남으면 푸는 법(세로로 세웠다가 다시 가로로. 앱을 끄지 않아도 된다)을 한 번 알린다. 아이폰 홈 화면 앱이 아니면 아무것도 하지 않는다
+export function watchAppGap() {
+  if (!docEl.classList.contains('ios-app')) return;   // index.html 머리에서 정한다
+  let timer = 0, seen = '';
+  const field = e => /^(INPUT|TEXTAREA)$/.test(e?.tagName || '');
+  const told = v => { try { return v === undefined ? sessionStorage.getItem('gap_told') : v ? sessionStorage.setItem('gap_told', '1') : sessionStorage.removeItem('gap_told'); } catch { return null; } };   // 알렸는데도 그대로면 앱을 켜 둔 동안 되풀이하지 않는다 (미니게임 판은 쪽을 새로 연다)
+  const hint = on => {
+    $('#gap-hint')?.remove();
+    if (!on) return;
+    const h = el('div', '', '화면 아래가 비어 보이면<br>휴대폰을 세로로 세웠다가 다시 가로로 돌려 주세요');
+    h.id = 'gap-hint'; h.setAttribute('role', 'status'); document.body.appendChild(h);
+  };
+  const nudge = () => { docEl.classList.add('gap-nudge'); setTimeout(() => docEl.classList.remove('gap-nudge'), 120); };
+  const watch = () => {   // 켠 직후 · 돌린 직후 · 돌아온 직후 · 글쇠판을 닫은 직후, 12초 동안 0.3초마다 본다
+    clearInterval(timer); hint(false);
+    let full = 0, short = 0;
+    timer = setInterval(() => {
+      if (field(document.activeElement)) return;   // 글쇠판이 떠 있으면 짧은 것이 정상이다
+      if (scrollX || scrollY) scrollTo(0, 0);
+      const h = Math.min(innerHeight, window.visualViewport?.height ?? Infinity), land = innerWidth > innerHeight, now = innerWidth + 'x' + h;
+      if (now !== seen) { seen = now; dispatchEvent(new Event('resize')); }   // 크기만 바뀌고 알림이 오지 않았을 수 있다 → 무대와 미니게임 단추를 다시 맞춘다
+      const gap = land ? Math.min(screen.width, screen.height) - h : 0;
+      if (gap < 12 || gap > 100) { short = 0; hint(false); if (land) told(false); if (++full > 40) clearInterval(timer); return; }
+      short++;
+      if (short === 3 || short === 6) nudge();
+      if (short === 10 && !told() && $('#minigame').hidden) { told(true); hint(true); }   // 미니게임 중에는 가리지 않는다
+      if (short > 40) { clearInterval(timer); hint(false); }
+    }, 300);
+  };
+  window.addEventListener('orientationchange', watch);
+  window.addEventListener('pageshow', watch);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) watch(); });
+  document.addEventListener('focusout', e => { if (field(e.target)) watch(); });
+  watch();
+}
 
 // ---------- 이미지 (없으면 자리표시) ----------
 const imgCache = new Map();

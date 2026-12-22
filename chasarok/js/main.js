@@ -1,6 +1,6 @@
 // 시작점: 데이터 불러오기, 타이틀 화면, 상단 버튼
 import { data, state, loadData, newGame, hasSave, loadSave, gallery, clearCheckpoint, meta, saveMeta, activeRewards, save, maxHp, skillMax } from './state.js';
-import { $, el, esc, show, toast, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom, loadDiceArt } from './ui.js';
+import { $, el, esc, show, toast, wait, fitStage, setImage, hideAllPanels, session, setPortrait, fast, endTalk, toggleLog, resetLogBadge, initStatTips, askConfirm, screenMode, enterFullscreen, exitFullscreen, fullscreenHelp, lockZoom, watchAppGap, loadDiceArt } from './ui.js';
 import { runScene, setTitleHandler, resetChapter, CREDIT_FULL } from './story.js';
 import { sound, sfx } from './fx.js';
 import { bgm } from './bgm.js';
@@ -242,6 +242,7 @@ async function boot() {
   fitStage();
   lockZoom();
   window.addEventListener('resize', fitStage);
+  watchAppGap();
   try {
     await loadData();
     syncLevelClass();
