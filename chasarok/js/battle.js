@@ -67,7 +67,7 @@ export async function runBattle(id, scene) {
     b.round++;
     if (b.ember) {   // 불씨 극의: 잔불
       const v = b.ember; b.ember = 0;
-      sfx('whoosh');
+      sfx('fire');
       await bfx.wildfire(meAt(), alive(b).map(e => picAt(b, e)));
       for (const e of alive(b)) hurt(b, e, e.d.kind === 'ghost' ? v * 2 : v, '잔불');
       render(b);
@@ -351,7 +351,7 @@ async function doAction(b, cmd, arg) {
     if (mx) { await masteryCutin(arg, bfx.skillCutin); const t = firstUseLine(arg); if (t) log(b, t); }
     if (arg === 'rope') { sfx('whoosh'); await (mx ? Promise.all(alive(b).map(e => bfx.rope(meAt(), picAt(b, e)))) : bfx.rope(meAt(), picAt(b, tgt))); }
     else if (arg === 'shout') { if (!mx) await bfx.skillCutin({ name: s.name || '사령의 일갈', sub: '저승 차사의 호령에 잡것들이 움츠러든다', pic: ['cutin_shout', 'char_gangrim'], tone: 'shout' }); await bfx.shout(meAt()); }
-    else if (arg === 'fire') { sfx('chime'); if (!mx) await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); sfx('whoosh'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
+    else if (arg === 'fire') { if (!mx) { sfx('ember'); await bfx.skillCutin({ name: s.name || '조왕의 불씨', sub: '부뚜막을 지키는 조왕할망의 불이 번진다', pic: ['cutin_fire', 'char_gangrim'] }); } sfx('fire'); shake(); await bfx.wildfire(meAt(), (ef.all ? alive(b) : [tgt]).map(e => picAt(b, e))); }
     else if (arg === 'redseal') { sfx('brush'); if (!mx) await bfx.skillCutin({ name: s.name || '적패지', sub: '붉은 글씨로 내린 저승 소환장이 펼쳐진다', pic: ['cutin_redseal', 'char_gangrim'], tone: 'seal' }); sfx('brush'); await bfx.redseal(meAt(), (tgt.boss ? [tgt] : alive(b)).map(e => picAt(b, e))); }
     if (arg === 'rope') {
       if (mx) {   // 극의: 적 전체를 묶는다 (보스는 포박)

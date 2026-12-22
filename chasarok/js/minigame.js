@@ -4,7 +4,7 @@ import { data, state, save, apply, meta, saveMeta, test } from './state.js';
 import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage, safeSides } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { hubBackHere, takeHubBack } from './investigate.js';
-import { sfx } from './fx.js';
+import { sfx, preloadSfx } from './fx.js';
 import { GAMES } from './mg/index.js';
 import { isIntro } from './difficulty.js';
 
@@ -17,6 +17,7 @@ const RANK = { fail: 0, good: 1, great: 2 };
 
 export async function runMinigame(id, scene) {
   const sid = session.id;
+  preloadSfx();   // 녹음 효과음을 미리 받는다 (안 받으면 처음 한 번은 합성 소리가 난다)
   await playLines(scene.lines);
   if (sid !== session.id) return;
   hideDialog();

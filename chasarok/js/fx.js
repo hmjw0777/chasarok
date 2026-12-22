@@ -116,6 +116,9 @@ const sounds = {
   bark: c => { tone(c, { freq: 420, slideTo: 260, dur: 0.12, vol: 0.2, type: 'sawtooth' }); tone(c, { freq: 400, slideTo: 250, start: 0.18, dur: 0.12, vol: 0.2, type: 'sawtooth' }); },
   alert: c => { tone(c, { freq: 660, dur: 0.12, vol: 0.12, type: 'square' }); tone(c, { freq: 990, start: 0.12, dur: 0.2, vol: 0.12, type: 'square' }); },
   whoosh: c => noise(c, { dur: 0.3, vol: 0.18, filter: 700, q: 0.5 }),
+  // 조왕의 불씨: 화르륵 붙어 번지는 불 (fire) · 컷인이 뜰 때 불씨가 타닥이는 소리 (ember)
+  fire: c => { noise(c, { dur: 0.9, vol: 0.5, filter: 320, q: 0.4 }); noise(c, { dur: 1.3, vol: 0.2, filter: 1500, q: 0.4 }); for (let i = 0; i < 10; i++) noise(c, { start: 0.12 + Math.random() * 1.1, dur: 0.03, vol: 0.3, filter: 2200 + Math.random() * 2400, q: 2 }); },
+  ember: c => { noise(c, { dur: 0.5, vol: 0.3, filter: 420, q: 0.4 }); for (let i = 0; i < 7; i++) noise(c, { start: 0.1 + Math.random() * 0.8, dur: 0.03, vol: 0.25, filter: 2200 + Math.random() * 2400, q: 2 }); },
   tick: c => tone(c, { freq: 1500, dur: 0.04, vol: 0.06, type: 'square' }),
   step: c => noise(c, { dur: 0.05, vol: 0.07, filter: 420, q: 1.2 }),
   heart: c => { tone(c, { freq: 62, slideTo: 44, dur: 0.12, vol: 0.5 }); tone(c, { freq: 58, slideTo: 40, start: 0.2, dur: 0.14, vol: 0.38 }); },
@@ -127,10 +130,11 @@ const sounds = {
 
 // 녹음 효과음 (12-21: Suno로 받은 소리를 잘라 넣는다). assets/sfx/<이름>.mp3 가 있으면 그 소리, 없으면 위의 합성 소리.
 //  처음 부를 때 받아 두고(그동안은 합성 소리), 없는 파일은 다시 찾지 않는다.
-const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang']);
+const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang', 'fire', 'ember', 'rope']);
 // 파일 효과음 음량 (12-21 측정: 100ms 세기가 합성 소리보다 drum +5 · hit +3 · gong +10 · clang +18 · awaken +3 · victory +15 dB)
 //  → 합성 소리보다 2~4dB 크게 들리도록 줄인다. 귀로 듣고 다시 맞출 값
-const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18 };
+// 12-22 불씨(fire · ember)와 오랏줄(rope): 북소리와 같거나 조금 작게. 앞서 쓰던 바람 소리는 북보다 18dB 작아 거의 들리지 않았다
+const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18, fire: 1.1, ember: 0.7, rope: 0.5 };
 const sfxBuf = new Map();   // 이름 → AudioBuffer | null(없음) | 'loading'
 function sfxFile(c, name) {
   const b = sfxBuf.get(name);

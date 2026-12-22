@@ -275,7 +275,7 @@ export const CREDIT_FULL = {
   right: [
     ['일러스트', 'AI 생성 (ChatGPT · Gemini)'],
     ['도트 그림', 'AI 생성 (Gemini) · 도트로 변환해 코드로 합성'],
-    ['효과음', '코드로 직접 합성 (Web Audio)'],
+    ['효과음', '코드로 직접 합성 (Web Audio) · 일부 AI 생성 (Suno)'],
     ['배경음악', 'AI 생성 (Suno)'],
     ['개발 도움', 'Claude Code (Anthropic)'],
     ['글꼴', '본명조 Noto Serif KR · 동해독도 <small>(SIL OFL)</small>', '제주명조 <small>(제주특별자치도)</small>', '조선궁서 <small>(조선일보)</small>'],

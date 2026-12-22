@@ -189,7 +189,7 @@ export const thread = {
     ctx.onKey(k => {
       if (k !== 'space' || ending) return;
       if (fires <= 0) { say(jowang ? '불씨를 다 썼다.' : '불씨가 없다. (조왕할망께 정성을 들였다면…)', 1.6); return; }
-      fires--; flare = 2.4; ctx.sfx('chime'); say('조왕의 불씨가 타오른다! 안개가 걷히고 넋이 달아난다.', 2.2);
+      fires--; flare = 2.4; ctx.sfx('fire'); say('조왕의 불씨가 타오른다! 안개가 걷히고 넋이 달아난다.', 2.2);
       ctx.cutin({ who: '조왕할망', tag: '불씨', line: fires ? '옳지, 아끼지 말라 했다. 잡것들은 부엌 불을 못 견디느니라.' : '마지막 불씨다. 이제부터는 네 눈으로 가거라.' });
       for (const br of fork.branches) if (br.wisp) br.wisp.flee = 1;
     });
