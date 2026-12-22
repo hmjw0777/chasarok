@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>차사록 — 강림, 차사가 되던 날</title>
+  <meta name="description" content="제주 신화 〈차사본풀이〉의 강림이 되어, 저승의 왕을 잡으러 가는 수사 어드벤처. 설치 없이 바로 해 볼 수 있습니다.">
+  <meta name="theme-color" content="#15120e">
+  <link rel="canonical" href="https://chasarok.vercel.app/promo/">
+  <link rel="icon" href="/assets/icon/icon_192.png">
+  <link rel="apple-touch-icon" href="/assets/icon/icon_180.png">
+  <!-- 글꼴: 게임(chasarok/index.html)과 같은 줄. 파일 경로는 모두 / 로 시작한다 (Vercel 은 /promo 를 /promo/ 로 옮겨 주지 않는다) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>@font-face { font-family: 'ChosunGs'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/ChosunGs.woff') format('woff'); font-display: swap; }</style>
+  <link rel="preload" as="image" href="/assets/battle/cutin_rope_full.webp" fetchpriority="high">
+  <link rel="stylesheet" href="/promo/promo.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-art" aria-hidden="true"><img src="/assets/battle/cutin_rope_full.webp" width="1344" height="756" alt=""></div>
+  <div class="hero-text">
+    <h1 class="name"><img src="/assets/ui/ui_logo.webp" width="1538" height="710" alt="차사록"><span>강림, 차사가 되던 날</span></h1>
+    <div class="go">
+      <p class="pitch">제주 신화 〈차사본풀이〉의 강림이 되어, 저승의 왕을 잡으러 가는 수사 어드벤처</p>
+      <div class="cta">
+        <a class="btn btn-play" href="/">지금 플레이</a>
+        <a class="btn btn-film" href="#trailer">트레일러 보기</a>
+      </div>
+      <p class="turn">게임은 가로 화면입니다. 휴대폰을 가로로 돌려 주세요.</p>
+      <p class="terms">예상 플레이 20 ~ 30분 · 설치 없이</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="film" id="trailer" aria-label="트레일러">
+    <i class="rope" aria-hidden="true"></i>
+    <div class="film-box">
+      <video poster="/promo/media/trailer.webp" preload="none" playsinline width="1920" height="1080"
+        data-wide="/promo/media/trailer.mp4" data-small="/promo/media/trailer_m.mp4"></video>
+      <button class="film-play" type="button"><i aria-hidden="true"></i><span>30초 트레일러 재생</span></button>
+      <p class="film-miss" hidden>영상을 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.</p>
+    </div>
+  </section>
+</main>
+
+<script src="/promo/promo.js" defer></script>
+</body>
+</html>
