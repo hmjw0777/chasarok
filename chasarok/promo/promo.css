@@ -120,7 +120,6 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 /* ── 바닥글: 작은 글씨 두 줄 (좁은 화면에서는 둘째 줄을 '·' 자리에서 나눈다) ── */
 .foot { padding: 20px 12px max(26px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(12, 10, 8, .6); color: #a3977f; font-size: clamp(11.5px, 3.3vw, 13px); line-height: 1.8; text-align: center; }
 .foot i { font-style: normal; opacity: .7; }
-.foot a { margin: -12px -6px; padding: 12px 6px; }
 
 /* ── 아주 좁은 폰(320픽셀 · 갤럭시의 '화면 크게'): 단추 둘이 한 줄에 들어가게 ── */
 @media (max-width: 350px) { .cta { gap: 6px; } .cta .btn { padding: 0; border-width: 10px; font-size: 15px; } .cta .btn-play { font-size: 20px; letter-spacing: .02em; } .tabs { gap: 5px; } .tabs button { font-size: 15.5px; } .who li:first-child h3 { font-size: 21px; } .who li:first-child p { font-size: 14px; } }
