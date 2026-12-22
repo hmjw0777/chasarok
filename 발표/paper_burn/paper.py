@@ -1,4 +1,4 @@
-# 임시 종이: 게임의 한지(Gemini)에 누런빛 · 얼룩 · 접힌 자국을 입힌다. Gemini 그림을 받으면 paper.png 를 그 그림으로 바꾼다
+# 빈 옛 종이: 게임의 한지(Gemini)에 누런빛 · 얼룩 · 접힌 자국을 입힌다. 작성자가 이 종이로 확정했다 (12-23)
 from util import *
 import os; h=load(os.environ['REPO']+'/chasarok/assets/ui/ui_hanji.webp'); t=np.tile(h,(2,2,1))[:H,:W]
 L=t.mean(2); base=cv2.GaussianBlur(L,(0,0),40); d=(L/base-1)                      # 섬유 결만
