@@ -105,16 +105,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 
 /* 8 어려웠던 점 · 배운 점: 윗줄은 처음 그림, 아랫줄은 지금 그림 */
 .lesson h6 span { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity .4s; } .lesson .k0, .lesson.s1 .k1, .lesson.s2 .k2 { opacity: 1; } .lesson.s1 .k0, .lesson.s2 .k1 { opacity: 0; }
-.lesson h1.t0 { opacity: 1; } .lesson.s1 h1.t0 { opacity: 0; } .lesson.s1 h1.t1 { opacity: 1; } .lesson.s2 h1.t1 { opacity: 0; }
+.lesson h1.t0 { opacity: 1; } .lesson.s1 h1.t0 { opacity: 0; } .lesson.s1 h1.t1 { opacity: 1; } .lesson.s2 h1.t1 { opacity: 0; } .lesson.s2 h1.t2 { opacity: 1; }
 .pair { position: absolute; left: 96px; top: 270px; width: 1728px; display: grid; grid-template-columns: 132px repeat(3, 1fr); gap: 20px; align-items: center; transition: opacity .6s, transform .6s, filter .6s; }
 .pair p { margin: 0; } .pair p b { display: block; font: 400 60px/1.15 var(--head); } .pair p span { display: block; margin-top: 6px; font-size: 30px; font-weight: 700; color: var(--mute); }
 .pair img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 26px rgba(29, 26, 22, .3); } .pair em { font-style: normal; font-size: 32px; font-weight: 700; text-align: center; }
 .pair.new { top: 590px; opacity: 0; transform: translateY(40px); } .pair.new p b { color: var(--red); }
 .s1 .pair.new { opacity: 1; transform: none; }
 .lesson .stamp { position: absolute; left: 248px; right: 96px; top: 660px; width: max-content; margin: 0 auto; padding: 18px 74px; border: 10px solid var(--red); border-radius: 14px; color: var(--red); font: 400 120px/1.15 var(--head); white-space: nowrap; transform: rotate(-4deg); transition: opacity .3s; } .s1 .stamp { opacity: 0; }
-.moral { position: absolute; left: 50%; top: 50%; width: 1800px; height: 620px; margin: -270px 0 0 -900px; padding: 0 60px 96px 0; display: flex; align-items: center; justify-content: center; text-align: center; background: url(img/ink.webp) center / 100% 100% no-repeat; color: var(--han); font: 400 112px/1.32 var(--head); white-space: nowrap; opacity: 0; transform: scale(.97); }
-.moral b { font-weight: 400; color: #ffd98a; }
-.s2 .moral { opacity: 1; transform: none; transition: opacity .5s .15s, transform .6s .15s; } .s2 .pair.old, .s2 .pair.new { opacity: .14; filter: grayscale(1); } .lesson footer { transition: opacity .4s; } .lesson:not(.s1) footer, .lesson.s2 footer { opacity: 0; }
+.lesson.s2 .pair.old { opacity: .3; filter: grayscale(1); } .lesson footer { transition: opacity .4s; } .lesson:not(.s1) footer { opacity: 0; }
 
 /* 오른쪽 위 QR 카드 (지난 발표의 카드 모양) */
 .qrcard { position: absolute; right: 32px; top: 30px; z-index: 5; display: flex; align-items: center; gap: 24px; padding: 20px 28px 20px 20px; border-radius: 18px; background: #fffaf0; color: var(--ink); text-decoration: none; box-shadow: 0 0 0 1px rgba(176, 138, 62, .45), 0 14px 34px rgba(0, 0, 0, .3); transition: opacity .4s; }
