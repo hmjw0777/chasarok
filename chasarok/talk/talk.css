@@ -83,7 +83,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 
 /* 6 까막이 */
 .steps { position: absolute; left: 96px; top: 286px; width: 500px; margin: 0; padding: 0; list-style: none; }
-.steps li { position: relative; height: 128px; padding: 10px 0 0 38px; opacity: .3; transition: opacity .3s; }
+.steps li { position: relative; height: 164px; padding: 10px 0 0 38px; opacity: .3; transition: opacity .3s; }
 .steps li::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 24px; width: 10px; border-radius: 5px; background: var(--ink); }
 .steps b { display: block; font: 400 56px/1.2 var(--head); } .steps span { font-size: 30px; color: var(--mute); }
 .steps li.done { opacity: 1; } .steps li.now { opacity: 1; } .steps li.now::before { background: var(--red); }
