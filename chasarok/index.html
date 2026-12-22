@@ -96,12 +96,13 @@
     <div id="fade"></div>
   </div>
 
-  <!-- 휴대폰 세로 화면 안내 (가로로 돌리면 저절로 사라진다) -->
+  <!-- 휴대폰 세로 화면 안내: 가로로 돌리면 저절로 사라진다. '세로로 그냥 보기'는 지금 연 화면에서만 통한다.
+       기기에 저장하면 다음에 열 때 안내가 잠깐 떴다 사라지고 세로로 시작되므로 저장하지 않는다 (12-22) -->
   <div id="rotate-hint">
     <div class="rh-phone" aria-hidden="true"></div>
     <p class="rh-title">화면을 가로로 돌려 주세요</p>
-    <p class="rh-sub">차사록은 가로 화면에 맞춰 그렸습니다.<br>세로로 두면 글씨가 아주 작게 보입니다.</p>
-    <button type="button" class="btn rh-skip">세로로 그냥 보기</button>
+    <p class="rh-sub">차사록은 가로 화면에 맞춰 그렸습니다.<br>세로로 두면 글씨가 아주 작게 보입니다.<br>돌려도 그대로면 회전 잠금을 풀어 주세요.</p>
+    <button type="button" class="btn rh-skip" onclick="document.body.classList.add('rh-off')">세로로 그냥 보기</button>
   </div>
 
   <script>
