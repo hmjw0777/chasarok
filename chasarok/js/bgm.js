@@ -221,8 +221,10 @@ function stopCurrent(c) {
 // 그 분위기의 곡이 없으면 FALLBACK 순서대로 다른 곡을 찾는다. 하나도 없을 때만 합성 연주로 대신한다.
 //  (2026-12-17: Suno로 받은 곡은 village · under · battle · title 넷. 나머지는 받는 대로 assets/bgm/에 넣으면 그 곡이 우선한다)
 // 12-21: boss(염라 전투) · trickster(외전 2 동방삭) 추가. 곡이 오기 전에는 battle · village 로 대신한다
-const FALLBACK = { boss: ['battle'], trickster: ['village'], tale: ['sorrow', 'under'], sorrow: ['under'], tension: ['under'], trial: ['title'], dawn: ['title'] };
+// 12-22: boss2(염라 2페이즈) 추가
+const FALLBACK = { boss: ['battle'], boss2: ['boss', 'battle'], trickster: ['village'], tale: ['sorrow', 'under'], sorrow: ['under'], tension: ['under'], trial: ['title'], dawn: ['title'] };
 const FILE_VOL = 0.55;
+const RISE = { boss: 0.25, boss2: 0.06 };   // 커지는 속도(초). 염라전은 번개와 함께 확 치고 들어온다 · 나머지는 0.8
 const files = new Map();   // 이름 → Promise<AudioBuffer|null>
 function edges(buf) {
   const d = buf.getChannelData(0), sr = buf.sampleRate, lim = Math.min(d.length >> 1, Math.floor(sr * 0.2)), th = 1e-4;
@@ -265,7 +267,7 @@ function start(name) {
     // mp3는 앞뒤에 아주 짧은 무음이 붙는다: 소리가 있는 구간만 되풀이해 이음매가 끊기지 않게 한다
     const [a, b] = edges(buf); src.loopStart = a; src.loopEnd = b;
     src.connect(bus); src.start(c.currentTime, a);
-    bus.gain.setTargetAtTime(FILE_VOL, c.currentTime, 0.8);
+    bus.gain.setTargetAtTime(FILE_VOL, c.currentTime, RISE[name] ?? 0.8);
     me.stopDrone = () => src.stop(c.currentTime + 2.5);
   });
 }
@@ -323,6 +325,8 @@ export function bgm(name) {
   start(name);
 }
 export const bgmNow = () => cur?.name || null;
+// 곧 틀 곡을 미리 받아 둔다 (염라 2페이즈: 번개와 동시에 시작해야 한다)
+export function preloadBgm(name) { const c = sound.muted ? null : audioCtx(); if (c && name) loadOne(c, name); }
 
 // 장면에 맞는 분위기
 const UNDER_BG = new Set(['bg_underworld_gate', 'bg_underworld_road', 'bg_haenggi', 'bg_flowerfield', 'bg_procession']);

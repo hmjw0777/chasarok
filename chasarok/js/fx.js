@@ -119,6 +119,10 @@ const sounds = {
   // 조왕의 불씨: 화르륵 붙어 번지는 불 (fire) · 컷인이 뜰 때 불씨가 타닥이는 소리 (ember)
   fire: c => { noise(c, { dur: 0.9, vol: 0.5, filter: 320, q: 0.4 }); noise(c, { dur: 1.3, vol: 0.2, filter: 1500, q: 0.4 }); for (let i = 0; i < 10; i++) noise(c, { start: 0.12 + Math.random() * 1.1, dur: 0.03, vol: 0.3, filter: 2200 + Math.random() * 2400, q: 2 }); },
   ember: c => { noise(c, { dur: 0.5, vol: 0.3, filter: 420, q: 0.4 }); for (let i = 0; i < 7; i++) noise(c, { start: 0.1 + Math.random() * 0.8, dur: 0.03, vol: 0.25, filter: 2200 + Math.random() * 2400, q: 2 }); },
+  // 천둥: 가까운 것은 찢어지고 먼 것은 구른다. 녹음이 오면 assets/sfx/thunder*.mp3 를 쓴다
+  thunder: c => { noise(c, { dur: 0.25, vol: 0.5, filter: 1400, q: 0.4 }); noise(c, { start: 0.05, dur: 1.8, vol: 0.9, filter: 150, q: 0.5 }); tone(c, { freq: 70, slideTo: 32, dur: 1.4, vol: 0.4 }); },
+  thunder2: c => sounds.thunder(c),
+  thunder_far: c => { noise(c, { dur: 2.4, vol: 0.7, filter: 110, q: 0.5 }); },
   tick: c => tone(c, { freq: 1500, dur: 0.04, vol: 0.06, type: 'square' }),
   step: c => noise(c, { dur: 0.05, vol: 0.07, filter: 420, q: 1.2 }),
   heart: c => { tone(c, { freq: 62, slideTo: 44, dur: 0.12, vol: 0.5 }); tone(c, { freq: 58, slideTo: 40, start: 0.2, dur: 0.14, vol: 0.38 }); },
@@ -130,11 +134,11 @@ const sounds = {
 
 // 녹음 효과음 (12-21: Suno로 받은 소리를 잘라 넣는다). assets/sfx/<이름>.mp3 가 있으면 그 소리, 없으면 위의 합성 소리.
 //  처음 부를 때 받아 두고(그동안은 합성 소리), 없는 파일은 다시 찾지 않는다.
-const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang', 'fire', 'ember', 'rope']);
+const SFX_FILES = new Set(['awaken', 'victory', 'gong', 'drum', 'hit', 'clang', 'fire', 'ember', 'rope', 'thunder', 'thunder2', 'thunder_far']);
 // 파일 효과음 음량 (12-21 측정: 100ms 세기가 합성 소리보다 drum +5 · hit +3 · gong +10 · clang +18 · awaken +3 · victory +15 dB)
 //  → 합성 소리보다 2~4dB 크게 들리도록 줄인다. 귀로 듣고 다시 맞출 값
 // 12-22 불씨(fire · ember)와 오랏줄(rope): 북소리와 같거나 조금 작게. 앞서 쓰던 바람 소리는 북보다 18dB 작아 거의 들리지 않았다
-const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18, fire: 1.1, ember: 0.7, rope: 0.5 };
+const SFX_GAIN = { awaken: 1, victory: 0.3, gong: 0.45, drum: 0.75, hit: 0.95, clang: 0.18, fire: 1.1, ember: 0.7, rope: 0.5, thunder: 0.62, thunder2: 0.56, thunder_far: 0.6 };   // 천둥(12-22)은 북 · 타격보다 조금 크게
 const sfxBuf = new Map();   // 이름 → AudioBuffer | null(없음) | 'loading'
 function sfxFile(c, name) {
   const b = sfxBuf.get(name);
@@ -148,12 +152,20 @@ function sfxFile(c, name) {
   return null;
 }
 export function preloadSfx() { const c = ac(); if (c) SFX_FILES.forEach(n => sfxFile(c, n)); }
-export function sfx(name) {
+// gain · rate: 같은 소리를 크기와 높낮이만 달리 낸다 (이어지는 천둥)
+export function sfx(name, { gain = 1, rate = 1 } = {}) {
   const c = ac();
   if (!c || !sounds[name]) return;
   const buf = SFX_FILES.has(name) ? sfxFile(c, name) : null;
-  if (buf) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = SFX_GAIN[name] ?? 1; s.connect(g).connect(sfxOut(c)); s.start(); return; }
+  if (buf) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = (SFX_GAIN[name] ?? 1) * gain; s.playbackRate.value = rate; s.connect(g).connect(sfxOut(c)); s.start(); return; }
   try { sounds[name](c); } catch { /* 소리 실패는 무시 */ }
+}
+
+// 녹음 소리를 막 받는 중이면 잠깐 기다렸다 낸다 (합성 소리로 대신하지 않게)
+export async function sfxReady(name, opt, ms = 600) {
+  const c = ac(), t = performance.now();
+  while (c && !sfxFile(c, name) && sfxBuf.get(name) === 'loading' && performance.now() - t < ms) await new Promise(r => setTimeout(r, 40));
+  sfx(name, opt);
 }
 
 // ---------- 화면 연출 ----------

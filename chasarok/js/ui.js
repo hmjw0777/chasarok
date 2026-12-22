@@ -1,6 +1,6 @@
 // 공통 화면 도구: 이미지, 대사 출력, 알림, 판정 연출, 상태 표시줄
 import { data, state, maxHp, karmaTier, karmaName } from './state.js';
-import { sfx } from './fx.js';
+import { sfx, sfxReady } from './fx.js';
 
 export const $ = sel => document.querySelector(sel);
 export const el = (tag, cls, html) => {
@@ -262,6 +262,7 @@ export function say(line) {
   text.classList.toggle('narration', !line.speaker);
   if (line.fx === 'hide') hidePortraitAway(); else setPortrait(line.speaker);
   if (line.fx) lineFx(line.fx);
+  lineHooks.forEach(h => h(line));
   const full = line.text;
   text.textContent = '';
   return new Promise(resolve => {
@@ -289,6 +290,9 @@ export function say(line) {
   });
 }
 
+// 다른 파일이 대사 줄마다 할 일을 거는 고리 (storm.js: 염라대왕 장면 · 곡)
+export const lineHooks = [];
+
 // ---------- 대사 한 줄에 붙는 연출 (장면 값 fx) ----------
 // thunder: 번쩍 · 흔들림 · 배경이 어두운 폭풍빛으로 / calm: 폭풍빛을 거둔다
 // loom: 인물이 어둠 속에서 크게 다가온다 / tremble: 인물이 덜덜 떤다 / hide: 지금 인물이 옆으로 허둥지둥 빠져 숨는다
@@ -300,7 +304,7 @@ function lineFx(fx) {
     for (const [t, o] of [[0, .95], [180, .5], [330, .85]]) setTimeout(() => { const f = el('div', 'thunder-flash'); f.style.opacity = o; st.appendChild(f); setTimeout(() => f.remove(), 260); }, t);
     // 흔들림은 배경 · 인물에만 (무대 #stage 에 주면 무대의 가운데 맞춤 · 축소가 풀려 화면 전체가 오른쪽 아래로 밀렸다)
     [bg, p].forEach(n => { replay(n, 'quake'); setTimeout(() => n.classList.remove('quake'), 700); });
-    sfx('gong'); setTimeout(() => sfx('drum'), 160);
+    sfxReady('thunder');
   } else if (fx === 'calm') bg.classList.remove('storm');
   else if (fx === 'loom') { replay(p, 'loom'); sfx('drum'); }
   else if (fx === 'tremble') replay(p, 'tremble');

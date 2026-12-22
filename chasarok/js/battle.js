@@ -9,6 +9,8 @@ import * as bfx from './battlefx.js';
 import { isIntro, INTRO } from './difficulty.js';
 import { coachStep, clearCoach } from './coach.js';
 import { holdToRead, readHint } from './hold.js';
+import { yeomraRise, preloadStorm, stormOn, stormOff, strike } from './storm.js';
+import { bgm, preloadBgm } from './bgm.js';
 
 const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적', persuade: '설득' };
 
@@ -38,7 +40,9 @@ function heroBox(b, extra = '') {
 }
 const meAt = () => bfx.spot(meBox(), 0.3);
 
-export async function runBattle(id, scene) {
+export async function runBattle(id, scene, again = false) {
+  stormOff(); bgm(scene.bgm);   // 다시 싸울 때: 하늘과 곡을 1페이즈로 되돌린다
+  if (scene.phase2?.bgm) { preloadStorm(); preloadBgm(scene.phase2.bgm); }
   hideDialog(); preloadSfx();   // 녹음 효과음(있으면) 미리 받기
   setPortrait(null);
   const b = setup(scene);
@@ -49,7 +53,8 @@ export async function runBattle(id, scene) {
   heroBox(b);
   b.cutins = state.skills.filter(k => k !== 'rope' || isMax(k)).map(k => loadImage('cutin_' + k + (isMax(k) ? '_full' : '')));   // 컷인도 미리 받아 둔다 (오랏줄은 극의만 컷인이 있다)
   bfx.clearFx();
-  await titleCard(boss ? '포박' : '전투',
+  const risen = scene.rise && !again && await yeomraRise(scene.rise, sid);   // 염라대왕 등장 연출 (storm.js). 보였으면 제목 카드를 대신한다
+  if (!risen) await titleCard(boss ? '포박' : '전투',
     boss ? `${(boss.base || boss.d).name}을(를) 사로잡아라` : b.enemies.map(e => e.d.name).join(' · '),
     { ms: 1300, sound: 'drum' });
   if (sid !== session.id) return;
@@ -156,6 +161,7 @@ async function phaseTwo(b, scene) {
   if (b.phase !== 1 || !P || !e || e.capture < e.d.captureMax * (P.at ?? 0.5)) return false;
   b.phase = 2;
   render(b);
+  if (P.bgm) bgm(null);   // 곡이 뚝 멎었다가, 본모습을 드러낼 때 2페이즈 곡이 시작된다 (대사 줄의 bgm)
   await wait(500);
   show($('#battle'), false);
   await playLines(P.lines || []);
@@ -172,6 +178,7 @@ async function phaseTwo(b, scene) {
   e.broken = e.dignity <= 0; e.sealed = 0;
   b.ki = Math.min(data.config.player.kiMax, b.ki + (P.ki ?? 0));
   show($('#battle'));
+  if (P.bgm) { bgm(P.bgm); stormOn(() => e.capture / e.d.captureMax); setTimeout(strike, 260); }
   log(b, P.log || `${e.d.name}이(가) 각성했다! 이제부터는 마음껏 싸워라.`);
   return true;
 }
@@ -442,6 +449,7 @@ async function enemyPhase(b) {
     e.guard = false;
     // 예비 동작·공격 연출을 먼저 보여 주고 피해를 적용한다
     const card = cardEl(b, e);
+    if (a.type === 'heavy' && !(e.sealed > 0)) strike();   // 염라 2페이즈의 강공격은 번개와 함께 온다 (폭풍이 없으면 아무 일도 없다)
     if (e.sealed > 0) await bfx.struggle(card);
     else if (a.type === 'attack' || a.type === 'heavy') await bfx.enemyStrike(card, meBox(), e.d.kind, a.type === 'heavy' && !b.defending);
     else if (a.type === 'weaken') await bfx.enemyHex(card, meBox());
@@ -513,6 +521,7 @@ function finish(b, id, scene, how) {
   setTimeout(() => toastAll(rewardNotes), 300);
   sfx('victory');
   flash('white');
+  stormOff(true);
   show($('#battle'), false);
   return runScene(scene.win);
 }
@@ -526,12 +535,12 @@ function lose(b, id, scene) {
   if (scene.practice) box.innerHTML += '<div class="hint">대련이다. 다시 겨뤄도 되고, 그대로 마쳐도 이야기는 이어진다.</div>';
   const retry = el('button', 'btn btn-red', '다시 싸운다 (체력 회복)');
   retry.type = 'button';
-  retry.onclick = () => { state.hp = maxHp(); save(); renderTop(); runBattle(id, scene); };
+  retry.onclick = () => { state.hp = maxHp(); save(); renderTop(); runBattle(id, scene, true); };
   box.appendChild(retry);
   if (scene.lose && scene.lose !== 'retry') {
     const give = el('button', 'btn', scene.practice ? '대련을 마친다' : '받아들인다');
     give.type = 'button';
-    give.onclick = () => { state.hp = maxHp(); show($('#battle'), false); runScene(scene.lose); };
+    give.onclick = () => { state.hp = maxHp(); stormOff(); show($('#battle'), false); runScene(scene.lose); };
     box.appendChild(give);
   }
 }

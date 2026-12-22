@@ -11,7 +11,9 @@ body.phone #portrait[data-name="char_yeomra"]:not(.hidden-portrait) ~ #choices {
 .b-enemies .b-enemy.boss.giant { flex: 1 1 100%; align-self: stretch; display: block; position: relative; }
 .b-enemy.boss.giant .b-head { position: absolute; z-index: 1; left: 10px; top: 16px; margin: 0; }
 .b-enemy.boss.giant .pic { position: absolute; right: -44px; bottom: -6px; width: 600px; height: calc(100% + 44px); background-size: auto 126%; background-position: 50% 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); }
+  /* 아래와 왼쪽을 풀어 준다: 칸이 그림보다 좁아 소매가 세로로 뚝 잘린 선이 번개가 칠 때 드러났다 */
+  -webkit-mask: linear-gradient(to bottom, #000 80%, transparent 99%), linear-gradient(to right, transparent, #000 96px); -webkit-mask-composite: source-in;
+  mask: linear-gradient(to bottom, #000 80%, transparent 99%), linear-gradient(to right, transparent, #000 96px); mask-composite: intersect; }
 body.phone .b-enemy.boss.giant .pic { right: -30px; width: 500px; }   /* 휴대폰은 높이가 낮다: 칸이 그림보다 넓으면 오랏줄 고리가 몸보다 커진다 */
 /* 피해 숫자가 뜨는 자리(보이지 않는 점 둘): 얼굴 위가 아니라 막대 아래 빈 하늘 */
 .b-enemy.boss.giant .b-mark, .b-enemy.boss.giant .b-mark i { display: block; visibility: hidden; position: absolute; left: 205px; top: 180px; width: 0; height: 0; margin: 0; padding: 0; border: 0; transform: none; }
