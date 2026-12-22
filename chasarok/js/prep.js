@@ -42,12 +42,28 @@ export async function runPrep(id, scene) {
   const MARK = { heal: '回', ward: '退', whip: '鞭', vest: '衣', redbean: '豆', ironrope: '索', wife_robe: '襦' };
   const btn = (label, cls, disabled, onclick) => {
     const b = el('button', 'pp-btn ' + cls, label);
-    b.type = 'button'; b.disabled = disabled; b.onclick = onclick;
+    b.type = 'button'; b.disabled = disabled;
+    b.onclick = e => { if (e.detail) e.currentTarget.blur(); onclick(); };   // 단추가 그대로 남으므로, 누른 뒤 스페이스 · 엔터가 한 번 더 사지 않게 한다
     return b;
   };
 
+  // 살 때마다 창을 새로 끼우면 열리는 움직임이 다시 돌아 화면이 깜빡이고 목록도 맨 위로 튄다 (12-22 작성자 지적).
+  // 창은 처음 한 번만 끼운다. 그다음은 새로 그린 창(next)과 달라진 글 · 단추만 지금 창(now)에 옮겨 적는다
+  const patch = (now, next) => {
+    if (now.nodeName !== next.nodeName) return now.replaceWith(next);
+    if (now.nodeType === Node.TEXT_NODE) { if (now.data !== next.data) now.data = next.data; return; }
+    for (const k of new Set([...now.getAttributeNames(), ...next.getAttributeNames()])) {
+      if (!next.hasAttribute(k)) now.removeAttribute(k);
+      else if (now.getAttribute(k) !== next.getAttribute(k)) now.setAttribute(k, next.getAttribute(k));
+    }
+    now.onclick = next.onclick;
+    const a = [...now.childNodes], b = [...next.childNodes];
+    b.forEach((c, i) => (a[i] ? patch(a[i], c) : now.appendChild(c)));
+    a.slice(b.length).forEach(c => c.remove());
+  };
+  let opened = null;   // 지금 떠 있는 창
+
   const render = () => {
-    panel.innerHTML = '';
     // 입문: 제작자 추천 하나씩 (수련치 · 엽전)
     const recT = recommendTraining(sid => skillLv(sid) >= skillMax(sid) || skillCost(sid) == null);
     const recG = scene.market ? recommendGear(cfg.market.gear) : null;
@@ -61,8 +77,8 @@ export async function runPrep(id, scene) {
 
     // ----- 왼쪽: 강림과 호패(능력치) -----
     const left = el('div', 'pp-left');
-    const fig = el('div', 'pp-fig');
-    setImage(fig, 'char_gangrim');
+    const fig = opened ? opened.querySelector('.pp-fig').cloneNode() : el('div', 'pp-fig');   // 강림 그림은 처음 한 번만 읽고 이어 쓴다
+    if (!opened) setImage(fig, 'char_gangrim');
     left.appendChild(fig);
     const tag = el('div', 'pp-hopae');
     tag.appendChild(el('div', 'pp-hopae-name', `강림 <small>체력 ${state.hp} / ${maxHp()}</small>`));
@@ -164,7 +180,7 @@ export async function runPrep(id, scene) {
     foot.appendChild(btn('초기화', 'reset', !(state.prepLog || []).length, () => { const r = restore(); sfx('brush'); toast(`첫 출전 준비부터 쓴 것을 되돌렸다 · 수련치 ${r.xp} · 엽전 ${r.coin}냥`); render(); }));
     foot.appendChild(btn('출정한다', 'go', false, () => { sfx('drum'); show(panel, false); runScene(scene.next); }));
     sheet.appendChild(foot);
-    panel.appendChild(sheet);
+    if (opened) patch(opened, sheet); else { panel.replaceChildren(sheet); opened = sheet; }
     show(panel);
   };
   render();

@@ -4,7 +4,7 @@ import { GAMES } from './mg/index.js';
 import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, retryTrial, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
 import { $, show, say, endTalk, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
-import { runMinigame, isTouch } from './minigame.js';
+import { runMinigame, isTouch, touchEsc } from './minigame.js';
 import { runHub, hubBackHere, takeHubBack, passHubBack } from './investigate.js';
 import { runTrial } from './trial.js';
 import { runBattle } from './battle.js';
@@ -20,7 +20,8 @@ export async function playLines(lines) {
   for (const raw of lines || []) {
     const line = typeof raw === 'string' ? { text: raw } : raw;
     if (!test(line.if)) continue;
-    await say(line);
+    const t = touchEsc(line.text);
+    await say(t === line.text ? line : { ...line, text: t });
   }
 }
 

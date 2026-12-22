@@ -228,6 +228,12 @@ export function touchText(t) {
   for (const [a, b] of TOUCH_WORDS) t = t.replace(a, b);
   return t;
 }
+// 이야기 · 까막이 글: 휴대폰엔 Esc 가 없으므로 화면 위 '멈춤' 단추로 바꿔 보여 준다 (12-22 작성자 지적. PC 글은 그대로)
+// 까막이의 답이 괄호 밖에서 이미 'PC는 … 휴대폰은 …' 으로 나눠 설명하면 손대지 않는다
+export function touchEsc(t) {
+  if (!isTouch() || typeof t !== 'string' || /휴대폰|PC|컴퓨터/.test(t.replace(/\([^)]*\)/g, ''))) return t;
+  return t.replace(/Esc ?(\([^)]*\))? ?(키|단추|버튼)? ?[을를]/g, '화면 위 ‘멈춤’ 단추를');
+}
 export function touchDom(root) {
   if (!isTouch() || !root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

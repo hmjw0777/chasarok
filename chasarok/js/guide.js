@@ -7,6 +7,7 @@ import { sfx } from './fx.js';
 import { toast, renderTop } from './ui.js';
 import * as acct from './guide-account.js';   // 까막이 장부(가입 · 로그인 · 받은 귀띔 서버 기록)
 import { isIntro, setLevel } from './difficulty.js';
+import { touchEsc } from './minigame.js';
 
 let G = null;                 // data/guide.json
 let root = null, busy = false;
@@ -227,7 +228,7 @@ export async function openGuide() {
   say(b.met ? T.helloAgain : T.hello, 'hello');
   if (!b.met) { b.met = true; save(); }
   if (acct.takeExpired()) say(G.book.expired, 'sorry');
-  if (s.inMinigame) say(T.inMinigame);
+  if (s.inMinigame) say(touchEsc(T.inMinigame));
   if (acct.hasServer() && !acct.who() && !acct.choice()) return bookIntro(ask);   // 처음 한 번만: 장부에 적어 둘지 묻는다
   if (s.mgFails > (b.offered ?? 0) && !s.mgEasy) return assist(true);           // 놀이 판을 새로 놓쳤으면 먼저 쉽게 하기를 권한다 (같은 실패로 두 번 묻지 않음)
   ask();
@@ -338,7 +339,7 @@ function askForm(first = true) {
     askCount(1); askMem++;
     if (r.error) { say(A.fail, 'sorry'); return endActs(); }
     const d = document.createElement('div'); d.className = 'gd-b gd-k' + (r.ai ? ' gd-ai' : '');
-    d.innerHTML = (r.ai ? `<span class="gd-aitag">${esc(A.tag)}</span>` : '') + `<p>${esc(tic(r.a))}</p>`;
+    d.innerHTML = (r.ai ? `<span class="gd-aitag">${esc(A.tag)}</span>` : '') + `<p>${esc(tic(touchEsc(r.a)))}</p>`;
     $('.gd-log').appendChild(d); scrollEnd(); pose(r.ai ? 'idea' : 'sorry');
     acts([{ text: A.again, cls: 'main', run: () => askForm(false) }, { text: G.talk.back, run: home }, { text: G.talk.close, cls: 'quiet', run: close }]);
   };

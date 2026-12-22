@@ -2,3 +2,10 @@
 .pp-btn.reset { background: transparent; color: #e8c77a; border: 1px solid #9a7a3a; padding: 8px 16px; font-size: 16px; }
 .pp-btn.reset:disabled { filter: none; opacity: .35; }
 body.phone .pp-btn.reset { padding: 8px 14px; font-size: 18px; }
+/* '강화' 단추: 손을 올리면 세로 가운데 맞춤(-50%)이 풀려 반 칸 내려갔다. 위쪽에서는 떨기만 하고 눌리지 않았다 (12-22) */
+.pp-skill .pp-btn:not(:disabled):hover { transform: translateY(calc(-50% - 1px)); }
+/* 손가락 화면: 누른 단추가 밝은 채로 남지 않게 한다 */
+@media (pointer: coarse) {
+  .pp-btn:not(:disabled):not(.go):hover { transform: none; filter: none; box-shadow: none; }
+  .pp-skill .pp-btn:not(:disabled):hover { transform: translateY(-50%); }
+}
