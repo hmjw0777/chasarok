@@ -38,13 +38,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 .why .hero span { display: block; margin: 74px 0 0 10px; font-size: 42px; font-weight: 700; }   /* 쉼표 꼬리가 글자 상자보다 36px 아래까지 내려온다 */
 .posters { position: absolute; right: 96px; top: 214px; display: flex; gap: 24px; }
 .posters img { width: 322px; height: 460px; object-fit: cover; box-shadow: 0 0 0 1px rgba(29, 26, 22, .3), 0 14px 32px rgba(29, 26, 22, .34); }
-/* 처음에는 강림 사진이 화면을 가득 덮고 있다. 한 번 누르면 걷히고 관객 수가 나온다 */
-.who { position: absolute; inset: 0; z-index: 1; background: #17131f; } .why.s1 .who { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
-.who img { width: 100%; height: 100%; object-fit: cover; }
-.who h6, .who h1, .who footer { position: absolute; margin: 0; color: #fffaf0; white-space: nowrap; }
-.who h6 { left: 1220px; top: 372px; font: 700 34px/1.3 var(--body); letter-spacing: .06em; color: #f0c9a8; text-shadow: 0 2px 12px rgba(10, 6, 20, .85); }
-.who h1 { left: 1216px; top: 426px; font: 400 92px/1.36 var(--head); letter-spacing: -.01em; text-shadow: 0 4px 22px rgba(10, 6, 20, .8); }
-.who footer { left: 96px; bottom: 34px; font-size: 20px; line-height: 1.5; color: #d9ccb0; text-shadow: 0 0 6px #0d0a14, 0 0 6px #0d0a14; }
+/* 처음에는 웹툰의 강림과 영화의 강림이 같은 크기로 나란히 있다. 한 번 누르면 걷히고, 다 걷힌 다음에 관객 수가 나온다 */
+.who { position: absolute; inset: 0; } .why.s1 .who { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.why .hero, .why .posters, .why .bars, .why > footer { opacity: 0; } .why.s1 .hero, .why.s1 .posters, .why.s1 .bars, .why.s1 > footer { opacity: 1; transition: opacity .5s .3s; }
+.who div { position: absolute; top: 272px; width: 405px; text-align: center; } .who .a { left: 435px; } .who .b { left: 1080px; }
+.who img { width: 405px; height: 540px; box-shadow: 0 0 0 1px rgba(29, 26, 22, .3), 0 14px 32px rgba(29, 26, 22, .34); }
+.who span { display: block; margin-top: 26px; font-size: 38px; font-weight: 700; line-height: 1.2; white-space: nowrap; } .who span b { margin-right: 16px; font: 400 50px/1 var(--head); }
+.who footer { position: absolute; left: 96px; bottom: 34px; font-size: 20px; line-height: 1.5; color: var(--mute); }
+.who .line { left: 846px; top: 527px; width: 228px; transition: clip-path 0s .5s; } .who .b { opacity: 0; transition: opacity 0s .5s; }   /* 웹툰 → 영화 순서로 저절로 이어진다 */
+.on .who .line { clip-path: inset(0); transition: clip-path .5s ease-out .6s; } .on .who .b { opacity: 1; transition: opacity .5s .9s; }
 .bars { position: absolute; left: 96px; right: 96px; top: 718px; }
 .bar { position: relative; height: 116px; }
 .bar p { position: absolute; left: 0; top: 8px; margin: 0; font-size: 38px; font-weight: 700; }

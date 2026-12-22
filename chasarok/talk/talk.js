@@ -16,7 +16,7 @@
 
   // ── 관객 수가 올라가는 숫자 ──
   function count() {
-    var b = performance.now() + 400, id = ++count.id;   // 사진이 걷힌 뒤에 올라간다
+    var b = performance.now() + 400, id = ++count.id;   // 두 강림이 걷힌 뒤에 올라간다
     (function f(n) { if (id !== count.id) return; var k = Math.max(0, Math.min(1, (n - b) / 1300)), e = 1 - Math.pow(1 - k, 3); hero.textContent = man(total * e); if (k < 1) requestAnimationFrame(f); })(b);
   }
   count.id = 0;
@@ -39,8 +39,8 @@
   function paint() {
     var s = S[cur]; for (var k = 1; k <= 3; k++) s.classList.toggle('s' + k, step >= k);
     $('#num').textContent = (cur + 1) + ' / ' + S.length; $('#bar').style.width = ((cur + (steps(s) ? step / (steps(s) + 1) : 0) + 1) / S.length * 100) + '%';
-    var why = s.classList.contains('why'); if (step && why) count();   // 관객 수는 강림 사진을 보여 준 다음(한 번 누른 뒤)에 올라간다
-    deck.classList.toggle('indark', s.classList.contains('dark') || (why && !step));
+    if (step && s.classList.contains('why')) count();   // 관객 수는 두 강림을 보여 준 다음(한 번 누른 뒤)에 올라간다
+    deck.classList.toggle('indark', s.classList.contains('dark'));
     var a = $('aside', s); $('#note p').innerHTML = a ? a.innerHTML.trim().replace(/〔다음〕/g, '<i>다음</i>') : ''; $('#goal').textContent = s.dataset.end ? '· 이 장은 ' + s.dataset.end + ' 까지' : '';
   }
   function go(n, st) {
