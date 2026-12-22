@@ -209,6 +209,7 @@
     "xp": 0,
     "coin": 0,
     "image": ["enemy_yeomra", "char_yeomra"],
+    "giant": true,
     "kind": "god",
     "boss": "capture",
     "dignity": 60,

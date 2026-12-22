@@ -14,7 +14,7 @@ const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적
 
 // 연출용 위치: 적 카드(그림 칸)와 강림 패널
 const cardEl = (b, e) => $('#battle .b-enemies')?.children[b.enemies.indexOf(e)];
-const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, 0.5); };
+const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, e.d.giant ? 0.62 : 0.5); };   // 거인(염라)은 얼굴이 아니라 가슴께
 const meBox = () => $('#battle .b-hero') || $('#battle .b-player');
 // 강림 자세: 대기 · 공격 · 방어 그림을 겹쳐 두고 보일 것만 바꾼다 (다시 그리기 전에도 바로 보이게).
 // 그림을 그때그때 새로 끼우면, 서버에 바뀌었는지 다시 묻는 0.1 ~ 0.2초 동안 강림이 사라진다.
@@ -547,7 +547,7 @@ function render(b) {
   const row = el('div', 'b-enemies' + (b.enemies.length > 2 ? ' many' : '') + (b.tipRoom ? ' tip-room' : ''));
   b.enemies.forEach((e, i) => {
     const dead = !e.boss && e.hp <= 0;
-    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : '') + (e.boss ? ' boss' : '') + (e.base ? ' disguise' : ''));
+    const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : '') + (e.boss ? ' boss' : '') + (e.base ? ' disguise' : '') + (e.d.giant ? ' giant' : ''));
     e.hitAnim = false;
     const head = el('div', 'b-head');
     head.appendChild(el('h4', '', esc(e.d.name)));
