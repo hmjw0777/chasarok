@@ -21,11 +21,6 @@
   }
   count.id = 0;
 
-  // ── 까막이: 영상이 지금 보여 주는 단계를 왼쪽 글에서 밝힌다 ──
-  var crow = $('#crowv'), li = [].slice.call(document.querySelectorAll('.steps li')), at = li.map(function (e) { return +e.dataset.at; });
-  function light() { var t = crow.currentTime, n = 0; at.forEach(function (a, k) { if (t >= a) n = k; }); li.forEach(function (e, k) { e.className = k < n ? 'done' : k === n ? 'now' : ''; }); }
-  crow.addEventListener('timeupdate', light);
-
   // ── 트레일러 ──
   var film = $('#trailer'), tplay = $('#tplay');
   function roll() { tplay.hidden = true; var p = film.play(); if (p) p.catch(function () { if (S[cur].contains(film)) tplay.hidden = false; }); }
@@ -50,7 +45,6 @@
     deck.classList.toggle('infilm', s.contains(film)); var q = $('#qr'); q.classList.toggle('off', s.dataset.qr === 'off'); q.classList.toggle('only', s.dataset.qr === 'only');
     [].forEach.call(s.querySelectorAll('video'), function (v) { try { v.currentTime = 0; } catch (e) { /* 아직 못 읽음 */ } if (v === film) roll(); else { var p = v.play(); if (p) p.catch(function () { /* 저절로 재생이 막힘: 첫 장면만 보인다 */ }); } });
     bigqr();
-    if (s.contains(crow)) light();
     try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { /* 파일로 연 경우 */ }
   }
   function next() { if (step < steps(S[cur])) { step++; paint(); } else go(cur + 1); }

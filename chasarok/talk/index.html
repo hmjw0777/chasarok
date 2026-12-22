@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>차사록 — 강림, 차사가 되던 날 · 발표</title>
 <link rel="icon" href="img/logo_ink.webp">
-<link rel="stylesheet" href="talk.css">
+<link rel="stylesheet" href="talk.css?v=1223c">
 </head>
 <body>
 <div id="deck">
@@ -75,22 +75,22 @@
     <aside>한날한시에 죽은 삼형제. 플레이어는 강림이 되어 마을에서 증거를 찾고, 거짓말을 깨고, 저승길에서 싸웁니다. 한 번 하는 데 20분에서 30분을 잡았습니다.</aside>
   </section>
 
-  <!-- 6 까막이: 챗봇을 어떻게 만들었나. 왼쪽 줄은 영상 시각(data-at)에 맞춰 밝아진다. 시각은 노트의 말에 맞췄다 -->
-  <section class="slide crow" data-end="1:54">
+  <!-- 6 까막이: 챗봇을 어떻게 만들었나. 저절로 흐르지 않는다. 누를 때마다 왼쪽 한 줄과 오른쪽 게임 화면이 함께 바뀐다 -->
+  <section class="slide crow" data-steps="3" data-end="1:50">
     <h6>챗봇 구현 방식</h6>
     <h1>나의 작은 챗봇, 까막이</h1>
     <ol class="steps">
-      <li data-at="0"><b>게임 상태 읽기</b><span>지금 장 · 행동력 · 단서 수</span></li>
-      <li data-at="7.6"><b>막힌 곳 되묻기</b><span>누르기만 하는 단추 대화</span></li>
-      <li data-at="10"><b>미리 쓴 귀띔</b><span>AI 없이, 두 단계로</span></li>
-      <li data-at="13.1"><b>Gemini의 답변</b><span>신화 · 게임 자료 37개 안에서만</span></li>
+      <li><b>게임 상태 읽기</b><span>지금 장 · 행동력 · 단서 수</span></li>
+      <li><b>막힌 곳 되묻기</b><span>누르기만 하는 단추 대화</span></li>
+      <li><b>미리 쓴 귀띔</b><span>AI 없이, 두 단계로</span></li>
+      <li><b>Gemini의 답변</b><span>신화 · 게임 자료 37개 안에서만</span></li>
     </ol>
-    <div class="talkbox"><video id="crowv" src="media/crow.mp4" muted playsinline preload="auto"></video></div>
-    <aside>막힐 때 부르는 작은 챗봇, 까막이입니다. 지금 장과 모은 단서를 게임에서 읽고, 막힌 곳을 되묻습니다. 길 안내는 미리 써 둔 귀띔으로, 신화 질문은 Gemini가 신화 자료 안에서 답합니다.</aside>
+    <div class="talkbox"><img src="shots/crow_1.webp" alt="지금 장을 알아보고 말을 거는 까막이"><img src="shots/crow_2.webp" alt="막힌 곳을 고르는 단추"><img src="shots/crow_3.webp" alt="미리 써 둔 1단계 귀띔"><img src="shots/crow_4.webp" alt="차사본풀이를 묻는 말에 Gemini가 한 답"></div>
+    <aside>막힐 때 부르는 작은 챗봇, 까막이입니다. 지금 장과 모은 단서를 게임에서 읽고, 〔다음〕 막힌 곳을 되묻습니다. 〔다음〕 길 안내는 미리 써 둔 귀띔으로, 〔다음〕 신화 질문은 Gemini가 신화 자료 안에서 답합니다.</aside>
   </section>
 
   <!-- 7 어떻게 만들었나 -->
-  <section class="slide how" data-end="2:10">
+  <section class="slide how" data-end="2:06">
     <h6>제작 과정</h6>
     <h1>8일의 제작, 한 사람과 AI 셋</h1>
     <div class="chart"><h2>12월, 하루에 고쳐 올린 횟수 <small>모두 <em id="sum"></em></small></h2><div class="plot" id="days"></div></div>
@@ -105,7 +105,7 @@
   </section>
 
   <!-- 8 어려웠던 점 · 배운 점: 같은 미니게임의 처음 그림과 지금 그림. 배운 점은 지금 그림을 띄운 채 직접 말한다 -->
-  <section class="slide lesson" data-steps="1" data-end="2:44">
+  <section class="slide lesson" data-steps="1" data-end="2:40">
     <h6><span class="k0">어려웠던 점</span><span class="k1">해결 방법 · 배운 점</span></h6>
     <h1 class="t0">Claude에게 맡긴 첫 그림</h1>
     <h1 class="t1">코드는 Claude, 그림은 Gemini</h1>
@@ -117,7 +117,7 @@
   </section>
 
   <!-- 9 마무리 -->
-  <section class="slide dark cover end" data-qr="off" data-end="2:49">
+  <section class="slide dark cover end" data-qr="off" data-end="2:45">
     <div class="art"></div>
     <img class="logo" src="img/logo.webp" alt="차사록">
     <p class="sub">강림의 첫 수사, 지금 시작</p>
@@ -133,6 +133,6 @@
   <nav id="ctl"><span id="num"></span><button type="button" data-a="prev">이전</button><button type="button" data-a="next">다음</button><button type="button" data-a="note">노트 N</button><button type="button" data-a="full">전체 화면 F</button></nav>
 </div>
 <script src="numbers.js"></script>
-<script src="talk.js"></script>
+<script src="talk.js?v=1223c"></script>
 </body>
 </html>

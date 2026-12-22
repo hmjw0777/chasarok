@@ -96,14 +96,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; }
 .strip { position: absolute; left: 96px; right: 560px; bottom: 36px; display: flex; align-items: center; gap: 30px; font-size: 32px; white-space: nowrap; }
 .strip b { font-weight: 900; font-size: 44px; } .strip span + span::before { content: '·'; margin-right: 30px; color: var(--gold); }
 
-/* 6 까막이 */
+/* 6 까막이: 누를 때마다 왼쪽 한 줄이 밝아지고, 오른쪽에 그 단계의 게임 화면이 덮인다 */
 .steps { position: absolute; left: 96px; top: 286px; width: 500px; margin: 0; padding: 0; list-style: none; }
-.steps li { position: relative; height: 164px; padding: 10px 0 0 38px; opacity: .3; transition: opacity .3s; }
+.steps li { position: relative; height: 164px; padding: 10px 0 0 38px; opacity: .3; transition: opacity .2s; }
 .steps li::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 24px; width: 10px; border-radius: 5px; background: var(--ink); }
 .steps b { display: block; font: 400 56px/1.2 var(--head); } .steps span { font-size: 30px; color: var(--mute); }
-.steps li.done { opacity: 1; } .steps li.now { opacity: 1; } .steps li.now::before { background: var(--red); }
+.steps li:nth-child(1), .s1 .steps li:nth-child(2), .s2 .steps li:nth-child(3), .s3 .steps li:nth-child(4) { opacity: 1; }
+.crow:not(.s1) li:nth-child(1)::before, .crow.s1:not(.s2) li:nth-child(2)::before, .crow.s2:not(.s3) li:nth-child(3)::before, .crow.s3 li:nth-child(4)::before { background: var(--red); }
 .talkbox { position: absolute; left: 640px; top: 262px; width: 1184px; height: 732px; border-radius: 8px; overflow: hidden; background: #f3ecd9; box-shadow: 0 14px 40px rgba(29, 26, 22, .32); }
-.talkbox video { display: block; width: 100%; height: 100%; }
+.talkbox img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .talkbox img:nth-child(2) { transition: opacity .2s; }   /* 둘째는 단추만 스르르 나타난다. 대화가 통째로 바뀌는 셋째 · 넷째는 게임처럼 곧바로 바꾼다 (글자가 겹쳐 보이지 않게) */
+.talkbox img:nth-child(1), .s1 .talkbox img:nth-child(2), .s2 .talkbox img:nth-child(3), .s3 .talkbox img:nth-child(4) { opacity: 1; }
 
 /* 7 만든 방법 */
 .chart { position: absolute; left: 96px; top: 292px; width: 900px; } .chart h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 36px; font-weight: 700; } .chart h2 small { font-size: 32px; font-weight: 500; color: var(--mute); } .chart h2 em { font-style: normal; font-weight: 900; font-size: 48px; color: var(--ink); margin-left: 4px; }
