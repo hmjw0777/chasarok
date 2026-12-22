@@ -48,7 +48,7 @@
     var s = S[cur]; for (var k = 1; k <= 3; k++) s.classList.toggle('s' + k, step >= k);
     $('#num').textContent = (cur + 1) + ' / ' + S.length; $('#bar').style.width = ((cur + (steps(s) ? step / (steps(s) + 1) : 0) + 1) / S.length * 100) + '%';
     if (step && s.classList.contains('why')) count();   // 관객 수는 두 강림을 보여 준 다음(한 번 누른 뒤)에 올라간다
-    deck.classList.toggle('indark', s.classList.contains('dark')); if (s.contains(paper)) sheet(!step); else lit = 0;
+    deck.classList.toggle('indark', s.classList.contains('dark')); if (s.contains(paper)) sheet(!step); else { lit = 0; deck.classList.remove('onpaper'); }
     var a = $('aside', s); $('#note p').innerHTML = a ? a.innerHTML.trim().replace(/〔다음〕/g, '<i>다음</i>') : ''; $('#goal').textContent = s.dataset.end ? '· 이 장은 ' + s.dataset.end + ' 까지' : '';
   }
   function go(n, st) {
