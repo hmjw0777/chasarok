@@ -6,7 +6,8 @@
 //    백정 단서(S1: 종이가 무겁게 바람을 타고 날았다)가 있으면 까마귀가 팽나무에 들기 전 기우는 쪽이 끝까지 보인다.
 // 3) 잠녀 집 찾기: 바닷가 초가 세 채. 마우스를 대면 마당이 크게 보이고, 클릭해 그 지붕으로 건너뛴다.
 //    잠녀 집 = 돌담에 테왁 · 망사리, 지붕에 까마귀 떼, 돌 던지는 아이.
-//    물통가 단서(S2)가 있으면 테왁이, 아이들 단서(S3)가 있으면 아이와 까마귀 떼가 반짝인다.
+//    물통가 단서(S2)가 있으면 테왁을, 아이들 단서(S3)가 있으면 돌 던지는 아이를 보라고 정보판이 귀띔한다.
+//    고르는 동안에는 아무것도 깜빡이지 않는다 (금색 네모가 켜졌다 꺼지던 표시는 12-22 작성자 요청으로 뺐다).
 // 4) 낚아채기: 지붕 위에서 ← → 로 다니다 까마귀가 낮게 지날 때 Space 로 뛰어 종이를 잡는다. 떼까마귀는 ↓ 로 피한다.
 import { makeCanvas } from '../minigame.js';
 import { frames, person } from './market.js';
@@ -599,17 +600,14 @@ export const roof = {
 
     // 그림 판 마을: 집은 바탕 그림에 있다. 마당 살림 · 사람 · 지붕 까마귀만 얹는다.
     function artVillage() {
-      const glowOn = Math.floor(clock * 3) % 2;
       for (let i = 0; i < HOUSES.length; i++) {
         const h = HOUSES[i], [wx, wy] = h.wall, [px, py] = h.who;
         const hov = state === 'house' && i === hoverH && !h.wrong && i !== perchH;
         if (h.k === 'haenyeo') {
-          if (hasS2 && glowOn) for (const dx of [-8, 8]) R(wx + dx - 8, wy - 1, 16, 16, C.goldL);
           hiDo(() => { for (const dx of [-8, 8]) cell(b, 'props', 12, 3, (wx + dx) * 2 - 14, (wy + 14) * 2); });   // 돌담에 건 테왁 둘
-          if (hasS3 && glowOn) R(px - 9, py - 26, 18, 27, C.goldL);
           hiDo(() => cell(b, 'villagers', 8, 6, px * 2 - 19, py * 2));
           const sk = (clock * 1.2) % 1; R(px - 4 - sk * 18, py - 22 - Math.sin(sk * Math.PI) * 30, 2, 2, C.grey);   // 지붕에 던지는 돌
-          if (state !== 'grab') for (let j = 0; j < 5; j++) { const x = h.cx - 26 + j * 13; if (hasS3 && glowOn) R(x - 7, h.gy - 12, 14, 12, C.goldL); perch(x, h.gy + 2 + (j % 2) * 2 + Math.abs(j - 2), j); }
+          if (state !== 'grab') for (let j = 0; j < 5; j++) perch(h.cx - 26 + j * 13, h.gy + 2 + (j % 2) * 2 + Math.abs(j - 2), j);
         } else if (h.k === 'laundry') {
           R(wx - 12, wy - 22, 1, 22, C.rope); R(wx + 12, wy - 22, 1, 22, C.rope); R(wx - 12, wy - 21, 25, 1, C.ink);
           R(wx - 10, wy - 20, 7, 10, C.paper); R(wx - 1, wy - 20, 7, 9, '#9ab0c8'); R(wx + 7, wy - 20, 4, 8, C.paper);
@@ -652,16 +650,12 @@ export const roof = {
         thatch(x0, x1, GY, 140);
         R(h.cx - 5, 118, 10, 22, C.dark);   // 문
         for (let x = x0 - 4; x < x1 + 4; x += 6) R(x, 136, 5, 5, (x / 6) % 2 ? C.stoneL : C.stone);
-        const glowOn = Math.floor(clock * 3) % 2;
         if (h.k === 'haenyeo') {
-          const tg = hasS2 && glowOn;
-          for (const dx of [-22, -12]) { if (tg) R(h.cx + dx - 1, 127, 7, 7, C.goldL); R(h.cx + dx, 128, 5, 5, C.orange); R(h.cx + dx + 1, 129, 3, 1, C.paper); R(h.cx + dx + 1, 133, 3, 4, C.net); R(h.cx + dx + 1, 134, 1, 1, C.dark); R(h.cx + dx + 3, 135, 1, 1, C.dark); }
-          const kg = hasS3 && glowOn;
-          if (kg) R(h.cx + 16, 124, 11, 17, C.goldL);
+          for (const dx of [-22, -12]) { R(h.cx + dx, 128, 5, 5, C.orange); R(h.cx + dx + 1, 129, 3, 1, C.paper); R(h.cx + dx + 1, 133, 3, 4, C.net); R(h.cx + dx + 1, 134, 1, 1, C.dark); R(h.cx + dx + 3, 135, 1, 1, C.dark); }
           b.drawImage(kid, 0, 0, 12, 20, h.cx + 17, 126, 9, 15);
           const sk = (clock * 1.2) % 1; R(h.cx + 20 - sk * 14, 120 - Math.sin(sk * Math.PI) * 26, 2, 2, C.grey);
           // 지붕의 까마귀 떼 (강림이 올라서면 날아오른다)
-          if (state !== 'grab') for (let j = 0; j < 6; j++) { if (hasS3 && glowOn) R(x0 + 4 + j * 9, GY - 6, 9, 6, C.goldL); crowSpr(x0 + 8 + j * 9, GY - 4 + (j % 2), Math.floor(clock * 6 + j) % 4 === 0); }
+          if (state !== 'grab') for (let j = 0; j < 6; j++) crowSpr(x0 + 8 + j * 9, GY - 4 + (j % 2), Math.floor(clock * 6 + j) % 4 === 0);
         } else if (h.k === 'laundry') {
           R(h.cx + 10, 118, 1, 20, C.rope); R(h.cx + 28, 118, 1, 20, C.rope); R(h.cx + 10, 119, 19, 1, C.ink);
           R(h.cx + 12, 120, 6, 9, C.paper); R(h.cx + 20, 120, 6, 8, '#9ab0c8');
@@ -680,7 +674,7 @@ export const roof = {
       // 떼까마귀
       for (const f of flock) swoopCrow(f.x, f.y, Math.floor(clock * 14 + f.x) % 2);
       // 적패지 까마귀
-      if (state === 'house') { const [x, y, sit] = crowInHouse(); crowSpr(x, y, sit ? Math.floor(clock * 3) % 4 === 0 : Math.floor(clock * 10) % 2, true, sit && Math.floor(clock * 4) % 2); }
+      if (state === 'house') { const [x, y, sit] = crowInHouse(); crowSpr(x, y, sit ? Math.floor(clock * 3) % 4 === 0 : Math.floor(clock * 10) % 2, true); }
       else crowSpr(crow.x, crow.y, Math.floor(clock * (crow.phase === 'low' ? 6 : 12)) % 2, true, catchable() && Math.floor(clock * 8) % 2);
       // 강림
       if (leap) {
