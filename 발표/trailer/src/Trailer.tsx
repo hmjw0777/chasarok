@@ -79,19 +79,24 @@ const Yeomra: React.FC = () => {
   );
 };
 
+// 끝: 대표 그림(강림은 오른쪽) 위 왼쪽에 로고 · 부제 · QR. QR 은 마지막 한 번 치고 곧바로 떠서 끝까지 남는다
 const Logo: React.FC = () => {
   const f = useCurrentFrame();
-  const wipe = interpolate(f, [2, 34], [100, 0], { ...clamp, easing: Easing.bezier(0.3, 0.1, 0.2, 1) }), z = interpolate(f, [0, 150], [1.1, 1.0], { ...clamp, easing: out3 });
-  const p = (a: number) => interpolate(f, [a, a + 18], [0, 1], { ...clamp, easing: out3 });
+  const wipe = interpolate(f, [1, 26], [100, 0], { ...clamp, easing: Easing.bezier(0.3, 0.1, 0.2, 1) }), z = interpolate(f, [0, 245], [1.09, 1.02], { ...clamp, easing: out3 });
+  const p = (a: number, d = 16) => interpolate(f, [a, a + d], [0, 1], { ...clamp, easing: out3 });
+  const qr = p(9, 20), shake = 13 * Math.exp(-f / 7);
   return (
     <AbsoluteFill style={{ backgroundColor: INK, overflow: "hidden" }}>
-      <Img src={staticFile("img/bg_title.webp")} style={{ position: "absolute", inset: 0, width: W, height: H, transform: `scale(${z * 1.04})`, filter: "brightness(.72) contrast(1.05)", opacity: interpolate(f, [0, 24], [0, 1], clamp) }} />
-      <AbsoluteFill style={{ background: "radial-gradient(62% 58% at 50% 44%, rgba(9,7,5,.66), rgba(9,7,5,.42) 60%, rgba(9,7,5,.72))" }} />
-      <div style={{ position: "absolute", left: 960 - 520, top: 196, width: 1040, clipPath: `inset(-10% ${wipe}% -10% 0)` }}><Img src={staticFile("img/ui_logo.webp")} style={{ width: "100%", filter: "drop-shadow(0 6px 26px rgba(0,0,0,.75))" }} /></div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 706, textAlign: "center", font: "62px/1.3 ChosunGs", letterSpacing: "0.12em", color: HANJI, opacity: p(24), transform: `translateY(${(1 - p(24)) * 14}px)`, textShadow: "0 2px 14px #000" }}>강림, 차사가 되던 날</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 852, textAlign: "center", opacity: p(40), transform: `translateY(${(1 - p(40)) * 12}px)` }}>
-        <span style={{ display: "inline-block", font: "700 38px/1 NotoSerifKR", color: "#fff7ea", background: "#a8382a", padding: "19px 36px 21px", borderRadius: 8, letterSpacing: "0.02em", boxShadow: "0 8px 26px rgba(0,0,0,.45)" }}>chasarok.vercel.app</span>
-        <div style={{ font: "500 30px/1 NotoSerifKR", color: "#dccfb4", marginTop: 26, letterSpacing: "0.05em" }}>설치 없이 웹에서 바로 플레이</div>
+      <Img src={staticFile("img/key_w.png")} style={{ position: "absolute", inset: 0, width: W, height: H, transformOrigin: "74% 34%", transform: `translate(${shake * Math.sin(f * 2.1)}px, ${shake * Math.cos(f * 2.7)}px) scale(${z})` }} />
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(9,8,8,.5), rgba(9,8,8,.28) 40%, rgba(9,8,8,0) 56%)" }} />
+      <div style={{ position: "absolute", left: 92, top: 84, width: 760, clipPath: `inset(-10% ${wipe}% -10% 0)` }}><Img src={staticFile("img/ui_logo.webp")} style={{ width: "100%", filter: "drop-shadow(0 6px 26px rgba(0,0,0,.75))" }} /></div>
+      <div style={{ position: "absolute", left: 92, width: 760, top: 452, textAlign: "center", font: "56px/1.3 ChosunGs", letterSpacing: "0.1em", color: HANJI, opacity: p(18), transform: `translateY(${(1 - p(18)) * 14}px)`, textShadow: "0 2px 14px #000" }}>강림, 차사가 되던 날</div>
+      <div style={{ position: "absolute", left: 92, top: 566, width: 760, height: 420, boxSizing: "border-box", padding: 26, display: "flex", alignItems: "center", gap: 34, borderRadius: 22, background: "#fffaf0", boxShadow: "0 0 0 1px rgba(176,138,62,.45), 0 18px 46px rgba(0,0,0,.5)", opacity: qr, transform: `translateY(${(1 - qr) * 26}px)` }}>
+        <Img src={staticFile("img/qr.svg")} style={{ width: 368, height: 368, flex: "0 0 368px" }} />
+        <div style={{ color: "#1d1a16", whiteSpace: "nowrap" }}>
+          <div style={{ font: "900 54px/1.3 NotoSerifKR" }}>지금 해 보기</div>
+          <div style={{ font: "700 31px/1.4 NotoSerifKR", color: "#6d6251", marginTop: 8 }}>설치 없이 바로 플레이</div>
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -109,7 +114,7 @@ export const Trailer: React.FC = () => (
     {SHOTS.map((s, i) => { const a = fr(s.at), b = fr(SHOTS[i + 1]?.at ?? YEOMRA); return <Sequence key={i} from={a} durationInFrames={b - a} name={`${s.at}박 ${s.clip}`}><View shot={s} len={b - a} /></Sequence>; })}
     <Sequence from={fr(YEOMRA)} durationInFrames={fr(STOP) - fr(YEOMRA)} name="염라대왕"><Yeomra /></Sequence>
     <AbsoluteFill style={{ background: "radial-gradient(75% 75% at 50% 48%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42))" }} />
-    <Sequence from={fr(0.5)} durationInFrames={fr(3.75) - fr(0.5)} name="원님의 명"><Shade len={fr(3.75) - fr(0.5)} /><Say who="원님" y={372} lines={[{ text: "강림아.", at: 4 }, { text: "저승에 가서 염라대왕을 잡아 오너라.", at: 34 }]} len={fr(3.75) - fr(0.5)} /></Sequence>
+    <Sequence from={fr(0.6)} durationInFrames={fr(5.7) - fr(0.6)} name="원님의 명"><Shade len={fr(5.7) - fr(0.6)} /><Say who="원님" y={372} lines={[{ text: "강림아.", at: 2 }, { text: "저승에 가서 염라대왕을 잡아 오너라.", at: 30 }]} step={2.1} len={fr(5.7) - fr(0.6)} /></Sequence>
     {CAPS.map((c) => <Sequence key={c.text} from={fr(c.at)} durationInFrames={fr(c.to) - fr(c.at)} name={c.text}><Caption cap={c} len={fr(c.to) - fr(c.at)} /></Sequence>)}
     {WIPES.map((b) => <Sequence key={b} from={fr(b) - 11} durationInFrames={25} name="붓질"><Wipe /></Sequence>)}
     <Sequence from={0} durationInFrames={54} name="먹 번짐"><Bloom /></Sequence>

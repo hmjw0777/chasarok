@@ -32,6 +32,9 @@
   // ── 트레일러 ──
   var film = $('#trailer'), tplay = $('#tplay');
   function roll() { tplay.hidden = true; var p = film.play(); if (p) p.catch(function () { if (S[cur].contains(film)) tplay.hidden = false; }); }
+  // 트레일러 끝에는 영상 속에 큰 QR 이 뜬다. 그동안만 구석 QR 을 숨긴다 (두 개가 같이 보이지 않게)
+  function bigqr() { $('#qr').classList.toggle('bigon', S[cur].contains(film) && film.currentTime >= +film.dataset.bigqr); }
+  film.addEventListener('timeupdate', bigqr); film.addEventListener('seeked', bigqr);
   tplay.onclick = roll; film.addEventListener('ended', function () { if (S[cur].contains(film)) go(cur + 1); });
 
   // ── 장 넘기기 ──
@@ -47,6 +50,7 @@
     cur = n; step = st || 0; var s = S[n]; s.classList.add('on'); paint();
     deck.classList.toggle('indark', s.classList.contains('dark')); deck.classList.toggle('infilm', s.contains(film)); var q = $('#qr'); q.classList.toggle('off', s.dataset.qr === 'off'); q.classList.toggle('only', s.dataset.qr === 'only');
     [].forEach.call(s.querySelectorAll('video'), function (v) { try { v.currentTime = 0; } catch (e) { /* 아직 못 읽음 */ } if (v === film) roll(); else { var p = v.play(); if (p) p.catch(function () { /* 저절로 재생이 막힘: 첫 장면만 보인다 */ }); } });
+    bigqr();
     if (s.classList.contains('why')) count(); if (s.contains(crow)) light();
     try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { /* 파일로 연 경우 */ }
   }
