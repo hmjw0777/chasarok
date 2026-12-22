@@ -1606,6 +1606,14 @@ body.phone .cred-sheet { width: calc(1200px / 1.12); } body.phone .cred-list { m
 body.phone .end-panel { padding-bottom: 18px; }
 /* 휴대폰 전투: 의도 글이 두 줄로 접히는 적만 이름이 위로 솟았다 → 의도 상자 높이를 맞춘다 */
 body.phone .b-enemy .intent { min-height: 84px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+/* 휴대폰 전투: 까막이 안내 상자가 적의 '다음 행동'을 가렸다 → 안내가 뜨는 전투는 적을 상자 위에 세우고,
+   꼬리표는 적이 하나면 오른쪽 빈자리에, 여럿이면 그림 아래쪽에 겹쳐 둔다 (줄을 차지하지 않아 적 크기가 그대로다) */
+body.phone .b-enemies.tip-room { bottom: 262px; }
+body.phone .b-enemies.tip-room:has(> .b-enemy:only-child) { bottom: 238px; }
+body.phone .b-enemies.tip-room .b-enemy .intent { position: absolute; z-index: 2; margin: 0; }
+body.phone .b-enemies.tip-room .b-enemy:only-child .intent { right: -150px; bottom: 40px; max-width: 190px; }
+body.phone .b-enemies.tip-room .b-enemy:not(:only-child) { position: relative; }
+body.phone .b-enemies.tip-room .b-enemy:not(:only-child) .intent { left: 50%; bottom: 0; transform: translateX(-50%); width: max-content; max-width: 100%; }
 
 /* ===== 미니게임 공통 정보판 (js/mg/hud.js) ===== */
 .mg-hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--font-body); color: var(--ink); }

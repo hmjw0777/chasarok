@@ -251,7 +251,10 @@ function playerTurn(b) {
       const tip = step ? null : (skillCoach(b) || phaseTip(b) || (dgE && disguiseTip(dgE, intentOf(dgE), skillLv('redseal') >= skillMax('redseal'))));   // 기술 첫 사용 안내 · 염라 1페이즈 안내 · 둔갑 안내
       const lockC = k => !!(tip?.only && !tip.only.includes(k));
       const guide = step || tip, keys = guide?.only || guide?.point;
-      if (guide) box.appendChild(el('div', 'tutor' + (keys ? '' : ' soft'), esc(guide.text)));
+      if (guide) {
+        box.appendChild(el('div', 'tutor' + (keys ? '' : ' soft'), esc(guide.text)));
+        b.tipRoom = true; $('#battle .b-enemies')?.classList.add('tip-room');   // 안내가 뜬 전투는 끝까지 자리를 비워 둔다 (차례마다 적 그림이 들썩이지 않게)
+      }
       clearCoach();
       if (mode === 'main') {
         const tA = add(CMD.attack, () => act('attack'), lock('attack') || lockC('attack'));
@@ -530,7 +533,7 @@ function render(b) {
   const hero = el('div', 'b-hero ' + poseOf(b) + (b.blocked ? ' blocked' : ''));
   b.blocked = false;
   setImage(hero, POSE[poseOf(b)]);
-  const row = el('div', 'b-enemies' + (b.enemies.length > 2 ? ' many' : ''));
+  const row = el('div', 'b-enemies' + (b.enemies.length > 2 ? ' many' : '') + (b.tipRoom ? ' tip-room' : ''));
   b.enemies.forEach((e, i) => {
     const dead = !e.boss && e.hp <= 0;
     const card = el('div', 'b-enemy' + (dead ? ' dead' : '') + (i === b.target && !dead && alive(b).length > 1 ? ' target' : '') + (e.hitAnim ? ' hit' : '') + (e.boss ? ' boss' : '') + (e.base ? ' disguise' : ''));
