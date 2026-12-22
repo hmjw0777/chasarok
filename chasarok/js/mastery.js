@@ -2,7 +2,7 @@
 //  · 오랏줄: 적 전체의 다음 행동을 막는다 (보스는 포박 그대로)
 //  · 일갈: 위축 1턴 더 + 강림 기력 +1
 //  · 불씨: 불이 남아 다음 턴에 적 전체에 잔불 피해
-//  · 적패지: 위엄이 남아 있어도 포박이 깎이지 않는다
+//  · 적패지: 보스 포박이 더 크게 들어간다 (12-22 작성자 요청으로 '위엄이 남아 있어도 깎이지 않는다'를 뺐다)
 // 연출: 극의 컷인(그림 cutin_<기술>_max, 없으면 원래 컷인 그림) + 금빛 띠 + '極' 도장.
 // 안내: 출전 준비에서 기술이 처음 2등급이 되면 까막이가 극의를 알려 준다.
 import { data, skillLv, skillMax, markSeen, wasSeen } from './state.js';
@@ -13,13 +13,13 @@ export const MASTERY_TEXT = {
   rope: '극의: 적 전체의 다음 행동을 막는다',
   shout: '극의: 위축이 1턴 더 가고 기력 +1',
   fire: '극의: 다음 턴에 잔불이 적 전체를 한 번 더 태운다',
-  redseal: '극의: 위엄이 남아 있어도 포박이 깎이지 않는다',
+  get redseal() { const v = data.config.skills.redseal.effect.bossCapture; return `극의: 보스 포박이 ${v}에서 ${Math.round(v * (1 + 2 * data.config.growth.skillPowerPerLv))}로 커진다`; },
 };
 const CUT = {
   rope: { sub: '붉은 오랏줄이 저승바람을 타고 모두를 옭아맨다', pic: ['cutin_rope_max', 'battle_gangrim_attack', 'char_gangrim'], tone: 'rope' },
   shout: { sub: '차사의 호령이 땅을 울려 잡것들의 넋이 얼어붙는다', pic: ['cutin_shout_max', 'cutin_shout', 'char_gangrim'], tone: 'shout' },
   fire: { sub: '조왕할망의 불이 꺼지지 않고 바닥에 남는다', pic: ['cutin_fire_max', 'cutin_fire', 'char_gangrim'], tone: 'fire' },
-  redseal: { sub: '염라의 위엄도 붉은 글씨를 막지 못한다', pic: ['cutin_redseal_max', 'cutin_redseal', 'char_gangrim'], tone: 'seal' },
+  redseal: { sub: '붉은 글씨로 이름이 적힌 자는 달아나지 못한다', pic: ['cutin_redseal_max', 'cutin_redseal', 'char_gangrim'], tone: 'seal' },
 };
 
 export function isMax(sid) { return skillLv(sid) >= skillMax(sid); }

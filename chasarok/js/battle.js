@@ -137,17 +137,14 @@ function setup(scene) {
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
 // ---------- 염라 1페이즈 안내 · 2페이즈 각성 (장면 값 phase2: { at, dignity, image, lines, tips }) ----------
-// 돌려주는 값: 안내 한 단계 { text, point?, skill? } — point 는 명령을 막지 않고 가리키기만 한다
+// 까막이의 안내는 전투마다 한 번, 첫 차례에만 뜬다 (12-22 작성자 요청: 1페이즈 내내 떴다). 그 뒤는 막대의 글과 기록이 알려 준다
 function phaseTip(b) {
-  if (b.phase !== 1) return null;
+  if (b.phase !== 1 || b.round > 0) return null;
   const e = b.enemies.find(x => x.boss), T = b.phaseTips || {};
   if (!e) return null;
   const seal = state.skills.includes('redseal');   // 적패지: 염라를 잡는 핵심 기술 (12-21 작성자 요청: 1페이즈에서 적극 소개)
-  if (e.dignity > 0 && e.broken) return { text: T.restored || '위엄을 되찾았다! 다시 무너뜨려야 포박이 잘 먹힌다.' };
   if (e.dignity > 0) return { text: (seal && T.guardedSeal) || T.guarded || '위엄(금빛 줄)이 남아 있으면 포박이 절반만 먹힌다. [공격] · [기술]로 위엄부터 깎아라.' };
-  if (seal && b.ki >= skillKi('redseal') && T.brokenSeal) return { text: T.brokenSeal, point: ['skill'], skill: 'redseal' };
-  if (seal && T.sealWait) return { text: T.sealWait };
-  return { text: T.broken || '위엄이 무너졌다! 지금이다 — [기술] → [오랏줄 던지기] · [적패지]로 포박 게이지를 채워라.' };
+  return { text: (seal && T.brokenSeal) || T.broken || '위엄이 무너져 있다. [기술] → [오랏줄 던지기] · [적패지]로 포박 게이지를 채워라.' };   // 재전(battle_04r)은 위엄이 무너진 채 시작하기도 한다
 }
 // 기술 첫 사용 안내 (장면 값 coach: { id, if, skill, charge, use, done }). 기력이 모자라면 [방어]로 모으게, 차면 그 기술을 가리킨다.
 function skillCoach(b) {
@@ -198,11 +195,11 @@ function captureBonus(e) {
   const bc = data.config.boss;
   return e.dignity <= 0 ? bc.brokenBonus : bc.guardedRate;
 }
-function addCapture(b, e, amount, quiet = false, noGuard = false) {
-  const rate = noGuard && e.dignity > 0 ? 1 : captureBonus(e);   // 적패지 극의: 위엄에 막히지 않는다
-  const v = Math.max(1, Math.round(amount * rate * (isIntro() ? INTRO.captureGain : 1)));
+// 12-22 작성자 요청: 위엄을 다 깎기 전에는 어떤 기술이든 절반 (전에는 적패지 극의만 1배로 들어갔다). 난이도와 상관없이, '염라대왕 포박'에서도 같다
+function addCapture(b, e, amount, quiet = false) {
+  const v = Math.max(1, Math.round(amount * captureBonus(e) * (isIntro() ? INTRO.captureGain : 1)));
   e.capture = clamp(e.capture + v, 0, e.d.captureMax);
-  if (!quiet) log(b, `포박 게이지 +${v}${e.dignity <= 0 ? ' (위엄이 무너져 효과 증가!)' : noGuard ? ' (극의: 위엄을 꿰뚫음)' : ' (위엄에 막혀 절반)'}`);
+  if (!quiet) log(b, `포박 게이지 +${v}${e.dignity <= 0 ? ' (위엄이 무너져 효과 증가!)' : ' (위엄에 막혀 절반)'}`);
   pop(e, `포박 +${v}`, 'capture');
   sfx('rope');
 }
@@ -400,7 +397,7 @@ async function doAction(b, cmd, arg) {
       if (mx) { b.ember = Math.max(1, Math.round(base * 0.35)); log(b, '극의! 불씨가 바닥에 남았다. 다음 턴에 한 번 더 태운다.'); }
     } else if (arg === 'redseal') {
       if (tgt.boss && tgt.disguise > 0 && !(mx && tgt.disguise === 1)) { log(b, '적패지를 내밀었지만 둔갑한 몸에는 이름이 닿지 않는다. 이름만 불러서는 오지 않는 자다 — 둔갑부터 벗겨라.'); pop(tgt, '통하지 않음', 'small'); }
-      else if (tgt.boss) { if (tgt.disguise > 0) peelBy(b, tgt, 1, '극의 적패지'); log(b, `적패지를 펼쳤다! 붉은 글씨가 ${tgt.d.name}을(를) 휘감는다.`); addCapture(b, tgt, ef.bossCapture * pw, false, mx); }
+      else if (tgt.boss) { if (tgt.disguise > 0) peelBy(b, tgt, 1, '극의 적패지'); log(b, `적패지를 펼쳤다! 붉은 글씨가 ${tgt.d.name}을(를) 휘감는다.`); addCapture(b, tgt, ef.bossCapture * pw); }
       else { for (const e of alive(b)) { e.sealed = Math.max(e.sealed, ef.sealAll); pop(e, '봉인!', 'capture small'); } log(b, '적패지! 적 전체가 다음 행동을 하지 못한다.'); sfx('rope'); }
     }
   } else if (cmd === 'item') {
