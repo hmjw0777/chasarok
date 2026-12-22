@@ -9,7 +9,7 @@
 - `미니게임_기획.md` 미니게임 10종 기획
 - `chasarok/talk/` 발표자료 (HTML 슬라이드 9장): [웹에서 보기](https://hmjw0777.github.io/chasarok/chasarok/talk/)
 - `presentation/` 예전 발표자료 (29장, 12월 17일까지)
-- `index.html` 저장소 첫 화면 (게임 · 발표자료로 가는 링크)
+- `index.html` 저장소 첫 화면 (게임 · 발표자료 · 게임 소개로 가는 링크)
 
 ## 실행
 ```
