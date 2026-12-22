@@ -86,7 +86,7 @@
 .storm-sky i { position: absolute; inset: 0; }
 .ss-dark { background: linear-gradient(rgba(8,6,16,.62), rgba(10,8,16,.26) 46%, rgba(8,6,10,.44)); animation: yrIn 1.6s both; }
 .ss-lit { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; will-change: opacity; }
-.ss-bolt { position: absolute; transform-origin: 50% 0; will-change: opacity; }
+.ss-bolt { position: absolute; will-change: opacity; }
 
 @media (prefers-reduced-motion: reduce) {
   .yr.wide .yr-white { animation: none; } .yr.near .yr-near, .yr-shot.eye .yr-face, .yr-shot.eye .yr-eye { animation: none; }

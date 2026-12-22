@@ -224,7 +224,7 @@ function stopCurrent(c) {
 // 12-22: boss2(염라 2페이즈) 추가
 const FALLBACK = { boss: ['battle'], boss2: ['boss', 'battle'], trickster: ['village'], tale: ['sorrow', 'under'], sorrow: ['under'], tension: ['under'], trial: ['title'], dawn: ['title'] };
 const FILE_VOL = 0.55;
-const RISE = { boss: 0.25, boss2: 0.06 };   // 커지는 속도(초). 염라전은 번개와 함께 확 치고 들어온다 · 나머지는 0.8
+const RISE = { boss: 0.25, boss2: 0.015 };   // 커지는 속도(초). 염라전은 번개와 함께 확 치고 들어온다 · 나머지는 0.8
 const files = new Map();   // 이름 → Promise<AudioBuffer|null>
 function edges(buf) {
   const d = buf.getChannelData(0), sr = buf.sampleRate, lim = Math.min(d.length >> 1, Math.floor(sr * 0.2)), th = 1e-4;
