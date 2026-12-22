@@ -10,6 +10,7 @@ import { bgm } from './bgm.js';
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');   // 움직임 줄이기: 흔들림 · 번쩍임을 약하게
 const between = (a, b) => a + Math.random() * (b - a);
 const skipping = () => fast.on && fast.seenScene;                 // 빨리 넘기기로 이미 본 장면을 지나는 중
+const small = () => document.body.classList.contains('phone') ? 1.5 : 1;   // 먼 천둥은 낮은 소리라 휴대폰 스피커에서 약하게 들린다: 그만큼 키운다
 
 // ---------- 그림 ----------
 const pics = {};
@@ -48,7 +49,7 @@ export async function yeomraRise(R, sid) {
   const onKey = e => { if (![' ', 'Enter', 'Escape'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); if (performance.now() - t0 > 450) end(true); };
   window.addEventListener('keydown', onKey, true);
   o.addEventListener('click', () => { if (performance.now() - t0 > 450) end(true); });   // 앞 화면에서 누르던 손이 이어져 바로 넘어가지 않게
-  setTimeout(() => { if (!done) sfxReady('thunder_far', { gain: 1.15 }); }, 120);
+  setTimeout(() => { if (!done) sfxReady('thunder_far', { gain: .5 * small() }); }, 120);
   const ok = await got('battle_yeomra_rise') && await got('battle_yeomra_eyes', 800);
   if (done) return over;
   if (!ok || sid !== session.id) {   // 그림을 못 받았으면 연출 없이 그대로 싸운다
@@ -125,7 +126,7 @@ export function stormOff(keepDark = false) {
 function plan(ms) {
   S.timer = setTimeout(() => {
     if (!S) return;
-    if (!document.hidden && !$('#battle').hidden) strike(++S.n % 3 === 0 ? 'near' : 'far');
+    if (!document.hidden && !$('#battle').hidden) strike(++S.n % 2 ? 'far' : 'near');
     plan((5200 - 2400 * Math.min(1, S.heat() || 0)) * between(.65, 1.35));
   }, ms);
 }
@@ -150,7 +151,7 @@ export function strike(kind = 'near', silent = false, where = null) {
   const me = S;   // 빛이 먼저, 소리는 조금 뒤에
   setTimeout(() => {
     if (S !== me || S.sid !== session.id || document.hidden) return;
-    sfx(near ? (Math.random() < .5 ? 'thunder' : 'thunder2') : 'thunder_far', { gain: near ? between(.75, .95) : between(.6, .95), rate: between(.88, 1.08) });
+    sfx(near ? (Math.random() < .5 ? 'thunder' : 'thunder2') : 'thunder_far', { gain: near ? between(.65, .9) : between(.45, .75) * small(), rate: between(.88, 1.08) });   // 먼 천둥은 곡과 비슷하게, 가까운 천둥은 그보다 크게
   }, near ? between(70, 190) : between(380, 950));
 }
 // 배경 그림을 번개 둘레만 차갑게 밝혀, 구름 뒤에서 번진 빛처럼 보이게 한다 (멀어질수록 어두운 채로 둬야 번개 줄기가 산다)
