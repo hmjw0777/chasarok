@@ -6,10 +6,10 @@ let mem = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } c
 let server = null;                     // null: 아직 모름, true / false
 function keep() { try { localStorage.setItem(KEY, JSON.stringify({ token: mem.token || null, username: mem.username || null, choice: mem.choice || null })); } catch { /* 저장 불가 */ } }
 
-async function call(path, { method = 'GET', body } = {}) {
+async function call(path, { method = 'GET', body, ms = 8000 } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (mem.token) headers.Authorization = 'Bearer ' + mem.token;
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   let r;
   try { r = await fetch('api/' + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl.signal }); }
   catch { return { net: true }; }
@@ -64,7 +64,7 @@ export async function list() {
 /** 까막이에게 직접 묻기 (AI). 서버가 없거나 실패하면 { error } */
 export async function askAi(q, chapter) {
   if (!hasServer()) return { error: 'no-server' };
-  const r = await call('ask', { method: 'POST', body: { q, chapter } });
+  const r = await call('ask', { method: 'POST', body: { q, chapter }, ms: 13000 });   // 서버(api/ask.js)는 Gemini를 12초까지 기다린다. 화면이 먼저 포기하면 늦게 온 답을 버린다
   if (r.net || !r.ok) return { error: r.data?.error || 'fail' };
   return r.data;   // { a, ai, code? }
 }
