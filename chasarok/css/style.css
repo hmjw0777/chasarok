@@ -1614,6 +1614,9 @@ body.phone .b-enemies.tip-room .b-enemy .intent { position: absolute; z-index: 2
 body.phone .b-enemies.tip-room .b-enemy:only-child .intent { right: -150px; bottom: 40px; max-width: 190px; }
 body.phone .b-enemies.tip-room .b-enemy:not(:only-child) { position: relative; }
 body.phone .b-enemies.tip-room .b-enemy:not(:only-child) .intent { left: 50%; bottom: 0; transform: translateX(-50%); width: max-content; max-width: 100%; }
+/* PC 전투(12-22 작성자 요청): 두 줄 안내가 꼬리표 아래쪽을 가렸다 → 적이 하나면 꼬리표만, 여럿이면(的 도장이 있어서) 줄 전체를 28px 올린다 */
+body:not(.phone) .b-enemies.tip-room .b-enemy:only-child .intent { position: relative; top: -28px; }
+body:not(.phone) .b-enemies.tip-room:not(:has(> .b-enemy:only-child)) { bottom: 196px; }
 
 /* ===== 미니게임 공통 정보판 (js/mg/hud.js) ===== */
 .mg-hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--font-body); color: var(--ink); }
