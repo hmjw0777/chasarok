@@ -1,7 +1,7 @@
 // 미니게임 틀: 안내 카드 → 게임 → (실패 시 1번 다시 하기) → 결과 적용
 // 장면 형식 (noSkip: true 면 건너뛰기 단추가 없다, boons: 앞에서 받은 도움 컷인): { type: "minigame", game: "house", params: {...}, lines, results: { great|good|fail: { effects, lines, next } }, next }
 import { data, state, save, apply, meta, saveMeta, test } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage, safeSides } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, toastAll, renderTop, session, screenMode, fitStage, safeSides, toggleLog } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { hubBackHere, takeHubBack } from './investigate.js';
 import { sfx, preloadSfx } from './fx.js';
@@ -354,6 +354,10 @@ const KEYMAP = {
   Space: 'space', ShiftLeft: 'shift', ShiftRight: 'shift', KeyJ: 'j', Enter: 'enter', Digit1: '1', Digit2: '2'
 };
 
+// 길잡이 · 단서 수첩 · 기록 · 설정(과 같은 틀의 확인 창)을 열어 보는 동안에는 놀이 판도 멈춘다
+const logOpen = () => !$('#logpanel').hidden;
+const windowOpen = () => logOpen() || !$('#notebook').hidden || document.body.classList.contains('guide-on') || !!$('.confirm-ov');
+
 // 게임 하나 돌릴 ctx (본 게임과 예시 영상이 같이 쓴다)
 function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
   const tips = [];
@@ -389,7 +393,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
           if (ctx.dead || (sid != null && sid !== session.id)) return res(undefined);
           const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // 첫 프레임 시각이 시작 시각보다 이를 수 있어 음수를 막는다
           last = now;
-          if (!ctx.paused && !ctx.hold && !document.body.classList.contains('guide-on')) {   // 길잡이 창을 열어 묻는 동안에는 놀이 판도 멈춘다
+          if (!ctx.paused && !ctx.hold && !windowOpen()) {
             // 여러 loop 가 함께 돌아도(예시 영상의 기다림 등) 한 프레임에 한 번만 센다
             const first = now !== frameNow; frameNow = now;
             if (first) ctx.elapsed += dt;
@@ -586,8 +590,12 @@ function playOnce(game, scene, panel, persist, retried, canSkip = false) {
   const easy = isIntro();   // 난이도 입문 = 옛 '미니게임 쉽게' + 판마다 더한 완화(ctx.intro)
   const ctx = makeCtx({ root, scene, persist, retried, easy, sid, demo: false });
   const down = e => {
-    if (e.key === 'Escape') { setPaused(!ctx.paused); return; }
     const k = KEYMAP[e.code] || (e.key >= '1' && e.key <= '9' ? e.key : null);
+    if (windowOpen()) {   // 창을 보는 동안의 키는 놀이 판에 보내지 않는다. 기록 창은 판을 다 덮지 않으므로 조작 키를 누르면 창부터 닫는다
+      if (k && logOpen() && !e.target.closest?.('#logpanel')) { e.preventDefault(); toggleLog(false); }
+      return;
+    }
+    if (e.key === 'Escape') { setPaused(!ctx.paused); return; }
     if (!k) return;
     if (['space', 'up', 'down', 'left', 'right'].includes(k)) e.preventDefault();
     if (ctx.paused || ctx.hold) return;
@@ -597,6 +605,9 @@ function playOnce(game, scene, panel, persist, retried, canSkip = false) {
   const blur = () => ctx.keys.clear();
   // 휴대폰에서 앱을 바꾸거나 화면을 끄면 저절로 멈춘다 (돌아와서 멈춤 단추로 잇는다)
   const hide = () => { if (!document.hidden) return; ctx.keys.clear(); if (!ctx.paused && !ctx.dead) setPaused(true); };
+  // 판을 누르면 기록 창부터 닫는다 (휴대폰은 판을 눌러도 click 이 생기지 않아, 창이 열린 채 굳은 것처럼 보인다). 그 누름은 놀이에 쓰지 않는다
+  const shutLog = e => { if (!logOpen() || e.target.closest('#logpanel, #btn-log')) return; toggleLog(false); if (e.target.tagName === 'CANVAS') e.stopPropagation(); };
+  document.addEventListener('pointerdown', shutLog, true);
   document.addEventListener('visibilitychange', hide);
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
@@ -614,6 +625,7 @@ function playOnce(game, scene, panel, persist, retried, canSkip = false) {
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', blur);
     document.removeEventListener('visibilitychange', hide);
+    document.removeEventListener('pointerdown', shutLog, true);
     pauseDemo?.stop();
     escHint.remove();
     pauseBox.remove();

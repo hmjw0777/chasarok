@@ -1304,6 +1304,8 @@ body.phone .top-buttons:has(.mg-pause-top) #btn-skip { display: none; }   /* 휴
 #logpanel .log-head { border-bottom: 1px solid rgba(232,199,122,.35); font-family: var(--font-head); font-weight: 400; font-size: 19px; color: #e8c77a; letter-spacing: 1px; }
 #logpanel .log-head small { font-family: var(--font-body); color: rgba(239,230,210,.55); letter-spacing: 0; }
 #logpanel .log-ch { color: rgba(232,199,122,.75); }
+/* 미니게임 중에 기록 창을 열면 판이 멈춘다: 수첩 · 설정 창처럼 뒤를 어둡게 해 멈춘 것을 알린다 */
+#stage:has(#logpanel:not([hidden])) #minigame::after { content: ''; position: absolute; inset: 0; z-index: 30; background: rgba(14,12,10,.5); pointer-events: none; }
 #logpanel .log-row { background: rgba(239,230,210,.05); border-left-width: 3px; }
 #logpanel .log-row.clue { border-left-color: #8ea6d8; }
 #logpanel .log-row.bad { color: #f0b0a2; }

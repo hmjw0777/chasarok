@@ -263,6 +263,8 @@ async function boot() {
   skipBtn.onclick = () => { fast.on = !fast.on; skipBtn.classList.toggle('on', fast.on); };
   $('#btn-log').onclick = e => { e.stopPropagation(); toggleLog(); sfx('brush'); };
   document.addEventListener('click', e => { if (!e.target.closest('#logpanel, #btn-log')) toggleLog(false); });
+  // 누른 단추에 초점이 남으면 이어서 누른 Enter 가 그 단추를 또 누른다 (닫은 기록 창이 다시 열리던 것) → 마우스 · 손가락으로 누른 뒤에는 초점을 뗀다
+  $('#topbar').addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); }, true);
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#logpanel').hidden) { toggleLog(false); e.stopImmediatePropagation(); } }, true);
   initStatTips();
   loadDiceArt();   // 판정 주사위 그림을 미리 받아 둔다 (휴대폰에서 첫 판정이 옛 모양으로 나오던 것)
