@@ -180,7 +180,7 @@ async function phaseTwo(b, scene) {
   b.ki = Math.min(data.config.player.kiMax, b.ki + (P.ki ?? 0));
   show($('#battle'));
   if (P.bgm) { bgm(P.bgm); stormOn(() => e.capture / e.d.captureMax); setTimeout(strike, 260); }
-  log(b, P.log || `${e.d.name}이(가) 각성했다! 이제부터는 마음껏 싸워라.`);
+  log(b, P.log || `${e.d.name}이(가) 각성했다! 위엄을 되찾았다. 다시 무너뜨리고 묶어라.`);
   return true;
 }
 const alive = b => b.enemies.filter(e => (e.boss ? true : e.hp > 0));
