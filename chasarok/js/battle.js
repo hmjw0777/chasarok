@@ -2,7 +2,7 @@
 import { initDisguise, applyForm, peel, redisguise, disguiseTip } from './disguise.js';
 import { isMax, masteryCutin, firstUseLine, MASTERY_TEXT } from './mastery.js';
 import { data, state, save, test, formula, rollDie, maxHp, addFlag, apply, skillPower, skillKi, skillLv, gearSum, karmaTier, markSeen, wasSeen, meta, saveMeta, skillMax } from './state.js';
-import { $, el, esc, show, hideDialog, setPortrait, setImage, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
+import { $, el, esc, show, hideDialog, setPortrait, setImage, loadImage, ready, toast, toastAll, renderTop, wait, showRoll, session } from './ui.js';
 import { runScene, playLines } from './story.js';
 import { sfx, preloadSfx, popAt, shake, flash, titleCard } from './fx.js';
 import * as bfx from './battlefx.js';
@@ -16,16 +16,25 @@ const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적
 const cardEl = (b, e) => $('#battle .b-enemies')?.children[b.enemies.indexOf(e)];
 const picAt = (b, e) => { const c = cardEl(b, e); return bfx.spot(c?.querySelector('.pic') || c, 0.5); };
 const meBox = () => $('#battle .b-hero') || $('#battle .b-player');
-// 강림 자세: 공격 · 방어 · 대기 그림을 바꿔 낀다 (다시 그리기 전에도 바로 보이게)
+// 강림 자세: 대기 · 공격 · 방어 그림을 겹쳐 두고 보일 것만 바꾼다 (다시 그리기 전에도 바로 보이게).
+// 그림을 그때그때 새로 끼우면, 서버에 바뀌었는지 다시 묻는 0.1 ~ 0.2초 동안 강림이 사라진다.
 const POSE = { idle: 'battle_gangrim_idle', attack: 'battle_gangrim_attack', guard: 'battle_gangrim_guard' };
 const poseOf = b => b.pose || (b.defending ? 'guard' : 'idle');
-function pose(b, p) {
-  b.pose = p;
-  const h = $('#battle .b-hero');
-  if (!h) return;
-  const now = poseOf(b);
-  h.className = 'b-hero ' + now;
-  setImage(h, POSE[now]);
+function pose(b, p) { b.pose = p; heroBox(b); }
+function heroBox(b, extra = '') {
+  if (!b.hero) {
+    b.hero = el('div');
+    for (const p in POSE) {
+      const im = loadImage(POSE[p]);
+      im.dataset.pose = p; im.alt = ''; im.decoding = 'sync';
+      im.onload = () => heroBox(b);   // 늦게 온 그림: 지금 자세면 바로 보인다
+      b.hero.appendChild(im);
+    }
+  }
+  const now = poseOf(b), pics = [...b.hero.children], pic = pics.find(im => im.dataset.pose === now);
+  b.hero.className = 'b-hero ' + now + extra;
+  if (ready(pic)) pics.forEach(im => im.classList.toggle('on', im === pic));   // 아직 못 받았으면 앞 자세를 그대로 둔다
+  return b.hero;
 }
 const meAt = () => bfx.spot(meBox(), 0.3);
 
@@ -37,6 +46,8 @@ export async function runBattle(id, scene) {
   const sid = session.id;
   const boss = b.enemies.find(e => e.boss);
   bfx.preloadFx();
+  heroBox(b);
+  b.cutins = state.skills.filter(k => k !== 'rope' || isMax(k)).map(k => loadImage('cutin_' + k + (isMax(k) ? '_full' : '')));   // 컷인도 미리 받아 둔다 (오랏줄은 극의만 컷인이 있다)
   bfx.clearFx();
   await titleCard(boss ? '포박' : '전투',
     boss ? `${(boss.base || boss.d).name}을(를) 사로잡아라` : b.enemies.map(e => e.d.name).join(' · '),
@@ -531,9 +542,8 @@ function render(b) {
   const panel = $('#battle');
   const cfg = data.config;
   panel.innerHTML = '';
-  const hero = el('div', 'b-hero ' + poseOf(b) + (b.blocked ? ' blocked' : ''));
+  const hero = heroBox(b, b.blocked ? ' blocked' : '');
   b.blocked = false;
-  setImage(hero, POSE[poseOf(b)]);
   const row = el('div', 'b-enemies' + (b.enemies.length > 2 ? ' many' : '') + (b.tipRoom ? ' tip-room' : ''));
   b.enemies.forEach((e, i) => {
     const dead = !e.boss && e.hp <= 0;
