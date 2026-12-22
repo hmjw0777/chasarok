@@ -8,6 +8,7 @@ import { sfx, preloadSfx, popAt, shake, flash, titleCard } from './fx.js';
 import * as bfx from './battlefx.js';
 import { isIntro, INTRO } from './difficulty.js';
 import { coachStep, clearCoach } from './coach.js';
+import { holdToRead, readHint } from './hold.js';
 
 const CMD = { attack: '공격', skill: '기술', defend: '방어', item: '부적', persuade: '설득' };
 
@@ -239,7 +240,7 @@ function playerTurn(b) {
       const add = (label, fn, disabled = false, cls = 'btn', desc = '') => {
         const btn = el('button', cls, label);
         btn.type = 'button'; btn.disabled = disabled; btn.onclick = fn;
-        if (desc) { btn.onpointerenter = btn.onfocus = () => { const h = box.querySelector('.hint'); if (h) h.textContent = desc; }; }   // pointerenter: 태블릿은 손가락을 댄 순간 온다 (mouseenter 는 손을 뗀 뒤에 와서 설명을 볼 틈이 없었다)
+        if (desc) holdToRead(btn, () => { const h = box.querySelector('.hint'); if (h) h.textContent = document.body.classList.contains('phone') ? desc.replace(' / ', '\n') : desc; });   // 마우스는 올리면, 손가락은 꾹 누르면 (js/hold.js). 휴대폰은 두 줄이라 '극의' 앞에서 줄을 바꾼다
         box.appendChild(btn);
         return btn;
       };
@@ -273,7 +274,7 @@ function playerTurn(b) {
           sb.dataset.sid = sid;
         }
         add('← 뒤로', () => menu('main'), false, 'btn back');
-        box.appendChild(el('div', 'hint', '기술에 손을 올리면 설명이 보인다'));
+        box.appendChild(el('div', 'hint', readHint('기술')));
         if (keys?.includes('skill')) coachStep(box, guide, guide.skill ? [box.querySelector(`[data-sid="${guide.skill}"]`)] : [...box.querySelectorAll('button:not(.back)')].filter(x => !x.disabled).slice(0, 1));
         else if (guide) coachStep(box, guide, []);
       } else if (mode === 'item') {
@@ -282,7 +283,7 @@ function playerTurn(b) {
           add(`${esc(cfg.items[iid].name)}<small>${n}장</small>`, () => act('item', iid), false, 'btn', `${cfg.items[iid].name}: ${cfg.items[iid].desc}`);
         }
         add('← 뒤로', () => menu('main'), false, 'btn back');
-        box.appendChild(el('div', 'hint', '부적에 손을 올리면 설명이 보인다'));
+        box.appendChild(el('div', 'hint', readHint('부적')));
         if (guide) coachStep(box, guide, []);
       }
     };
