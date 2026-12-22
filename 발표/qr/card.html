@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- 발표자료 오른쪽 위에 늘 떠 있는 QR 카드 (작성자의 지난 발표 카드 모양: 밝은 둥근 상자 · 왼쪽 QR · 오른쪽 두 줄 글).
+     크기는 1920×1080 화면 기준이다. QR 한 칸 = 5픽셀, 둘레 여백 = 4칸(20픽셀). 줄이지 않는다. -->
+<html lang="ko"><head><meta charset="utf-8"><title>QR 카드 보기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; width: 1920px; height: 1080px; position: relative; overflow: hidden; }
+  .half { position: absolute; top: 0; bottom: 0; width: 50%; } .d { left: 0; background: #15120e; } .l { right: 0; background: #efe6d2; }
+  /* ── 카드 ── */
+  .qrcard { position: absolute; right: 32px; top: 30px; display: flex; align-items: center; gap: 24px; padding: 20px 28px 20px 20px;
+    border-radius: 18px; background: #fffaf0; color: #1d1a16; text-decoration: none; word-break: keep-all;
+    box-shadow: 0 0 0 1px rgba(176, 138, 62, .45), 0 14px 34px rgba(0, 0, 0, .3); font-family: 'Noto Serif KR', 'Batang', serif; }
+  .qrcard img { display: block; width: 145px; height: 145px; }
+  .qrcard b { display: block; font-size: 28px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
+  .qrcard small { display: block; margin-top: 4px; font-size: 19px; font-weight: 600; color: #6b6052; white-space: nowrap; }
+  .qrcard.only { gap: 0; padding: 20px; } .qrcard.only span { display: none; }   /* 영상 장: 글 없이 QR만 */
+</style></head><body>
+<div class="half d"><a class="qrcard" href="https://chasarok.vercel.app/promo/"><img src="qr.svg" alt="차사록 홍보 페이지 QR 코드"><span><b>지금 해 보기</b><small>설치 없이 · 클릭</small></span></a></div>
+<div class="half l"><a class="qrcard" href="https://chasarok.vercel.app/promo/"><img src="qr.svg" alt="차사록 홍보 페이지 QR 코드"><span><b>지금 해 보기</b><small>설치 없이 · 클릭</small></span></a></div>
+</body></html>
