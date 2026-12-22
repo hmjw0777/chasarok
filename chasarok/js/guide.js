@@ -33,7 +33,7 @@ function read() {
     wis: state.stats?.wis ?? 0, coin: state.coin ?? 0, xp: state.xp ?? 0,
     hub: state.hubs?.ch1_hub || null,
     mgFails: Object.values(state.mg || {}).filter(g => g === 'fail').length, mgEasy: isIntro(),
-    trialHint: (state.stats?.wis ?? 0) >= (tc.hintMinWis ?? 7) || (tc.hintFlag && (state.flags || []).includes(tc.hintFlag)),
+    trialHint: isIntro() || (state.stats?.wis ?? 0) >= (tc.hintMinWis ?? 7) || (tc.hintFlag && (state.flags || []).includes(tc.hintFlag)),   // trial.js 의 canHint 와 같은 조건
     inMinigame: !document.querySelector('#minigame')?.hidden
   };
 }

@@ -389,7 +389,7 @@ function makeCtx({ root, scene, persist, retried, easy, sid, demo, flags }) {
           if (ctx.dead || (sid != null && sid !== session.id)) return res(undefined);
           const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));   // 첫 프레임 시각이 시작 시각보다 이를 수 있어 음수를 막는다
           last = now;
-          if (!ctx.paused && !ctx.hold) {
+          if (!ctx.paused && !ctx.hold && !document.body.classList.contains('guide-on')) {   // 길잡이 창을 열어 묻는 동안에는 놀이 판도 멈춘다
             // 여러 loop 가 함께 돌아도(예시 영상의 기다림 등) 한 프레임에 한 번만 센다
             const first = now !== frameNow; frameNow = now;
             if (first) ctx.elapsed += dt;
