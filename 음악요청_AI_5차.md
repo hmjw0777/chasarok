@@ -72,4 +72,4 @@ Old paper scroll snapping open, one fast dry crackling paper rustle with a sharp
 
 ## 남은 것
 
-작성자가 귀로 들을 것(UNKNOWN): 일갈이 우습지 않고 무섭게 들리는가 · 적패지가 종이와 쇠로 들리는가. 들을 곳: https://chasarok.vercel.app/?mg=battle_vanguard&skills=shout:2,redseal:3 (뒤의 수가 등급. 일갈 2 · 적패지 3이 극의)
+작성자가 귀로 들을 것(UNKNOWN): 일갈이 우습지 않고 무섭게 들리는가 · 적패지가 종이와 쇠로 들리는가. 들을 곳: https://chasarok.vercel.app/?mg=battle_vanguard&skills=shout:1,redseal:2 (이 주소에서 일갈 · 종이 · 사슬 소리가 모두 난다. 극의로 들으려면 `shout:2,redseal:3`. 극의는 컷인이 달라 종이 소리가 나지 않는다)

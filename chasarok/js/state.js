@@ -60,6 +60,8 @@ export function activeRewards() {
 
 // ---------- 상태 ----------
 export function newGame() {
+  let old; try { old = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { /* 없음 */ }
+  if (old?.retried) addPlays(1);   // 결말을 보고 '심문 다시 하기'로 잇던 이야기를 접고 새로 시작한다: 그 이야기를 이때 한 회차로 센다
   const s = data.config.start;
   state = {
     scene: data.start,
@@ -113,6 +115,9 @@ export function unlockEnding(id) {
   m.plays += 1;
   saveMeta(m);
 }
+// 한 이야기는 결말을 몇 번 보아도 한 회차다 (12-22 작성자 요청). '심문 다시 하기'는 같은 이야기를 잇는 것이니 결말에서 올린 회차를 되돌린다 (본 결말과 보상은 남는다)
+const addPlays = n => { const m = meta(); m.plays = Math.max(0, m.plays + n); saveMeta(m); };
+export function retryTrial() { loadCheckpoint(); state.retried = true; save(); addPlays(-1); }
 
 // ---------- 수식: "30 + str * 3", "sin * 3 + d6" ----------
 export function rollDie(n) { return 1 + Math.floor(Math.random() * n); }

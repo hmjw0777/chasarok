@@ -1,7 +1,7 @@
 // 장면 실행기: story / hub / battle / trial / router / ending
 import { statIntro } from './stat-intro.js';
 import { GAMES } from './mg/index.js';
-import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, loadCheckpoint, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
+import { data, state, save, test, apply, rollDie, unlockEnding, clearSave, markSeen, wasSeen, hasCheckpoint, retryTrial, clearCheckpoint, karmaTier, karmaName, meta } from './state.js';
 import { $, show, say, endTalk, choose, toastAll, showRoll, renderTop, setBg, hideDialog, hideAllPanels, fade, esc, setImage, setPortrait, fast } from './ui.js';
 import { runPrep } from './prep.js';
 import { runMinigame, isTouch } from './minigame.js';
@@ -250,7 +250,7 @@ async function runEnding(scene) {
   o.querySelector('[data-a=pic]').onclick = e => { e.stopPropagation(); full.classList.add('pic-only'); };
   o.querySelector('[data-a=title]').onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); clearCheckpoint(); goTitle(); };
   const rb = o.querySelector('[data-a=retry]');
-  if (rb) rb.onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); loadCheckpoint(); save(); runScene(state.scene); };
+  if (rb) rb.onclick = e => { e.stopPropagation(); clearTimeout(timer); show(o, false); retryTrial(); runScene(state.scene); };
 }
 
 // ---------- 크레딧 (영화처럼 아래에서 위로) ----------
