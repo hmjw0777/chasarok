@@ -70,10 +70,11 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 .film-box::after { content: ''; position: absolute; inset: -9px; border: 14px solid transparent; border-image: url(/promo/img/frame.webp) 22 / 10px stretch; opacity: .42; pointer-events: none; }
 .film-box video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
 .film-play { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; cursor: pointer;
-  background: radial-gradient(circle 120px at 26% 34%, rgba(12, 9, 6, .5), rgba(12, 9, 6, 0)); -webkit-tap-highlight-color: transparent; }   /* 단추 둘레만 어둡게: 대표 장면은 제 밝기로 보인다 */
-.film-play i { position: absolute; left: 26%; top: 34%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 70px; height: 72px; background: url(/promo/img/seal.webp) center / 100% 100% no-repeat; }   /* 자리는 대표 장면(trailer.webp)에서 염라대왕이 노려보는 빈 하늘: 두 사람을 가리지 않는다 */
-.film-play i::after { content: ''; margin-left: 6px; border: solid transparent; border-width: 13px 0 13px 22px; border-left-color: #fff6ea; }
-.film-play:hover i { filter: brightness(1.14); }
+  background: radial-gradient(circle 150px at center, rgba(10, 7, 5, .82) 24%, rgba(10, 7, 5, 0)); -webkit-tap-highlight-color: transparent; }   /* 단추 둘레만 어둡게: 대표 장면은 제 밝기로 보인다 */
+.film-play i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 84px; height: 86px; background: url(/promo/img/seal.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 1px #fff6ea) drop-shadow(0 0 1px #fff6ea); }   /* 한가운데 (12-22 작성자). 붉은 용포에 묻히지 않게 둘레를 어둡게 하고 가는 밝은 테를 두른다 */
+.film-play i::after { content: ''; margin-left: 7px; border: solid transparent; border-width: 15px 0 15px 26px; border-left-color: #fff6ea; }
+.film-play:hover i { filter: brightness(1.14) drop-shadow(0 0 1px #fff6ea) drop-shadow(0 0 1px #fff6ea); }
+@media (max-width: 680px) { .film-play { background-image: radial-gradient(circle 84px at center, rgba(10, 7, 5, .78) 24%, rgba(10, 7, 5, 0)); } .film-play i { transform: translate(-50%, -50%) scale(.6); } }   /* 휴대폰: 염라대왕의 얼굴을 가리지 않는 크기 */
 .film-play:focus-visible { outline-offset: -8px; }
 .film-box.on .film-play { display: none; }
 .film-note { margin: 20px var(--gut) 0; color: var(--dim); font-size: 14px; text-align: center; }
@@ -117,9 +118,8 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 .last .rope { top: 28px; transform: rotate(1.2deg); }
 .last .btn { max-width: 300px; margin: 20px auto 12px; }
 
-/* ── 바닥글: 작은 글씨 두 줄 (좁은 화면에서는 둘째 줄을 '·' 자리에서 나눈다) ── */
+/* ── 바닥글: 작은 글씨 두 줄 ── */
 .foot { padding: 20px 12px max(26px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(12, 10, 8, .6); color: #a3977f; font-size: clamp(11.5px, 3.3vw, 13px); line-height: 1.8; text-align: center; }
-.foot i { font-style: normal; opacity: .7; }
 
 /* ── 아주 좁은 폰(320픽셀 · 갤럭시의 '화면 크게'): 단추 둘이 한 줄에 들어가게 ── */
 @media (max-width: 350px) { .cta { gap: 6px; } .cta .btn { padding: 0; border-width: 10px; font-size: 15px; } .cta .btn-play { font-size: 20px; letter-spacing: .02em; } .tabs { gap: 5px; } .tabs button { font-size: 15.5px; } .who li:first-child h3 { font-size: 21px; } .who li:first-child p { font-size: 14px; } }
@@ -159,7 +159,6 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
   .last { padding: 120px 0 92px; }
   .last .rope { top: 44px; transform: rotate(.7deg); }
 }
-@media (max-width: 680px) { .foot .dot { display: none; } .foot span { display: block; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .name img, .stage img.on.cut { animation: none; } .embers { display: none; } }
 @media (min-width: 600px) { .who li:first-child h3 { padding: 8px 28px 0; font-size: 32px; } .who li:first-child p { padding: 6px 28px 10px; font-size: 18px; } }
 @media (min-width: 1000px) {
