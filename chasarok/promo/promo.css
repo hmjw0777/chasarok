@@ -85,6 +85,7 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 .who img, .feat img { width: 100%; }
 .who h3, .feat h3 { padding: 11px 13px 0; }
 .feat h3 { font-size: clamp(17px, 4.7vw, 21px); letter-spacing: -.01em; }
+.who li span { display: block; }
 .who li p, .feat li p { padding: 3px 13px 14px; color: var(--dim); font-size: 14.5px; line-height: 1.6; text-wrap: pretty; }
 
 /* ── 극의 컷인 ── */
@@ -108,15 +109,10 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
 .last .rope { top: 28px; transform: rotate(1.2deg); }
 .last .btn { max-width: 300px; margin: 20px auto 12px; }
 
-/* ── 바닥글 ── */
-.foot { padding: 34px 0 max(44px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(12, 10, 8, .6); color: var(--dim); font-size: 14.5px; line-height: 1.7; }
-.foot h2 { color: var(--paper); font-size: 21px; }
-.foot dl { display: grid; gap: 16px; margin-top: 16px; }
-.foot dt { color: var(--gold-hi); font-weight: 700; }
-.foot small { display: block; font-size: 13.5px; }
-.foot b { color: var(--paper); font-weight: 600; }
-.foot a { display: inline-block; padding: 6px 0; }
-.proj { margin-top: 22px; }
+/* ── 바닥글: 작은 글씨 두 줄 (좁은 화면에서는 둘째 줄을 '·' 자리에서 나눈다) ── */
+.foot { padding: 20px 12px max(26px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(12, 10, 8, .6); color: #a3977f; font-size: clamp(11.5px, 3.3vw, 13px); line-height: 1.8; text-align: center; }
+.foot i { font-style: normal; opacity: .7; }
+.foot a { margin: -12px -6px; padding: 12px 6px; }
 
 /* ── 아주 좁은 폰(320픽셀 · 갤럭시의 '화면 크게'): 단추 둘이 한 줄에 들어가게 ── */
 @media (max-width: 350px) { .cta { gap: 6px; } .cta .btn { padding: 0; border-width: 10px; font-size: 15px; } .cta .btn-play { font-size: 20px; letter-spacing: .02em; } .tabs { gap: 5px; } .tabs button { font-size: 15.5px; } }
@@ -143,7 +139,7 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
   main h2 { text-align: center; }
   .lead p { max-width: 880px; margin: 18px auto 0; font-size: 17px; line-height: 1.85; text-align: center; }
   .lead span { display: block; text-wrap: balance; }
-  .who { grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+  .who { grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 1000px; margin: 40px auto 0; }
   .feat { gap: 24px; margin-top: 34px; }
   .who h3, .feat h3 { padding: 16px 18px 0; font-size: 24px; }
   .who li p, .feat li p { padding: 4px 18px 20px; font-size: 16px; }
@@ -155,7 +151,7 @@ a { color: var(--gold-hi); text-underline-offset: 4px; }
   .lines { min-height: 3.6em; margin-top: 18px; text-align: center; }
   .last { padding: 120px 0 92px; }
   .last .rope { top: 44px; transform: rotate(.7deg); }
-  .foot dl { grid-template-columns: 1fr 1fr; gap: 24px 56px; }
 }
+@media (max-width: 680px) { .foot .dot { display: none; } .foot span { display: block; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .name img, .stage img.on.cut { animation: none; } .embers { display: none; } }
 @media (min-width: 1000px) { .feat { grid-template-columns: repeat(4, 1fr); gap: 18px; } .feat h3 { font-size: 22px; } .feat li p { font-size: 15px; } }
