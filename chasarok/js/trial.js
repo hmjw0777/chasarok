@@ -3,11 +3,12 @@
 // - 마지막 물음에서는 대청 바닥에 붉은 실이 깔리고, 증거를 순서대로 이어 진실을 엮는다 (먹 그림이 번진다).
 // - 신뢰도는 향 세 대. 틀린 짝을 대면 향 하나가 꺾인다. 다 꺾이면 실패.
 import { data, state, test, apply, saveCheckpoint, rollDie, karmaTier, karmaName } from './state.js';
-import { $, esc, show, hideDialog, toast, toastAll, setPortrait, setImage, showRoll } from './ui.js';
+import { $, esc, show, hideDialog, toast, toastAll, setPortrait, setImage, showRoll, session } from './ui.js';
 import { sfx } from './fx.js';
 import { touchText } from './minigame.js';
 import { runScene, playLines } from './story.js';
 import { isIntro, INTRO } from './difficulty.js';
+import { trialIntro, threadIntro } from './trial-intro.js';
 
 const ROUND_NAMES = ['첫째 물음', '둘째 물음', '셋째 물음', '넷째 물음', '다섯째 물음'];
 // 받침에 따라 을/를
@@ -30,6 +31,7 @@ export async function runTrial(id, scene) {
   let trust = maxTrust, clean = true, wrongN = 0;
   const panel = $('#trial');
   const cards = state.clues.filter(c => data.clues[c] && !c.startsWith('S')).sort();
+  const sid = session.id, live = () => sid === session.id && !panel.hidden;
 
   hideDialog(); setPortrait(null);
   panel.innerHTML = `
@@ -287,6 +289,7 @@ export async function runTrial(id, scene) {
     };
     setHint({ kind: 'step', L, lie, rev, have, max: have ? 2 : 1 });
     doMsg();
+    if (step === scene.rounds[0].steps[0] && rev) trialIntro(rev.el, () => lie.el, live);   // 처음 심문: 까막이가 하는 법을 짚어 준다 (이 기기에서 한 번)
   })(); });
 
   // ---- 붉은 실: 증거를 순서대로 이어 진실을 엮는다 ----
@@ -326,6 +329,7 @@ export async function runTrial(id, scene) {
       if (at < th.slots.length) { const sl = th.slots[at], hv = owns(sl.best.concat(sl.ok)).length > 0; setHint({ kind: 'slot', slot: sl, have: hv, max: hv ? 2 : 1 }); } else setHint(null);
     };
     render();
+    threadIntro(live);   // 붉은 실이 처음 나올 때 한 번
     let busy = false;
     onDrop = async (c, t) => {
       if (busy || t.dataset.kind !== 'slot' || Number(t.dataset.i) !== at) return;

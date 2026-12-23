@@ -1,9 +1,11 @@
-/* 출신 고르기 전 능력치 설명 (js/stat-intro.js) — 까막이 안내 부품을 다시 쓴다 */
+/* 화면을 한 곳씩 밝히며 까막이가 설명한다: 출신 고르기 전 능력치(js/stat-intro.js) · 4장 심문(js/trial-intro.js) */
 .si-ov { position: absolute; inset: 0; z-index: 80; cursor: pointer; }
 .si-ov.free { background: rgba(0,0,0,.6); }
-/* 밝힐 능력치 둘레만 남기고 나머지를 어둡게 */
+/* 밝힐 곳 둘레만 남기고 나머지를 어둡게. 어둠은 그대로 두고 금빛 테두리만 따로 숨 쉬게 한다 (같이 움직이면 화면 전체가 깜빡인다) */
 .si-ring { position: absolute; border-radius: 6px; box-shadow: 0 0 0 2px #e8c77a, 0 0 18px rgba(232,199,122,.65), 0 0 0 9999px rgba(0,0,0,.6);
-  animation: coachGlow 1.4s ease-in-out infinite; transition: left .3s, top .3s, width .3s; pointer-events: none; }
+  transition: left .3s, top .3s, width .3s, height .3s; pointer-events: none; }
+.si-ring::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #f6dc9a, 0 0 28px rgba(246,220,154,.9); animation: siGlow 1.4s ease-in-out infinite; }
+@keyframes siGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .si-box { position: absolute; width: 470px; padding: 12px 16px 12px 86px; min-height: 92px; background: #f3ead6; color: #2a211a;
   border-left: 4px solid #c9452f; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.55); cursor: default; transition: left .3s; }
 .si-ov.free .si-box { width: 560px; }
