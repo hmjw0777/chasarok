@@ -27,9 +27,8 @@ function rectOf(t) {
 }
 
 // 화면을 한 곳씩 밝히며 까막이가 설명한다. 끝까지 보거나 건너뛰면 끝난다
-// steps: [{ title, text, at: () => 밝힐 요소 (없으면 가운데에 안내만), act: true 면 밝힌 요소를 직접 눌러야 넘어간다, wait: () => 누른 뒤 다음 안내를 띄워도 되는지 }]
-// alive: () => 아직 그 화면인지 (기다리는 사이 타이틀로 나가면 안내도 거둔다)
-export function tour(steps, alive = () => true) {
+// steps: [{ title, text, at: () => 밝힐 요소 (없으면 가운데에 안내만), act: () => 밝힌 요소를 눌렀을 때 할 일 (있으면 직접 눌러야 넘어간다) }]
+export function tour(steps) {
   const stage = document.getElementById('stage');
   return new Promise(done => {
     const ov = el('div', 'si-ov', `<div class="si-ring" aria-hidden="true"></div>
@@ -38,12 +37,10 @@ export function tour(steps, alive = () => true) {
         <div class="si-nav"><span class="si-page"></span><button type="button" class="btn si-skip">건너뛰기</button><button type="button" class="btn btn-red si-next">다음</button></div></div>`);
     stage.appendChild(ov);
     const ring = ov.querySelector('.si-ring'), box = ov.querySelector('.si-box'), next = ov.querySelector('.si-next');
-    let i = -1, t = null, timer = 0, at0 = 0;
+    let i = -1, t = null, at0 = 0;
     const early = () => performance.now() - at0 < 300;   // 대사를 빠르게 넘기던 손이 안내까지 넘겨 버리지 않게
-    const act = () => !!(steps[i].act && t);
-    const end = () => { clearInterval(timer); window.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', put); ov.remove(); done(); };
+    const end = () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', put); ov.remove(); done(); };
     const put = () => {
-      if (ov.hidden) return;
       // 휴대폰 모드에선 상자에 zoom 이 걸린다: 보이는 크기로 자리를 셈하고 left · top 은 zoom 으로 나눠 넣는다
       const z = parseFloat(getComputedStyle(box).zoom) || 1, bw = box.offsetWidth * z, bh = box.offsetHeight * z;
       const place = (l, tp) => { box.style.left = l / z + 'px'; box.style.top = tp / z + 'px'; };
@@ -67,32 +64,24 @@ export function tour(steps, alive = () => true) {
       box.querySelector('.si-page').textContent = steps.length > 1 ? `${i + 1} / ${steps.length}` : '';
       box.querySelector('.si-skip').hidden = steps.length < 2;   // 한 장짜리 안내는 '알겠어'만
       next.textContent = i === steps.length - 1 ? '알겠어' : '다음';
-      next.hidden = act();
-      ring.innerHTML = act() ? '<img class="coach-point" src="assets/mascot/tut_finger.webp" alt="">' : '';
+      next.hidden = !!s.act;
+      ring.innerHTML = s.act ? '<img class="coach-point" src="assets/mascot/tut_finger.webp" alt="">' : '';
       ov.classList.toggle('free', !t);   // 밝힐 것이 없으면 화면 가운데에 안내만
       put();
       at0 = performance.now();
     };
-    // 직접 눌러 보는 단계: 밝힌 요소를 눌러 주고, 이어지는 대사가 끝날 때까지 안내를 감춘다
-    const press = () => {
-      const s = steps[i];
-      t.click();
-      if (!s.wait) return go();
-      ov.hidden = true;
-      timer = setInterval(() => { if (!alive()) return end(); if (!s.wait()) return; clearInterval(timer); ov.hidden = false; go(); }, 120);
-    };
+    const on = () => { steps[i].act?.(); go(); };   // 직접 눌러 보는 단계면 그 일을 하고 넘어간다
     const onKey = e => {
-      if (ov.hidden) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return end(); }
-      if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && !early()) act() ? press() : go(); }
+      if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && !early()) on(); }
     };
     ov.addEventListener('click', e => {
       e.stopPropagation();
       if (e.target.closest('.si-skip')) return end();
       if (early()) return;
-      if (!act()) return go();
+      if (!steps[i].act) return go();
       const r = ring.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) press();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) on();
       else box.animate([{ translate: '0' }, { translate: '-7px' }, { translate: '7px' }, { translate: '0' }], 240);   // 다른 곳을 누르면 상자가 살짝 흔들린다
     });
     window.addEventListener('keydown', onKey, true);
