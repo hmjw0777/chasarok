@@ -37,7 +37,7 @@ const NOT = {
   혼: /혼(자|나|내|란|잣)|결혼|이혼/, 재: /재(미|밌|시|도|촬|판|료|능|산|밋)|현재|존재|부재/, 꽃: /불꽃|눈꽃/, 뼈: /뼈저/, 템: /아이템|시스템|템플/, 딜: /딜(레|러)/, 푼: /오푼|푼다|슬푼/, 낙: /낙(타|서|인|관|엽|시|방)/, 떡: /떡(볶|밥|국|상)|철떡|어떡|헐떡/, 굿: /굿(즈|모|밤|엔|노)|베리굿/
 };
 // 한 글자 틀려도 봐주는 것은 이름뿐이다. '는 뭐야' 같은 말토막까지 봐주면 엉뚱한 자료가 걸린다
-const LOOSE = s => s.length >= 3 && !/뭐|누구|어디|어떻|언제|얼마|[는게면지]|하|해|안|돼|되|이야/.test(s);
+const LOOSE = s => s.length >= 3 && !/뭐|누구|어디|어떻|언제|얼마|[는게면지]|하|해|안|돼|되|이야|^.귀신$/.test(s);
 const part = p => { if (p[0] === '!') return { no: true, ...part(p.slice(1)) }; if (p[0] === '@') return { re: GROUP[p.slice(1)] }; if (p[0] === '~') return { re: new RegExp(p.slice(1)), word: true }; const s = norm(p); return { s, not: NOT[s], word: true, loose: LOOSE(s) }; };
 const ITEMS = LORE.items.map(it => ({ ...it, ks: it.keys.map(k => ({ weak: k[0] === '?', ps: k.replace(/^\?/, '').split('&').map(part) })) }));
 for (const it of ITEMS) for (const k of it.ks) for (const p of k.ps) if (!p.re && !p.s) throw new Error('빈 열쇠말: ' + it.id);
