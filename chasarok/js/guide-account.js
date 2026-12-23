@@ -62,9 +62,9 @@ export async function list() {
 }
 
 /** 까막이에게 직접 묻기 (AI). 서버가 없거나 실패하면 { error } */
-export async function askAi(q, chapter) {
+export async function askAi(body) {
   if (!hasServer()) return { error: 'no-server' };
-  const r = await call('ask', { method: 'POST', body: { q, chapter }, ms: 13000 });   // 서버(api/ask.js)는 Gemini를 12초까지 기다린다. 화면이 먼저 포기하면 늦게 온 답을 버린다
+  const r = await call('ask', { method: 'POST', body, ms: 13000 });   // 서버(api/ask.js)는 Gemini를 11초까지 기다린다. 화면이 먼저 포기하면 늦게 온 답을 버린다
   if (r.net || !r.ok) return { error: r.data?.error || 'fail' };
-  return r.data;   // { a, ai, code? }
+  return r.data;   // { a, ai, ok?, code? }
 }

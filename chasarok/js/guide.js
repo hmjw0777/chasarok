@@ -7,7 +7,7 @@ import { sfx } from './fx.js';
 import { toast, renderTop } from './ui.js';
 import * as acct from './guide-account.js';   // 까막이 장부(가입 · 로그인 · 받은 귀띔 서버 기록)
 import { isIntro, setLevel } from './difficulty.js';
-import { touchEsc } from './minigame.js';
+import { isTouch, touchEsc } from './minigame.js';
 
 let G = null;                 // data/guide.json
 let root = null, busy = false;
@@ -216,7 +216,7 @@ const home = () => (read() ? ask() : endActs());   // 이야기 밖(첫 화면)�
 export async function openGuide() {
   try { await loadGuide(); } catch (e) { toast(e.message, true); return; }
   if (!root) build();
-  $('.gd-log').innerHTML = '';
+  $('.gd-log').innerHTML = ''; chat.length = 0;
   root.hidden = false; document.body.classList.add('guide-on');
   flyIn();
   const T = G.talk, s = read();
@@ -318,6 +318,15 @@ function askCount(add = 0) {
   return c.n;
 }
 let askMem = 0;   // 저장이 막힌 경우(시험 모드 등)에도 한 화면에서 끝없이 묻지 않게
+const chat = [];  // 이번에 연 대화창에서 주고받은 말 [[물음, 답], …]. '어디서 얻어?' 처럼 이어 물을 때 쓴다
+const HUB = [['외전 2', 'ext2_hub'], ['외전', 'side_hub'], ['1장', 'ch1_hub'], ['2장', 'ch2_under_hub']];
+/** 서버에 보내는 것: 질문 · 앞에 주고받은 말 · 지금 장면과 능력치. 이름이나 장부는 보내지 않는다 */
+function askBody(q) {
+  const s = read(), ends = meta().endings, hub = s && HUB.find(h => s.chapter.startsWith(h[0]));
+  const lite = Math.max(askCount(), askMem) >= (G.askAi.dayMax || 20);   // AI가 답한 수가 하루 한도를 넘으면 미리 공부해 둔 자료로만 답한다
+  return { q, lite, touch: isTouch(), hist: chat.slice(-4), done: ['true', 'dark', 'scatter', 'normal'].some(e => ends.includes(e)),
+    ...(s && { chapter: s.chapter, scene: s.scene, type: s.type, s: { ...state.stats, karma: s.karma, tier: s.tier, xp: s.xp, coin: s.coin, ap: hub && state.hubs?.[hub[1]]?.ap, clues: s.clues.length, level: s.mgEasy ? 'intro' : 'normal' } }) };
+}
 function askForm(first = true) {
   const A = G.askAi, box = $('.gd-acts');
   if (first) say(A.intro, 'think');
@@ -331,16 +340,17 @@ function askForm(first = true) {
   f.onsubmit = async e => {
     e.preventDefault(); if (busy) return;
     const q = f.q.value.trim(); if (q.length < 2) return;
-    if (Math.max(askCount(), askMem) >= (A.dayMax || 20)) { say(A.limit, 'sorry'); return endActs(); }
     me(q); f.q.value = '';
     busy = true; err.hidden = false; err.classList.add('wait'); err.textContent = A.wait; pose('think');
-    const r = await acct.askAi(q, read()?.chapter || '').catch(() => ({ error: 'fail' }));
+    const r = await acct.askAi(askBody(q)).catch(() => ({ error: 'fail' }));
     busy = false; err.hidden = true; err.classList.remove('wait');
-    askCount(1); askMem++;
     if (r.error) { say(A.fail, 'sorry'); return endActs(); }
+    if (r.ai) { askCount(1); askMem++; }
+    if (r.code === 'limit') r.a = A.limit;
+    chat.push([q, r.a]);
     const d = document.createElement('div'); d.className = 'gd-b gd-k' + (r.ai ? ' gd-ai' : '');
     d.innerHTML = (r.ai ? `<span class="gd-aitag">${esc(A.tag)}</span>` : '') + `<p>${esc(tic(touchEsc(r.a)))}</p>`;
-    $('.gd-log').appendChild(d); scrollEnd(); pose(r.ai ? 'idea' : 'sorry');
+    $('.gd-log').appendChild(d); scrollEnd(); pose(r.ai || r.ok ? 'idea' : 'sorry');
     acts([{ text: A.again, cls: 'main', run: () => askForm(false) }, { text: G.talk.back, run: home }, { text: G.talk.close, cls: 'quiet', run: close }]);
   };
   setTimeout(() => f.q.focus({ preventScroll: true }), 30);
